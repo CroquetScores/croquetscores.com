@@ -469,8 +469,8 @@ impl Maintained {
             routes = routes.route(API_PATH, post(the_example_command));
         }
         if self.status_route {
-            // Stands for the route of database_status.feature, which is not in Rust yet: what it
-            // answers is its own, and here only whether it is reached is asked.
+            // Stands for the route of database_status.feature, whose answers are specified there:
+            // here only whether it is reached is asked.
             routes = routes.route(
                 STATUS_PATH,
                 get(|| async { "The status of database access." }),

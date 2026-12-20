@@ -4,6 +4,16 @@
 //! along everything it holds for this site when it does. So a request that would change
 //! something is refused when it came from somewhere else.
 //!
+//! A read of the site's own API, under /api/site, is judged as a change is, since that API is for
+//! this site's pages and nobody else's. No CORS headers are sent, so another site's script cannot
+//! read what it answers, but the reader's session is still sent with the request (`SameSite=Lax`
+//! sends it on a top-level GET too). Refusing the request before it reaches a route keeps another
+//! site from spending a reader's session on these reads at all, and so from timing them and the
+//! other leaks CORS does not cover; it still holds if a read there ever comes to change
+//! something or CORS is ever opened by mistake; and it keeps another site's page from calling
+//! through a visitor's browser the reads that need no session. Reads anywhere else are left
+//! alone, since a link to a page here from another site has to keep working.
+//!
 //! No token is needed to tell. Browsers say where a request came from in Sec-Fetch-Site, and
 //! one too old to say so there still says so in Origin. A request carrying neither is let
 //! through: a mobile app, a script or another server has no cookies of a reader's to be spent,
@@ -41,6 +51,9 @@ pub const CROSS_SITE: &str = "Request.CrossSite";
 pub struct Provenance {
     /// What the request asks to be done: `GET`, `POST` and the rest, however it is capitalised.
     pub method: String,
+    /// The path of the address asked for, without its query: whether it is under the site's own
+    /// API decides whether a read is judged at all.
+    pub path: String,
     /// What the browser said in Sec-Fetch-Site, where it said anything.
     pub sec_fetch_site: Option<String>,
     /// What the browser said in Origin, where it said anything.
@@ -53,6 +66,16 @@ pub struct Provenance {
 /// Methods that change something. Anything else only reads, and reading cannot be forged into
 /// doing anything.
 const CHANGING: [&str; 4] = ["POST", "PUT", "PATCH", "DELETE"];
+
+/// Where the site's own API is, every request to which is judged, a read as well as a change.
+const SITE_API: &str = "/api/site";
+
+/// Whether `path` is the site's own API: /api/site or anything under it, and not an address that
+/// only begins with the same letters, as /api/sitemap does.
+fn is_the_sites_own_api(path: &str) -> bool {
+    path.strip_prefix(SITE_API)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+}
 
 /// "same-origin" is this site. "none" is the reader acting directly: the address bar, a
 /// bookmark. "same-site" is refused along with "cross-site": a subdomain is still somebody
@@ -71,11 +94,13 @@ fn host_of(origin: &str) -> Option<String> {
     })
 }
 
-/// Whether `request` is refused: it would change something, and it came from somewhere other
-/// than the website it was addressed to.
+/// Whether `request` is refused: it would change something or asks for the site's own API, and
+/// it came from somewhere other than the website it was addressed to.
 #[must_use]
 pub fn is_refused(request: &Provenance) -> bool {
-    if !CHANGING.contains(&request.method.to_uppercase().as_str()) {
+    if !CHANGING.contains(&request.method.to_uppercase().as_str())
+        && !is_the_sites_own_api(&request.path)
+    {
         return false;
     }
 
@@ -130,6 +155,7 @@ where
         async move {
             let provenance = Provenance {
                 method: request.method().as_str().to_owned(),
+                path: request.uri().path().to_owned(),
                 sec_fetch_site: header(request.headers(), "sec-fetch-site"),
                 origin: header(request.headers(), "origin"),
                 host: site::host_of(&request, believed.as_ref().as_ref()),

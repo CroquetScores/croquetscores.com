@@ -40,7 +40,7 @@ Nunca pongas una clave en una dirección, que los navegadores, los proxies y los
 
 ## Límites {#allowances}
 
-Cada petición cuenta contra un límite, uno por minuto y otro por día, pida lo que pida. Una clave empieza con 60 por minuto y 10.000 por día, algo que un administrador puede aumentar para un socio. Una petición sin clave, o con una clave que no funciona, cuenta contra su dirección, con 10 por minuto y 500 por día.
+Cada petición cuenta contra un límite, uno por minuto y otro por día, pida lo que pida. Una clave empieza con 60 por minuto y 10.000 por día, algo que un administrador puede aumentar para un socio. Una petición sin clave, o con una clave que no funciona, cuenta contra su dirección, con 10 por minuto y 500 por día. Una petición sin clave de alguien que ha iniciado sesión en Croquet Scores cuenta en cambio contra su cuenta, con el mismo límite, para que quienes usan una misma app desde una misma dirección tengan cada uno el suyo.
 
 Una aplicación que ha agotado su límite recibe la respuesta `429`, con cuánto debe esperar. Una petición respondida con `304` cuenta como cualquier otra.
 

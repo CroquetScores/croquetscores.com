@@ -32,6 +32,14 @@ Nosūtīt pieprasījumu divreiz nav tas pats, kas vienreiz: divreiz pievienota p
 
 Pieņem `name`, `starts` un `finishes` (rakstītus kā `2026-10-03T00:00:00Z`), `format` (kodu, skatiet [formātus](get-endpoints.md#formats)), `sport` (kodu, skatiet [sporta veidus](get-endpoints.md#sports)), `country` (kodu, piemēram, `au`, skatiet [valstis](get-endpoints.md#countries)) un, ja vajag, `region` (valsts reģiona kodu no tā paša saraksta), `subtitle`, `levelTestsDrawn`, `national` un `international`, katrs no pēdējiem trim ir `true` vai `false`. Atbild ar `201` ar `id` un `address`, kas ir vieta, kur vietne to rāda.
 
+### Mainīt turnīru {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Pieņem laukus, ko pieņem turnīra izveide, un tikai tos, kas jāmaina: atšķirībā no citiem pieprasījumiem šajā lapā izlaists lauks paliek, kāds bija, lai lietotnei nebūtu jāzina viss par turnīru, lai to pārdēvētu. Turnīrs saglabā savu adresi, kad to pārdēvē, tāpēc to var izveidot ar nosaukumu, kas dod vajadzīgo adresi, un tad pārdēvēt; gada, kurā tas sākas, vai sporta veida maiņa to pārvieto. Atbild ar `200` ar `id` un `address`, kas ir vieta, kur vietne to rāda tagad.
+
+`country`, kas nosūtīts bez `region`, ievieto turnīru nevienā no šīs valsts reģioniem. Izmaiņa, kas nenosūta nevienu no šiem laukiem, tiek noraidīta ar `UpdateTournament.NothingSent`, lai izmaiņa, kurai visi lauki uzrakstīti kļūdaini, netiktu atbildēta tā, it kā tā būtu izdarīta.
+
 ### Arhivēt vai atjaunot turnīru {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

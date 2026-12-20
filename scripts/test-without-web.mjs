@@ -1,0 +1,156 @@
+// Runs every feature of the site's but those of specs/web in shards side by
+// side, for npm run test:without-web and npm test (test-without-web.feature).
+//
+//   npm run test:without-web
+//   npm run test:without-web -- --shards 3
+//
+// Each feature is a test target of its crate, a program of its own, and cargo
+// runs them one after another. They are built once by cargo and then shared out
+// among shards as CI's are, every one of them in the order of their names to
+// each shard in turn, and each shard runs its targets' programs itself, in
+// their crates' folders as cargo would: asked to, every cargo but one would
+// wait on the lock of the build.
+//
+// TEST_WITHOUT_WEB_TARGETS names a JSON file listing the targets in place of building
+// them, each with the command that runs it, which is how the feature's
+// scenarios run this with stand-ins.
+import { spawnSync } from "node:child_process";
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+
+import {
+  refuse,
+  reports,
+  root,
+  runTo,
+  said,
+  shardFolders,
+  shardsFrom,
+  taken,
+} from "./shards.mjs";
+
+const shards = shardsFrom(process.argv.slice(2), "test:without-web");
+const workspace = join(root, "src");
+
+// Every test target but the runner of specs/web, as cargo built it: its name,
+// its crate, its crate's folder and the command that runs it.
+const built = () => {
+  const metadata = spawnSync(
+    "cargo",
+    ["metadata", "--no-deps", "--format-version", "1", "--locked"],
+    { cwd: workspace, encoding: "utf8", maxBuffer: 1 << 28 },
+  );
+  if (metadata.status !== 0) refuse("cargo metadata failed.");
+  const crateOf = new Map(
+    JSON.parse(metadata.stdout).packages.map((crate) => [
+      crate.manifest_path,
+      crate.name,
+    ]),
+  );
+  // The build's own messages go to the terminal as cargo writes them, and what
+  // it built is read from the JSON it writes beside them.
+  const build = spawnSync(
+    "cargo",
+    [
+      "test",
+      "--locked",
+      "--workspace",
+      "--exclude",
+      "croquetscores-web-specs",
+      "--no-run",
+      "--message-format=json-render-diagnostics",
+    ],
+    {
+      cwd: workspace,
+      encoding: "utf8",
+      maxBuffer: 1 << 28,
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  if (build.status !== 0) refuse("The site's features did not build.");
+  return build.stdout
+    .split("\n")
+    .filter((line) => line.startsWith("{"))
+    .map((line) => JSON.parse(line))
+    .filter(
+      (message) =>
+        message.reason === "compiler-artifact" &&
+        message.executable &&
+        message.target.kind.includes("test"),
+    )
+    .map((message) => ({
+      name: message.target.name,
+      crate: crateOf.get(message.manifest_path),
+      folder: dirname(message.manifest_path),
+      command: [message.executable],
+    }));
+};
+
+const standIns = process.env.TEST_WITHOUT_WEB_TARGETS;
+const targets = (
+  standIns === undefined ? built() : JSON.parse(readFileSync(standIns, "utf8"))
+).sort((one, other) =>
+  // By the code of each character, as CI's shards sort them with LC_ALL=C.
+  one.name < other.name ? -1 : one.name > other.name ? 1 : 0,
+);
+
+// The command that runs a target again on its own, in src/.
+const alone = (target) =>
+  `cargo test --locked -p ${target.crate} --test ${target.name}`;
+
+const { folder: shardsFolder, each } = shardFolders(
+  "without-web-shards",
+  shards,
+);
+
+const started = Date.now();
+console.log(
+  `Running ${targets.length} targets of the site's features in ${shards} shard${shards === 1 ? "" : "s"}, each saying what it says in ${said(shardsFolder)}/<shard>/output.txt`,
+);
+
+const runShard = async (index) => {
+  const share = `${index}/${shards}`;
+  const output = join(each[index - 1], "output.txt");
+  const mine = targets.filter((_, at) => at % shards === index - 1);
+  const failed = [];
+  for (const target of mine) {
+    appendFileSync(output, `\n==> ${target.name} (${target.crate})\n`);
+    const [command, ...args] = target.command;
+    if (!(await runTo(output, command, args, { cwd: target.folder }))) {
+      failed.push(target);
+    }
+  }
+  console.log(
+    `Shard ${share} ${failed.length === 0 ? "passed" : "failed"} in ${taken(Date.now() - started)}: ${mine.length} target${mine.length === 1 ? "" : "s"}, ${failed.length} failed`,
+  );
+  return failed;
+};
+
+const failed = (
+  await Promise.all(Array.from({ length: shards }, (_, at) => runShard(at + 1)))
+).flat();
+
+// Every shard's failures together, each as the command that runs it again.
+const kept = join(reports, "without-web-failed.txt");
+mkdirSync(reports, { recursive: true });
+writeFileSync(kept, failed.map((target) => `${alone(target)}\n`).join(""));
+
+if (failed.length > 0) {
+  console.log(
+    `\n${failed.length} target${failed.length === 1 ? "" : "s"} failed, kept in ${said(kept)}. To run one again on its own, in src/:`,
+  );
+  for (const target of failed) console.log(`  ${alone(target)}`);
+  console.log(
+    `\nWhat each said is in its shard's output.txt in ${said(shardsFolder)}, after a line that names it.`,
+  );
+}
+
+console.log(
+  `\nThe site's features but specs/web in ${taken(Date.now() - started)}: ${failed.length === 0 ? "passed" : "FAILED"}`,
+);
+process.exit(failed.length === 0 ? 0 : 1);

@@ -1,4 +1,4 @@
-// What the specs see of scripts/rust-program.mjs, which is not TypeScript.
+// What the specs see of scripts/run-program.mjs, which is not TypeScript.
 export interface Spawned {
   readonly status: number | null;
   readonly signal?: NodeJS.Signals | null;

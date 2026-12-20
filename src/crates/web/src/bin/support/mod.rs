@@ -23,7 +23,7 @@ use croquetscores_web::server::repository_root;
 
 /// The settings the site would be started with, read from the environment alone, as the site
 /// reads them (`site.rs`). No `.env` is read here: the npm scripts that run these programs read
-/// it for them, with `node --env-file-if-exists=.env` (`scripts/rust-program.mjs`), and on the
+/// it for them, with `node --env-file-if-exists=.env` (`scripts/run-program.mjs`), and on the
 /// server they are run with the service's settings by `withsettings`. A program is refused where
 /// the site would be, since they are run with the site's own settings.
 ///

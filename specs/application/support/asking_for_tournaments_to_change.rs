@@ -1,10 +1,12 @@
 //! The steps of asking for a tournament to change, over the world of the application's features
 //! about tournaments: askings sent through the mediator the application's tournaments are stood up
-//! in, about the tournament found at the address the scenario names, and what they answered.
+//! in, about the tournament found at the address the scenario names or by its id, and what they
+//! answered.
 //! Included by the steps of asking for a tournament to change.
 use croquetscores_application::operations::tournaments::tournament_to_change::{
-    ChangingTournament, TournamentToChange,
+    ChangingTournament, TournamentToChange, TournamentToChangeById,
 };
+use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{then, when};
 
 use crate::accounts::Accounts;
@@ -24,6 +26,23 @@ impl Accounts {
                 account,
                 address,
                 website: self.website_asked_from(),
+            })
+            .await;
+        self.tournaments.to_change = self.answered_or_refused(outcome);
+    }
+
+    /// Asks for the tournament with the id written as `tournament` to change, as the account
+    /// written as `account`, and keeps what it was answered with.
+    ///
+    /// # Panics
+    ///
+    /// As `Accounts::ask_for_a_tournament_to_change` says.
+    async fn ask_for_a_tournament_to_change_by_id(&mut self, account: String, tournament: String) {
+        let outcome = self
+            .mediator()
+            .query(TournamentToChangeById {
+                account,
+                tournament,
             })
             .await;
         self.tournaments.to_change = self.answered_or_refused(outcome);
@@ -69,6 +88,59 @@ async fn that_account_asks(world: &mut Accounts, at: String) {
     world.ask_for_a_tournament_to_change(account, at).await;
 }
 
+/// Asks for the tournament the scenario created as `name` to change by its id, as the account
+/// registered at `address`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, no tournament
+/// called `name` was created, or the asking could not be sent.
+#[when(
+    expr = "the reader signed in to the account for {string} asks to change the tournament {string} by its id"
+)]
+async fn asks_by_its_id(world: &mut Accounts, address: String, name: String) {
+    let account = world.account_id_for(&address).value().to_owned();
+    let tournament = world.tournament_named(&name).value().to_owned();
+    world
+        .ask_for_a_tournament_to_change_by_id(account, tournament)
+        .await;
+}
+
+/// Asks for a tournament there is not to change by an id no tournament has, as the account
+/// registered at `address`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, or the asking
+/// could not be sent.
+#[when(
+    expr = "the reader signed in to the account for {string} asks to change a tournament there is not by its id"
+)]
+async fn asks_for_none_by_its_id(world: &mut Accounts, address: String) {
+    let account = world.account_id_for(&address).value().to_owned();
+    let nobody = TournamentId::mint().value().to_owned();
+    world
+        .ask_for_a_tournament_to_change_by_id(account, nobody)
+        .await;
+}
+
+/// Asks for the tournament with the id written as `written`, which may be no tournament's id at
+/// all, to change, as the account registered at `address`.
+///
+/// # Panics
+///
+/// Where `address` is not an email address or no account was registered at it, or the asking
+/// could not be sent.
+#[when(
+    expr = "the reader signed in to the account for {string} asks to change the tournament with the id {string}"
+)]
+async fn asks_with_the_id(world: &mut Accounts, address: String, written: String) {
+    let account = world.account_id_for(&address).value().to_owned();
+    world
+        .ask_for_a_tournament_to_change_by_id(account, written)
+        .await;
+}
+
 /// Checks the tournament to change is the one the scenario created as `name`.
 ///
 /// # Panics
@@ -100,6 +172,36 @@ fn is(world: &mut Accounts, name: String) {
 #[then(expr = "the tournament to change is found at {string}")]
 fn is_found_at(world: &mut Accounts, address: String) {
     assert_eq!(world.the_tournament_to_change().address, address);
+}
+
+/// Checks the tournament to change is kept as starting at the moment `moment`.
+///
+/// # Panics
+///
+/// Where it is kept as starting at another, or where nothing was answered, the tournament not
+/// having been asked for or the asking having been refused.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament to change is kept as starting at {string}")]
+fn is_kept_as_starting_at(world: &mut Accounts, moment: String) {
+    assert_eq!(world.the_tournament_to_change().starts_at, moment);
+}
+
+/// Checks the tournament to change is kept as finishing at the moment `moment`.
+///
+/// # Panics
+///
+/// Where it is kept as finishing at another, or where nothing was answered, the tournament not
+/// having been asked for or the asking having been refused.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the tournament to change is kept as finishing at {string}")]
+fn is_kept_as_finishing_at(world: &mut Accounts, moment: String) {
+    assert_eq!(world.the_tournament_to_change().finishes_at, moment);
 }
 
 /// Checks the tournament to change is called `name`.

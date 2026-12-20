@@ -1,6 +1,6 @@
 //! `npm run deploy`, which may be given `--skip-database-update`: has GitHub's Deploy workflow put
 //! main's head up on the server, from the administrator's own computer (`deploy_cli.feature`). The
-//! workflow builds the Rust programs for main's head and hands both to the server's own script
+//! workflow builds the site's programs for main's head and hands both to the server's own script
 //! (deploying.md sections 8 and 9); this finds main's head on GitHub, starts the workflow with
 //! GitHub's command line, signed in as the administrator, and follows the run to its end. A branch
 //! is refused, since the workflow deploys only main. Not to be confused with `scripts/deploy.sh`,
@@ -8,7 +8,7 @@
 //! that script is installed under on the server.
 //!
 //! Run on the administrator's own computer, by the npm script, through cargo
-//! (`scripts/rust-program.mjs`).
+//! (`scripts/run-program.mjs`).
 
 use std::io::ErrorKind;
 use std::process::{Command, ExitCode};

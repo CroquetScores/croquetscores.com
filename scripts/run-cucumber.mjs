@@ -1,6 +1,6 @@
 // Runs the scenarios of the repository's own tooling with Cucumber for
 // JavaScript, which are the only ones it carries out: every other feature under
-// specs/ is Rust's, and cargo carries it out (scripts/toolingSpecs.mjs).
+// specs/ is the site's, and cargo carries it out (scripts/toolingSpecs.mjs).
 //
 //   node scripts/run-cucumber.mjs default --parallel 2
 //
@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startMinutes, stallMinutes } from "./stallLimit.mjs";
-import { howToRunRustFeatures, isToolingFeature } from "./toolingSpecs.mjs";
+import { howToRunSiteFeatures, isToolingFeature } from "./toolingSpecs.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 // Where the reports go, as scripts/cucumber.mjs says.
@@ -47,7 +47,7 @@ const cucumber = join(
 );
 
 const changed = kind === "changed";
-// Rust features are carried out by cargo, and Cucumber for
+// The site's features are carried out by cargo, and Cucumber for
 // JavaScript has no steps for them, so they are said and left out, whichever
 // kind of run it is. A path may end in :line, or in several, to name scenarios,
 // which is not a path that ends in .feature and is told apart here for that
@@ -55,26 +55,26 @@ const changed = kind === "changed";
 const namesAFeature = (argument) => /\.feature(:\d+)*$/.test(argument);
 // Said from the root of the repository whatever way it was given, and without
 // a line, since a path written "./specs/infrastructure/..." or in full is the
-// same feature, and must be told to be the tooling's or Rust's alike.
+// same feature, and must be told to be the tooling's or the site's alike.
 const fromRoot = (feature) =>
   relative(root, resolve(root, feature.replace(/(:\d+)+$/, ""))).replaceAll(
     "\\",
     "/",
   );
-const namesARustFeature = (argument) =>
+const namesASiteFeature = (argument) =>
   namesAFeature(argument) && !isToolingFeature(fromRoot(argument));
-const skippedRust = rest.filter(namesARustFeature);
-const given = rest.filter((argument) => !namesARustFeature(argument));
-if (skippedRust.length > 0) {
+const skippedSite = rest.filter(namesASiteFeature);
+const given = rest.filter((argument) => !namesASiteFeature(argument));
+if (skippedSite.length > 0) {
   console.log(
-    `Skipped ${skippedRust.length} Rust feature file(s), which cargo runs. ${howToRunRustFeatures}`,
+    `Skipped ${skippedSite.length} feature file(s) of the site's, which cargo runs. ${howToRunSiteFeatures}`,
   );
   // Asked for nothing but those, a run that left them out has run nothing, and
   // a run of nothing must not read as passing, which is the one thing this
   // exists to stop. Cucumber would otherwise be told to run every feature.
   if (!given.some(namesAFeature)) {
     console.error(
-      "Every feature file given is a Rust one, so nothing was run here.",
+      "Every feature file given is one of the site's, so nothing was run here.",
     );
     process.exit(1);
   }

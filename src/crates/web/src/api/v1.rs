@@ -6,8 +6,8 @@
 //! (`rate_limit.rs`), an address there is nothing at included, so that asking for what is not there
 //! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
 //! which `day_with_no_key.feature` asks with no key to see the day's allowance used up. A
-//! tournament is created at the same address (`create_tournament.rs`), archived and restored
-//! (`tournament_actions.rs`), and its competitions added (`add_competition.rs`), and moved,
+//! tournament is created at the same address (`create_tournament.rs`), changed at its own
+//! (`tournament_details.rs`), archived and restored (`tournament_actions.rs`), and its competitions added (`add_competition.rs`), and moved,
 //! archived and restored (`competition_actions.rs`), its scorers and managers made and taken off
 //! here too (`tournament_people.rs`), its players, its teams and their players added
 //! (`tournament_players.rs`, `tournament_teams.rs`), and moved, archived and restored
@@ -26,7 +26,7 @@
 //! What an app reads besides the tournaments: what its key may do in a tournament (permissions.rs),
 //! which countries there are and the regions of each (countries.rs), which sports the site offers
 //! (sports.rs), which formats a tournament may be played in (formats.rs), a tournament, its
-//! competitions, its players and its teams (tournament.rs), one of its competitions, its games, its
+//! competitions, its players and its teams, by its id or by where its page is (tournament.rs), one of its competitions, its games, its
 //! players and its standings (competition.rs), which tournaments have been archived (archived.rs), which
 //! tournaments have come into another year (`changed_year.rs`), and the players the world rankings
 //! know of each sport (`world_ranking_players.rs`) with the games of each
@@ -57,6 +57,7 @@ pub mod team_actions;
 pub mod team_player_actions;
 pub mod tournament;
 pub mod tournament_actions;
+pub mod tournament_details;
 pub mod tournament_people;
 pub mod tournament_player_actions;
 pub mod tournament_players;
@@ -143,7 +144,13 @@ fn read_routes() -> Router<Arc<Mediator>> {
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}"),
-            counted_only_by(get(tournament::tournament)),
+            counted_only_by(
+                get(tournament::tournament).patch(tournament_details::change_tournament),
+            ),
+        )
+        .route(
+            &format!("{API_V1_PATH}/tournaments/at/{{year}}/{{sport}}/{{slug}}"),
+            counted_only_by(get(tournament::tournament_at)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/competitions/{{competition}}"),

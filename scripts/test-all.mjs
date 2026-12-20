@@ -19,7 +19,7 @@ if (given.length > 0) {
     `npm test takes no arguments, and was given: ${given.join(" ")}`,
   );
   console.error(
-    "Give them to the runner they are for: npm run test:tooling -- … or npm run test:rust -- …",
+    "Give them to the runner they are for: npm run test:tooling -- …, npm run test:without-web -- … or npm run test:web -- …",
   );
   process.exit(1);
 }
@@ -29,13 +29,14 @@ if (given.length > 0) {
 // last build so that a site already running keeps the admin it serves. The
 // tooling's features come before the site's because they take seconds and the
 // site's take many minutes, so a failure among them is said soonest. The
-// features of specs/web are run apart from the rest of the site's, in shards
-// side by side (test-web.feature), since one runner runs them one at a time.
+// site's features are run in shards side by side, those of specs/web apart
+// from the rest, since one runner runs all of them (test-without-web.feature,
+// test-web.feature).
 const steps = [
   "build:admin:alongside",
   "build:help",
   "test:tooling",
-  "test:rust:without-web",
+  "test:without-web",
   "test:web",
 ];
 // npm says where its own CLI is when it runs a script, and that is run with

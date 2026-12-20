@@ -3,7 +3,8 @@ Feature: Refusing changes asked for by another site
   A page on another site can make a reader's browser post a form here, and the
   browser sends along everything it holds for this site when it does. So a
   request that would change something is refused when it came from somewhere
-  else.
+  else, and so is any request to the site's own API, under /api/site, which is
+  for this site's pages and nobody else's.
 
   Browsers say where a request came from in Sec-Fetch-Site, and one too old to
   say so there still says so in Origin. A request carrying neither is taken to
@@ -17,18 +18,73 @@ Feature: Refusing changes asked for by another site
   in `specs/web-units/cross_site.feature`, since a request cannot be sent
   without one.
 
-  Rule: Reading is never refused
+  Rule: Reading is never refused outside the site's own API
 
     Scenario Outline: A request that changes nothing is let through from anywhere
       Given a <method> request addressed to "croquetscores.com"
+      And it asks for the path "<path>"
       And the browser says it came from "cross-site"
       Then it is let through
 
       Examples:
-        | method  |
-        | GET     |
-        | HEAD    |
-        | OPTIONS |
+        | method  | path                   |
+        | GET     | /api/nothing-is-here   |
+        | HEAD    | /api/nothing-is-here   |
+        | OPTIONS | /api/nothing-is-here   |
+        | GET     | /api/v1/nothing-here   |
+        | GET     | /auth/nothing-is-here  |
+        | GET     | /api/sitemap           |
+
+  Rule: A read of the site's own API is judged as a change is
+
+    The site's own API is for this site's pages. No CORS headers are sent, so
+    another site's script cannot read what it answers, but a reader's browser
+    still sends their session with a request there, a top-level GET included.
+    Refusing it before it reaches a route keeps another site from spending a
+    reader's session on these reads at all, by a link, an image, a script or a
+    fetch, which leaves less room for leaks that CORS does not cover. It still
+    holds if a read there ever comes to change something, or CORS is ever
+    opened by mistake, and it keeps another site's page from using a visitor's
+    browser to call the reads that need no session.
+
+    It does not keep the API to the website: a request carrying neither header
+    is still taken to be no browser at all, so a script or another server can
+    call it, as whatever watches the site's health does.
+
+    Scenario Outline: A read is let through only from this site or from the reader directly
+      Given a <method> request addressed to "croquetscores.com"
+      And it asks for the path "/api/site/nothing-is-here"
+      And the browser says it came from "<from>"
+      Then it is <verdict>
+
+      Examples:
+        | method  | from        | verdict     |
+        | GET     | same-origin | let through |
+        | GET     | none        | let through |
+        | GET     | same-site   | refused     |
+        | GET     | cross-site  | refused     |
+        | HEAD    | cross-site  | refused     |
+        | OPTIONS | cross-site  | refused     |
+
+    Scenario Outline: The origin decides a read when Sec-Fetch-Site is missing
+      Given a GET request addressed to "croquetscores.com"
+      And it asks for the path "/api/site/nothing-is-here"
+      And the browser does not say where it came from
+      And its origin is "<origin>"
+      Then it is <verdict>
+
+      Examples:
+        | origin                    | verdict     |
+        | https://croquetscores.com | let through |
+        | https://elsewhere.example | refused     |
+        | null                      | refused     |
+
+    Scenario: A read with neither header is let through
+      Given a GET request addressed to "croquetscores.com"
+      And it asks for the path "/api/site/health"
+      And the browser does not say where it came from
+      And it has no origin
+      Then it is let through
 
   Rule: A browser saying where a change came from is believed
 

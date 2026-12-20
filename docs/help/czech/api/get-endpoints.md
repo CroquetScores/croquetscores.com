@@ -89,7 +89,7 @@ Test, zápas dvou družstev, říká `matches` a ne `games`: každý zápas s dv
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Vyžaduje klíč a říká, co tento klíč smí v turnaji: `part`, což je role jeho účtu (`manager`, `scorer` nebo `neither`), `mayRead` a `mayWrite`. Aplikace tak může říct, proč by byl zápis odmítnut, dříve než nějaký pošle. Odpověď je určena klíči, který se ptal, a proto se nikdy neukládá (`Cache-Control: no-store`).
+Vyžaduje klíč a říká, co tento klíč smí v turnaji: `part`, což je role jeho účtu (`manager`, `scorer` nebo `neither`), `mayRead` a `mayWrite`. Aplikace tak může říct, proč by byl zápis odmítnut, dříve než nějaký pošle. Odpověď je určena klíči, který se ptal, a proto se nikdy neukládá (`Cache-Control: no-store`). Když se bez klíče ptá aplikace přihlášená na webu, říká totéž o přihlášeném účtu; pokud je poslán i klíč, odpověď platí pro klíč.
 
 ## Turnaje, které změnily rok {#changed-year}
 

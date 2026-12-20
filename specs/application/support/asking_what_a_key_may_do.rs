@@ -2,9 +2,10 @@
 //! features about accounts and tournaments and the steps of making keys: keys made through the
 //! application, asked about a tournament as an app asks, through the mediator the application's
 //! tournaments and keys are stood up in, and what that answered. Included by the steps of asking
-//! what a key may do in a tournament.
+//! what a key may do in a tournament. A reader signed in asks the same of their own account, and is
+//! answered in the same shape, which these keep where a key's answer is kept.
 use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::{
-    WhatAKeyMayDo, WhatAKeyMayDoInTournament,
+    WhatAKeyMayDo, WhatAKeyMayDoInTournament, WhatAReaderMayDoInTournament,
 };
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then, when};
@@ -26,6 +27,27 @@ impl Accounts {
         self.tournaments.key_may_do = self
             .answered_or_refused(outcome)
             .map_or(Lookup::NotLookedFor, Lookup::from);
+    }
+
+    /// Asks what the reader signed in to the account for `address` may do in `tournament`, as an
+    /// app known by their session asks, and keeps what it answered.
+    ///
+    /// # Panics
+    ///
+    /// Where no account was registered for `address`, no part of the application has been stood
+    /// up, or asking panics, as `Mediator::query` says.
+    async fn ask_what_the_reader_may_do(&mut self, address: &str, tournament: String) {
+        let account = self.account_id_for(address);
+        let outcome = self
+            .mediator()
+            .query(WhatAReaderMayDoInTournament {
+                account,
+                tournament,
+            })
+            .await;
+        self.tournaments.key_may_do = self
+            .answered_or_refused(outcome)
+            .map_or(Lookup::NotLookedFor, Lookup::Found);
     }
 
     /// The key made last.
@@ -128,6 +150,78 @@ async fn the_key_asked_about_none(world: &mut Accounts, key: String) {
     world
         .ask_what_it_may_do(key, TournamentId::mint().value().to_owned())
         .await;
+}
+
+/// Asks what the reader signed in to the account for `address` may do in the tournament called
+/// `name`.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, or asking panics, as
+/// `Accounts::ask_what_the_reader_may_do` says.
+#[when(expr = "the reader signed in to the account for {string} asks what they may do in {string}")]
+async fn the_reader_asked(world: &mut Accounts, address: String, name: String) {
+    let tournament = world.tournament_named(&name).value().to_owned();
+    world.ask_what_the_reader_may_do(&address, tournament).await;
+}
+
+/// Asks what the reader signed in to the account for `address` may do in a tournament there is
+/// not.
+///
+/// # Panics
+///
+/// Where asking panics, as `Accounts::ask_what_the_reader_may_do` says.
+#[when(
+    expr = "the reader signed in to the account for {string} asks what they may do in a tournament there is not"
+)]
+async fn the_reader_asked_about_none(world: &mut Accounts, address: String) {
+    world
+        .ask_what_the_reader_may_do(&address, TournamentId::mint().value().to_owned())
+        .await;
+}
+
+/// Checks the part of the reader's account in the tournament is `part`.
+///
+/// # Panics
+///
+/// Where another part is answered, or nothing was answered, as `Accounts::what_it_may_do` says.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the part of the reader's account is {string}")]
+fn the_readers_part_is(world: &mut Accounts, part: String) {
+    assert_eq!(world.what_it_may_do().part.code(), part);
+}
+
+/// Checks the reader may read the tournament.
+///
+/// # Panics
+///
+/// Where they may not, or nothing was answered, as `Accounts::what_it_may_do` says.
+#[then(expr = "the reader may read the tournament")]
+fn the_reader_may_read(world: &mut Accounts) {
+    assert!(world.what_it_may_do().may_read, "They may not read.");
+}
+
+/// Checks the reader may write to the tournament.
+///
+/// # Panics
+///
+/// Where they may not, or nothing was answered, as `Accounts::what_it_may_do` says.
+#[then(expr = "the reader may write to the tournament")]
+fn the_reader_may_write(world: &mut Accounts) {
+    assert!(world.what_it_may_do().may_write, "They may not write.");
+}
+
+/// Checks the reader may not write to the tournament.
+///
+/// # Panics
+///
+/// Where they may, or nothing was answered, as `Accounts::what_it_may_do` says.
+#[then(expr = "the reader may not write to the tournament")]
+fn the_reader_may_not_write(world: &mut Accounts) {
+    assert!(!world.what_it_may_do().may_write, "They may write.");
 }
 
 /// Checks the part of the key's account in the tournament is `part`.

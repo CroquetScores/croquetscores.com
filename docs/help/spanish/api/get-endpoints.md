@@ -89,7 +89,7 @@ Un test, el partido entre dos equipos, dice `matches` y no `games`: cada partido
 
 `GET /api/v1/tournaments/{id}/permissions`
 
-Necesita una clave y dice qué puede hacer esa clave en el torneo: `part`, que es el papel de su cuenta (`manager`, `scorer` o `neither`), `mayRead` y `mayWrite`. Una aplicación puede decir por qué se rechazaría una escritura antes de enviar una. La respuesta es para la clave que preguntó, así que nunca se guarda (`Cache-Control: no-store`).
+Necesita una clave y dice qué puede hacer esa clave en el torneo: `part`, que es el papel de su cuenta (`manager`, `scorer` o `neither`), `mayRead` y `mayWrite`. Una aplicación puede decir por qué se rechazaría una escritura antes de enviar una. La respuesta es para la clave que preguntó, así que nunca se guarda (`Cache-Control: no-store`). Si la pregunta sin clave una aplicación con la sesión iniciada en el sitio, dice lo mismo de la cuenta con la sesión iniciada; si además se envía una clave, la respuesta es para la clave.
 
 ## Torneos que han cambiado de año {#changed-year}
 

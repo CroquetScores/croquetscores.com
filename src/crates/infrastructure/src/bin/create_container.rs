@@ -2,7 +2,7 @@
 //! makes a Postgres container, kept for the long run (`postgres_container_cli.feature`).
 //!
 //! Run on the administrator's own computer, by the npm script, through cargo
-//! (`scripts/rust-program.mjs`).
+//! (`scripts/run-program.mjs`).
 
 use std::collections::BTreeMap;
 use std::process::{Command, ExitCode, Stdio};

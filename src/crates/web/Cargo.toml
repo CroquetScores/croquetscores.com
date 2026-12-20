@@ -421,7 +421,7 @@ jiff = { version = "1.1", default-features = false, features = ["std", "tz-syste
 # The router axum chooses a route with, for the check of which routes no scenario asked to count a
 # request for the route the site would have chosen (route_check.rs). Already in the workspace, by
 # way of axum, at the version axum uses, so that it chooses as the site does.
-matchit = "0.8.4"
+matchit = "0.9.2"
 # The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
 # the run of things written in it, a heading opening, a link, some words, a picture, so that a
 # link, a picture and a heading's bookmark can each be changed before the page is written out,

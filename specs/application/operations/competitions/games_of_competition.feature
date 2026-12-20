@@ -16,7 +16,10 @@ Feature: The games of a competition, as its tournament's managers and scorers li
   it only where archiving would be done. So too whether it is withdrawn, and
   whether it can be withdrawn (`withdraw_game.feature`), which only a block's
   or a Swiss's game can, and only one not archived, not withdrawn, and
-  neither of whose players has withdrawn.
+  neither of whose players has withdrawn. And each is answered with whether
+  its players can be changed, as correcting it would say
+  (`correct_game.feature`), so that a correction offers other players only
+  where they could be taken.
 
   A test's games are between its teams' players, and each of them is answered
   by what their team calls them now, as a tournament's player is by what the
@@ -198,6 +201,51 @@ Feature: The games of a competition, as its tournament's managers and scorers li
       And "organiser@example.com" has added the game of "Sam Someone" beating "Alex Another" 26 to 17 in "Final Stage"
       When the reader signed in to the account for "organiser@example.com" lists the games of "Final Stage"
       Then the game of "Sam Someone" beating "Alex Another" is answered as one that cannot be withdrawn
+
+  Rule: Each game is answered with whether its players can be changed
+
+    A correction that names other players is refused where the game is
+    archived, or where it is a knockout's and its match's winner has played on,
+    as archiving it would be. Which players could take its place is for the
+    correction to say once they are named, so a game answered as one whose
+    players can be changed may still refuse the two that are sent.
+
+    Scenario: A game in a block is answered as one whose players can be changed
+      Given "organiser@example.com" has added the game of "Sam Someone" beating "Alex Another" 26 to 17 in "Block A"
+      When the reader signed in to the account for "organiser@example.com" lists the games of "Block A"
+      Then the game of "Sam Someone" beating "Alex Another" is answered as one whose players can be changed
+
+    Scenario: An archived game is answered as one whose players cannot be changed
+      Given "organiser@example.com" has added the game of "Sam Someone" beating "Alex Another" 26 to 17 in "Block A"
+      And "organiser@example.com" has archived the game of "Sam Someone" beating "Alex Another" in "Block A"
+      When the reader signed in to the account for "organiser@example.com" lists the games of "Block A"
+      Then the game of "Sam Someone" beating "Alex Another" is answered as one whose players cannot be changed
+
+    Scenario: A game of a knockout's match whose winner has played on is answered as one whose players cannot be changed
+      Given "organiser@example.com" has added the player "Pat Fourth"
+      And "organiser@example.com" has added the knockout "Final Stage"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Final Stage"
+      And "organiser@example.com" has entered the player "Alex Another" in "Final Stage"
+      And "organiser@example.com" has entered the player "Chris Third" in "Final Stage"
+      And "organiser@example.com" has entered the player "Pat Fourth" in "Final Stage"
+      And "organiser@example.com" has added the game of "Sam Someone" beating "Alex Another" 26 to 17 in "Final Stage"
+      And "organiser@example.com" has added the game of "Chris Third" beating "Pat Fourth" 26 to 20 in "Final Stage"
+      And "organiser@example.com" has added the game of "Sam Someone" beating "Chris Third" 26 to 3 in "Final Stage"
+      When the reader signed in to the account for "organiser@example.com" lists the games of "Final Stage"
+      Then the game of "Sam Someone" beating "Alex Another" is answered as one whose players cannot be changed
+
+    Scenario: The game in a knockout's next round is answered as one whose players can be changed
+      Given "organiser@example.com" has added the player "Pat Fourth"
+      And "organiser@example.com" has added the knockout "Final Stage"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Final Stage"
+      And "organiser@example.com" has entered the player "Alex Another" in "Final Stage"
+      And "organiser@example.com" has entered the player "Chris Third" in "Final Stage"
+      And "organiser@example.com" has entered the player "Pat Fourth" in "Final Stage"
+      And "organiser@example.com" has added the game of "Sam Someone" beating "Alex Another" 26 to 17 in "Final Stage"
+      And "organiser@example.com" has added the game of "Chris Third" beating "Pat Fourth" 26 to 20 in "Final Stage"
+      And "organiser@example.com" has added the game of "Sam Someone" beating "Chris Third" 26 to 3 in "Final Stage"
+      When the reader signed in to the account for "organiser@example.com" lists the games of "Final Stage"
+      Then the game of "Sam Someone" beating "Chris Third" is answered as one whose players can be changed
 
   Rule: Only a manager or a scorer of a tournament there is can list them
 

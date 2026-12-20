@@ -32,6 +32,14 @@ Att skicka en förfrågan två gånger är inte detsamma som att skicka den en g
 
 Tar `name`, `starts` och `finishes` (skrivna som `2026-10-03T00:00:00Z`), `format` (en kod, se [formaten](get-endpoints.md#formats)), `sport` (en kod, se [sporterna](get-endpoints.md#sports)), `country` (en kod som `au`, se [länderna](get-endpoints.md#countries)) och, om du vill, `region` (en kod för landet, från samma lista), `subtitle`, `levelTestsDrawn`, `national` och `international`, där var och en av de tre sista är `true` eller `false`. Svarar `201` med `id` och `address`, som är där webbplatsen visar den.
 
+### Ändra en turnering {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Tar de fält som att skapa en turnering tar, och bara dem som ska ändras: till skillnad från de andra förfrågningarna på den här sidan blir ett fält som utelämnas som det var, så att en app inte behöver veta allt om en turnering för att byta namn på den. En turnering behåller sin adress när den byter namn, så den kan skapas under ett namn som ger den adress du vill ha och sedan byta namn; en ändring av året den börjar eller av dess sport flyttar den. Svarar `200` med `id` och `address`, som är där webbplatsen visar den nu.
+
+En `country` som skickas utan `region` placerar turneringen i ingen av landets regioner. En ändring som inte skickar något av dessa fält avvisas med `UpdateTournament.NothingSent`, så att en där varje fält är felstavat inte besvaras som om den hade gjorts.
+
 ### Arkivera eller återställ en turnering {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

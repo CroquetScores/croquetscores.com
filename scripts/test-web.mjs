@@ -8,7 +8,8 @@
 // share one site, so a run of all of them left every core but one waiting. It
 // is started once to each share instead, told it with --shard as CI's shards
 // are, each with a site, a database and a browser of its own: half as many
-// shards as cores, since each is three processes and not one.
+// shards as cores, since each is three processes and not one, and no more
+// than four (scripts/shards.mjs).
 //
 // Each shard writes what it says and its reports to a folder of its own, so
 // that none writes over another's web-failed.txt, and what they say is not
@@ -17,55 +18,28 @@
 // TEST_WEB_RUNNER names a script to run with Node in place of the runner,
 // given what the runner would be given, which is how the feature's scenarios
 // run this without a site.
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import {
-  closeSync,
   cpSync,
   existsSync,
   mkdirSync,
-  openSync,
   readFileSync,
-  rmSync,
   writeFileSync,
 } from "node:fs";
-import { availableParallelism } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)));
-// Where the reports go, as scripts/cucumber.mjs and the runner say.
-const reports = resolve(root, process.env.CUCUMBER_REPORTS_FOLDER ?? "reports");
+import {
+  refuse,
+  reports,
+  root,
+  runTo,
+  said,
+  shardFolders,
+  shardsFrom,
+  taken,
+} from "./shards.mjs";
 
-const refuse = (said) => {
-  console.error(said);
-  process.exit(1);
-};
-
-// What it was told: --shards and a number, or nothing.
-const given = process.argv.slice(2);
-// No more than four, since each shard's site holds a dozen or more connections
-// to the one Postgres, which takes a hundred by default.
-let shards = Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2)));
-if (given.length > 0) {
-  const [option, told, ...rest] = given;
-  if (option !== "--shards" || rest.length > 0) {
-    refuse(
-      `test:web is told nothing, or --shards and a number, not: ${given.join(" ")}`,
-    );
-  }
-  if (told === undefined || !/^\d+$/.test(told) || Number(told) < 1) {
-    refuse(
-      `--shards is a whole number of at least 1, not ${told ?? "nothing"}`,
-    );
-  }
-  shards = Number(told);
-}
-
-// A path as it is said: from the root of the repository where it is under it.
-const said = (path) => {
-  const fromRoot = relative(root, path);
-  return (fromRoot.startsWith("..") ? path : fromRoot).replaceAll("\\", "/");
-};
+const shards = shardsFrom(process.argv.slice(2), "test:web");
 
 // The runner, or the scenario's stand-in for it.
 const standIn = process.env.TEST_WEB_RUNNER;
@@ -105,72 +79,38 @@ if (standIn === undefined) {
   }
 }
 
-// How long something took, as a person reads it.
-const taken = (milliseconds) => {
-  const seconds = Math.round(milliseconds / 1000);
-  return seconds < 60
-    ? `${seconds}s`
-    : `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
-};
-
-// Emptied first, so that what an earlier run left is not read as this one's.
-const shardsFolder = join(reports, "web-shards");
-rmSync(shardsFolder, { recursive: true, force: true });
+const { folder: shardsFolder, each } = shardFolders("web-shards", shards);
 
 const started = Date.now();
 console.log(
   `Running specs/web in ${shards} shard${shards === 1 ? "" : "s"}, each saying what it says in ${said(shardsFolder)}/<shard>/output.txt`,
 );
 
-const runShard = (index) =>
-  new Promise((finished) => {
-    const share = `${index}/${shards}`;
-    const folder = join(shardsFolder, String(index));
-    mkdirSync(folder, { recursive: true });
-    const output = join(folder, "output.txt");
-    const written = openSync(output, "w");
-    const child = spawn(
-      runner.command,
-      [...runner.arguments, "--shard", share],
-      {
-        cwd: runner.folder,
-        stdio: ["ignore", written, written],
-        env: { ...process.env, CUCUMBER_REPORTS_FOLDER: folder },
-      },
-    );
-    // Node can say both that a child could not be run and that it exited, and
-    // a shard is ended once.
-    let ended = false;
-    const end = (passed) => {
-      if (ended) return;
-      ended = true;
-      closeSync(written);
-      const text = existsSync(output) ? readFileSync(output, "utf8") : "";
-      // The runner's own count, as "8541 scenarios (8534 passed, 7 failed)".
-      const counted = [...text.matchAll(/^\d+ scenarios? \(.*\)$/gm)].at(
-        -1,
-      )?.[0];
-      console.log(
-        `Shard ${share} ${passed ? "passed" : "failed"} in ${taken(Date.now() - started)}${counted === undefined ? "" : `: ${counted}`}`,
-      );
-      const failedFile = join(folder, "web-failed.txt");
-      const failed = existsSync(failedFile)
-        ? readFileSync(failedFile, "utf8").split("\n").filter(Boolean)
-        : [];
-      finished({ share, passed, failed, output });
-    };
-    child.on("error", (error) => {
-      writeFileSync(
-        output,
-        `The runner could not be started: ${error.message}\n`,
-        {
-          flag: "a",
-        },
-      );
-      end(false);
-    });
-    child.on("exit", (status) => end(status === 0));
-  });
+const runShard = async (index) => {
+  const share = `${index}/${shards}`;
+  const folder = each[index - 1];
+  const output = join(folder, "output.txt");
+  const passed = await runTo(
+    output,
+    runner.command,
+    [...runner.arguments, "--shard", share],
+    {
+      cwd: runner.folder,
+      env: { ...process.env, CUCUMBER_REPORTS_FOLDER: folder },
+    },
+  );
+  const text = existsSync(output) ? readFileSync(output, "utf8") : "";
+  // The runner's own count, as "8541 scenarios (8534 passed, 7 failed)".
+  const counted = [...text.matchAll(/^\d+ scenarios? \(.*\)$/gm)].at(-1)?.[0];
+  console.log(
+    `Shard ${share} ${passed ? "passed" : "failed"} in ${taken(Date.now() - started)}${counted === undefined ? "" : `: ${counted}`}`,
+  );
+  const failedFile = join(folder, "web-failed.txt");
+  const failed = existsSync(failedFile)
+    ? readFileSync(failedFile, "utf8").split("\n").filter(Boolean)
+    : [];
+  return { share, passed, failed, output };
+};
 
 const results = await Promise.all(
   Array.from({ length: shards }, (_, at) => runShard(at + 1)),

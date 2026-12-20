@@ -10,6 +10,7 @@ use crate::support::world::WebWorld;
 struct Described {
     method: String,
     host: String,
+    path: String,
     sec_fetch_site: Option<String>,
     origin: Option<String>,
 }
@@ -28,9 +29,17 @@ async fn a_request_addressed_to(world: &mut WebWorld, method: String, host: Stri
     world.keep(Some(Described {
         method,
         host,
+        // An address of the API that is not there and not the site's own API, so that what is
+        // judged is where a change came from, before any route is looked for.
+        path: "/api/nothing-is-here".to_owned(),
         sec_fetch_site: None,
         origin: None,
     }));
+}
+
+#[given(expr = "it asks for the path {string}")]
+async fn it_asks_for_the_path(world: &mut WebWorld, path: String) {
+    described_of(world).path = path;
 }
 
 #[given(expr = "the browser says it came from {string}")]
@@ -53,15 +62,17 @@ async fn it_has_no_origin(world: &mut WebWorld) {
     described_of(world).origin = None;
 }
 
-// Sent to an address of the API that is not there, since what is judged is where the request came
-// from, before any route is looked for, and the answer is JSON that names the refusal by its code.
+// Sent to the path described, where the answer names a refusal by its code. An answer to HEAD has
+// no body to name it in, and a page outside the API may not show the code, so a 403 is taken as a
+// refusal as well: nothing else answers an address that is not there with one, and an assertion
+// that a request was let through is the stronger for counting either.
 async fn refused_by_the_site(world: &mut WebWorld) -> bool {
     let base_url = world.base_url.clone();
     let request = described_of(world);
     let method = reqwest::Method::from_bytes(request.method.as_bytes())
         .unwrap_or_else(|_| panic!("{} is not a method.", request.method));
     let mut sent = client()
-        .request(method, format!("{base_url}/api/nothing-is-here"))
+        .request(method, format!("{base_url}{}", request.path))
         .header("x-forwarded-host", &request.host);
     if let Some(from) = &request.sec_fetch_site {
         sent = sent.header("sec-fetch-site", from);
@@ -73,6 +84,9 @@ async fn refused_by_the_site(world: &mut WebWorld) -> bool {
         .send()
         .await
         .unwrap_or_else(|failure| panic!("The request was not answered: {failure}"));
+    if response.status() == reqwest::StatusCode::FORBIDDEN {
+        return true;
+    }
     let body = response.text().await.unwrap_or_default();
     body.contains("Request.CrossSite")
 }

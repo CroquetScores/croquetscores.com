@@ -19,9 +19,17 @@ Feature: An app asks what its key may do in a tournament
   not be told. A tournament there is not is answered `404` with
   `Tournament.NotFound`, once the key is known.
 
+  An app that is known by the session of a reader signed in to the website,
+  as the routes that change something know one (`writer.feature`), asks the
+  same with no key and is answered for the reader's account (#1643): its part,
+  and whether the reader may read and may write. A request that sends a key is
+  answered for the key alone, even where a session came with it, as a change
+  is. A request with neither is told the key is missing.
+
   Every error is a code the app can rely on and a sentence for people reading a
   log; apps never rely on the wording. What is answered is for the key that
-  asked, and so is never kept for anybody else.
+  asked, and so is never kept for anybody else, and a cache in between is told
+  it depends on the key and the session sent.
 
   No browser is needed: these scenarios send plain requests.
 
@@ -117,3 +125,71 @@ Feature: An app asks what its key may do in a tournament
       Given "organiser@example.com" has made a key that may read and write
       When the permissions in "Spring Open" are asked with that key
       Then the API says the answer depends on the Authorization header
+
+  Rule: A reader signed in to the website is known by their session
+
+    Scenario: A manager signed in is answered with no key
+      Given the caller is signed in as "organiser@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API answers 200
+
+    Scenario: A manager signed in is a manager
+      Given the caller is signed in as "organiser@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API says the part is "manager"
+
+    Scenario: A scorer signed in is a scorer
+      Given "organiser@example.com" has made "someone@example.com" a scorer of "Spring Open"
+      And the caller is signed in as "someone@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API says the part is "scorer"
+
+    Scenario: A reader signed in who is neither says neither
+      Given the caller is signed in as "someone@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API says the part is "neither"
+
+    Scenario: A manager signed in may write
+      Given the caller is signed in as "organiser@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API says the key may write
+
+    Scenario: A reader signed in who is neither may not write
+      Given the caller is signed in as "someone@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API says the key may not write
+
+    Scenario: A reader signed in may read
+      Given the caller is signed in as "someone@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API says the key may read
+
+    Scenario: A key that does not work is not mended by a session
+      Given the caller is signed in as "organiser@example.com"
+      And the caller sends the key "cs_notakey"
+      When the permissions in "Spring Open" are asked
+      Then the API answers 401
+      And the API's code is "ApiKey.Invalid"
+
+    Scenario: A key sent with a session is answered for the key
+      Given the caller is signed in as "organiser@example.com"
+      And "someone@example.com" has made a key that may read and write
+      And the caller sends that key
+      When the permissions in "Spring Open" are asked
+      Then the API says the part is "neither"
+
+    Scenario: A reader signed in is told a tournament there is not is not found
+      Given the caller is signed in as "organiser@example.com"
+      When the permissions in a tournament there is not are asked
+      Then the API answers 404
+      And the API's code is "Tournament.NotFound"
+
+    Scenario: The answer to a reader signed in is not cached
+      Given the caller is signed in as "organiser@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API says the answer is not to be kept
+
+    Scenario: The answer says it depends on the session sent
+      Given the caller is signed in as "organiser@example.com"
+      When the permissions in "Spring Open" are asked
+      Then the API says the answer depends on the Cookie header

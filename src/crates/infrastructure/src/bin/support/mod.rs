@@ -35,7 +35,7 @@ pub fn repository_root() -> PathBuf {
 /// nothing where it is not set, is not text, or is only space. Read from the environment alone,
 /// as the site's own programs read theirs (`site.rs`, `migrate.rs`): no `.env` is read here.
 /// The npm scripts that run these programs read it for them, with `node
-/// --env-file-if-exists=.env` (`scripts/rust-program.mjs`).
+/// --env-file-if-exists=.env` (`scripts/run-program.mjs`).
 pub fn setting(name: &str) -> Option<String> {
     let value = std::env::var(name).ok()?;
     let value = trim(&value);

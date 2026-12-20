@@ -32,6 +32,14 @@ Enviar uma requisição duas vezes não é o mesmo que enviá-la uma: um jogo ad
 
 Recebe `name`, `starts` e `finishes` (escritos como `2026-10-03T00:00:00Z`), `format` (um código, veja [os formatos](get-endpoints.md#formats)), `sport` (um código, veja [os esportes](get-endpoints.md#sports)), `country` (um código como `au`, veja [os países](get-endpoints.md#countries)) e, se quiser, `region` (um código do país, da mesma lista), `subtitle`, `levelTestsDrawn`, `national` e `international`, cada um dos três últimos `true` ou `false`. Responde `201` com `id` e `address`, que é onde o site o mostra.
 
+### Alterar um torneio {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Recebe os campos que criar um torneio recebe, e só os que devem mudar: ao contrário dos outros pedidos desta página, um campo omitido fica como estava, para que um app não precise saber tudo de um torneio para renomeá-lo. Um torneio mantém seu endereço quando é renomeado, então pode ser criado com um nome que dê o endereço desejado e depois renomeado; uma mudança do ano em que começa ou do seu esporte o move. Responde `200` com `id` e `address`, que é onde o site o mostra agora.
+
+Um `country` enviado sem `region` coloca o torneio em nenhuma das regiões desse país. Uma alteração que não envie nenhum destes campos é recusada com `UpdateTournament.NothingSent`, para que uma em que todos os campos estejam com erro de digitação não seja respondida como se tivesse sido feita.
+
 ### Arquivar ou restaurar um torneio {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

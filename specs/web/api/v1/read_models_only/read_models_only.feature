@@ -41,6 +41,10 @@ Feature: The API answers from the read models and never from the events
       When the tournament "Spring Open" is read with that key
       Then the API answers 200
 
+    Scenario: A tournament found at its address
+      When the tournament at "2026/ac/spring-open" is read with that key
+      Then the API answers 200
+
     Scenario: What a key may do in a tournament
       When the permissions in "Spring Open" are asked with that key
       Then the API answers 200

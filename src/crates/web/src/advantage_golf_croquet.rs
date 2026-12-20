@@ -13,6 +13,10 @@ use serde_json::Value;
 use crate::request_body::yes_or_no_of;
 use crate::site::served_as_of;
 
+/// Where `/api/site` answers whether the website offers Advantage Golf Croquet, which the admin
+/// asks before it offers the choice.
+pub const ADVANTAGE_OFFERED_API_PATH: &str = "/api/site/advantage-golf-croquet";
+
 /// Whether `website` offers Advantage Golf Croquet: a manager is given the choice of it, and a
 /// request that says a competition is Advantage is answered.
 ///

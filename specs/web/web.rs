@@ -194,6 +194,8 @@ mod api_v1_team_actions_team_actions;
 mod api_v1_team_player_actions_team_player_actions;
 #[path = "api/v1/tournament_actions/tournament_actions.steps.rs"]
 mod api_v1_tournament_actions_tournament_actions;
+#[path = "api/v1/tournament_details/tournament_details.steps.rs"]
+mod api_v1_tournament_details_tournament_details;
 #[path = "api/v1/tournament_people/tournament_people.steps.rs"]
 mod api_v1_tournament_people_tournament_people;
 #[path = "api/v1/tournament_player_actions/tournament_player_actions.steps.rs"]
@@ -216,6 +218,8 @@ mod auth_google_google;
 mod auth_signing_in_with_google_signing_in_with_google;
 #[path = "common/account_menu/account_menu.steps.rs"]
 mod common_account_menu_account_menu;
+#[path = "common/anonymous_limit/anonymous_limit.steps.rs"]
+mod common_anonymous_limit_anonymous_limit;
 #[path = "common/canonical_link/canonical_link.steps.rs"]
 mod common_canonical_link_canonical_link;
 #[path = "common/cross_site/cross_site.steps.rs"]

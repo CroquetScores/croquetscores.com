@@ -85,7 +85,9 @@ use croquetscores_application::operations::tournaments::tournament_for_readers::
 };
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournamentHandler;
-use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::WhatAKeyMayDoInTournamentHandler;
+use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::{
+    WhatAKeyMayDoInTournamentHandler, WhatAReaderMayDoInTournamentHandler,
+};
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
 use croquetscores_application::password_hasher::PasswordHasher;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
@@ -1531,6 +1533,11 @@ async fn the_applications_tournaments_and_api_keys(world: &mut Accounts) {
             ),
             Arc::clone(&postgres.kept.tournaments_by_account) as _,
         ))
+        .expect("registered");
+    mediator
+        .handle_query(WhatAReaderMayDoInTournamentHandler::new(Arc::clone(
+            &postgres.kept.tournaments_by_account,
+        ) as _))
         .expect("registered");
     let validating = validation(world, "making a key");
     validating

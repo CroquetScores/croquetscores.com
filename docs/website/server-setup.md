@@ -157,7 +157,7 @@ Kamatera also has a firewall in its console; use it the same way if you want a s
 
 ## 3. Node and Postgres
 
-**Node 22.13 or later** (`package.json` engines, and CI's version), which builds the admin; the site itself is a Rust program and needs nothing installed to run. From NodeSource:
+**Node 22.13 or later** (`package.json` engines, and CI's version), which builds the admin; the site itself is a program that needs nothing installed to run. From NodeSource:
 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
@@ -402,7 +402,7 @@ grep -n '\\' /etc/croquetscores/environment | cut -d: -f1
 
 If it prints a number, open the file (`sudo nano /etc/croquetscores/environment`) at that line and put the value in single quotes.
 
-The site and its programs are Rust, built by GitHub and not on the server, which has no Rust (deploying.md §8). The first ones come from a run of the Deploy workflow: start it in GitHub (Actions, Deploy, Run workflow). Its deploy fails, since nothing here is ready to take it yet, but its build is what is wanted: on the run's page, download the artifact `programs`, unzip it, and copy the `programs.tar.gz` in it to the server's home folder (`scp programs.tar.gz deploy@<the server's address>:`). Then put the checkout on the commit they were built from, and build and migrate:
+The site and its programs are built by GitHub and not on the server, which has no cargo (deploying.md §8). The first ones come from a run of the Deploy workflow: start it in GitHub (Actions, Deploy, Run workflow). Its deploy fails, since nothing here is ready to take it yet, but its build is what is wanted: on the run's page, download the artifact `programs`, unzip it, and copy the `programs.tar.gz` in it to the server's home folder (`scp programs.tar.gz deploy@<the server's address>:`). Then put the checkout on the commit they were built from, and build and migrate:
 
 ```bash
 cd /srv/croquetscores/site &&

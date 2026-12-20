@@ -21,11 +21,8 @@ export default tseslint.config(
       "node_modules",
       "assets",
       // Cargo's build output, which takes in the JavaScript of the site's
-      // generated documentation whenever `cargo doc` has been run, and
-      // where it was built when the workspace was rust/, which a checkout from
-      // before the move still has (.gitignore says more).
+      // generated documentation whenever `cargo doc` has been run.
       "src/target",
-      "rust",
       // Scratch scripts for one-off jobs, kept out of the project's tsconfig,
       // so the linter has nothing to check them against.
       "temp",

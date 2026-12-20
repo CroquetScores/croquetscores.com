@@ -81,6 +81,9 @@ async fn read_with_that_key(
     asked(world, &path, &headers).await;
 }
 
+#[given(
+    regex = r#"^the (standings|games|players) of "([^"]*)" in "([^"]*)" are read with no key$"#
+)]
 #[when(regex = r#"^the (standings|games|players) of "([^"]*)" in "([^"]*)" are read with no key$"#)]
 async fn read_with_no_key(
     world: &mut WebWorld,
@@ -662,6 +665,66 @@ async fn the_game_says_it_last_changed_at(
         game_of(world, &winner, &loser).get("changedAt"),
         Some(&Value::String(moment))
     );
+}
+
+#[then(
+    regex = r#"^the game of "([^"]*)" beating "([^"]*)" says its players (can|cannot) be changed$"#
+)]
+async fn the_game_says_its_players_can_be_changed(
+    world: &mut WebWorld,
+    winner: String,
+    loser: String,
+    can: String,
+) {
+    assert_eq!(
+        game_of(world, &winner, &loser).get("playersChangeable"),
+        Some(&Value::Bool(can == "can"))
+    );
+}
+
+#[then(
+    expr = "the game of {string} beating {string} says nothing of whether its players can be changed"
+)]
+async fn the_game_says_nothing_of_its_players_changing(
+    world: &mut WebWorld,
+    winner: String,
+    loser: String,
+) {
+    assert_eq!(
+        game_of(world, &winner, &loser).get("playersChangeable"),
+        None
+    );
+}
+
+#[when(
+    regex = r#"^the (standings|games|players) of "([^"]*)" in "([^"]*)" are read again with that key and the date it gave$"#
+)]
+async fn read_again_with_the_date(
+    world: &mut WebWorld,
+    what: String,
+    competition: String,
+    tournament: String,
+) {
+    let date = answered(world)
+        .header("last-modified")
+        .expect("The API gave no date.")
+        .to_owned();
+    let path = path_of(world, &what, &tournament, &competition, None);
+    let mut headers = with_that_key(world);
+    headers.push(("if-modified-since".to_owned(), date));
+    asked(world, &path, &headers).await;
+}
+
+// Each said as one step, by the request header the answer names.
+#[then(regex = r"^the API says the answer differs by the (key|session) it is asked with$")]
+async fn the_answer_differs_by(world: &mut WebWorld, by: String) {
+    let header = if by == "key" {
+        "authorization"
+    } else {
+        "cookie"
+    };
+    let vary = answered(world).header("vary").unwrap_or_default();
+    assert!(vary.to_lowercase().contains(header), "{vary}");
 }
 
 // A test's matches ---------------------------------------------------------------

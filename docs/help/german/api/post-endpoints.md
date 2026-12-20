@@ -32,6 +32,14 @@ Eine Anfrage zweimal zu senden ist nicht dasselbe wie einmal: Ein zweimal hinzug
 
 Nimmt `name`, `starts` und `finishes` (geschrieben als `2026-10-03T00:00:00Z`), `format` (ein Code, siehe [die Formate](get-endpoints.md#formats)), `sport` (ein Code, siehe [die Sportarten](get-endpoints.md#sports)), `country` (ein Code wie `au`, siehe [die Länder](get-endpoints.md#countries)) und, falls gewünscht, `region` (ein Code des Landes, aus derselben Liste), `subtitle`, `levelTestsDrawn`, `national` und `international`, wobei jedes der letzten drei `true` oder `false` ist. Antwortet mit `201` mit `id` und `address`, also dem Ort, an dem die Website es zeigt.
 
+### Ein Turnier ändern {#change-tournament}
+
+`PATCH /api/v1/tournaments/{id}`
+
+Nimmt die Felder, die das Anlegen eines Turniers nimmt, und nur die, die sich ändern sollen: Anders als bei den anderen Anfragen auf dieser Seite bleibt ein weggelassenes Feld, wie es war, sodass eine App nicht alles über ein Turnier wissen muss, um es umzubenennen. Ein Turnier behält beim Umbenennen seine Adresse, also kann es unter einem Namen angelegt werden, der die gewünschte Adresse ergibt, und dann umbenannt werden; eine Änderung des Jahres, in dem es beginnt, oder seiner Sportart verschiebt es. Antwortet mit `200` mit `id` und `address`, also dem Ort, an dem die Website es jetzt zeigt.
+
+Ein `country`, das ohne `region` gesendet wird, legt das Turnier in keine der Regionen dieses Landes. Eine Änderung, die keines dieser Felder sendet, wird mit `UpdateTournament.NothingSent` abgelehnt, damit eine, deren Felder alle falsch geschrieben sind, nicht beantwortet wird, als wäre sie gemacht.
+
 ### Ein Turnier archivieren oder wiederherstellen {#tournament-actions}
 
 `POST /api/v1/tournaments/{id}/archive`

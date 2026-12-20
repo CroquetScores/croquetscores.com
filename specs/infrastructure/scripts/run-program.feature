@@ -1,11 +1,11 @@
-Feature: An npm script runs a Rust program on the server as well as on a developer's computer
+Feature: An npm script runs one of the site's programs on the server as well as on a developer's computer
 
-  `scripts/rust-program.mjs` runs one of the Rust programs for an npm script,
+  `scripts/run-program.mjs` runs one of the site's programs for an npm script,
   as `npm run db:access -- on` runs `croquetscores-database-access on`. On a
   developer's computer it builds the program with cargo first, so that a
-  change to the Rust code is built before it is run.
+  change to the code is built before it is run.
 
-  The server has no Rust, on purpose (`docs/website/deploying.md` §1), so
+  The server has no cargo, on purpose (`docs/website/deploying.md` §1), so
   there the build could not start, and the script said only that cargo could
   not be started. The npm name is the one remembered, and the one the
   documents use, so it is the one typed on the server, most often when the
@@ -85,11 +85,11 @@ Feature: An npm script runs a Rust program on the server as well as on a develop
       When the npm script runs "croquetscores-database-access" with "on"
       Then the script fails
 
-    Scenario: No cargo and no deploy's programs says there is no Rust
+    Scenario: No cargo and no deploy's programs says there is no cargo
       Given no deploy brought the programs
       And cargo cannot be started
       When the npm script runs "croquetscores-database-access" with "on"
-      Then the script says "This computer has no Rust to build croquetscores-database-access with, and no deploy has brought it."
+      Then the script says "This computer has no cargo to build croquetscores-database-access with, and no deploy has brought it."
 
     Scenario: No cargo and no deploy's programs says what to run on the server
       Given no deploy brought the programs
