@@ -174,8 +174,11 @@
   color: inherit;
 }
 
+/* Its line breaks are kept by the style and not by a tag for each, so that what
+   is logged is only ever text. */
 .log-entry-message {
   grid-column: 1 / -1;
+  white-space: pre-wrap;
 }
 
 @media (min-width: 40rem) {

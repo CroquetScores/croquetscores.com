@@ -5,7 +5,7 @@ import { knows, say } from "../../words.js";
 import "./logs.css";
 
 // The server's log (logs.feature), as the site's journal keeps it: the newest
-// entries, each one line that is pressed to open the rest of what it carried,
+// entries, each of them pressed to open the rest of what it carried,
 // narrowed by a range of time, a severity and a box to look text up in. Nothing
 // removes an entry: the journal keeps what it keeps. A log that cannot be read
 // is said to be so by its refusal, LogEntries.Unreadable, which is not the same
@@ -87,6 +87,18 @@ const requestOf = (entry: Entry): string | undefined => {
   const named = line?.reqId ?? asObject(line?.details)?.reqId;
   return typeof named === "string" && named !== "" ? named : undefined;
 };
+
+// What a line carried, as JSON, but for its line breaks, which are shown as they
+// are and not as the \n JSON writes them as, since what a failure said over
+// several lines is hard to read as one. That makes it no longer quite JSON,
+// which nothing reads it as. Each backslash is taken with the character after
+// it, so that one that was itself written out, as in C:\\names, is not taken for
+// the start of a line break. A mail server ends its lines with \r\n, which is
+// one line break and not a \r and then one.
+const shown = (details: unknown): string =>
+  JSON.stringify(details, null, 2).replace(/\\(r\\n|.)/g, (written, after) =>
+    after === "n" || after === "r\\n" ? "\n" : written,
+  );
 
 interface Narrowed {
   readonly from: string;
@@ -301,7 +313,7 @@ export const Logs = (): React.JSX.Element => {
                     <span className="log-entry-message">{entry.message}</span>
                   </summary>
                   <pre className="log-entry-details">
-                    {JSON.stringify(entry.details, null, 2)}
+                    {shown(entry.details)}
                   </pre>
                 </details>
               </li>
