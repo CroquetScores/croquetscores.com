@@ -180,17 +180,17 @@ async fn the_register_page_has_been_sent_a_form_from_another_site(_world: &mut W
     logged_whole("Request failed", |_| true).await;
 }
 
-// The id as the line carries it, with its name and its quotation marks, as an administrator copies
-// it from the entry's details: `req-1` alone would find `req-10` as well.
+// The id alone, as an administrator copies it from the entry's details: no name the site gives a
+// request is found within another's (`request_log.feature`), so it needs nothing around it. The
+// journal here holds only the names of the site under test.
 #[when(expr = "the request's id of the entry {string} is entered to look up")]
 async fn the_requests_id_of_the_entry_is_entered(world: &mut WebWorld, message: String) {
     let request = request_of(&journal::lines(), &message, |_| true)
         .unwrap_or_else(|| panic!("The journal holds no \"{message}\" with a request's id."));
-    let entered = format!("\"reqId\":\"{request}\"");
     text(world)
-        .fill(&entered, None)
+        .fill(&request, None)
         .await
-        .unwrap_or_else(|failure| panic!("\"{entered}\" could not be entered: {failure}"));
+        .unwrap_or_else(|failure| panic!("\"{request}\" could not be entered: {failure}"));
 }
 
 fn entries(world: &WebWorld) -> Locator {
