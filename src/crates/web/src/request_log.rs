@@ -12,7 +12,6 @@
 
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use axum::Router;
@@ -24,10 +23,35 @@ use crate::address_to_log::address_to_log;
 use crate::site::host_of;
 use crate::trusted_proxy::{Believed, counted_from, forwarded_for};
 
-/// The name the lines a request writes call it by: `req-` and how many requests had arrived by
-/// then, this one with them.
+/// The name the lines a request writes call it by, as [`request_name`] makes it.
 #[derive(Debug, Clone)]
 pub struct RequestId(pub String);
+
+/// What a request's name is written in after `req-`: lower-case letters and digits, leaving out
+/// `l`, `o`, `0` and `1`, which are read as each other when a name is copied by hand. Thirty-two
+/// of them, so that each is five bits of what the name is made from.
+const NAME_LETTERS: &[u8; 32] = b"abcdefghijkmnpqrstuvwxyz23456789";
+
+/// How many letters follow `req-`. Fifty bits: two names alike are about as likely as not only
+/// after some forty million requests, far more than the journal keeps.
+const NAME_LENGTH: usize = 10;
+
+/// A name for a request that no other is given (`request_log.feature`): random, rather than
+/// counted, since a count starts again with the site, and the journal keeps the requests of
+/// every run. Each is as long as every other, so that none is found within another, as `req-1` is
+/// within `req-10`. Made from the randomness the reference of an unhandled error is
+/// (`errors.rs`), which never fails.
+#[must_use]
+pub fn request_name() -> String {
+    let mut bits = uuid::Uuid::new_v4().as_u128();
+    let mut name = String::with_capacity("req-".len() + NAME_LENGTH);
+    name.push_str("req-");
+    for _ in 0..NAME_LENGTH {
+        name.push(char::from(NAME_LETTERS[(bits % 32) as usize]));
+        bits /= 32;
+    }
+    name
+}
 
 /// The router given, with every request to it logged as it arrives and once it is answered, and
 /// named for the rest of its lines by a [`RequestId`] in its extensions. A forwarded address is
@@ -45,22 +69,15 @@ where
     S: Clone + Send + Sync + 'static,
 {
     let believed = Arc::new(Believed::of(trusted_proxies));
-    let arrived = Arc::new(AtomicU64::new(0));
     router.layer(from_fn(move |request: Request, next: Next| {
         let believed = Arc::clone(&believed);
-        let number = arrived.fetch_add(1, Ordering::Relaxed) + 1;
-        async move { logged(believed.as_ref().as_ref(), number, request, next).await }
+        async move { logged(believed.as_ref().as_ref(), request, next).await }
     }))
 }
 
-async fn logged(
-    believed: Option<&Believed>,
-    number: u64,
-    mut request: Request,
-    next: Next,
-) -> Response {
+async fn logged(believed: Option<&Believed>, mut request: Request, next: Next) -> Response {
     let started = Instant::now();
-    let id = format!("req-{number}");
+    let id = request_name();
     let url = request
         .uri()
         .path_and_query()

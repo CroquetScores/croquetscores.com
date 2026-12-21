@@ -20,7 +20,6 @@ use std::collections::HashMap;
 use std::fmt;
 use std::fmt::Write as _;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use axum::Router;
 use axum::body::Body;
@@ -46,7 +45,7 @@ use crate::escape::escape;
 use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::{ReaderNotFound, has_password, reader_known, signed_in};
-use crate::request_log::RequestId;
+use crate::request_log::{RequestId, request_name};
 use crate::requested_at::RequestedAt;
 use crate::site::{Placed, site_name_of, website_of};
 use crate::theme::theme_of;
@@ -355,9 +354,6 @@ impl fmt::Debug for ErrorMapping {
 
 struct Mapping {
     given: ErrorMapping,
-    // How many requests not named as they arrived have been answered, which such a request's log
-    // names it by.
-    requests: AtomicU64,
 }
 
 /// The router given, with every failure it answers with said as errors.feature says: a refusal as
@@ -372,10 +368,7 @@ pub fn map_errors<S>(router: Router<S>, mapping: ErrorMapping) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
-    let mapping = Arc::new(Mapping {
-        given: mapping,
-        requests: AtomicU64::new(0),
-    });
+    let mapping = Arc::new(Mapping { given: mapping });
     router.layer(from_fn(move |request: Request, next: Next| {
         let mapping = Arc::clone(&mapping);
         async move { mapping.mapped(request, next).await }
@@ -536,18 +529,15 @@ impl Mapping {
             path: request.uri().path().to_owned(),
             requested_at: request.extensions().get::<RequestedAt>().copied(),
         };
-        // Named as the line it arrived with names it, where it was logged arriving, and counted
-        // here where it was not, as it is where this is laid over routes of its own.
+        // Named as the line it arrived with names it, where it was logged arriving, and named here
+        // where it was not, as it is where this is laid over routes of its own.
         let named = request
             .extensions()
             .get::<RequestId>()
             .map(|RequestId(id)| id.clone());
         let log = RequestLog {
             logger: Arc::clone(&self.given.logger),
-            request: named.unwrap_or_else(|| {
-                let number = self.requests.fetch_add(1, Ordering::Relaxed) + 1;
-                format!("req-{number}")
-            }),
+            request: named.unwrap_or_else(request_name),
         };
         let (parts, body) = next.run(request).await.into_parts();
         let failure = parts
