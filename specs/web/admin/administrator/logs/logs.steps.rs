@@ -52,12 +52,13 @@ async fn box_soon(found: &Locator) -> Result<Option<BoundingBox>, String> {
 // An entry the journal holds as the site's logger would have written it, at the moment the
 // scenario names, or now. A part the scenario leaves out arrives empty.
 #[given(
-    regex = r#"^the log has an entry "([^"]*)"(?: at the severity (\w+))?(?: written at "([^"]*)")?(?: with the reference "([^"]*)")?$"#
+    regex = r#"^the log has an entry "([^"]*)"(?: at the severity (\w+))?(?: for the request "([^"]*)")?(?: written at "([^"]*)")?(?: with the reference "([^"]*)")?$"#
 )]
 async fn the_log_has_an_entry(
     _world: &mut WebWorld,
     message: String,
     severity: String,
+    request: String,
     written_at: String,
     reference: String,
 ) {
@@ -80,10 +81,35 @@ async fn the_log_has_an_entry(
         "time": when.as_millisecond(),
         "msg": message,
     });
+    if !request.is_empty() {
+        line["reqId"] = Value::String(request);
+    }
     if !reference.is_empty() {
         line["correlationId"] = Value::String(reference);
     }
     journal::hold(&line.to_string(), when.as_millisecond());
+}
+
+// A failure's line, as `errors.rs` writes it: what the failure carried is JSON in a string under
+// `details`, the request's id among it.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the log has an entry {string} whose details name the request {string}")]
+fn the_log_has_an_entry_whose_details_name_the_request(
+    _world: &mut WebWorld,
+    message: String,
+    request: String,
+) {
+    let now = Timestamp::now();
+    let line = json!({
+        "level": level_named("Warn"),
+        "time": now.as_millisecond(),
+        "msg": message,
+        "details": json!({ "reqId": request }).to_string(),
+    });
+    journal::hold(&line.to_string(), now.as_millisecond());
 }
 
 #[given("the log cannot be read")]
@@ -442,22 +468,120 @@ async fn the_entry_comes_before_the_entry(world: &mut WebWorld, sooner: String, 
 }
 
 // Compared by where they are drawn rather than by their order in the page's source, which is what
-// a reader's eye follows only as far as the layout lets it.
-#[then("the first entry's severity comes before when it was written")]
-async fn the_first_entrys_severity_comes_before_when_it_was_written(world: &mut WebWorld) {
-    let severity = first(world).locator(".log-entry-severity");
-    let written = first(world).locator("time.log-entry-written");
-    let (severity, written) = (&severity, &written);
+// a reader's eye follows only as far as the layout lets it: the severity, the moment and the id
+// from left to right, and what it said after them, beside them or below.
+#[then(
+    "the first entry shows its severity, when it was written, its request's id and what it said, in that order"
+)]
+async fn the_first_entry_shows_its_columns_in_order(world: &mut WebWorld) {
+    let entry = first(world);
+    let found = [
+        entry.locator(".log-entry-severity"),
+        entry.locator("time.log-entry-written"),
+        entry.locator(".log-entry-request"),
+        entry.locator(".log-entry-message"),
+    ];
+    let found = &found;
     retried(|| async move {
-        let (Some(severity), Some(written)) = (box_soon(severity).await?, box_soon(written).await?)
-        else {
+        let mut drawn = Vec::new();
+        for each in found {
+            drawn.push(box_soon(each).await?.ok_or("Not drawn.")?);
+        }
+        let [severity, written, request, message] = drawn.as_slice() else {
             return Err("Not drawn.".to_owned());
         };
-        if severity.x < written.x {
+        if severity.x >= written.x {
+            Err(format!("The severity is not before when it was written: {severity:?}, {written:?}."))
+        } else if written.x >= request.x {
+            Err(format!("When it was written is not before the request's id: {written:?}, {request:?}."))
+        } else if message.x <= request.x && message.y < severity.y + severity.height - 1.0 {
+            Err(format!("What it said is neither after the request's id nor below: {request:?}, {message:?}."))
+        } else {
+            Ok(())
+        }
+    })
+    .await;
+}
+
+#[then(expr = "the entry {string} shows it was written at {string}")]
+async fn the_entry_shows_it_was_written_at(world: &mut WebWorld, words: String, shown: String) {
+    let found = entry_saying(world, &words)
+        .first()
+        .locator("time.log-entry-written");
+    let (found, shown) = (&found, &shown);
+    retried(|| async move {
+        let read = text_soon(found).await?;
+        if read == *shown {
             Ok(())
         } else {
-            Err("The severity is not first.".to_owned())
+            Err(format!("The entry shows it was written at {read:?}."))
         }
+    })
+    .await;
+}
+
+async fn first_request_is(world: &WebWorld, expected: &str) {
+    let found = first(world).locator(".log-entry-request");
+    let found = &found;
+    retried(|| async move {
+        let read = text_soon(found).await?;
+        if read.trim() == expected {
+            Ok(())
+        } else {
+            Err(format!("The first entry's request's id is {read:?}."))
+        }
+    })
+    .await;
+}
+
+#[then(expr = "the first entry's request's id is {string}")]
+async fn the_first_entrys_request_is(world: &mut WebWorld, expected: String) {
+    first_request_is(world, &expected).await;
+}
+
+#[then("the first entry's request's id is empty")]
+async fn the_first_entrys_request_is_empty(world: &mut WebWorld) {
+    first_request_is(world, "").await;
+}
+
+#[then(expr = "the first entry's request's id links to {string}")]
+async fn the_first_entrys_request_links_to(world: &mut WebWorld, address: String) {
+    let found = first(world).locator(".log-entry-request a");
+    let (found, address) = (&found, &address);
+    retried(|| async move {
+        attached_within(found, 100.0).await?;
+        let read = said(found.get_attribute("href").await)?;
+        if read.as_deref() == Some(address.as_str()) {
+            Ok(())
+        } else {
+            Err(format!("The request's id links to {read:?}."))
+        }
+    })
+    .await;
+}
+
+// The admin opens the link in place, and the page asks for the entries again, so the steps after
+// it wait for what they look at.
+#[when(expr = "the request's id of the entry {string} is pressed")]
+async fn the_requests_id_of_the_entry_is_pressed(world: &mut WebWorld, words: String) {
+    let found = entry_saying(world, &words)
+        .first()
+        .locator(".log-entry-request a");
+    let found = &found;
+    retried(|| async move { attached_within(found, 100.0).await }).await;
+    found
+        .click(None)
+        .await
+        .unwrap_or_else(|failure| panic!("The request's id could not be pressed: {failure}"));
+}
+
+#[then(expr = "the address's search is the request's id of the entry {string} from Trace")]
+async fn the_addresss_search_is_the_request(world: &mut WebWorld, words: String) {
+    let request = request_of(&journal::lines(), &words, |_| true)
+        .unwrap_or_else(|| panic!("The journal holds no \"{words}\" with a request's id."));
+    let search = format!("?severity=Trace&text={request}");
+    wait_for_address(world.page(), |url| {
+        url.query().map_or_default(|query| format!("?{query}")) == search
     })
     .await;
 }
@@ -682,6 +806,65 @@ async fn the_show_button_is_below_the_severity(world: &mut WebWorld) {
             Ok(())
         } else {
             Err("Not below.".to_owned())
+        }
+    })
+    .await;
+}
+
+/// How many lines of text the first entry's row is, as many times as tall as its severity, which
+/// is one line, as the nearest whole number: the little space between entries is less than half a
+/// line.
+async fn first_entry_lines(world: &WebWorld) -> Result<f64, String> {
+    let entry = first(world);
+    let (row, severity) = (
+        box_soon(&entry.locator("summary")).await?,
+        box_soon(&entry.locator(".log-entry-severity")).await?,
+    );
+    match (row, severity) {
+        (Some(row), Some(severity)) if severity.height > 0.0 => {
+            Ok((row.height / severity.height).round())
+        }
+        _ => Err("Not drawn.".to_owned()),
+    }
+}
+
+async fn first_entry_is_lines_tall(world: &WebWorld, expected: f64) {
+    retried(|| async move {
+        let lines = first_entry_lines(world).await?;
+        if (lines - expected).abs() < f64::EPSILON {
+            Ok(())
+        } else {
+            Err(format!("The first entry is {lines} lines tall."))
+        }
+    })
+    .await;
+}
+
+#[then("the first entry is one line tall")]
+async fn the_first_entry_is_one_line_tall(world: &mut WebWorld) {
+    first_entry_is_lines_tall(world, 1.0).await;
+}
+
+#[then("the first entry is two lines tall")]
+async fn the_first_entry_is_two_lines_tall(world: &mut WebWorld) {
+    first_entry_is_lines_tall(world, 2.0).await;
+}
+
+#[then("the first entry's message is below its severity")]
+async fn the_first_entrys_message_is_below_its_severity(world: &mut WebWorld) {
+    let entry = first(world);
+    let (severity, message) = (
+        entry.locator(".log-entry-severity"),
+        entry.locator(".log-entry-message"),
+    );
+    let (severity, message) = (&severity, &message);
+    retried(|| async move {
+        match (box_soon(severity).await?, box_soon(message).await?) {
+            (Some(severity), Some(message)) if message.y >= severity.y + severity.height - 1.0 => {
+                Ok(())
+            }
+            (Some(_), Some(_)) => Err("Not below.".to_owned()),
+            _ => Err("Not drawn.".to_owned()),
         }
     })
     .await;
