@@ -695,6 +695,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Závažnost"),
     ("admin.logs.text", "Vyhledat"),
     ("admin.logs.show", "Zobrazit"),
+    ("admin.logs.reading", "Načítá se soubor protokolu"),
     ("admin.logs.none", "Žádné záznamy protokolu"),
     ("admin.logs.otherwise", "Na webu se něco pokazilo."),
     ("admin.logs.older", "Starší záznamy"),

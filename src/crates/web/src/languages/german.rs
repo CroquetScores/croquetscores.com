@@ -719,6 +719,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Schweregrad"),
     ("admin.logs.text", "Suchen"),
     ("admin.logs.show", "Anzeigen"),
+    ("admin.logs.reading", "Protokolldatei wird gelesen"),
     ("admin.logs.none", "Keine Protokolleinträge"),
     ("admin.logs.otherwise", "Auf der Website ist etwas schiefgegangen."),
     ("admin.logs.older", "Ältere Einträge"),

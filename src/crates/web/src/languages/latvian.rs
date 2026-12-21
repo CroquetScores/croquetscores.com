@@ -694,6 +694,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Svarīgums"),
     ("admin.logs.text", "Meklēt"),
     ("admin.logs.show", "Rādīt"),
+    ("admin.logs.reading", "Notiek žurnāla faila lasīšana"),
     ("admin.logs.none", "Nav žurnāla ierakstu"),
     ("admin.logs.otherwise", "Vietnē kaut kas nogāja greizi."),
     ("admin.logs.older", "Vecāki ieraksti"),

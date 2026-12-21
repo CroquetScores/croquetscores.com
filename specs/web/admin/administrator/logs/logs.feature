@@ -181,7 +181,7 @@ Feature: The page where an administrator reads the server's log
     Scenario: The page says the log is being read
       Given the log is slow to be read
       When the page at "/admin/administrator/logs" is opened
-      Then the page says "Reading log file"
+      Then the page says it is "Reading log file"
 
     Scenario: A wheel spins while the log is being read
       Given the log is slow to be read
@@ -197,7 +197,7 @@ Feature: The page where an administrator reads the server's log
     Scenario: The page does not say there are no entries while the log is being read
       Given the log is slow to be read
       When the page at "/admin/administrator/logs" is opened
-      Then the page says "Reading log file"
+      Then the page says it is "Reading log file"
       And the page does not yet say there are no log entries
 
     Scenario: The words are gone once the entries are shown
@@ -234,9 +234,10 @@ Feature: The page where an administrator reads the server's log
     Scenario: The page says the log is being read when older entries are asked for
       Given the log has 1001 entries
       And the page at "/admin/administrator/logs" is open
+      And the page shows 1000 entries
       And the log is slow to be read
       When the link to older entries is pressed
-      Then the page says "Reading log file"
+      Then the page says it is "Reading log file"
 
   Rule: The entries can be narrowed
 
