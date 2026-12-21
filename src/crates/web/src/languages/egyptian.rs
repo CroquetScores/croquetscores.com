@@ -659,6 +659,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.countries.none", "مفيش بطولة بتتلعب في دولة القوايم مش ذاكراها"),
     ("admin.countries.otherwise", "حصلت مشكلة في الموقع."),
     ("admin.logs.title", "السجلات"),
+    ("admin.logs.from", "من"),
+    ("admin.logs.to", "إلى"),
     ("admin.logs.severity", "الخطورة"),
     ("admin.logs.text", "دوّر"),
     ("admin.logs.show", "اعرض"),
@@ -1157,6 +1159,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // Giving, taking and listing roles, which only an administrator can do.
     ("Account.NotAnAdministrator", "المدير بس هو اللي يقدر يعمل ده."),
     ("LogEntries.Unreadable", "مش ممكن نقرا السجل."),
+    ("LogEntries.EndsBeforeItStarts", "الفترة بتنتهي قبل ما تبدأ."),
     ("AddRole.NoSuchAccount", "العنوان ده ملوش حساب ينفع ياخد الدور."),
     ("AddRole.NoSuchRole", "مفيش دور بالشكل ده."),
     ("RemoveRole.NoSuchAccount", "مفيش حساب بالشكل ده."),

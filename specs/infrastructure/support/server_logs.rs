@@ -206,6 +206,7 @@ fn filter(from: &str, text: Option<String>, limit: u32) -> LogFilter {
         severity: said(from).map(severity),
         mentioning: text,
         since: None,
+        until: None,
         starting: Starting::AtTheNewest,
         limit,
     }
@@ -517,8 +518,54 @@ async fn the_entries_written_since_are_read(world: &mut ServerLogs, since: Strin
             severity: None,
             mentioning: None,
             since: Some(moment(&since)),
+            until: None,
             starting: Starting::AtTheNewest,
             limit: EVERY,
+        })
+        .await;
+}
+
+/// # Panics
+///
+/// Where the moment is not one, as `moment` says, or there is no journal yet.
+#[when(expr = "the entries written before {string} are read")]
+async fn the_entries_written_before_are_read(world: &mut ServerLogs, until: String) {
+    world
+        .read_with(LogFilter {
+            until: Some(moment(&until)),
+            ..filter("", None, EVERY)
+        })
+        .await;
+}
+
+/// Reads the entries before the entry the journal names `named`, from the moment `since`.
+///
+/// # Panics
+///
+/// Where the moment is not one, as `moment` says, or there is no journal yet.
+#[when(expr = "the entries before {string} written since {string} are read")]
+async fn the_entries_before_since_are_read(world: &mut ServerLogs, named: String, since: String) {
+    world
+        .read_with(LogFilter {
+            since: Some(moment(&since)),
+            starting: Starting::Before(named),
+            ..filter("", None, EVERY)
+        })
+        .await;
+}
+
+/// Reads the entries after the entry the journal names `named`, up to the moment `until`.
+///
+/// # Panics
+///
+/// Where the moment is not one, as `moment` says, or there is no journal yet.
+#[when(expr = "the entries after {string} written before {string} are read")]
+async fn the_entries_after_until_are_read(world: &mut ServerLogs, named: String, until: String) {
+    world
+        .read_with(LogFilter {
+            until: Some(moment(&until)),
+            starting: Starting::After(named),
+            ..filter("", None, EVERY)
         })
         .await;
 }
@@ -730,4 +777,30 @@ fn the_journal_was_asked_since(world: &mut ServerLogs, since: String) {
     let expected = format!("--since=@{}", moment(&since).to_millis() / 1000);
     let asked = world.journal().asked();
     assert!(asked.contains(&expected), "Asked: {asked:?}");
+}
+
+/// # Panics
+///
+/// Where the journal was not asked for what it took until `until`, or was not asked.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the journal was asked for what it took until {string}")]
+fn the_journal_was_asked_until(world: &mut ServerLogs, until: String) {
+    let expected = format!("--until=@{}", moment(&until).to_millis() / 1000);
+    let asked = world.journal().asked();
+    assert!(asked.contains(&expected), "Asked: {asked:?}");
+}
+
+/// # Panics
+///
+/// Where the journal was asked for what it took since a moment, or was not asked.
+#[then(expr = "the journal was not asked for a moment to start from")]
+fn the_journal_was_not_asked_since(world: &mut ServerLogs) {
+    let asked = world.journal().asked();
+    assert!(
+        !asked.iter().any(|it| it.starts_with("--since")),
+        "Asked: {asked:?}"
+    );
 }

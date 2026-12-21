@@ -255,6 +255,11 @@ Feature: The server's log, read from the site's own journal for an administrator
       When the entries written since "2026-10-08T05:00:00Z" are read
       Then the journal was asked for what it took since "2026-10-08T05:00:00Z"
 
+    Scenario: A moment from before there were any is read from
+      Given an entry written at "2026-10-08T06:00:00Z" saying "Recent" that the journal took at "2026-10-08T06:00:00Z"
+      When the entries written since "0206-10-08T05:00:00Z" are read
+      Then the first entry read says "Recent"
+
     Scenario: Entries before an entry are read only from the moment
       Given an entry written at "2026-10-08T04:59:00Z" saying "Old" that the journal took at "2026-10-08T04:59:00Z"
       And an entry written at "2026-10-08T06:00:00Z" saying "Recent" that the journal took at "2026-10-08T06:00:00Z"
@@ -300,6 +305,11 @@ Feature: The server's log, read from the site's own journal for an administrator
     Scenario: The journal is asked only for what it took up to a minute after the moment
       When the entries written before "2026-10-08T05:00:00Z" are read
       Then the journal was asked for what it took until "2026-10-08T05:01:00Z"
+
+    Scenario: Up to a moment from before there were any, nothing is read
+      Given an entry written at "2026-10-08T06:00:00Z" saying "Recent" that the journal took at "2026-10-08T06:00:00Z"
+      When the entries written before "0206-10-08T05:00:00Z" are read
+      Then no entry is read
 
     Scenario: Entries after an entry are read only up to the moment
       Given an entry written at "2026-10-08T03:00:00Z" saying "Named" that the journal names "s=stand-in;i=named"

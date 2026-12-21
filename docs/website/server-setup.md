@@ -609,7 +609,7 @@ The first reads the site's namespace, and the third the server's journal, where 
 journalctl --namespace=croquetscores --since "24 hours ago" | less
 ```
 
-(`/` searches in `less`, and `q` leaves it.) The same can be read at `/admin/administrator/logs`, where a request's id (`reqId`) looked up shows every line of that request.
+(`/` searches in `less`, and `q` leaves it.) The same can be read at `/admin/administrator/logs`, where a request's id (`reqId`) looked up shows every line of that request. The page starts at the last 24 hours, so move From back for one from before that.
 
 The site's lines are JSON with a number for the level: 30 is information (every request), 40 a warning, 50 an error, 60 fatal. That is why the first command asks for those numbers and not for a priority. The site writes Warn and above unless `LOG_LEVEL` says otherwise (configuration.md); `LOG_LEVEL=info` adds a line for every request, which the journal then keeps for 90 days.
 

@@ -691,6 +691,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.countries.none", "Nenhum torneio é jogado num país que as listas não citam"),
     ("admin.countries.otherwise", "Algo deu errado no site."),
     ("admin.logs.title", "Registros"),
+    ("admin.logs.from", "De"),
+    ("admin.logs.to", "Até"),
     ("admin.logs.severity", "Gravidade"),
     ("admin.logs.text", "Procurar"),
     ("admin.logs.show", "Mostrar"),
@@ -1194,6 +1196,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // Giving, taking and listing roles, which only an administrator can do.
     ("Account.NotAnAdministrator", "Só um administrador pode fazer isso."),
     ("LogEntries.Unreadable", "O registro não pode ser lido."),
+    ("LogEntries.EndsBeforeItStarts", "O período termina antes de começar."),
     ("AddRole.NoSuchAccount", "Esse endereço não tem nenhuma conta à qual o papel possa ser dado."),
     ("AddRole.NoSuchRole", "Esse papel não existe."),
     ("RemoveRole.NoSuchAccount", "Essa conta não existe."),

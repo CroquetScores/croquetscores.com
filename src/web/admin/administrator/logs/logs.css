@@ -12,13 +12,41 @@
   gap: var(--space-1);
 }
 
-/* One row where there is width. The button is aligned to the controls' bottom
+/* A date and time's box is as wide as its browser likes, which is not to widen
+   a phone's page. */
+.log-narrowing input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* One row where there is width, and the range in a row of its own above the
+   rest where there is only some. The button is aligned to the controls' bottom
    edge, not their baseline, so that the labels above the boxes do not push the
    boxes off the button's line. */
 @media (min-width: 40rem) {
   .log-narrowing {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
     align-items: end;
+  }
+
+  .log-narrowing label:nth-of-type(2) {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .log-narrowing label:nth-of-type(4) {
+    grid-column: 2 / 4;
+  }
+}
+
+@media (min-width: 60rem) {
+  .log-narrowing {
+    grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+  }
+
+  .log-narrowing label:nth-of-type(n) {
+    grid-column: auto;
+    justify-self: stretch;
   }
 }
 

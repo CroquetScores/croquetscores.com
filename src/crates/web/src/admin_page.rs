@@ -124,7 +124,7 @@ const CHECKED_EACH_TIME: &str = "public, max-age=0";
 // are the public pages' and the emails', and would be sent with every page of the admin for
 // nothing. The same beginnings as the admin's own; a beginning with no dot after it takes in
 // every code that starts so.
-const SAID_BY_THE_ADMIN: [&str; 34] = [
+const SAID_BY_THE_ADMIN: [&str; 35] = [
     "admin.",
     "tournamentList.filter.",
     "tournamentsInDays.",
@@ -153,6 +153,7 @@ const SAID_BY_THE_ADMIN: [&str; 34] = [
     "EditManagerNote.",
     "DeleteManagerNote.",
     "AddRole.",
+    "LogEntries.",
     "RemoveRole.",
     "AccountsWithRole.",
     "Account.NotAnAdministrator",

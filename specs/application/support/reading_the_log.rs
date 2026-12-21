@@ -3,7 +3,7 @@
 //! sends them from the logs page. Included by the steps of reading the log.
 use croquetscores_application::operations::logs::log_entries::{LogEntries, LogPage};
 use croquetscores_application::server_log::{LogEntry, Starting};
-use cucumber::{then, when};
+use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, moment};
 
@@ -50,6 +50,8 @@ impl Accounts {
         };
         let query = LogEntries {
             account: self.the_account_at(reader).await.id().value().to_owned(),
+            from: self.log_from.clone(),
+            to: self.log_to.clone(),
             severity: severity.map(str::to_owned),
             mentioning: mentioning.map(str::to_owned),
             before,
@@ -70,6 +72,22 @@ impl Accounts {
             .get(message)
             .cloned()
             .unwrap_or_else(|| panic!("No entry saying \"{message}\" was kept."))
+    }
+}
+
+/// Sets where the range the log is read in starts, or ends, on Sydney's clock, or that the reader
+/// says nothing of it.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(regex = r#"^the log is to be read (from|to) (?:"([^"]*)" in Sydney|no time)$"#)]
+fn the_log_is_to_be_read(world: &mut Accounts, end: String, written: String) {
+    let written = Some(written).filter(|written| !written.is_empty());
+    if end == "from" {
+        world.log_from = written;
+    } else {
+        world.log_to = written;
     }
 }
 

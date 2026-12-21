@@ -117,6 +117,8 @@ pub struct LogFilter {
     pub mentioning: Option<String>,
     /// Only entries written at this moment or after it.
     pub since: Option<ReadOnlyDate>,
+    /// Only entries written before this moment, and not at it.
+    pub until: Option<ReadOnlyDate>,
     /// Where in the log they are read from.
     pub starting: Starting,
     /// No more than this many entries, the newest.

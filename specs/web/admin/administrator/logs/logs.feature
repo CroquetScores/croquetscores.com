@@ -326,6 +326,17 @@ Feature: The page where an administrator reads the server's log
       And the Show button is pressed
       Then the address's search is still "?from=2026-10-09T00:00&to=2026-10-10T00:00"
 
+    Scenario Outline: The form is not sent with a year of more than four digits
+      Given the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is open
+      When <end> is entered as "20266-10-09T20:00"
+      And the Show button is pressed
+      Then the address's search is still "?from=2026-10-09T00:00&to=2026-10-10T00:00"
+
+      Examples:
+        | end  |
+        | From |
+        | To   |
+
     Scenario: A range that ends before it starts is said to be so
       When the page at "/admin/administrator/logs?from=2026-10-10T00:00&to=2026-10-09T00:00" is opened
       Then the page says the range ends before it starts

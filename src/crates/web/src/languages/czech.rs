@@ -692,6 +692,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.countries.none", "Žádný turnaj se nehraje v zemi, kterou seznamy nepojmenovávají"),
     ("admin.countries.otherwise", "Na webu se něco pokazilo."),
     ("admin.logs.title", "Protokoly"),
+    ("admin.logs.from", "Od"),
+    ("admin.logs.to", "Do"),
     ("admin.logs.severity", "Závažnost"),
     ("admin.logs.text", "Vyhledat"),
     ("admin.logs.show", "Zobrazit"),
@@ -1196,6 +1198,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // Přidělování, odebírání a výpis rolí, což může dělat jen administrátor.
     ("Account.NotAnAdministrator", "To může udělat jen administrátor."),
     ("LogEntries.Unreadable", "Protokol nelze přečíst."),
+    ("LogEntries.EndsBeforeItStarts", "Období končí dříve, než začíná."),
     ("AddRole.NoSuchAccount", "K této adrese není účet, kterému by šlo roli přidělit."),
     ("AddRole.NoSuchRole", "Taková role není."),
     ("RemoveRole.NoSuchAccount", "Takový účet není."),

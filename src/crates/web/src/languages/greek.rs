@@ -725,6 +725,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.countries.none", "Κανένα τουρνουά δεν παίζεται σε χώρα που δεν ονομάζουν οι λίστες"),
     ("admin.countries.otherwise", "Κάτι πήγε στραβά στην ιστοσελίδα."),
     ("admin.logs.title", "Αρχεία καταγραφής"),
+    ("admin.logs.from", "Από"),
+    ("admin.logs.to", "Έως"),
     ("admin.logs.severity", "Σοβαρότητα"),
     ("admin.logs.text", "Αναζήτηση"),
     ("admin.logs.show", "Εμφάνιση"),
@@ -1243,6 +1245,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // διαχειριστής.
     ("Account.NotAnAdministrator", "Μόνο ένας διαχειριστής μπορεί να το κάνει αυτό."),
     ("LogEntries.Unreadable", "Το αρχείο καταγραφής δεν μπορεί να διαβαστεί."),
+    ("LogEntries.EndsBeforeItStarts", "Το διάστημα λήγει πριν από την έναρξή του."),
     ("AddRole.NoSuchAccount", "Αυτή η διεύθυνση δεν έχει λογαριασμό στον οποίο μπορεί να δοθεί ο ρόλος."),
     ("AddRole.NoSuchRole", "Δεν υπάρχει τέτοιος ρόλος."),
     ("RemoveRole.NoSuchAccount", "Δεν υπάρχει τέτοιος λογαριασμός."),

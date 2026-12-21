@@ -175,7 +175,7 @@ pub async fn after(world: Option<&mut WebWorld>) {
 }
 
 /// What a context is opened with to stand in for the scenario's first: its width, its colour
-/// scheme and its languages.
+/// scheme, its time zone and its languages.
 fn like_the_first(world: &WebWorld) -> playwright_rs::protocol::BrowserContextOptionsBuilder {
     let mut options = BrowserContextOptions::builder().javascript_enabled(true);
     if let Some(viewport) = world
@@ -193,6 +193,9 @@ fn like_the_first(world: &WebWorld) -> playwright_rs::protocol::BrowserContextOp
             }
             .to_owned(),
         );
+    }
+    if let Some(time_zone) = &world.time_zone {
+        options = options.timezone_id(time_zone.clone());
     }
     let headers: HashMap<String, String> = world.extra_headers.clone();
     options.extra_http_headers(headers)
