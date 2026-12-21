@@ -159,6 +159,12 @@ impl Asked for TournamentsByWebsite {
 
     // The moment is bound as milliseconds and made a moment as the games' read model makes the
     // ones it keeps, so that a game changed at `since` to the millisecond is with them.
+    //
+    // The games are narrowed to those changed since before they are grouped, and not the
+    // tournaments by their latest after, though both find the same ones: a tournament's latest is
+    // since the moment exactly where some game of it is. Narrowed after, every game there had ever
+    // been on the website was read to find a week's, and the index on when a game changed was of no
+    // use.
     /// Those on `website` the filter lets through with a game in use, in a competition in use, last
     /// changed at `since` or after: the one played most lately first, and those last played at the
     /// same moment by name.
@@ -177,9 +183,9 @@ impl Asked for TournamentsByWebsite {
                join competition_games g
                  on g.competition_id = c.competition_id and not g.archived
               where t.website = $1 and not t.archived
+                and g.changed_at >= to_timestamp($2 / 1000.0)
                 {narrowed}
               group by t.tournament_id
-             having max(g.changed_at) >= to_timestamp($2 / 1000.0)
               order by max(g.changed_at) desc, t.name"
         );
         let mut query = sqlx::query_as(AssertSqlSafe(sql))
