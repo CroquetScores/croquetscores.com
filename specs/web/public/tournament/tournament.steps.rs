@@ -278,7 +278,7 @@ async fn the_flag_on_the_line_of_the_game_is_named(
 
 async fn colour_of(found: &Locator) -> String {
     found
-        .evaluate::<String, ()>("(element) => getComputedStyle(element).color", None)
+        .evaluate::<String>("(element) => getComputedStyle(element).color", ())
         .await
         .unwrap_or_else(|failure| panic!("Its colour could not be read: {failure}"))
 }

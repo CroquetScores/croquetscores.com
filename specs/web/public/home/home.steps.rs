@@ -139,7 +139,7 @@ async fn the_country_list_is_opened(world: &mut WebWorld) {
 async fn evaluated(world: &WebWorld, expression: &str) -> String {
     world
         .page()
-        .evaluate::<(), String>(expression, None)
+        .evaluate::<String>(expression, ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
 }
@@ -260,7 +260,7 @@ async fn the_dates_fit_their_column(world: &mut WebWorld, name: String) {
     let (needed, given): (f64, f64) = cell
         .evaluate(
             "(element) => [element.scrollWidth, element.clientWidth]",
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The dates could not be measured: {failure}"));

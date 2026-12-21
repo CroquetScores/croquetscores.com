@@ -163,7 +163,7 @@ async fn the_name_of_in_the_summary_breaks_after_its_ampersand(world: &mut WebWo
 async fn no_word_of_any_name_in_the_summary_is_broken(world: &mut WebWorld) {
     let broken: Vec<String> = world
         .page()
-        .evaluate::<(), _>(
+        .evaluate(
             r#"(() => {
               const split = [];
               for (const name of document.querySelectorAll("main .block-summary .player-name")) {
@@ -182,7 +182,7 @@ async fn no_word_of_any_name_in_the_summary_is_broken(world: &mut WebWorld) {
               }
               return split;
             })()"#,
-            None,
+            (),
         )
         .await
         .expect("the names measured");
@@ -193,12 +193,12 @@ async fn no_word_of_any_name_in_the_summary_is_broken(world: &mut WebWorld) {
 async fn the_summary_scrolls_sideways(world: &mut WebWorld) {
     let scrolls: bool = world
         .page()
-        .evaluate::<(), _>(
+        .evaluate(
             r#"(() => {
               const found = document.querySelector("main .block-summary-scroll");
               return found !== null && found.scrollWidth > found.clientWidth;
             })()"#,
-            None,
+            (),
         )
         .await
         .expect("the summary measured");
@@ -212,9 +212,9 @@ async fn the_summary_scrolls_sideways(world: &mut WebWorld) {
 async fn the_page_does_not_scroll_sideways(world: &mut WebWorld) {
     let fits: bool = world
         .page()
-        .evaluate::<(), _>(
+        .evaluate(
             "document.documentElement.scrollWidth <= document.documentElement.clientWidth",
-            None,
+            (),
         )
         .await
         .expect("the page measured");

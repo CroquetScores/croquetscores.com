@@ -31,7 +31,7 @@ fn quoted(value: &str) -> String {
 async fn evaluated<T: serde::de::DeserializeOwned>(world: &WebWorld, expression: &str) -> T {
     world
         .page()
-        .evaluate::<(), T>(expression, None)
+        .evaluate::<T>(expression, ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
 }

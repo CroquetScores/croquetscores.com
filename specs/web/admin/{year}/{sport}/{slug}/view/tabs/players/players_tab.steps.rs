@@ -471,7 +471,7 @@ async fn struck_through(world: &WebWorld, name: &str) -> Result<bool, String> {
         named
             .evaluate(
                 "(element) => getComputedStyle(element).textDecorationLine",
-                None::<()>,
+                (),
             )
             .await,
         "The name could not be read",

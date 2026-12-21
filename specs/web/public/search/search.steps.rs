@@ -189,9 +189,9 @@ async fn the_headers_search_box_is_not_shown(world: &mut WebWorld) {
 async fn the_cursor_is_in_the_headers_search_box(world: &mut WebWorld) {
     let inside = world
         .page()
-        .evaluate::<(), bool>(
+        .evaluate::<bool>(
             r#"document.activeElement?.getAttribute("name") === "q""#,
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("Where the cursor is could not be read: {failure}"));
@@ -440,7 +440,7 @@ async fn every_word_in_the_headers_search_box_is_in_the_test_locale(world: &mut 
     // later is held to the language too, and so is any text that is added.
     let said = world
         .page()
-        .evaluate::<(), Vec<String>>(
+        .evaluate::<Vec<String>>(
             r#"(() => {
       const form = document.querySelector("header.site-bar .site-search");
       const found = [];
@@ -454,7 +454,7 @@ async fn every_word_in_the_headers_search_box_is_in_the_test_locale(world: &mut 
       if (/\p{L}/u.test(text)) found.push(text);
       return found;
     })()"#,
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The search box could not be read: {failure}"));

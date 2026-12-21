@@ -34,7 +34,7 @@ where
 // nothing, which would let a scenario that nothing is offered pass without looking.
 async fn offered_by(field: &Locator) -> Result<Vec<(String, Option<String>)>, String> {
     let offered = field
-        .evaluate::<Option<Vec<(String, Option<String>)>>, ()>(
+        .evaluate::<Option<Vec<(String, Option<String>)>>>(
             "(field) => {
               if (field.getAttribute('role') === 'combobox') {
                 if (document.activeElement !== field) return null;
@@ -48,7 +48,7 @@ async fn offered_by(field: &Locator) -> Result<Vec<(String, Option<String>)>, St
               const list = field.list;
               return list === null ? [] : Array.from(list.options, (o) => [o.value, null]);
             }",
-            None,
+            (),
         )
         .await;
     said(offered)?.ok_or_else(|| "The field does not have the focus, so offers nothing.".to_owned())

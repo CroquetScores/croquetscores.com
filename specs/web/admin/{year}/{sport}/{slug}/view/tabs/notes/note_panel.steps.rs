@@ -134,12 +134,12 @@ async fn is_typed_in_the_description_as_it_stands(world: &mut WebWorld, words: S
 // of a change only through the value's own setter, not the one it puts on the element.
 async fn pasted(world: &WebWorld, words: &str) {
     description(world)
-        .evaluate::<(), _>(
+        .evaluate::<()>(
             r#"(element, value) => {
               Reflect.set(HTMLTextAreaElement.prototype, "value", value, element);
               element.dispatchEvent(new Event("input", { bubbles: true }));
             }"#,
-            Some(words),
+            words,
         )
         .await
         .unwrap_or_else(|failure| panic!("The description could not be pasted: {failure}"));
@@ -160,10 +160,7 @@ async fn a_description_of_letters_of_two_bytes_each_is_typed(world: &mut WebWorl
 #[given("the description's words are all selected")]
 async fn the_descriptions_words_are_all_selected(world: &mut WebWorld) {
     description(world)
-        .evaluate::<(), ()>(
-            "(textarea) => { textarea.focus(); textarea.select(); }",
-            None,
-        )
+        .evaluate::<()>("(textarea) => { textarea.focus(); textarea.select(); }", ())
         .await
         .unwrap_or_else(|failure| panic!("The description could not be selected: {failure}"));
 }
@@ -172,12 +169,12 @@ async fn the_descriptions_words_are_all_selected(world: &mut WebWorld) {
 #[given("the description's first line is selected with its line break")]
 async fn the_descriptions_first_line_is_selected_with_its_line_break(world: &mut WebWorld) {
     description(world)
-        .evaluate::<(), ()>(
+        .evaluate::<()>(
             r#"(textarea) => {
               textarea.focus();
               textarea.setSelectionRange(0, textarea.value.indexOf("\n") + 1);
             }"#,
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The first line could not be selected: {failure}"));
@@ -200,7 +197,7 @@ async fn the_description_says(world: &mut WebWorld, words: String) {
 async fn the_description_has_the_focus(world: &mut WebWorld) {
     let focused: Option<String> = world
         .page()
-        .evaluate::<(), _>("document.activeElement?.id ?? null", None)
+        .evaluate("document.activeElement?.id ?? null", ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"));
     assert_eq!(

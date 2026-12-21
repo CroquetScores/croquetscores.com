@@ -21,7 +21,7 @@ use crate::support::world::WebWorld;
 async fn left(world: &WebWorld) -> bool {
     world
         .page()
-        .evaluate::<(), bool>("() => globalThis.leftByTheScenario === true", None)
+        .evaluate::<bool>("() => globalThis.leftByTheScenario === true", ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
 }
@@ -121,7 +121,7 @@ async fn the_section_is_pressed_to_open_it_in_a_new_tab(world: &mut WebWorld, la
         .await
         .unwrap_or_else(|failure| panic!("The section {label} could not be pressed: {failure}"));
     let stopped = page
-        .evaluate::<(), Option<bool>>("() => window.pressStopped", None)
+        .evaluate::<Option<bool>>("() => window.pressStopped", ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"));
     let stopped = stopped.expect("The press was not heard.");

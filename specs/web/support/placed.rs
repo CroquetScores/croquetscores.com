@@ -21,7 +21,7 @@ async fn box_of(found: &Locator, what: &str) -> BoundingBox {
 pub async fn assert_on_one_line(found: &Locator, what: &str) {
     let lines: u32 = found
         .first()
-        .evaluate::<u32, ()>("(element) => element.getClientRects().length", None)
+        .evaluate::<u32>("(element) => element.getClientRects().length", ())
         .await
         .unwrap_or_else(|failure| panic!("{what} could not be read: {failure}"));
     assert_eq!(lines, 1, "{what} is drawn on {lines} lines.");

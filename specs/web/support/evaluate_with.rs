@@ -22,7 +22,7 @@ pub async fn evaluate_with<T: DeserializeOwned>(
     argument: &impl Serialize,
 ) -> T {
     let argument = serde_json::to_string(argument).expect("the argument written as JSON");
-    page.evaluate::<(), T>(&format!("({function_text})({argument})"), None)
+    page.evaluate::<T>(&format!("({function_text})({argument})"), ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
 }

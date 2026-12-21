@@ -135,12 +135,12 @@ async fn the_first_section_on_the_page_is(world: &mut WebWorld, heading: String)
 async fn colours(found: &Locator) -> Result<Vec<String>, String> {
     said(
         found
-            .evaluate::<Vec<String>, ()>(
+            .evaluate::<Vec<String>>(
                 "(element) => {
                   const style = getComputedStyle(element);
                   return [style.backgroundColor, style.color];
                 }",
-                None,
+                (),
             )
             .await,
     )
@@ -351,7 +351,7 @@ async fn in_has_the_focus(world: &mut WebWorld, label: String, heading: String) 
     eventually(world, || async {
         let focused = said(
             field_in(world, &label, &heading)
-                .evaluate::<bool, ()>("(element) => element === document.activeElement", None)
+                .evaluate::<bool>("(element) => element === document.activeElement", ())
                 .await,
         )?;
         if focused {

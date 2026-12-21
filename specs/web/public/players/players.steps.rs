@@ -113,7 +113,7 @@ async fn the_player_represents_nothing(world: &mut WebWorld, name: String) {
 
 async fn colour_of(found: &Locator) -> String {
     found
-        .evaluate::<String, ()>("(element) => getComputedStyle(element).color", None)
+        .evaluate::<String>("(element) => getComputedStyle(element).color", ())
         .await
         .unwrap_or_else(|failure| panic!("Its colour could not be read: {failure}"))
 }

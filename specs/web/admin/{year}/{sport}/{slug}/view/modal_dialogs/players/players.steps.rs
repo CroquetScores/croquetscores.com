@@ -319,7 +319,7 @@ async fn takes_several_lines(world: &mut WebWorld, label: String) {
     let field = dialog_of(world).get_by_label(&label, true);
     attached(&field).await;
     let tag: String = field
-        .evaluate("(element) => element.tagName", None::<()>)
+        .evaluate("(element) => element.tagName", ())
         .await
         .unwrap_or_else(|failure| panic!("{label} could not be read: {failure}"));
     assert_eq!(tag, "TEXTAREA", "{label} takes one line.");

@@ -13,7 +13,7 @@ use playwright_rs::Locator;
 /// Where the element cannot be measured.
 pub async fn lines_drawn(element: &Locator) -> Vec<String> {
     element
-        .evaluate::<Vec<String>, ()>(
+        .evaluate::<Vec<String>>(
             r"(element) => {
               const lines = new Map();
               const walk = (node) => {
@@ -41,7 +41,7 @@ pub async fn lines_drawn(element: &Locator) -> Vec<String> {
                 .map((line) => line[1].trim())
                 .filter((line) => line !== '');
             }",
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The lines could not be measured: {failure}"))

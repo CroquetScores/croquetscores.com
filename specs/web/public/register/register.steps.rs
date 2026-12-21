@@ -46,13 +46,13 @@ async fn fill_in(world: &WebWorld, address: &str) {
     world
         .page()
         // What an assignment is worth, the value given, is no matter here.
-        .evaluate::<(), serde_json::Value>(
+        .evaluate::<serde_json::Value>(
             &format!(
                 "document.getElementsByName({})[0].value = {}",
                 serde_json::Value::from(TOKEN_FIELD),
                 serde_json::Value::from(A_TOKEN)
             ),
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The token could not be put in the form: {failure}"));

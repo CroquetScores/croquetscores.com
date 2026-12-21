@@ -90,7 +90,7 @@ async fn drop_down_years(world: &WebWorld) -> Result<Vec<f64>, String> {
                   : Array.from(list.querySelectorAll("li"))
                       .filter((item) => getComputedStyle(item).display !== "none")
                       .map((item) => (item.textContent ?? "").trim())"#,
-                None::<()>,
+                (),
             )
             .await,
         "The drop-down list could not be read",
@@ -154,7 +154,7 @@ async fn chosen_in_drop_down(world: &WebWorld) -> Result<Option<String>, String>
                 r#"(list) => list.localName === "select"
                   ? list.value
                   : (list.querySelector('a[aria-current="page"]')?.textContent ?? null)"#,
-                None::<()>,
+                (),
             )
             .await,
         "The drop-down list could not be read",
@@ -305,9 +305,9 @@ async fn the_page_is_no_wider_than_the_window(world: &mut WebWorld) {
         let (page, window): (f64, f64) = read(
             world
                 .page()
-                .evaluate::<(), _>(
+                .evaluate(
                     "[document.documentElement.scrollWidth, window.innerWidth]",
-                    None,
+                    (),
                 )
                 .await,
             "The page could not be measured",
@@ -406,7 +406,7 @@ async fn drop_down_named(world: &WebWorld) -> Result<Option<String>, String> {
                 r#"(list) => list.localName === "select"
                   ? list.getAttribute("aria-label")
                   : (list.querySelector("summary")?.textContent?.trim() ?? null)"#,
-                None::<()>,
+                (),
             )
             .await,
         "The drop-down list could not be read",

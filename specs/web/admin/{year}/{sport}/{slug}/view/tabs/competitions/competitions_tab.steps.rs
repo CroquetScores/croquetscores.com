@@ -269,7 +269,7 @@ async fn the_competition_is_struck_through(world: &mut WebWorld, name: String) {
             named
                 .evaluate(
                     "(element) => getComputedStyle(element).textDecorationLine",
-                    None::<()>,
+                    (),
                 )
                 .await,
             "The name could not be read",

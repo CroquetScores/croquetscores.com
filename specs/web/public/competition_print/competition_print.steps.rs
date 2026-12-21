@@ -52,9 +52,9 @@ async fn media(world: &WebWorld, media: Media) {
 async fn dispatch(world: &WebWorld, event: &str) {
     world
         .page()
-        .evaluate::<_, ()>(
+        .evaluate::<()>(
             "(name) => { globalThis.dispatchEvent(new Event(name)); }",
-            Some(&event),
+            &event,
         )
         .await
         .unwrap_or_else(|failure| panic!("{event} could not be sent: {failure}"));
@@ -66,14 +66,14 @@ async fn dispatch(world: &WebWorld, event: &str) {
 async fn the_paper_is_pixels_wide(world: &mut WebWorld, width: u32) {
     world
         .page()
-        .evaluate::<_, ()>(
+        .evaluate::<()>(
             r#"(pixels) => {
               globalThis.document.documentElement.style.setProperty(
                 "--print-width",
                 `${String(pixels)}px`,
               );
             }"#,
-            Some(&width),
+            &width,
         )
         .await
         .expect("the paper narrowed");
@@ -180,7 +180,7 @@ async fn size_of(world: &WebWorld, selector: &str) -> f64 {
         .first()
         .evaluate(
             "(element) => parseFloat(getComputedStyle(element).fontSize)",
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("{selector} could not be measured: {failure}"))
@@ -326,7 +326,7 @@ async fn the_views_are_next_to_the_print_button(world: &mut WebWorld) {
         .locator("main .competition-actions")
         .evaluate(
             "(actions) => Number.parseFloat(getComputedStyle(actions).columnGap)",
-            None::<()>,
+            (),
         )
         .await
         .expect("the gap read");
@@ -408,7 +408,7 @@ async fn the_views_are_not_printed(world: &mut WebWorld) {
 async fn the_paper_is(world: &mut WebWorld, shape: String) {
     let named: String = world
         .page()
-        .evaluate::<(), _>("() => getComputedStyle(document.body).page", None)
+        .evaluate("() => getComputedStyle(document.body).page", ())
         .await
         .expect("the paper's shape read");
     assert_eq!(named, shape);
@@ -426,7 +426,7 @@ fn drawn(world: &WebWorld, selector: &str) -> Locator {
 async fn width_of_paper(world: &WebWorld) -> f64 {
     world
         .page()
-        .evaluate::<(), _>(
+        .evaluate(
             r#"() => {
               const ruler = document.createElement("div");
               ruler.style.cssText = "position:absolute;width:var(--print-width)";
@@ -435,7 +435,7 @@ async fn width_of_paper(world: &WebWorld) -> f64 {
               ruler.remove();
               return width;
             }"#,
-            None,
+            (),
         )
         .await
         .expect("the paper measured")

@@ -103,10 +103,7 @@ pub async fn refused_with(found: &Locator, code: &str, what: &str) -> Result<(),
 pub async fn has_the_focus(found: &Locator) -> Result<bool, String> {
     read(
         found
-            .evaluate(
-                "(element) => element === document.activeElement",
-                None::<()>,
-            )
+            .evaluate("(element) => element === document.activeElement", ())
             .await,
         "It could not be asked",
     )

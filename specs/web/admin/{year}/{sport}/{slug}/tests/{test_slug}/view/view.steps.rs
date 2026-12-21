@@ -144,7 +144,7 @@ async fn no_part_of_the_first_score_listed_wraps(world: &mut WebWorld) {
         let lines: Vec<i64> = read(
             world
                 .page()
-                .evaluate::<(), Vec<i64>>(
+                .evaluate::<Vec<i64>>(
                     r#"(() => {
         const row = document.querySelector('#page-list [data-listed="in-use"] > .listed-item');
         if (!row) return [];
@@ -154,7 +154,7 @@ async fn no_part_of_the_first_score_listed_wraps(world: &mut WebWorld) {
           return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
         });
       })()"#,
-                    None,
+                    (),
                 )
                 .await,
             "The page could not be asked",
@@ -177,7 +177,7 @@ async fn the_players_and_the_scores_are_no_wider(world: &mut WebWorld) {
         let spare: Vec<i64> = read(
             world
                 .page()
-                .evaluate::<(), Vec<i64>>(
+                .evaluate::<Vec<i64>>(
                     r#"(() => {
         const row = document.querySelector('#page-list [data-listed="in-use"] > .listed-item');
         if (!row) return [];
@@ -189,7 +189,7 @@ async fn the_players_and_the_scores_are_no_wider(world: &mut WebWorld) {
           return Math.round(cell.getBoundingClientRect().width - range.getBoundingClientRect().width - room);
         });
       })()"#,
-                    None,
+                    (),
                 )
                 .await,
             "The page could not be asked",

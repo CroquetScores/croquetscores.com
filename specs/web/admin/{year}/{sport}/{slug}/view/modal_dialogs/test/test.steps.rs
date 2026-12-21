@@ -202,7 +202,7 @@ async fn is_the_first_thing_the_test_dialog_asks_for(world: &mut WebWorld, label
             r#"(element) => element === document.querySelector(
                 "dialog[open] .dialog-content :is(input, select, textarea)"
             )"#,
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("{label} could not be asked: {failure}"));

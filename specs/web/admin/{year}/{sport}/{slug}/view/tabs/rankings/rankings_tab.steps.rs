@@ -301,9 +301,9 @@ async fn the_first_competition_is_one_blank_line_beneath_the_heading(world: &mut
     let headed = laid_out(&heading, "The heading").await;
     let first = laid_out(&rows_not_included(world).first(), "The first competition").await;
     let line = heading
-        .evaluate::<f64, ()>(
+        .evaluate::<f64>(
             "(element) => parseFloat(getComputedStyle(element).lineHeight)",
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The heading's line could not be measured: {failure}"));

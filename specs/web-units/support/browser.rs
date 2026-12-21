@@ -318,7 +318,7 @@ impl Browsing {
         argument: &A,
     ) -> T {
         self.page
-            .evaluate(function, Some(argument))
+            .evaluate(function, argument)
             .await
             .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
     }

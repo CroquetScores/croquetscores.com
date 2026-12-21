@@ -21,7 +21,7 @@ async fn a_browser_that_asks_for(world: &mut WebWorld, asked: String) {
 async fn the_page_is_in(world: &mut WebWorld, tag: String) {
     let lang: String = world
         .page()
-        .evaluate::<(), String>("document.documentElement.lang", None)
+        .evaluate::<String>("document.documentElement.lang", ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked its language: {failure}"));
     assert_eq!(lang, tag);

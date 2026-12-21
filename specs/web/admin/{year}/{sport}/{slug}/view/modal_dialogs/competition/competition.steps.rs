@@ -215,7 +215,7 @@ async fn the_tie_break_chosen_is(world: &mut WebWorld, tie_break: String) {
             select
                 .evaluate(
                     "(select) => select.selectedOptions[0]?.textContent ?? ''",
-                    None::<()>,
+                    (),
                 )
                 .await,
             "The tie break could not be read",
