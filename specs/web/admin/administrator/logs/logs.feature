@@ -3,8 +3,8 @@ Feature: The page where an administrator reads the server's log
 
   The page at /admin/administrator/logs is one of the administrator's pages
   (`administrator.feature`), under their section bar
-  (`administrator_sections.feature`). It shows the server's log as it is kept
-  in the database (`log_entries.feature`), so that an administrator can look
+  (`administrator_sections.feature`). It shows the server's log as the site's
+  journal keeps it (`log_entries.feature`), so that an administrator can look
   up what happened without being on the machine, most often from the
   reference a reader was shown on an error page.
 
@@ -23,13 +23,20 @@ Feature: The page where an administrator reads the server's log
   starts at Warn, since what an administrator comes to the log for is what
   went wrong, and Trace, which is all of it, is one choice away.
 
-  On a screen as wide as a desktop's, the severity, the box, the Show button
-  and the Prune button are in one row, since stacked they leave most of the
-  width empty and push the log down the page. On a phone they stay stacked.
+  Below Warn are the lines the site writes for every request at Info: the
+  address asked for, the address the request came from, and the request's
+  id, which every line written for that request carries. An error's entry
+  carries the reference the reader was shown and the request's id, so an
+  administrator who looks up the reference, then the request's id at Info,
+  sees the whole of that request.
 
-  A Prune button removes every entry written more than an hour ago
-  (`prune_log.feature`), and the page then says how many were removed. It asks
-  first, since nothing brings an entry back.
+  On a screen as wide as a desktop's, the severity, the box and the Show
+  button are in one row, since stacked they leave most of the width empty and
+  push the log down the page. On a phone they stay stacked.
+
+  The journal is not there in development, and on a server it can refuse the
+  site. The page then says that the log cannot be read, which is not the
+  same as there being nothing in it.
 
   A reader who is not an administrator is told the page is not found, as they
   are of every page of the administrator's (`administrator.feature`).
@@ -94,6 +101,16 @@ Feature: The page where an administrator reads the server's log
 
     Scenario: The page does not say so where there is something to show
       Given the log has an entry "Payment refused"
+      When the page at "/admin/administrator/logs" is opened
+      Then the page does not say there are no log entries
+
+    Scenario: The page says so where the log cannot be read
+      Given the log cannot be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page says the log cannot be read
+
+    Scenario: A log that cannot be read is not said to be empty
+      Given the log cannot be read
       When the page at "/admin/administrator/logs" is opened
       Then the page does not say there are no log entries
 
@@ -163,6 +180,65 @@ Feature: The page where an administrator reads the server's log
       When the page at "/admin/administrator/logs?severity=Loud" is opened
       Then the severity is "Warn"
 
+  Rule: The lines of a request can be shown whole
+
+    Scenario: A request's line at Info is not shown to start with
+      Given the home page has been asked for
+      When the page at "/admin/administrator/logs" is opened
+      Then no entry says "incoming request"
+
+    Scenario: A request's line at Info is shown when Info is chosen
+      Given the home page has been asked for
+      And the page at "/admin/administrator/logs" is open
+      When the severity "Info" is chosen
+      And the Show button is pressed
+      Then an entry says "incoming request"
+
+    Scenario: A request's line says the address it asked for
+      Given the home page has been asked for
+      And the page at "/admin/administrator/logs?severity=Info&text=incoming" is open
+      When the entry "incoming request" for the address "/" is pressed
+      Then its details include the address "/"
+
+    Scenario: A request's line says where the request came from
+      Given the home page has been asked for
+      And the page at "/admin/administrator/logs?severity=Info&text=incoming" is open
+      When the entry "incoming request" for the address "/" is pressed
+      Then its details include where the request came from
+
+    Scenario: Looking up a request's id at Info shows the line the request was logged with
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is entered to look up
+      And the severity "Info" is chosen
+      And the Show button is pressed
+      Then an entry says "incoming request"
+
+    Scenario: Looking up a request's id at Info shows what went wrong in it
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is entered to look up
+      And the severity "Info" is chosen
+      And the Show button is pressed
+      Then an entry says "Request failed"
+
+    Scenario: Looking up a request's id at Info shows the line the request was completed with
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is entered to look up
+      And the severity "Info" is chosen
+      And the Show button is pressed
+      Then an entry says "request completed"
+
+    Scenario: Looking up a request's id shows no line of another request
+      Given the home page has been asked for
+      And the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is entered to look up
+      And the severity "Info" is chosen
+      And the Show button is pressed
+      Then no entry is for the address "/"
+
   Rule: The controls share a row where there is width for it
 
     Scenario: On a desktop the text box is in the severity's row
@@ -175,50 +251,18 @@ Feature: The page where an administrator reads the server's log
       When the page at "/admin/administrator/logs" is opened
       Then the Show button is in the severity's row
 
-    Scenario: On a desktop the Prune button is in the severity's row
-      Given a viewport 1200 pixels wide
+    Scenario: On a phone the Show button is below the severity
       When the page at "/admin/administrator/logs" is opened
-      Then the Prune button is in the severity's row
+      Then the Show button is below the severity
 
-    Scenario: On a phone the Prune button is below the severity
+  Rule: There is nothing to prune
+
+    The journal keeps what it keeps, and the site cannot remove a line from
+    it, so the page offers no way to.
+
+    Scenario: The page has no Prune button
       When the page at "/admin/administrator/logs" is opened
-      Then the Prune button is below the severity
-
-  Rule: The recent log can be pruned
-
-    Scenario: Pruning asks first
-      Given the page at "/admin/administrator/logs" is open
-      When the Prune button is pressed
-      Then the page asks whether to remove the log from before the last hour
-
-    Scenario: Declining removes nothing
-      Given the log has an entry "Old" written an hour and a minute ago
-      And the page at "/admin/administrator/logs" is open
-      And the Prune button is pressed
-      When the pruning is declined
-      Then the first entry says "Old"
-
-    Scenario: Agreeing removes the entries from before the last hour
-      Given the log has an entry "Old" written an hour and a minute ago
-      And the page at "/admin/administrator/logs" is open
-      And the Prune button is pressed
-      When the pruning is agreed to
-      Then the page says there are no log entries
-
-    Scenario: Agreeing keeps the entries from the last hour
-      Given the log has an entry "Recent" written a minute ago
-      And the page at "/admin/administrator/logs" is open
-      And the Prune button is pressed
-      When the pruning is agreed to
-      Then the first entry says "Recent"
-
-    Scenario: The page says how many were removed
-      Given the log has an entry "Old" written an hour and a minute ago
-      And the log has an entry "Older" written two hours ago
-      And the page at "/admin/administrator/logs" is open
-      And the Prune button is pressed
-      When the pruning is agreed to
-      Then the page says 2 entries were removed
+      Then the page has no Prune button
 
   Rule: The page is in the reader's language
 

@@ -695,14 +695,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Erns"),
     ("admin.logs.text", "Soek op"),
     ("admin.logs.show", "Wys"),
-    ("admin.logs.prune", "Snoei"),
-    ("admin.logs.pruneAsk", "Verwyder die logboek van voor die laaste uur? Niks bring dit terug nie."),
-    ("admin.logs.removed", "{count} inskrywings is verwyder"),
     ("admin.logs.none", "Geen logboekinskrywings nie"),
     ("admin.logs.otherwise", "Iets het op die webwerf skeefgeloop."),
     ("admin.hover.logs.show", "Wys die inskrywings wat pas"),
-    ("admin.hover.logs.prune", "Verwyder die logboek van voor die laaste uur"),
-    ("admin.hover.logs.pruneAgree", "Verwyder die logboek van voor die laaste uur"),
     ("admin.competitionView.otherwise", "Hierdie kompetisie kan nie van hier af bestuur word nie."),
     // The Competitions tab: each competition's kind, what can be done with it,
     // and the heading the archived ones are under.
@@ -1196,6 +1191,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("AddScorer.NoSuchAccount", "Daardie adres het geen rekening wat 'n teller gemaak kan word nie."),
     // Giving, taking and listing roles, which only an administrator can do.
     ("Account.NotAnAdministrator", "Net 'n administrateur kan dit doen."),
+    ("LogEntries.Unreadable", "Die logboek kan nie gelees word nie."),
     ("AddRole.NoSuchAccount", "Daardie adres het geen rekening wat die rol kan kry nie."),
     ("AddRole.NoSuchRole", "Daar is geen sodanige rol nie."),
     ("RemoveRole.NoSuchAccount", "Daar is geen sodanige rekening nie."),

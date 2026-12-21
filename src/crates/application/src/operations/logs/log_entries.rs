@@ -64,6 +64,11 @@ impl<E: EventStore<Event = Event>> LogEntriesHandler<E> {
 /// Only an administrator can ask. A severity that is not one the log writes in is refused rather
 /// than taken for none, which would quietly show more than was asked for, and it is refused after
 /// the reader is known to be an administrator, as every refusal of one is.
+///
+/// A log that cannot be read is refused as `LogEntries.Unreadable` and not answered as the site
+/// failing: the journal is not there in development, and may refuse the site's account on a server,
+/// and neither is a fault of the request. Whatever the log failed with is said in the refusal's
+/// message, so that it is not lost.
 #[async_trait]
 impl<E: EventStore<Event = Event>> QueryHandler for LogEntriesHandler<E> {
     type Query = LogEntries;
@@ -89,8 +94,15 @@ impl<E: EventStore<Event = Event>> QueryHandler for LogEntriesHandler<E> {
             .read(&LogFilter {
                 severity,
                 mentioning,
+                since: None,
                 limit: MOST_ANSWERED,
             })
             .await
+            .map_err(|failure| -> Failure {
+                Box::new(Refused::new(
+                    "LogEntries.Unreadable",
+                    format!("The log cannot be read: {failure}"),
+                ))
+            })
     }
 }

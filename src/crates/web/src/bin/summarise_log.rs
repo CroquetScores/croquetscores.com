@@ -20,9 +20,8 @@ use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::trim;
 use croquetscores_infrastructure::backup_cli::EmailToSend;
-use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
+use croquetscores_infrastructure::journal_server_log::{JOURNALCTL, JournalServerLog};
 use croquetscores_infrastructure::summarise_log_cli::{SummaryWorld, run_summarise_log};
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use croquetscores_web::server::build_application;
 use serde_json::Value;
 
@@ -36,8 +35,7 @@ struct Computer {
     administrator: String,
     now: ReadOnlyDate,
     sender: Arc<dyn EmailSender>,
-    unit_of_work: Arc<UnitOfWork>,
-    log: PostgresServerLog,
+    log: JournalServerLog,
     claude: reqwest::Client,
 }
 
@@ -52,9 +50,7 @@ impl SummaryWorld for Computer {
     }
 
     async fn read(&self, filter: &LogFilter) -> Result<Vec<LogEntry>, Failure> {
-        self.unit_of_work
-            .in_transaction(|| self.log.read(filter))
-            .await
+        self.log.read(filter).await
     }
 
     async fn ask(&self, request: &Value) -> Result<Value, Failure> {
@@ -132,8 +128,13 @@ fn main() -> ExitCode {
             administrator: application.config.administrator_email_address.clone(),
             now: support::now(),
             sender,
-            unit_of_work: Arc::clone(&application.unit_of_work),
-            log: PostgresServerLog::new(Arc::clone(&application.unit_of_work)),
+            log: JournalServerLog::new(
+                application
+                    .config
+                    .journalctl
+                    .clone()
+                    .unwrap_or_else(|| JOURNALCTL.to_owned()),
+            ),
             claude,
         };
         let exit = run_summarise_log(&world).await;

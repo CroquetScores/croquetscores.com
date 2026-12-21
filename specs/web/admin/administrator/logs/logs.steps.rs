@@ -1,24 +1,36 @@
 //! The page where an administrator reads the server's log (`logs.feature`), in a real browser. The
 //! entries are filled in once the API has answered, so every step waits for what it looks at.
+//!
+//! The log is the journal the run keeps of what the site says (`support/journal.rs`), so an entry
+//! a scenario needs is either one the site writes, for a request the scenario makes of it, or one
+//! the scenario puts in the journal as the site's logger would have written it.
+use std::time::{Duration, Instant};
+
 use cucumber::{given, then, when};
-use jiff::{SignedDuration, Timestamp};
+use jiff::Timestamp;
 use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{BoundingBox, Locator, WaitUntil};
-use serde_json::{Map, Value};
+use serde_json::{Value, json};
 
-use crate::support::control::{Method, call, site_now};
+use crate::support::http::client;
+use crate::support::journal;
 use crate::support::page_reads::{attached_within, said};
 use crate::support::pages::wait_for_address;
+use crate::support::site::site;
 use crate::support::tournament_page::retried;
 use crate::support::world::WebWorld;
 
-/// How long ago each of the moments a scenario names was, in seconds.
-fn seconds_ago(ago: &str) -> i64 {
-    match ago {
-        "a minute ago" => 60,
-        "an hour and a minute ago" => 61 * 60,
-        "two hours ago" => 2 * 60 * 60,
-        _ => 0,
+// The numbers the logger writes its levels in. Written out here and not read from the site, so
+// that a site that wrote them differently would not agree with the lines a scenario writes.
+fn level_named(severity: &str) -> i64 {
+    match severity {
+        "Trace" => 10,
+        "Debug" => 20,
+        "Info" => 30,
+        "Warn" => 40,
+        "Error" => 50,
+        "Fatal" => 60,
+        other => panic!("There is no severity called {other}."),
     }
 }
 
@@ -37,10 +49,10 @@ async fn box_soon(found: &Locator) -> Result<Option<BoundingBox>, String> {
     said(found.bounding_box().await)
 }
 
-// An entry is written against the clock the site reads, which a scenario holds still, and not
-// against the machine's, which the site never asks. A part the scenario leaves out arrives empty.
+// An entry the journal holds as the site's logger would have written it, at the moment the
+// scenario names, or now. A part the scenario leaves out arrives empty.
 #[given(
-    regex = r#"^the log has an entry "([^"]*)"(?: at the severity (\w+))?(?: written at "([^"]*)")?(?: with the reference "([^"]*)")?(?: written (a minute ago|an hour and a minute ago|two hours ago))?$"#
+    regex = r#"^the log has an entry "([^"]*)"(?: at the severity (\w+))?(?: written at "([^"]*)")?(?: with the reference "([^"]*)")?$"#
 )]
 async fn the_log_has_an_entry(
     _world: &mut WebWorld,
@@ -48,34 +60,137 @@ async fn the_log_has_an_entry(
     severity: String,
     written_at: String,
     reference: String,
-    ago: String,
 ) {
-    let now = site_now().await;
     let when = if written_at.is_empty() {
-        now - SignedDuration::from_secs(seconds_ago(&ago))
+        Timestamp::now()
     } else {
         written_at
             .parse::<Timestamp>()
             .unwrap_or_else(|failure| panic!("\"{written_at}\" is not a moment: {failure}"))
     };
-    let mut entry = Map::new();
-    entry.insert("message".to_owned(), Value::String(message));
     // The page starts at Warn, so an entry whose severity a scenario does not name is Warn, or it
-    // would be kept and then not shown.
-    entry.insert(
-        "severity".to_owned(),
-        Value::String(if severity.is_empty() {
-            "Warn".to_owned()
-        } else {
-            severity
-        }),
-    );
-    entry.insert("writtenAt".to_owned(), Value::String(iso(when)));
+    // would be held and then not shown.
+    let severity = if severity.is_empty() {
+        "Warn"
+    } else {
+        &severity
+    };
+    let mut line = json!({
+        "level": level_named(severity),
+        "time": when.as_millisecond(),
+        "msg": message,
+    });
     if !reference.is_empty() {
-        entry.insert("reference".to_owned(), Value::String(reference));
+        line["correlationId"] = Value::String(reference);
     }
-    let answer = call(Method::Post, "/log-entries", Some(Value::Object(entry))).await;
-    assert_eq!(answer.status, 201, "{}", answer.body);
+    journal::hold(&line.to_string(), when.as_millisecond());
+}
+
+#[given("the log cannot be read")]
+fn the_log_cannot_be_read(_world: &mut WebWorld) {
+    journal::take_away();
+}
+
+// Requests whose lines are read ----------------------------------------------------------------
+
+/// The request id a line carries: its own, where it is a line of the request's, or among what a
+/// failure carried, which the site writes as JSON in a string under `details`.
+fn request_in(line: &Value) -> Option<String> {
+    let carried = line
+        .get("details")
+        .and_then(Value::as_str)
+        .and_then(|details| serde_json::from_str::<Value>(details).ok());
+    line.get("reqId")
+        .or_else(|| carried.as_ref().and_then(|details| details.get("reqId")))
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+}
+
+/// The request id the site wrote a line saying `message` for, the newest such, where `found` also
+/// holds of the line.
+fn request_of(lines: &[Value], message: &str, found: impl Fn(&Value) -> bool) -> Option<String> {
+    lines
+        .iter()
+        .rev()
+        .filter(|line| line.get("msg").and_then(Value::as_str) == Some(message))
+        .find(|line| found(line))
+        .and_then(request_in)
+}
+
+/// Waits until the journal holds a line saying `message` of which `found` holds, and the line the
+/// site writes once that line's request is answered, since the site writes them as it goes and
+/// the run hears them a moment later. Answers the request's id.
+///
+/// # Panics
+///
+/// Where the journal does not hold them within a few seconds.
+async fn logged_whole(message: &str, found: impl Fn(&Value) -> bool) -> String {
+    let until = Instant::now() + Duration::from_secs(5);
+    loop {
+        let lines = journal::lines();
+        if let Some(request) = request_of(&lines, message, &found)
+            && request_of(&lines, "request completed", |line| {
+                request_in(line).as_deref() == Some(request.as_str())
+            })
+            .is_some()
+        {
+            return request;
+        }
+        assert!(
+            Instant::now() < until,
+            "The journal does not hold \"{message}\" and its request's end: {lines:?}"
+        );
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+}
+
+#[given("the home page has been asked for")]
+async fn the_home_page_has_been_asked_for(_world: &mut WebWorld) {
+    let answer = client()
+        .get(format!("{}/", site().await.base_url))
+        .header("x-forwarded-host", "croquetscores.com")
+        .send()
+        .await
+        .unwrap_or_else(|failure| panic!("The home page was not answered: {failure}"));
+    assert_eq!(
+        answer.status().as_u16(),
+        200,
+        "The home page was not given."
+    );
+    logged_whole("incoming request", |line| {
+        line.pointer("/req/url").and_then(Value::as_str) == Some("/")
+    })
+    .await;
+}
+
+// Sent as a page of another site makes a reader's browser send it, which the site refuses and
+// logs at Warn (cross_site.feature), with the request's id, between the lines it writes of every
+// request at Info.
+#[given("the register page has been sent a form from another site")]
+async fn the_register_page_has_been_sent_a_form_from_another_site(_world: &mut WebWorld) {
+    client()
+        .post(format!("{}/account/register", site().await.base_url))
+        .header("x-forwarded-host", "croquetscores.com")
+        .header("sec-fetch-site", "cross-site")
+        .header("content-type", "application/x-www-form-urlencoded")
+        .body("emailAddress=someone%40example.com&termsOfUse=on")
+        .send()
+        .await
+        .unwrap_or_else(|failure| panic!("The register page was not answered: {failure}"));
+    logged_whole("Request failed", |_| true).await;
+}
+
+// The id as the line carries it, with its name and its quotation marks, as an administrator copies
+// it from the entry's details: `req-1` alone would find `req-10` as well.
+#[when(expr = "the request's id of the entry {string} is entered to look up")]
+async fn the_requests_id_of_the_entry_is_entered(world: &mut WebWorld, message: String) {
+    let request = request_of(&journal::lines(), &message, |_| true)
+        .unwrap_or_else(|| panic!("The journal holds no \"{message}\" with a request's id."));
+    let entered = format!("\"reqId\":\"{request}\"");
+    text(world)
+        .fill(&entered, None)
+        .await
+        .unwrap_or_else(|failure| panic!("\"{entered}\" could not be entered: {failure}"));
 }
 
 fn entries(world: &WebWorld) -> Locator {
@@ -95,6 +210,138 @@ async fn messages_of(world: &WebWorld) -> Result<Vec<String>, String> {
             .all_inner_texts()
             .await,
     )
+}
+
+/// Waits until the page has answered: with entries, with none, or refused.
+///
+/// # Panics
+///
+/// Where it never does.
+async fn answered(world: &WebWorld) {
+    let shown = world
+        .page()
+        .locator("main ul.log-entries, main [data-none], main [data-refused]");
+    let shown = &shown;
+    retried(|| async move {
+        let count = said(shown.count().await)?;
+        if count > 0 {
+            Ok(())
+        } else {
+            Err("The page has not answered.".to_owned())
+        }
+    })
+    .await;
+}
+
+#[then(expr = "no entry says {string}")]
+async fn no_entry_says(world: &mut WebWorld, unexpected: String) {
+    answered(world).await;
+    let messages = messages_of(world)
+        .await
+        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"));
+    assert!(
+        !messages.contains(&unexpected),
+        "An entry says {unexpected}: {messages:?}"
+    );
+}
+
+// The address as the entry's details show it, pretty-printed, its closing quotation mark too, so
+// that "/" is not found in every address that begins with it.
+fn address_shown(address: &str) -> String {
+    format!("\"url\": {}", json!(address))
+}
+
+/// The entries saying `words` that were for a request to `address`.
+fn entries_for(world: &WebWorld, words: &str, address: &str) -> Locator {
+    entry_saying(world, words).filter(FilterOptions::default().has_text(address_shown(address)))
+}
+
+#[when(expr = "the entry {string} for the address {string} is pressed")]
+async fn the_entry_for_the_address_is_pressed(
+    world: &mut WebWorld,
+    words: String,
+    address: String,
+) {
+    let found = entries_for(world, &words, &address).first();
+    let found = &found;
+    retried(|| async move { attached_within(found, 100.0).await }).await;
+    found
+        .locator("summary")
+        .click(None)
+        .await
+        .unwrap_or_else(|failure| panic!("The entry could not be pressed: {failure}"));
+    world.keep(Pressed { words, address });
+}
+
+/// The entry a scenario pressed, by what it says and the address it was for.
+struct Pressed {
+    words: String,
+    address: String,
+}
+
+/// Checks the details of the entry the scenario pressed are shown and include `expected`.
+///
+/// # Panics
+///
+/// Where no entry was pressed, or its details never show `expected`.
+async fn pressed_details_include(world: &WebWorld, expected: &str) {
+    let Pressed { words, address } = world.kept::<Pressed>().expect("No entry was pressed.");
+    let details = entries_for(world, words, address)
+        .first()
+        .locator(".log-entry-details");
+    let details = &details;
+    retried(|| async move {
+        if !said(details.is_visible().await)? {
+            return Err("The details are hidden.".to_owned());
+        }
+        let read = text_soon(details).await?;
+        if read.contains(expected) {
+            Ok(())
+        } else {
+            Err(format!("The details say {read:?}."))
+        }
+    })
+    .await;
+}
+
+#[then(expr = "its details include the address {string}")]
+async fn its_details_include_the_address(world: &mut WebWorld, address: String) {
+    pressed_details_include(world, &address_shown(&address)).await;
+}
+
+// Where the request came from is whatever address the run's requests come from, so it is read as
+// being said and not as what it is.
+#[then("its details include where the request came from")]
+async fn its_details_include_where_the_request_came_from(world: &mut WebWorld) {
+    pressed_details_include(world, "\"remoteAddress\": \"").await;
+}
+
+#[then(expr = "no entry is for the address {string}")]
+async fn no_entry_is_for_the_address(world: &mut WebWorld, address: String) {
+    answered(world).await;
+    let count = entries(world)
+        .filter(FilterOptions::default().has_text(address_shown(&address)))
+        .count()
+        .await
+        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"));
+    assert_eq!(count, 0, "An entry is for {address}.");
+}
+
+#[then("the page says the log cannot be read")]
+async fn the_page_says_the_log_cannot_be_read(world: &mut WebWorld) {
+    let refused = world
+        .page()
+        .locator("main [data-refused=\"LogEntries.Unreadable\"]");
+    let refused = &refused;
+    retried(|| async move {
+        let count = said(refused.count().await)?;
+        if count == 1 {
+            Ok(())
+        } else {
+            Err("The page does not say the log cannot be read.".to_owned())
+        }
+    })
+    .await;
 }
 
 #[then(expr = "the first entry says {string}")]
@@ -291,11 +538,11 @@ async fn the_page_says_there_are_no_log_entries(world: &mut WebWorld) {
     .await;
 }
 
-// Looked for once an entry is drawn, which is when the page has answered, so that a page not yet
-// drawn is not taken for one that does not say it.
+// Looked for once the page has answered, so that a page not yet drawn is not taken for one that
+// does not say it.
 #[then("the page does not say there are no log entries")]
 async fn the_page_does_not_say_there_are_no_log_entries(world: &mut WebWorld) {
-    one_entry_drawn(world).await;
+    answered(world).await;
     let count = says_none(world)
         .count()
         .await
@@ -386,10 +633,6 @@ async fn the_text_to_look_up_is(world: &mut WebWorld, entered: String) {
 
 // Layout -----------------------------------------------------------------------------------------
 
-fn prune(world: &WebWorld) -> Locator {
-    world.page().locator("main button.log-prune")
-}
-
 fn show(world: &WebWorld) -> Locator {
     world
         .page()
@@ -428,15 +671,10 @@ async fn the_show_button_is_in_the_severitys_row(world: &mut WebWorld) {
     same_row_as_severity(world, &show(world)).await;
 }
 
-#[then("the Prune button is in the severity's row")]
-async fn the_prune_button_is_in_the_severitys_row(world: &mut WebWorld) {
-    same_row_as_severity(world, &prune(world)).await;
-}
-
-#[then("the Prune button is below the severity")]
-async fn the_prune_button_is_below_the_severity(world: &mut WebWorld) {
+#[then("the Show button is below the severity")]
+async fn the_show_button_is_below_the_severity(world: &mut WebWorld) {
     let world = &*world;
-    let other = prune(world);
+    let other = show(world);
     let other = &other;
     retried(|| async move {
         let (chosen, found) = boxes(world, other).await?;
@@ -451,63 +689,17 @@ async fn the_prune_button_is_below_the_severity(world: &mut WebWorld) {
 
 // Pruning ----------------------------------------------------------------------------------------
 
-fn dialog(world: &WebWorld) -> Locator {
-    world.page().locator("dialog.modal-dialog[open]")
-}
-
-#[given("the Prune button is pressed")]
-#[when("the Prune button is pressed")]
-async fn the_prune_button_is_pressed(world: &mut WebWorld) {
-    prune(world)
-        .click(None)
+// Any button that says Prune, wherever it is on the page and whatever it is called, since what is
+// held is that there is no way to prune at all.
+#[then("the page has no Prune button")]
+async fn the_page_has_no_prune_button(world: &mut WebWorld) {
+    answered(world).await;
+    let count = world
+        .page()
+        .locator("main button")
+        .filter(FilterOptions::default().has_text("Prune"))
+        .count()
         .await
-        .unwrap_or_else(|failure| panic!("Prune could not be pressed: {failure}"));
-}
-
-#[then("the page asks whether to remove the log from before the last hour")]
-async fn the_page_asks_whether_to_remove_the_log_from_before_the_last_hour(world: &mut WebWorld) {
-    let asked = dialog(world);
-    let asked = &asked;
-    retried(|| async move {
-        if said(asked.is_visible().await)? {
-            Ok(())
-        } else {
-            Err("Nothing is asked.".to_owned())
-        }
-    })
-    .await;
-}
-
-#[when("the pruning is declined")]
-async fn the_pruning_is_declined(world: &mut WebWorld) {
-    dialog(world)
-        .locator("button:not(.button-submit)")
-        .click(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The pruning could not be declined: {failure}"));
-}
-
-#[when("the pruning is agreed to")]
-async fn the_pruning_is_agreed_to(world: &mut WebWorld) {
-    dialog(world)
-        .locator("button.button-submit")
-        .click(None)
-        .await
-        .unwrap_or_else(|failure| panic!("The pruning could not be agreed to: {failure}"));
-}
-
-#[then(regex = r"^the page says (\d+) entries were removed$")]
-async fn the_page_says_entries_were_removed(world: &mut WebWorld, count: u64) {
-    let removed = world.page().locator("main [data-removed]");
-    let removed = &removed;
-    retried(|| async move {
-        attached_within(removed, 100.0).await?;
-        let read = said(removed.get_attribute("data-removed").await)?;
-        if read.as_deref().and_then(|read| read.parse::<u64>().ok()) == Some(count) {
-            Ok(())
-        } else {
-            Err(format!("The page says {read:?} entries were removed."))
-        }
-    })
-    .await;
+        .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"));
+    assert_eq!(count, 0, "The page has a Prune button.");
 }

@@ -76,7 +76,6 @@ use croquetscores_application::operations::accounts::what_a_set_new_password_lin
 use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
 use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
-use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::operations::tournaments::manager_note_operations::{
     ManagerNoteHeading, TournamentManagerNotes,
 };
@@ -111,9 +110,9 @@ use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
+use croquetscores_infrastructure::journal_server_log::JournalServerLog;
 use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
-use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::signed_links::SignedLinks;
@@ -149,10 +148,11 @@ use wrapped::{
     HeldAtOnce, Interrupting, NotesHeldAtOnce, Paired, Refusing, WatchedAddress, WatchedGoogle,
 };
 
-// The entries of the server's log are put where they are kept the same way for every feature that
-// holds them, so they are written by one file, found here beside the rest of what keeps accounts.
-#[path = "server_log_rows.rs"]
-mod server_log_rows;
+// The server's log is a journal of the scenario's own, which the entries are put in the same way
+// for every feature that holds them, so it is one file, found here beside the rest of what keeps
+// accounts.
+#[path = "stand_in_journal.rs"]
+mod stand_in_journal;
 
 // The players the world rankings know are kept on the same database, and the import is stood up
 // over them in the mediator the accounts stand up.
@@ -172,9 +172,18 @@ struct SigningIn {
 pub struct PostgresAccounts {
     kept: KeptAccounts,
     signing_in: tokio::sync::OnceCell<SigningIn>,
+    /// The server's log, made the first time a scenario holds an entry in it or reads it, since
+    /// few of the scenarios over this world do.
+    journal: std::sync::OnceLock<stand_in_journal::StandInJournal>,
 }
 
 impl PostgresAccounts {
+    /// The scenario's journal of the server's log.
+    fn journal(&self) -> &stand_in_journal::StandInJournal {
+        self.journal
+            .get_or_init(stand_in_journal::StandInJournal::create)
+    }
+
     /// The scenario's database, to be dropped once the scenario is over.
     pub fn database(&self) -> ScenarioDatabase {
         self.kept.database.clone()
@@ -442,11 +451,12 @@ impl KeepsAccounts for PostgresAccounts {
         hash.starts_with(IMPORTED)
     }
 
-    /// Keeps an entry in the server's log as the logger's stream would have written it.
+    /// Has the journal hold an entry as the logger wrote it and the journal took it, at the moment
+    /// the line says it was written.
     ///
     /// # Panics
     ///
-    /// Where the scenario's database cannot be reached or does not keep the entry.
+    /// Where the journal cannot be made or written.
     async fn keep_log_line(
         &self,
         at: ReadOnlyDate,
@@ -454,16 +464,18 @@ impl KeepsAccounts for PostgresAccounts {
         severity: Option<&str>,
         reference: Option<&str>,
     ) {
-        server_log_rows::keep_line(&self.kept.database, at, message, severity, reference).await;
+        let journal = self.journal();
+        let line = stand_in_journal::site_line(Some(at), message, severity, reference);
+        journal.hold(&[journal.entry(&line, at, None)]);
     }
 
-    /// What every entry kept in the server's log says, in no order.
+    /// Takes the journal away, so that the log cannot be read.
     ///
     /// # Panics
     ///
-    /// Where the scenario's database cannot be reached or does not take the query.
-    async fn log_messages(&self) -> Vec<String> {
-        server_log_rows::messages_kept(&self.kept.database).await
+    /// Where the journal cannot be made or taken away.
+    async fn make_the_log_unreadable(&self) {
+        self.journal().take_away();
     }
 
     /// Takes every kept event away, as nothing on the site does.
@@ -659,6 +671,7 @@ async fn stood_up(world: &mut Accounts) -> Arc<PostgresAccounts> {
         let postgres = Arc::new(PostgresAccounts {
             kept,
             signing_in: tokio::sync::OnceCell::new(),
+            journal: std::sync::OnceLock::new(),
         });
         world.keeping = Some(Opaque(Arc::clone(&postgres) as Arc<dyn KeepsAccounts>));
         world.tournaments.keeping =
@@ -1329,10 +1342,9 @@ async fn the_administrator_is_at(world: &mut Accounts, address: String) {
         .expect("registered");
 }
 
-/// Reading and pruning the server's log, over the accounts that say who is an administrator and the
-/// log kept in the scenario's database, asked in a read-only transaction, as every query is. What
-/// is in the log is put there by the scenario's own steps, as the logger's stream would have
-/// written it.
+/// Reading the server's log, over the accounts that say who is an administrator and a journal of
+/// the scenario's own, asked in a read-only transaction, as every query is. What is in the journal
+/// is put there by the scenario's own steps, as the logger would have written it.
 ///
 /// # Panics
 ///
@@ -1342,12 +1354,8 @@ async fn the_administrator_is_at(world: &mut Accounts, address: String) {
 async fn the_applications_server_log(world: &mut Accounts) {
     let postgres = stood_up(world).await;
     let accounts = PostgresAccounts::accounts(postgres.projecting());
-    let log = Arc::new(PostgresServerLog::new(Arc::clone(
-        &postgres.kept.unit_of_work,
-    )));
-    let pruning = PruneLogHandler::new(Arc::clone(&accounts), Arc::clone(&log) as _);
+    let log = Arc::new(JournalServerLog::new(postgres.journal().program()));
     let mediator = a_mediator(world, &postgres);
-    mediator.handle_command(pruning).expect("registered");
     mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
         &postgres.kept.unit_of_work,
     )));

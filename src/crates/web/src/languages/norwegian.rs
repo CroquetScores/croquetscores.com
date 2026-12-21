@@ -698,14 +698,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Alvorlighetsgrad"),
     ("admin.logs.text", "Slå opp"),
     ("admin.logs.show", "Vis"),
-    ("admin.logs.prune", "Rydd"),
-    ("admin.logs.pruneAsk", "Fjerne loggen fra før den siste timen? Ingenting henter den tilbake."),
-    ("admin.logs.removed", "{count} oppføringer ble fjernet"),
     ("admin.logs.none", "Ingen loggoppføringer"),
     ("admin.logs.otherwise", "Noe gikk galt på nettstedet."),
     ("admin.hover.logs.show", "Vis oppføringene som passer"),
-    ("admin.hover.logs.prune", "Fjern loggen fra før den siste timen"),
-    ("admin.hover.logs.pruneAgree", "Fjern loggen fra før den siste timen"),
     ("admin.competitionView.otherwise", "Denne konkurransen kan ikke drives herfra."),
     // Konkurranser-fanen: hver konkurranses slag, hva som kan gjøres med den,
     // og overskriften de arkiverte står under.
@@ -1200,6 +1195,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("AddScorer.NoSuchAccount", "Den adressen har ingen konto som kan gjøres til poengfører."),
     // Å gi, ta bort og liste roller, som bare en administrator kan gjøre.
     ("Account.NotAnAdministrator", "Bare en administrator kan gjøre det."),
+    ("LogEntries.Unreadable", "Loggen kan ikke leses."),
     ("AddRole.NoSuchAccount", "Den adressen har ingen konto som kan få rollen."),
     ("AddRole.NoSuchRole", "Det finnes ingen slik rolle."),
     ("RemoveRole.NoSuchAccount", "Det finnes ingen slik konto."),

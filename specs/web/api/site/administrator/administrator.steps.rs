@@ -321,23 +321,6 @@ async fn the_log_lists_the_entry_before_the_entry(
     assert!(one < other, "\"{first}\" is not before \"{second}\".");
 }
 
-#[given("the log is pruned")]
-#[when("the log is pruned")]
-async fn the_log_is_pruned(world: &mut WebWorld) {
-    told(world, Method::POST, "/api/site/logs/prune", None).await;
-}
-
-#[then(expr = "the website says {int} entries were removed")]
-async fn the_website_says_entries_were_removed(world: &mut WebWorld, count: u64) {
-    let answer = answered(world);
-    assert_eq!(
-        answer.field("removed"),
-        Some(&json!(count)),
-        "{}",
-        answer.body
-    );
-}
-
 // ---- The tournaments in unlisted countries
 
 fn tournaments_of(world: &WebWorld) -> Vec<Value> {

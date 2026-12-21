@@ -662,14 +662,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "الخطورة"),
     ("admin.logs.text", "دوّر"),
     ("admin.logs.show", "اعرض"),
-    ("admin.logs.prune", "نضّف"),
-    ("admin.logs.pruneAsk", "تمسح السجل اللي قبل آخر ساعة؟ مفيش حاجة هترجّعه."),
-    ("admin.logs.removed", "اتمسح {count} سطر"),
     ("admin.logs.none", "مفيش أسطر في السجل"),
     ("admin.logs.otherwise", "حصلت مشكلة في الموقع."),
     ("admin.hover.logs.show", "اعرض الأسطر المطابقة"),
-    ("admin.hover.logs.prune", "امسح السجل اللي قبل آخر ساعة"),
-    ("admin.hover.logs.pruneAgree", "امسح السجل اللي قبل آخر ساعة"),
     ("admin.competitionView.otherwise", "مينفعش ندير المنافسة دي من هنا."),
     // The Competitions tab.
     ("admin.competitions.block", "مجموعة"),
@@ -1158,6 +1153,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("AddScorer.NoSuchAccount", "العنوان ده ملوش حساب ينفع يتعمل مسجّل نتايج."),
     // Giving, taking and listing roles, which only an administrator can do.
     ("Account.NotAnAdministrator", "المدير بس هو اللي يقدر يعمل ده."),
+    ("LogEntries.Unreadable", "مش ممكن نقرا السجل."),
     ("AddRole.NoSuchAccount", "العنوان ده ملوش حساب ينفع ياخد الدور."),
     ("AddRole.NoSuchRole", "مفيش دور بالشكل ده."),
     ("RemoveRole.NoSuchAccount", "مفيش حساب بالشكل ده."),

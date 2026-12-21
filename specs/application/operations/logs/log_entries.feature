@@ -3,9 +3,9 @@ Feature: The server's log, as an administrator reads it
 
   An administrator reads the server's log (`logs.feature`) to find out what
   went wrong, usually for a reader who was shown a reference on an error
-  page. The application answers with the entries kept (`postgres_server_log.feature`),
-  newest first, the newest 200 at most, so that a log of a busy week is not
-  sent whole to a phone.
+  page. The application answers with the entries of the site's journal
+  (`journal_server_log.feature`), newest first, the newest 200 at most, so
+  that a log of a busy week is not sent whole to a phone.
 
   The entries can be narrowed in two ways, which apply together: to those at
   a severity or more severe, and to those that mention some text, wherever
@@ -20,8 +20,8 @@ Feature: The server's log, as an administrator reads it
   Only an administrator can ask: anybody else is refused with
   `Account.NotAnAdministrator`.
 
-  These scenarios run against Postgres, with the application's event store and
-  server log.
+  These scenarios run against Postgres, with the application's event store,
+  and against a stand-in for the site's journal.
 
   Background:
     Given the application's server log
@@ -112,6 +112,18 @@ Feature: The server's log, as an administrator reads it
       Given an entry written at "2026-10-09T09:00:00Z" saying "Payment refused"
       When the reader signed in to the account for "admin@example.com" reads the log mentioning "  refused  "
       Then 1 entry is answered
+
+  Rule: A log that cannot be read is said to be so
+
+    The journal is not there in development, and on a server it may refuse
+    the site's account. That is not the site failing, and is answered as
+    `LogEntries.Unreadable`, so that the page can say the log cannot be read
+    rather than that something went wrong.
+
+    Scenario: A log that cannot be read is refused as unreadable
+      Given the server log cannot be read
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then it is refused with "LogEntries.Unreadable"
 
   Rule: Only an administrator can ask
 

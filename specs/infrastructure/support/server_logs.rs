@@ -1,129 +1,47 @@
-//! The world of the server log's own feature, and its steps: the log kept in Postgres on a database
-//! of the scenario's own, written by the logger through the stream that copies it there, and read
-//! back through the adapter, in a transaction of its own as every reading is. What the application
-//! does with what is read is for the features of the operations to say. Included by the steps of
-//! the feature.
-//!
-//! The file the logger writes to is a list of lines kept in memory, and standard error a list of
-//! what was said, so that a scenario can see both. The database is the scenario's own, behind a
-//! table that can be told to fail.
-use std::fmt;
-use std::panic::AssertUnwindSafe;
+//! The world of the server log's own feature, and its steps: a journal of the scenario's own
+//! (`stand_in_journal.rs`), written to by the logger as the server writes to its standard output,
+//! or given entries as the journal holds them, and read back through the adapter. What the
+//! application does with what is read is for the features of the operations to say. Included by
+//! the steps of the feature.
 use std::str::FromStr;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
-use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog, Severity};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::journal_server_log::JournalServerLog;
 use croquetscores_infrastructure::log_lines::LogLines;
-use croquetscores_infrastructure::postgres_server_log::{PostgresServerLog, severity_of};
-use croquetscores_infrastructure::server_log_stream::{
-    Clock, LogFile, LogRow, LogTable, PostgresLogTable, ServerLogStream, ServerLogStreamOptions,
-};
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
-use futures::FutureExt;
-use serde_json::Value;
-use sqlx::Row;
+use serde_json::{Value, json};
 use tracing_subscriber::layer::SubscriberExt;
 
-use crate::database::ScenarioDatabase;
-use crate::server_log_rows::{keep_line, messages_kept};
+use crate::stand_in_journal::{StandInJournal, site_line};
 
-/// A list of what was handed to it, shared with whatever hands it over.
-#[derive(Debug, Default, Clone)]
-struct Said(Arc<Mutex<Vec<String>>>);
+/// What journald takes as one line, its `LineMax` as it is by default, past which it splits a line
+/// into parts.
+const LINE_MAX: usize = 48 * 1024;
 
-impl Said {
-    /// Adds `text` to the list.
-    ///
-    /// # Panics
-    ///
-    /// Where a lock on the list has been poisoned by a panic while it was held.
-    fn push(&self, text: &str) {
-        self.0.lock().expect("the list").push(text.to_owned());
-    }
-
-    /// Everything on the list, in order.
-    ///
-    /// # Panics
-    ///
-    /// Where a lock on the list has been poisoned by a panic while it was held.
-    fn all(&self) -> Vec<String> {
-        self.0.lock().expect("the list").clone()
-    }
-}
-
-impl LogFile for Said {
-    /// Writes `line` to the file, which here is the list.
-    ///
-    /// # Panics
-    ///
-    /// Where a lock on the list has been poisoned by a panic while it was held.
-    fn write(&self, line: &str) {
-        self.push(line);
-    }
-}
-
-/// The table in the scenario's database, failing where the scenario says it does.
-struct FailingTable {
-    table: PostgresLogTable,
-    failing: Arc<AtomicBool>,
-    failing_removal: Arc<AtomicBool>,
-}
-
-#[async_trait]
-impl LogTable for FailingTable {
-    async fn keep(&self, rows: &[LogRow]) -> Result<(), Failure> {
-        if self.failing.load(Ordering::SeqCst) {
-            return Err("The database is away.".into());
-        }
-        self.table.keep(rows).await
-    }
-
-    async fn remove_before(&self, moment: ReadOnlyDate) -> Result<(), Failure> {
-        if self.failing.load(Ordering::SeqCst) || self.failing_removal.load(Ordering::SeqCst) {
-            return Err("The database is away.".into());
-        }
-        self.table.remove_before(moment).await
-    }
-}
-
-/// The logger and the stream it writes to.
-struct Writing {
-    stream: ServerLogStream,
-    file: Said,
-    said: Said,
-}
-
-impl fmt::Debug for Writing {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("Writing")
-    }
+/// What the scenario says the journal's program is.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum Program {
+    /// The stand-in, answering the journal's file.
+    #[default]
+    StandIn,
+    /// A program that is not there to be run.
+    Missing,
 }
 
 #[derive(Debug, Default, World)]
 pub struct ServerLogs {
-    /// The database the log is kept in, dropped once the scenario is over.
-    pub database: Option<ScenarioDatabase>,
-    unit_of_work: Option<Arc<UnitOfWork>>,
-    log: Option<Arc<PostgresServerLog>>,
+    journal: Option<StandInJournal>,
+    program: Program,
     /// What the last reading answered.
-    read: Option<Vec<LogEntry>>,
-    /// How many entries the last removal answered it removed.
-    removed: Option<u64>,
-    /// The moment the scenario says it is, which the logger and the stream read as it changes.
+    read: Option<Result<Vec<LogEntry>, String>>,
+    /// The moment the scenario says it is, which the logger writes its lines at and the journal
+    /// takes them at.
     now: Arc<Mutex<Option<ReadOnlyDate>>>,
-    writing: Option<Writing>,
     /// The least severe line the logger is told to write. Everything, unless the scenario says.
     logger_from: Option<Severity>,
-    failing: Arc<AtomicBool>,
-    failing_removal: Arc<AtomicBool>,
-    /// What writing or flushing raised, if anything did.
-    raised: Option<String>,
 }
 
 /// The features write a moment without the milliseconds.
@@ -133,140 +51,6 @@ pub struct ServerLogs {
 /// Where `written` is not a moment, which is a fault in the scenario.
 fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment")
-}
-
-impl ServerLogs {
-    /// The scenario's database.
-    ///
-    /// # Panics
-    ///
-    /// Where there is no database yet.
-    fn database(&self) -> &ScenarioDatabase {
-        self.database.as_ref().expect("There is no database.")
-    }
-
-    /// Reads as a request would, in a transaction of its own.
-    ///
-    /// # Panics
-    ///
-    /// Where there is no log yet, or the reading fails.
-    async fn read_with(&mut self, filter: LogFilter) {
-        let log = Arc::clone(self.log.as_ref().expect("There is no log."));
-        let read = self
-            .unit_of_work
-            .as_ref()
-            .expect("There is no log.")
-            .in_read_only_transaction(|| async move { log.read(&filter).await })
-            .await
-            .expect("the entries");
-        self.read = Some(read);
-    }
-
-    /// The entries the last reading answered.
-    ///
-    /// # Panics
-    ///
-    /// Where nothing has been read yet.
-    fn entries(&self) -> &[LogEntry] {
-        self.read.as_deref().expect("Nothing has been read.")
-    }
-
-    /// The logger and the stream it writes to.
-    ///
-    /// # Panics
-    ///
-    /// Where there is no server log kept in the database yet.
-    fn writing(&self) -> &Writing {
-        self.writing
-            .as_ref()
-            .expect("There is no server log kept in the database.")
-    }
-
-    /// A clock that reads the moment the scenario says it is.
-    ///
-    /// # Panics
-    ///
-    /// Never itself. The clock it answers panics when it is read where no moment has been named, or
-    /// where the lock on the moment has been poisoned by a panic while it was held.
-    fn clock(&self) -> Clock {
-        let now = Arc::clone(&self.now);
-        Arc::new(move || {
-            now.lock()
-                .expect("the moment")
-                .expect("No moment has been named.")
-        })
-    }
-
-    /// A stream over the scenario's database, keeping from `keep_from` where it is said.
-    ///
-    /// # Panics
-    ///
-    /// Where there is no database yet.
-    fn stream_from(&mut self, keep_from: Option<Severity>) {
-        let file = Said::default();
-        let said = Said::default();
-        let complaints = said.clone();
-        let stream = ServerLogStream::new(ServerLogStreamOptions {
-            file: Arc::new(file.clone()),
-            table: Arc::new(FailingTable {
-                table: PostgresLogTable::new(self.database().pool()),
-                failing: Arc::clone(&self.failing),
-                failing_removal: Arc::clone(&self.failing_removal),
-            }),
-            now: self.clock(),
-            keep_from,
-            complain: Some(Arc::new(move |text: &str| complaints.push(text))),
-        });
-        self.writing = Some(Writing { stream, file, said });
-    }
-
-    /// Logs through the logger, as the server does, told what to write from as the scenario says,
-    /// with each line it writes handed to the stream. A panic is what raising is in Rust, and is
-    /// kept to be asked about rather than ending the scenario.
-    ///
-    /// # Panics
-    ///
-    /// Where there is no server log kept in the database yet. A panic while logging is kept, and is
-    /// not this one.
-    fn log(&mut self, logging: impl FnOnce()) {
-        let stream = self.writing().stream.clone();
-        let lines = LogLines::new(
-            self.logger_from.unwrap_or(Severity::Trace),
-            self.clock(),
-            Arc::new(move |line: &str| stream.write(line)),
-        );
-        let subscriber = tracing_subscriber::registry().with(lines);
-        let ran = std::panic::catch_unwind(AssertUnwindSafe(|| {
-            tracing::subscriber::with_default(subscriber, logging);
-        }));
-        if let Err(raised) = ran {
-            self.raised = Some(format!("{raised:?}"));
-        }
-    }
-
-    /// The entry kept last.
-    ///
-    /// # Panics
-    ///
-    /// Where there is no database yet, it cannot be reached or does not answer, or nothing was
-    /// kept.
-    async fn newest(&self) -> (i64, i16, String, Value) {
-        let row = sqlx::query(
-            "select floor(extract(epoch from written_at) * 1000)::bigint as written_ms, severity,
-                    message, details
-               from server_log order by kept desc limit 1",
-        )
-        .fetch_optional(&mut self.database().connect().await)
-        .await
-        .expect("the newest entry")
-        .expect("Nothing was kept.");
-        (
-            row.get("written_ms"),
-            row.get("severity"),
-            row.get("message"),
-            row.get("details"),
-        )
-    }
 }
 
 /// The severity called `written`.
@@ -280,31 +64,167 @@ fn severity(written: &str) -> Severity {
         .unwrap_or_else(|_| panic!("There is no severity called {written}."))
 }
 
-/// Made once for the scenario, with the stream over it keeping every line. Said again with a
-/// severity, the stream is made again to keep from it, over the same database.
-///
-/// # Panics
-///
-/// Where `from` names no severity, as `severity` says, or where the scenario's database cannot be
-/// made, as `ScenarioDatabase::create` says.
-#[given(regex = r"^a server log kept in the database(?: from the severity (\w+))?$")]
-async fn a_server_log(world: &mut ServerLogs, from: String) {
-    if world.database.is_none() {
-        let database = ScenarioDatabase::create().await;
-        let unit_of_work = Arc::new(UnitOfWork::new(database.pool()));
-        world.log = Some(Arc::new(PostgresServerLog::new(Arc::clone(&unit_of_work))));
-        world.unit_of_work = Some(unit_of_work);
-        world.database = Some(database);
-    }
-    world.stream_from((!from.is_empty()).then(|| severity(&from)));
+/// Where a step captured nothing, nothing.
+fn said(captured: &str) -> Option<&str> {
+    (!captured.is_empty()).then_some(captured)
 }
 
-/// Says it is the moment `written`, for the logger and the stream alike.
+/// `written` with each `\u` and four hexadecimal digits in it read as the character they name, as
+/// a feature writes a character that cannot be seen. Anything else is as it is written.
+fn unescaped(written: &str) -> String {
+    let mut text = String::with_capacity(written.len());
+    let mut rest = written;
+    while let Some(at) = rest.find("\\u") {
+        let named = rest
+            .get(at + 2..at + 6)
+            .and_then(|digits| u32::from_str_radix(digits, 16).ok())
+            .and_then(char::from_u32);
+        text.push_str(&rest[..at]);
+        if let Some(character) = named {
+            text.push(character);
+            rest = &rest[at + 6..];
+        } else {
+            text.push_str("\\u");
+            rest = &rest[at + 2..];
+        }
+    }
+    text.push_str(rest);
+    text
+}
+
+impl ServerLogs {
+    /// The scenario's journal.
+    ///
+    /// # Panics
+    ///
+    /// Where there is none yet.
+    fn journal(&self) -> &StandInJournal {
+        self.journal
+            .as_ref()
+            .expect("There is no journal of the site's.")
+    }
+
+    /// The moment the scenario says it is, or the machine's where it says none.
+    ///
+    /// # Panics
+    ///
+    /// Where the lock on the moment has been poisoned by a panic while it was held.
+    fn now(&self) -> ReadOnlyDate {
+        self.now.lock().expect("the moment").unwrap_or_else(|| {
+            ReadOnlyDate::from_millis(
+                i64::try_from(
+                    std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .expect("a moment after 1970")
+                        .as_millis(),
+                )
+                .expect("a moment in range"),
+            )
+            .expect("a moment the site can hold")
+        })
+    }
+
+    /// Logs through the logger, as the server does, told what to write from as the scenario says,
+    /// with each line it writes taken by the journal at the moment the scenario says it is.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no journal yet.
+    fn log(&self, logging: impl FnOnce()) {
+        let written = Arc::new(Mutex::new(Vec::<String>::new()));
+        let kept = Arc::clone(&written);
+        let now = self.now();
+        let lines = LogLines::new(
+            self.logger_from.unwrap_or(Severity::Trace),
+            Arc::new(move || now),
+            Arc::new(move |line: &str| {
+                kept.lock()
+                    .expect("the lines")
+                    .push(line.trim_end_matches(['\n', '\r']).to_owned());
+            }),
+        );
+        let subscriber = tracing_subscriber::registry().with(lines);
+        tracing::subscriber::with_default(subscriber, logging);
+        let journal = self.journal();
+        let entries: Vec<Value> = written
+            .lock()
+            .expect("the lines")
+            .iter()
+            .map(|line| journal.entry(line, now, None))
+            .collect();
+        journal.hold(&entries);
+    }
+
+    /// Reads as the page and the summary read, through the adapter.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no journal yet.
+    async fn read_with(&mut self, filter: LogFilter) {
+        let program = match self.program {
+            Program::StandIn => self.journal().program().to_path_buf(),
+            Program::Missing => self
+                .journal()
+                .program()
+                .with_file_name("no-such-program-as-this"),
+        };
+        let read: Result<Vec<LogEntry>, Failure> =
+            JournalServerLog::new(program).read(&filter).await;
+        self.read = Some(read.map_err(|failure| failure.to_string()));
+    }
+
+    /// The entries the last reading answered.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing has been read yet, or the reading failed.
+    fn entries(&self) -> &[LogEntry] {
+        match self.read.as_ref().expect("Nothing has been read.") {
+            Ok(entries) => entries,
+            Err(failure) => panic!("The reading failed: {failure}"),
+        }
+    }
+
+    /// The first entry the last reading answered.
+    ///
+    /// # Panics
+    ///
+    /// Where nothing was read, as `entries` says, or no entry was.
+    fn first(&self) -> &LogEntry {
+        self.entries().first().expect("No entry was read.")
+    }
+}
+
+/// A filter of the scenario's: from the severity `from` where it names one, mentioning `text`
+/// where it names some, and no more than `limit`.
 ///
 /// # Panics
 ///
-/// Where `written` is not a moment, as `moment` says, or where a lock on the moment has been
-/// poisoned by a panic while it was held.
+/// Where `from` names no severity, as `severity` says.
+fn filter(from: &str, text: Option<String>, limit: u32) -> LogFilter {
+    LogFilter {
+        severity: said(from).map(severity),
+        mentioning: text,
+        since: None,
+        limit,
+    }
+}
+
+/// As many as any scenario holds, so that a reading not limited by its scenario is not limited.
+const EVERY: u32 = 100_000;
+
+// The journal -----------------------------------------------------------------------
+
+#[given(expr = "the site's journal")]
+fn the_sites_journal(world: &mut ServerLogs) {
+    world.journal = Some(StandInJournal::create());
+}
+
+/// Sets the moment the logger writes at and the journal takes lines at.
+///
+/// # Panics
+///
+/// Where `written` is not a moment, as `moment` says, or the lock on the moment has been poisoned.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -314,34 +234,29 @@ fn the_moment(world: &mut ServerLogs, written: String) {
     *world.now.lock().expect("the moment") = Some(moment(&written));
 }
 
-/// Tells the logger to write nothing less severe than `from`.
-///
 /// # Panics
 ///
-/// Where `from` names no severity, as `severity` says.
+/// Where `written` names no severity, as `severity` says.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[given(regex = r"^a logger told to write from the severity (\w+)$")]
-fn a_logger_told_to_write_from(world: &mut ServerLogs, from: String) {
-    world.logger_from = Some(severity(&from));
+fn a_logger_told_to_write_from(world: &mut ServerLogs, written: String) {
+    world.logger_from = Some(severity(&written));
 }
 
-#[given(expr = "the database cannot be written to")]
-fn the_database_cannot_be_written_to(world: &mut ServerLogs) {
-    world.failing.store(true, Ordering::SeqCst);
+#[given(expr = "a journal that cannot be run")]
+fn a_journal_that_cannot_be_run(world: &mut ServerLogs) {
+    world.program = Program::Missing;
 }
 
-#[given(expr = "the database cannot remove entries")]
-fn the_database_cannot_remove_entries(world: &mut ServerLogs) {
-    world.failing_removal.store(true, Ordering::SeqCst);
-}
-
-#[given(expr = "the database can be written to again")]
-fn the_database_can_be_written_to_again(world: &mut ServerLogs) {
-    world.failing.store(false, Ordering::SeqCst);
-    world.failing_removal.store(false, Ordering::SeqCst);
+/// # Panics
+///
+/// Where there is no journal yet, or its file cannot be taken away.
+#[given(expr = "a journal that ends in failure")]
+fn a_journal_that_ends_in_failure(world: &mut ServerLogs) {
+    world.journal().take_away();
 }
 
 // Logging -----------------------------------------------------------------------
@@ -361,21 +276,14 @@ macro_rules! logged {
     };
 }
 
-// A step of either keyword is the same step, so "the server logs" and "the log is flushed" are
-// defined once and read as a Given or a When alike.
 /// Logs `message` at the severity `written`, carrying `reference` where the step names one.
 ///
 /// # Panics
 ///
-/// Where `written` names no severity, as `severity` says, or where there is no server log kept in
-/// the database yet, as `ServerLogs::writing` says. A panic while logging is kept to be asked
-/// about, and is not this step's.
+/// Where `written` names no severity, as `severity` says, or where there is no journal yet.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
-)]
-#[given(
-    regex = r#"^the server logs "([^"]*)" at the severity (\w+)(?: with the reference "([^"]*)")?$"#
 )]
 #[when(
     regex = r#"^the server logs "([^"]*)" at the severity (\w+)(?: with the reference "([^"]*)")?$"#
@@ -389,30 +297,32 @@ fn the_server_logs(world: &mut ServerLogs, message: String, written: String, ref
     }
 }
 
-/// A reference with a null character in it, which Postgres will not keep in text.
+/// Logs `message` at the severity `written`, carrying `details` as the site carries what a failure
+/// carried: as text, under `details` (`errors.rs`).
 ///
 /// # Panics
 ///
-/// Where `written` names no severity, as `severity` says, or where there is no server log kept in
-/// the database yet, as `ServerLogs::writing` says.
+/// Where `written` names no severity, as `severity` says, or where there is no journal yet.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[when(
-    regex = r#"^the server logs "([^"]*)" at the severity (\w+) with a null character in its reference$"#
-)]
-fn the_server_logs_a_null_character(world: &mut ServerLogs, message: String, written: String) {
+#[when(regex = r#"^the server logs "([^"]*)" at the severity (\w+) with the details "(.*)"$"#)]
+fn the_server_logs_with_details(
+    world: &mut ServerLogs,
+    message: String,
+    written: String,
+    details: String,
+) {
     let at = severity(&written);
-    world.log(|| logged!(at, correlationId = "a\u{0}b", "{message}"));
+    world.log(|| logged!(at, details = %details, "{message}"));
 }
 
 /// Logs `message` at the severity `written`, for a request to `address`.
 ///
 /// # Panics
 ///
-/// Where `written` names no severity, as `severity` says, or where there is no server log kept in
-/// the database yet, as `ServerLogs::writing` says.
+/// Where `written` names no severity, as `severity` says, or where there is no journal yet.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
@@ -435,409 +345,336 @@ fn the_server_logs_for_an_address(
     });
 }
 
-// Logged from a thread of its own, which has no timer to keep what is waiting a second after the
-// first line: the lines are then all waiting when the scenario asks what was let go, however long
-// logging so many takes.
-/// Logs `count` lines at the severity `written`, from a thread of its own.
+// Entries the journal holds -------------------------------------------------------------
+
+/// An entry of the site's, written at `written_at`, saying `message` at the severity `written`
+/// (Info, where it names none), with the reference, the journal's name for it, the moment the
+/// journal took it (when it was written, where it names none), and held as bytes, each where the
+/// step says. What it says may hold quotation marks, and `\u` and four digits for a character that
+/// cannot be seen.
 ///
 /// # Panics
 ///
-/// Where `written` names no severity, as `severity` says, or where there is no server log kept in
-/// the database yet, as `ServerLogs::writing` says.
+/// Where a moment is not one, or `written` names no severity, or there is no journal yet.
 #[expect(
     clippy::needless_pass_by_value,
-    reason = "cucumber hands a step what it captured by value"
+    clippy::too_many_arguments,
+    reason = "cucumber hands a step what it captured by value, a capture to an argument"
 )]
-#[when(regex = r"^the server logs (\d+) lines at the severity (\w+)$")]
-fn the_server_logs_so_many_lines(world: &mut ServerLogs, count: usize, written: String) {
-    let at = severity(&written);
-    std::thread::scope(|scope| {
-        scope.spawn(|| {
-            world.log(|| {
-                for each in 0..count {
-                    logged!(at, "Line {each}");
-                }
-            });
-        });
-    });
-}
-
-/// Written by something other than the logger, as a stack trace is.
-///
-/// # Panics
-///
-/// Where there is no server log kept in the database yet, as `ServerLogs::writing` says. A panic
-/// while writing is kept to be asked about, and is not this step's.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "cucumber hands a step what it captured by value"
-)]
-#[when(expr = "the server writes {string} to its log")]
-fn the_server_writes(world: &mut ServerLogs, text: String) {
-    let stream = world.writing().stream.clone();
-    let ran = std::panic::catch_unwind(AssertUnwindSafe(|| stream.write(&format!("{text}\n"))));
-    if let Err(raised) = ran {
-        world.raised = Some(format!("{raised:?}"));
-    }
-}
-
-/// Flushes the stream, keeping what it raises.
-///
-/// # Panics
-///
-/// Where there is no server log kept in the database yet, as `ServerLogs::writing` says. A panic
-/// while flushing is kept to be asked about, and is not this step's.
-#[given(expr = "the log is flushed")]
-#[when(expr = "the log is flushed")]
-async fn the_log_is_flushed(world: &mut ServerLogs) {
-    let stream = world.writing().stream.clone();
-    if let Err(raised) = AssertUnwindSafe(stream.flush()).catch_unwind().await {
-        world.raised = Some(format!("{raised:?}"));
-    }
-}
-
-// Longer than the second the stream waits before keeping what is waiting, so that it has.
-#[when(expr = "two seconds pass")]
-async fn two_seconds_pass(_world: &mut ServerLogs) {
-    tokio::time::sleep(Duration::from_secs(2)).await;
-}
-
-// What was kept --------------------------------------------------------------------
-
-/// Checks `count` entries are kept.
-///
-/// # Panics
-///
-/// Where there is no database yet, it cannot be read, or another number of entries is kept.
-#[then(regex = r"^(\d+) entr(?:y|ies) (?:is|are) kept$")]
-async fn so_many_kept(world: &mut ServerLogs, count: usize) {
-    assert_eq!(messages_kept(world.database()).await.len(), count);
-}
-
-/// Checks the newest entry says `said`.
-///
-/// # Panics
-///
-/// Where nothing was kept, the database cannot be read, as `ServerLogs::newest` says, or the newest
-/// entry says something else.
-#[then(expr = "the newest entry says {string}")]
-async fn the_newest_entry_says(world: &mut ServerLogs, said: String) {
-    assert_eq!(world.newest().await.2, said);
-}
-
-// The number the entry was kept with is read back as a severity by the adapter's own reading of
-// it, which the reading's scenarios hold.
-/// Checks the newest entry has the severity `written`.
-///
-/// # Panics
-///
-/// Where `written` names no severity, nothing was kept, the database cannot be read, as
-/// `ServerLogs::newest` says, or the newest entry has another severity.
-#[then(regex = r"^the newest entry has the severity (\w+)$")]
-async fn the_newest_entry_has_the_severity(world: &mut ServerLogs, written: String) {
-    assert_eq!(severity_of(world.newest().await.1), severity(&written));
-}
-
-/// Checks the newest entry was written at `written`.
-///
-/// # Panics
-///
-/// Where `written` is not a moment, nothing was kept, the database cannot be read, as
-/// `ServerLogs::newest` says, or the newest entry was written at another moment.
-#[then(expr = "the newest entry was written at {string}")]
-async fn the_newest_entry_was_written_at(world: &mut ServerLogs, written: String) {
-    assert_eq!(world.newest().await.0, moment(&written).to_millis());
-}
-
-/// Checks the newest entry carries the reference `reference`.
-///
-/// # Panics
-///
-/// Where nothing was kept, the database cannot be read, as `ServerLogs::newest` says, or the newest
-/// entry carries no reference or another one.
-#[then(expr = "the newest entry carries the reference {string}")]
-async fn the_newest_entry_carries_the_reference(world: &mut ServerLogs, reference: String) {
-    assert_eq!(
-        world.newest().await.3.get("correlationId"),
-        Some(&Value::String(reference))
-    );
-}
-
-/// Checks the newest entry is of a request to `address`.
-///
-/// # Panics
-///
-/// Where nothing was kept, the database cannot be read, as `ServerLogs::newest` says, or the newest
-/// entry has no address or another one.
-#[then(expr = "the newest entry's address is {string}")]
-async fn the_newest_entrys_address_is(world: &mut ServerLogs, address: String) {
-    assert_eq!(
-        world.newest().await.3.pointer("/req/url"),
-        Some(&Value::String(address))
-    );
-}
-
-// The file and the failures --------------------------------------------------------
-
-/// Checks the file received the one line it was written, ending as it was written.
-///
-/// # Panics
-///
-/// Where there is no server log kept in the database yet, the file received other than one line, or
-/// the line lost its ending or is not the one written.
-#[then(expr = "the file has received the line as it was written")]
-fn the_file_has_received_the_line(world: &mut ServerLogs) {
-    let file = world.writing().file.all();
-    assert_eq!(file.len(), 1, "The file has received {file:?}.");
-    let line = &file[0];
-    assert!(line.ends_with('\n'), "The line lost its ending.");
-    assert!(line.contains("Server listening"), "The line is {line}.");
-}
-
-/// Checks the file received nothing.
-///
-/// # Panics
-///
-/// Where there is no server log kept in the database yet, or the file received something.
-#[then(expr = "the file has received nothing")]
-fn the_file_has_received_nothing(world: &mut ServerLogs) {
-    let file = world.writing().file.all();
-    assert!(file.is_empty(), "The file has received {file:?}.");
-}
-
-/// Checks nothing writing or flushing did raised an error.
-///
-/// # Panics
-///
-/// Where something did.
-#[then(expr = "no error was raised")]
-fn no_error_was_raised(world: &mut ServerLogs) {
-    assert_eq!(world.raised, None);
-}
-
-/// Checks standard error said once that the log could not be kept.
-///
-/// # Panics
-///
-/// Where there is no server log kept in the database yet, or standard error said something else, or
-/// more or less than once.
-#[then(expr = "standard error says the log could not be kept")]
-fn standard_error_says(world: &mut ServerLogs) {
-    let said = world.writing().said.all();
-    assert_eq!(said.len(), 1, "Standard error says {said:?}.");
-    assert!(said[0].contains("could not be kept"), "{}", said[0]);
-}
-
-/// An entry, as the logger's stream wrote it: when, what it said, how severe it was where the
-/// scenario says, and the reference a reader was shown where it carried one. A part the step does
-/// not say is an empty capture.
-///
-/// # Panics
-///
-/// Where there is no database yet, `written_at` is not a moment, `severity` names no level, or the
-/// database does not keep the entry, as `keep_line` says.
 #[given(
-    regex = r#"^an entry written at "([^"]*)" saying "([^"]*)"(?: at the severity (\w+))?(?: with the reference "([^"]*)")?$"#
+    regex = r#"^an entry written at "([^"]*)" saying "(.*?)"(?: at the severity (\w+))?(?: with the reference "([^"]*)")?(?: that the journal names "([^"]*)")?(?: that the journal took at "([^"]*)")?( that the journal holds as bytes)?$"#
 )]
-async fn an_entry(
+fn an_entry_written_at(
     world: &mut ServerLogs,
     written_at: String,
     message: String,
-    severity: String,
+    written: String,
     reference: String,
+    cursor: String,
+    taken_at: String,
+    as_bytes: String,
 ) {
-    let severity = Some(severity.as_str()).filter(|written| !written.is_empty());
-    let reference = Some(reference.as_str()).filter(|written| !written.is_empty());
-    keep_line(
-        world.database(),
-        moment(&written_at),
-        &message,
-        severity,
-        reference,
-    )
-    .await;
+    let written_at = moment(&written_at);
+    let line = site_line(
+        Some(written_at),
+        &unescaped(&message),
+        said(&written),
+        said(&reference),
+    );
+    let taken_at = said(&taken_at).map_or(written_at, moment);
+    let journal = world.journal();
+    let entry = if as_bytes.is_empty() {
+        journal.entry(&line, taken_at, said(&cursor))
+    } else {
+        journal.entry_holding(&json!(line.as_bytes()), taken_at, said(&cursor))
+    };
+    journal.hold(&[entry]);
 }
 
-/// Keeps `count` entries written at `written_at`.
+/// A line of the site's that says nothing of when it was written.
 ///
 /// # Panics
 ///
-/// Where there is no database yet, `written_at` is not a moment, or the database does not keep the
-/// entries, as `keep_line` says.
+/// Where the moment is not one, or there is no journal yet.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(regex = r#"^an entry with no moment saying "([^"]*)" that the journal took at "([^"]*)"$"#)]
+fn an_entry_with_no_moment(world: &mut ServerLogs, message: String, taken_at: String) {
+    let line = site_line(None, &message, None, None);
+    let journal = world.journal();
+    journal.hold(&[journal.entry(&line, moment(&taken_at), None)]);
+}
+
+/// `count` entries of the site's at Info, written at `written_at`, saying which they are.
+///
+/// # Panics
+///
+/// Where the moment is not one, or there is no journal yet.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r#"^(\d+) entries written at "([^"]*)"$"#)]
-async fn entries_written(world: &mut ServerLogs, count: usize, written_at: String) {
-    for each in 0..count {
-        keep_line(
-            world.database(),
-            moment(&written_at),
-            &format!("Entry {each}"),
-            None,
-            None,
-        )
-        .await;
-    }
-}
-
-/// What none of the steps below says is not asked for: no severity, no text, and as many as the
-/// feature's own reading asks, which is more than any scenario keeps unless it says "at most".
-const MANY: u32 = 1000;
-
-/// Reads the entries, from the severity `from` where the step names one.
-///
-/// # Panics
-///
-/// Where `from` names no severity, there is no log yet, or the reading fails, as
-/// `ServerLogs::read_with` says.
-#[when(regex = r"^the entries are read(?: from the severity (\w+))?$")]
-async fn read(world: &mut ServerLogs, from: String) {
-    world
-        .read_with(LogFilter {
-            severity: (!from.is_empty()).then(|| severity(&from)),
-            mentioning: None,
-            limit: MANY,
+fn entries_written_at(world: &mut ServerLogs, count: usize, written_at: String) {
+    let written_at = moment(&written_at);
+    let journal = world.journal();
+    let entries: Vec<Value> = (1..=count)
+        .map(|each| {
+            journal.entry(
+                &site_line(Some(written_at), &format!("Entry {each}"), None, None),
+                written_at,
+                None,
+            )
         })
-        .await;
+        .collect();
+    journal.hold(&entries);
 }
 
-/// Reads at most `limit` entries.
+/// What the journal holds that the site did not write as a line of its own, such as systemd's
+/// lines about the service. The text may hold quotation marks.
 ///
 /// # Panics
 ///
-/// Where there is no log yet, or the reading fails, as `ServerLogs::read_with` says.
-#[when(regex = r"^at most (\d+) entries are read$")]
-async fn read_at_most(world: &mut ServerLogs, limit: u32) {
+/// Where there is no journal yet.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(regex = r#"^the journal holds "(.*)"$"#)]
+fn the_journal_holds(world: &mut ServerLogs, text: String) {
+    let now = world.now();
+    let journal = world.journal();
+    journal.hold(&[journal.entry(&text, now, None)]);
+}
+
+/// # Panics
+///
+/// Where there is no journal yet.
+#[given(expr = "the journal holds bytes that are not text")]
+fn the_journal_holds_bytes_that_are_not_text(world: &mut ServerLogs) {
+    let now = world.now();
+    let journal = world.journal();
+    journal.hold(&[journal.entry_holding(&json!([0xff, 0xfe, b'{']), now, None)]);
+}
+
+/// A line of the site's of `length` characters, saying `message` and filled out after it, which
+/// the journal took as parts of no more than `LINE_MAX` bytes each, as journald does.
+///
+/// # Panics
+///
+/// Where there is no journal yet.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(regex = r#"^a line of (\d+) characters saying "([^"]*)" that the journal split$"#)]
+fn a_line_the_journal_split(world: &mut ServerLogs, length: usize, message: String) {
+    let now = world.now();
+    let short = site_line(Some(now), &message, None, None);
+    let filled = format!(
+        "{message}{}",
+        "x".repeat(length.saturating_sub(short.len()))
+    );
+    let line = site_line(Some(now), &filled, None, None);
+    assert!(line.len() > LINE_MAX, "The line is too short to be split.");
+    let journal = world.journal();
+    let parts: Vec<Value> = line
+        .as_bytes()
+        .chunks(LINE_MAX)
+        .map(|part| journal.entry(&String::from_utf8_lossy(part), now, None))
+        .collect();
+    journal.hold(&parts);
+}
+
+// Reading -----------------------------------------------------------------------
+
+/// # Panics
+///
+/// Where `from` names no severity, as `severity` says, or there is no journal yet.
+#[when(regex = r"^the entries are read(?: from the severity (\w+))?$")]
+async fn the_entries_are_read(world: &mut ServerLogs, from: String) {
+    world.read_with(filter(&from, None, EVERY)).await;
+}
+
+/// # Panics
+///
+/// Where `from` names no severity, as `severity` says, or there is no journal yet.
+#[when(regex = r"^at most (\d+) entr(?:y|ies) (?:is|are) read(?: from the severity (\w+))?$")]
+async fn at_most_entries_are_read(world: &mut ServerLogs, limit: u32, from: String) {
+    world.read_with(filter(&from, None, limit)).await;
+}
+
+/// # Panics
+///
+/// Where the moment is not one, as `moment` says, or there is no journal yet.
+#[when(expr = "the entries written since {string} are read")]
+async fn the_entries_written_since_are_read(world: &mut ServerLogs, since: String) {
     world
         .read_with(LogFilter {
             severity: None,
             mentioning: None,
-            limit,
+            since: Some(moment(&since)),
+            limit: EVERY,
         })
         .await;
 }
 
-/// Reads the entries mentioning `text`, from the severity `from` where the step names one.
+/// Looks up `text`, which may hold quotation marks.
 ///
 /// # Panics
 ///
-/// Where `from` names no severity, there is no log yet, or the reading fails, as
-/// `ServerLogs::read_with` says.
-#[when(regex = r#"^the entries are looked up for "([^"]*)"(?: from the severity (\w+))?$"#)]
-async fn looked_up(world: &mut ServerLogs, text: String, from: String) {
-    world
-        .read_with(LogFilter {
-            severity: (!from.is_empty()).then(|| severity(&from)),
-            mentioning: Some(text),
-            limit: MANY,
-        })
-        .await;
+/// Where `from` names no severity, as `severity` says, or there is no journal yet.
+#[when(regex = r#"^the entries are looked up for "(.*?)"(?: from the severity (\w+))?$"#)]
+async fn the_entries_are_looked_up(world: &mut ServerLogs, text: String, from: String) {
+    world.read_with(filter(&from, Some(text), EVERY)).await;
 }
 
-/// Checks the first entry read says `said`.
-///
+// What was read -----------------------------------------------------------------------
+
 /// # Panics
 ///
-/// Where nothing has been read, no entry was read, or the first says something else.
+/// Where the first entry read does not say `message`, or none was read.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
-#[then(expr = "the first entry read says {string}")]
-fn first_says(world: &mut ServerLogs, said: String) {
-    assert_eq!(
-        world.entries().first().map(|entry| entry.message.as_str()),
-        Some(said.as_str())
-    );
+#[then(regex = r#"^the first entry read says "(.*)"$"#)]
+fn the_first_entry_read_says(world: &mut ServerLogs, message: String) {
+    assert_eq!(world.first().message, unescaped(&message));
 }
 
-/// Checks `count` entries were read.
-///
 /// # Panics
 ///
-/// Where nothing has been read, or another number of entries was read.
-#[then(regex = r"^(\d+) entr(?:y|ies) (?:is|are) read$")]
-fn so_many_read(world: &mut ServerLogs, count: usize) {
-    assert_eq!(world.entries().len(), count);
-}
-
-/// Checks the first entry read has the severity `written`.
-///
-/// # Panics
-///
-/// Where `written` names no severity, nothing has been read, no entry was read, or the first has
-/// another severity.
+/// Where the first entry read is of another severity, or none was read.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "cucumber hands a step what it captured by value"
 )]
 #[then(regex = r"^the first entry read has the severity (\w+)$")]
-fn first_has_the_severity(world: &mut ServerLogs, written: String) {
+fn the_first_entry_read_has_the_severity(world: &mut ServerLogs, written: String) {
+    assert_eq!(world.first().severity, severity(&written));
+}
+
+/// # Panics
+///
+/// Where the first entry read was written at another moment, or none was read.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the first entry read was written at {string}")]
+fn the_first_entry_read_was_written_at(world: &mut ServerLogs, written: String) {
+    assert_eq!(world.first().written_at, moment(&written));
+}
+
+/// # Panics
+///
+/// Where the first entry read carries another reference or none, or none was read.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the first entry read carries the reference {string}")]
+fn the_first_entry_read_carries_the_reference(world: &mut ServerLogs, reference: String) {
     assert_eq!(
-        world.entries().first().map(|entry| entry.severity),
-        Some(severity(&written))
+        world.first().details.get("correlationId"),
+        Some(&json!(reference)),
+        "{}",
+        world.first().details
     );
 }
 
-/// Checks no entry was read.
-///
 /// # Panics
 ///
-/// Where nothing has been read, or an entry was read.
+/// Where the first entry read has another id, or none was read.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the first entry read has the id {string}")]
+fn the_first_entry_read_has_the_id(world: &mut ServerLogs, id: String) {
+    assert_eq!(world.first().id, id);
+}
+
+/// # Panics
+///
+/// Where the first entry read was for another address or none, or none was read.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the first entry read's address is {string}")]
+fn the_first_entry_reads_address_is(world: &mut ServerLogs, address: String) {
+    let details = &world.first().details;
+    assert_eq!(
+        details.get("req").and_then(|req| req.get("url")),
+        Some(&json!(address)),
+        "{details}"
+    );
+}
+
+/// # Panics
+///
+/// Where another number of entries was read, or the reading failed.
+#[then(regex = r"^(\d+) entr(?:y|ies) (?:is|are) read$")]
+fn entries_are_read(world: &mut ServerLogs, count: usize) {
+    assert_eq!(world.entries().len(), count);
+}
+
+/// # Panics
+///
+/// Where an entry was read, or the reading failed.
 #[then(expr = "no entry is read")]
-fn none_read(world: &mut ServerLogs) {
-    assert!(world.entries().is_empty(), "Entries were read.");
+fn no_entry_is_read(world: &mut ServerLogs) {
+    let messages: Vec<&str> = world
+        .entries()
+        .iter()
+        .map(|entry| entry.message.as_str())
+        .collect();
+    assert!(messages.is_empty(), "Read: {messages:?}");
 }
 
-/// Removed as a request would, in a transaction of its own.
-///
 /// # Panics
 ///
-/// Where there is no log yet, `moment_written` is not a moment, or the removal fails.
-#[when(regex = r#"^the entries older than "([^"]*)" are removed$"#)]
-async fn remove_older(world: &mut ServerLogs, moment_written: String) {
-    let log = Arc::clone(world.log.as_ref().expect("There is no log."));
-    let at = moment(&moment_written);
-    let removed = world
-        .unit_of_work
-        .as_ref()
-        .expect("There is no log.")
-        .in_transaction(|| async move { log.remove_before(at).await })
-        .await
-        .expect("the removal");
-    world.removed = Some(removed);
-}
-
-/// Checks an entry kept says `said`.
-///
-/// # Panics
-///
-/// Where there is no database yet, it cannot be read, or no entry says it.
-#[then(expr = "an entry says {string}")]
-async fn an_entry_says(world: &mut ServerLogs, said: String) {
+/// Where the reading did not fail, or nothing was read.
+#[then(expr = "the reading fails")]
+fn the_reading_fails(world: &mut ServerLogs) {
     assert!(
-        messages_kept(world.database()).await.contains(&said),
-        "No entry says it."
+        world
+            .read
+            .as_ref()
+            .expect("Nothing has been read.")
+            .is_err(),
+        "The reading did not fail."
     );
 }
 
-/// Checks no entry kept says `said`.
-///
 /// # Panics
 ///
-/// Where there is no database yet, it cannot be read, or an entry says it.
-#[then(expr = "no entry says {string}")]
-async fn no_entry_says(world: &mut ServerLogs, said: String) {
+/// Where the journal answered every entry it held, or there is no journal.
+#[then(expr = "the journal was not read to its end")]
+fn the_journal_was_not_read_to_its_end(world: &mut ServerLogs) {
     assert!(
-        !messages_kept(world.database()).await.contains(&said),
-        "An entry says it."
+        !world.journal().was_read_to_its_end(),
+        "The journal was read to its end."
     );
 }
 
-/// Checks the removal answered it removed `count` entries.
+/// The journal takes a moment in whole seconds since 1970, after an @, as every `journalctl`
+/// does.
 ///
 /// # Panics
 ///
-/// Where nothing was removed yet, or the removal answered another number.
-#[then(regex = r"^(\d+) entr(?:y|ies) (?:was|were) removed$")]
-fn so_many_removed(world: &mut ServerLogs, count: u64) {
-    assert_eq!(world.removed, Some(count));
+/// Where the journal was not asked for what it took since `since`, or was not asked.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the journal was asked for what it took since {string}")]
+fn the_journal_was_asked_since(world: &mut ServerLogs, since: String) {
+    let expected = format!("--since=@{}", moment(&since).to_millis() / 1000);
+    let asked = world.journal().asked();
+    assert!(asked.contains(&expected), "Asked: {asked:?}");
 }

@@ -695,14 +695,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Závažnost"),
     ("admin.logs.text", "Vyhledat"),
     ("admin.logs.show", "Zobrazit"),
-    ("admin.logs.prune", "Vyčistit"),
-    ("admin.logs.pruneAsk", "Odstranit protokol starší než poslední hodina? Nic ho nevrátí."),
-    ("admin.logs.removed", "Odstraněno záznamů: {count}"),
     ("admin.logs.none", "Žádné záznamy protokolu"),
     ("admin.logs.otherwise", "Na webu se něco pokazilo."),
     ("admin.hover.logs.show", "Zobrazit odpovídající záznamy"),
-    ("admin.hover.logs.prune", "Odstranit protokol starší než poslední hodina"),
-    ("admin.hover.logs.pruneAgree", "Odstranit protokol starší než poslední hodina"),
     ("admin.competitionView.otherwise", "Tuto soutěž odsud nelze spravovat."),
     // Karta Soutěže: druh každé soutěže, co se s ní dá dělat, a nadpis, pod
     // kterým jsou archivované.
@@ -1197,6 +1192,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("AddScorer.NoSuchAccount", "K této adrese není účet, z něhož by šlo udělat zapisovatele."),
     // Přidělování, odebírání a výpis rolí, což může dělat jen administrátor.
     ("Account.NotAnAdministrator", "To může udělat jen administrátor."),
+    ("LogEntries.Unreadable", "Protokol nelze přečíst."),
     ("AddRole.NoSuchAccount", "K této adrese není účet, kterému by šlo roli přidělit."),
     ("AddRole.NoSuchRole", "Taková role není."),
     ("RemoveRole.NoSuchAccount", "Takový účet není."),

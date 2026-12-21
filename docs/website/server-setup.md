@@ -448,6 +448,9 @@ RestartSec=5
 NoNewPrivileges=true
 ProtectSystem=full
 PrivateTmp=true
+# The site's lines go to a journal of their own, which the site reads back for
+# the administrator's Logs page and the summary reads each morning (§7).
+LogNamespace=croquetscores
 
 [Install]
 WantedBy=multi-user.target
@@ -460,6 +463,8 @@ systemctl show postgresql@18-main -p Before
 ```
 
 If it does not, or the unit has another name, put the cluster's own unit name in `After=` and `Wants=` instead.
+
+`LogNamespace=croquetscores` gives the site's lines a journal of their own, kept apart from the rest of the server's, so that the site and `deploy` can be let read it and nothing else (§7). systemd's own lines about the service (started, stopped, exited) stay in the server's journal, under `-u croquetscores`.
 
 `Restart=on-failure` is for the site dying. It does not restart a site that will not start because a setting is wrong (that exits straight away, and systemd gives up after a few tries), which is the behaviour wanted: look at the log.
 
@@ -486,7 +491,7 @@ A `200` for the first, or a `421` for the second, means the header is not being 
 If `status` says `activating (auto-restart)` with `status=200/CHDIR`, the site's account cannot enter `/srv/croquetscores/site`: run `namei -l /srv/croquetscores/site` to find the folder with no `x` for "other", and `sudo chmod 755` it (step 1). If `status` says `failed`, read the log; a wrong or missing setting is listed there in full:
 
 ```bash
-sudo journalctl -u croquetscores -n 30
+sudo journalctl --namespace=croquetscores -n 30
 ```
 
 Fix it in the settings file:
@@ -521,13 +526,13 @@ touch /srv/croquetscores/deploy-finished
 
 ## 7. The logs
 
-The logs stay on the server, in the system journal, which is made to keep them across a reboot, for a set time and no more than a set size. Only people who can run `sudo` can read them, and the only such account on the server is `deploy`: the site's own account, `croquetscores`, and everyone else cannot. They are read by signing in as `deploy` and running the commands below, once a day.
+The logs stay on the server, in the system journal, which is made to keep them across a reboot, for a set time and no more than a set size. The site's own lines are in a journal of their own, the namespace `croquetscores` (§6, step 6). Only people who can run `sudo` can read the rest of the server's journal, and the only such account is `deploy`. The site's namespace can also be read by the group `croquetscores-log`, which is the site's account, `croquetscores`, and `deploy`: the site reads it back for the administrator's Logs page (`/admin/administrator/logs`), and `deploy` for the summary each morning (summarising-the-log.md). Nobody else can read either.
 
 They are not sent to a logging service. A line is written for each request, with the reader's address on it, and a service would be another company holding every reader's address and the address of every page they open; the privacy page (`/privacy`) would have to say so, and the service would cost money. If the server is lost, so are the logs, but Kamatera's daily backup of the server (§1) has them up to the day before, and nothing the website needs to recover is in them (backup-and-restore.md).
 
 ### Keep them across a reboot
 
-Make a file saying so:
+Make a file saying so for the server's journal:
 
 ```bash
 sudo mkdir -p /var/log/journal /etc/systemd/journald.conf.d
@@ -543,42 +548,78 @@ SystemMaxUse=500M
 MaxRetentionSec=90day
 ```
 
-`Storage=persistent` keeps the journal on disk across reboots. `SystemMaxUse` and `MaxRetentionSec` keep it from filling the 20 GB disk: the oldest lines go when it is over 500 MB or older than 90 days, whichever comes first. Ninety days is long enough to look back over a tournament season's worst week and short enough to promise readers a date.
+and the same for the site's namespace, which reads a file of its own and not the one above:
+
+```bash
+sudo nano /etc/systemd/journald@croquetscores.conf
+```
+
+and paste in the same four lines.
+
+`Storage=persistent` keeps the journal on disk across reboots. `SystemMaxUse` and `MaxRetentionSec` keep it from filling the 20 GB disk: the oldest lines go when it is over 500 MB or older than 90 days, whichever comes first. Ninety days is long enough to look back over a tournament season's worst week and short enough to promise readers a date (the privacy page says 90 days).
 
 Then make it take effect, and check:
 
 ```bash
 sudo systemctl restart systemd-journald
+sudo systemctl restart croquetscores
 sudo journalctl --disk-usage
+sudo journalctl --namespace=croquetscores --disk-usage
 sudo ls /var/log/journal
 ```
 
-`ls` should show a folder named with a long string of letters and digits. If the folder is not there, the journal is still kept in memory only and is lost at every reboot. There may be two folders, if the server's machine ID changed when Kamatera made it from its image; the older one holds the image's earlier logs, and both are harmless. Without `sudo`, `journalctl` prints a hint that you are not seeing messages from other users: `deploy` is not in the groups `adm` or `systemd-journal`, which is deliberate.
+`ls` should show a folder named with a long string of letters and digits, and another of the same name ending in `.croquetscores`, which is the site's. If neither is there, the journal is still kept in memory only and is lost at every reboot. There may be two folders without `.croquetscores`, if the server's machine ID changed when Kamatera made it from its image; the older one holds the image's earlier logs, and both are harmless. Without `sudo`, `journalctl` prints a hint that you are not seeing messages from other users: `deploy` is not in the groups `adm` or `systemd-journal`, which is deliberate.
+
+### Let the site and deploy read the site's lines
+
+The site's namespace is made readable by a group of its own, and not by putting either account in `systemd-journal`, which would let them read everything the server logs. The second `setfacl` makes every journal file made later readable too, as the journal starts new ones:
+
+```bash
+sudo apt install acl
+sudo groupadd --system croquetscores-log
+sudo usermod -aG croquetscores-log croquetscores
+sudo usermod -aG croquetscores-log deploy
+folder=/var/log/journal/$(cat /etc/machine-id).croquetscores
+sudo setfacl -R -m g:croquetscores-log:rX "$folder"
+sudo setfacl -R -d -m g:croquetscores-log:rX "$folder"
+sudo systemctl restart croquetscores
+```
+
+`setfacl` is in the package `acl`, which a new Ubuntu server does not have. The site has the group from its restart, and `deploy` from its next sign-in. Sign out, sign in again as `deploy`, and check that it can read the site's lines without `sudo`:
+
+```bash
+journalctl --namespace=croquetscores -n 5
+```
+
+It should print the site's last five lines. `No journal files were found.` or `Permission denied` means the group or the `setfacl` did not take: `getfacl "$folder"` should list `group:croquetscores-log:r-x` and `default:group:croquetscores-log:r-x`. Then open `/admin/administrator/logs` signed in as an administrator: the page says when the site cannot read the log, rather than saying it is empty.
 
 ### Reading them every day
 
 Sign in as `deploy` and run these three. The first shows what the site itself says went wrong in the last day: warnings, errors and fatal errors, with the time first. The second shows the same for the proxy. The third shows whether the site restarted:
 
 ```bash
-sudo journalctl -u croquetscores --since "24 hours ago" -o cat | grep -E '"level":(40|50|60)'
+journalctl --namespace=croquetscores --since "24 hours ago" -o cat | grep -E '"level":(40|50|60)'
 sudo journalctl -u caddy --since "24 hours ago" -p warning
 sudo journalctl -u croquetscores --since "24 hours ago" | grep -E 'Started|Stopped|Main process exited'
 ```
 
-Nothing printed by the first two is good. Anything printed is worth reading in full. Show the lines around it with:
+The first reads the site's namespace, and the third the server's journal, where systemd writes what it did with the service. Nothing printed by the first two is good. Anything printed is worth reading in full. Show the lines around it with:
 
 ```bash
-sudo journalctl -u croquetscores --since "24 hours ago" | less
+journalctl --namespace=croquetscores --since "24 hours ago" | less
 ```
 
-(`/` searches in `less`, and `q` leaves it.)
+(`/` searches in `less`, and `q` leaves it.) The same can be read at `/admin/administrator/logs`, where a request's id (`reqId`) looked up shows every line of that request.
 
-The site's lines are JSON with a number for the level: 30 is information (every request), 40 a warning, 50 an error, 60 fatal. That is why the first command asks for those numbers and not for a priority.
+The site's lines are JSON with a number for the level: 30 is information (every request), 40 a warning, 50 an error, 60 fatal. That is why the first command asks for those numbers and not for a priority. The site writes Warn and above unless `LOG_LEVEL` says otherwise (configuration.md); `LOG_LEVEL=info` adds a line for every request, which the journal then keeps for 90 days.
 
-Once a month, check the journal is not nearly full (`sudo journalctl --disk-usage`) and that the oldest line is about 90 days old:
+Once a month, check the journals are not nearly full and that the oldest line is about 90 days old:
 
 ```bash
+sudo journalctl --disk-usage
+journalctl --namespace=croquetscores --disk-usage
 sudo journalctl --since "100 days ago" | head -n 1
+journalctl --namespace=croquetscores --since "100 days ago" | head -n 1
 ```
 
 ## 8. What to set up next

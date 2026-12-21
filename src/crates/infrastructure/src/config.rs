@@ -177,6 +177,10 @@ pub struct Config {
     /// Where `pg_dump` is, and so `pg_restore` beside it, where it is not the computer's own
     /// (`pg_dump.feature`).
     pub pg_dump_path: Option<String>,
+    /// What the site's log is read from the journal with, where it is not the computer's own
+    /// `journalctl`: a stand-in, in the scenarios and in development, where there is no journal
+    /// of the site's (`journal_server_log.feature`).
+    pub journalctl: Option<String>,
 }
 
 impl std::fmt::Debug for Config {
@@ -225,6 +229,7 @@ impl std::fmt::Debug for Config {
             .field("smtp", &self.smtp)
             .field("database_backup_folder", &self.database_backup_folder)
             .field("pg_dump_path", &self.pg_dump_path)
+            .field("journalctl", &self.journalctl)
             .field("recaptcha", &self.recaptcha)
             .finish_non_exhaustive()
     }
@@ -1007,5 +1012,6 @@ pub fn load_config<S: BuildHasher>(
         website_database_url: said(settings, "WEBSITE_DATABASE_URL").map(str::to_owned),
         database_backup_folder: said(settings, "DATABASE_BACKUP_FOLDER").map(str::to_owned),
         pg_dump_path: said(settings, "PG_DUMP_PATH").map(str::to_owned),
+        journalctl: said(settings, "JOURNALCTL").map(str::to_owned),
     })
 }

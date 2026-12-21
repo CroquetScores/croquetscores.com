@@ -17,15 +17,16 @@ Knowing it is up, reading what it says, turning the database off on purpose, and
 ## 2. The logs
 
 ```bash
-sudo journalctl -u croquetscores -n 100       # the last hundred lines
-sudo journalctl -u croquetscores -f           # as they happen
-sudo journalctl -u croquetscores --since "1 hour ago"
-sudo journalctl -u caddy -n 50                # the proxy's
+journalctl --namespace=croquetscores -n 100        # the last hundred lines
+journalctl --namespace=croquetscores -f            # as they happen
+journalctl --namespace=croquetscores --since "1 hour ago"
+sudo journalctl -u croquetscores -n 20             # systemd's: started, stopped, exited
+sudo journalctl -u caddy -n 50                     # the proxy's
 ```
 
-The site writes a line for each request and for each thing that went wrong, as JSON. The first lines after a start say whether its settings were accepted: a setting that is wrong stops the site, and lists every problem (configuration.md).
+The site's lines are in a journal of their own, the namespace `croquetscores`, which `deploy` can read without `sudo` (server-setup.md §7). The same lines can be read at `/admin/administrator/logs`, signed in as an administrator, which is where a reader's reference or a request's id is looked up. The site writes a line for each thing that went wrong, as JSON, and a line for each request too where `LOG_LEVEL` is `info`. The first lines after a start say whether its settings were accepted: a setting that is wrong stops the site, and lists every problem (configuration.md).
 
-The journal is on the server, kept for 90 days or 500 MB (server-setup.md §7), and is lost with the server except for Kamatera's daily backup of it. Only `deploy` can read it. **Tim Murphy reads it once a day,** with the three commands under "Reading them every day" in server-setup.md §7: warnings and errors from the site and the proxy, and whether the site restarted. That is the whole of the watching, so a night's outage is found the next day (§1). The site's own warnings and errors are also summarised and emailed at five each morning once that is set up (summarising-the-log.md), which leaves the proxy's log and the restarts to read by hand.
+The journal is on the server, kept for 90 days or 500 MB (server-setup.md §7), and is lost with the server except for Kamatera's daily backup of it. Only `deploy` can read it, and the site its own namespace. **Tim Murphy reads it once a day,** with the three commands under "Reading them every day" in server-setup.md §7: warnings and errors from the site and the proxy, and whether the site restarted. That is the whole of the watching, so a night's outage is found the next day (§1). The site's own warnings and errors are also summarised and emailed at five each morning once that is set up (summarising-the-log.md), which leaves the proxy's log and the restarts to read by hand.
 
 ## 3. Turning the database off on purpose
 
@@ -56,7 +57,7 @@ The administrator is emailed once, and then again no sooner than `DATABASE_UNREA
 
 ### The site will not start
 
-`sudo journalctl -u croquetscores -n 30` says why. Most often a setting (it lists them all), then the database, then the port already being used (`sudo ss -ltnp | grep 3000`).
+`journalctl --namespace=croquetscores -n 30` says why, and `sudo journalctl -u croquetscores -n 30` what systemd did with it. Most often a setting (it lists them all), then the database, then the port already being used (`sudo ss -ltnp | grep 3000`).
 
 ### Emails are not arriving
 

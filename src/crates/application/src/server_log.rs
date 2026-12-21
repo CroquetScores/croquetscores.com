@@ -1,5 +1,6 @@
-//! The server's log, kept for an administrator to read. What writes it is not the application's:
-//! the server's logger does, outside any request.
+//! The server's log, as an administrator reads it. What writes it is not the application's: the
+//! server's logger does, outside any request, and what keeps it is the journal of the machine the
+//! server runs on, which keeps it for as long as it keeps it. The application only reads.
 
 use std::fmt;
 use std::str::FromStr;
@@ -80,7 +81,7 @@ impl FromStr for Severity {
 /// One line of the server's log, as it was kept.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogEntry {
-    /// Which entry it is, in the order they were kept.
+    /// Which entry it is, as whatever keeps the log names it, and no other.
     pub id: String,
     /// When the line was written.
     pub written_at: ReadOnlyDate,
@@ -100,25 +101,20 @@ pub struct LogFilter {
     /// Text to find in what an entry says or anything else it carried, in any case. Not a pattern:
     /// a percent sign is a percent sign.
     pub mentioning: Option<String>,
+    /// Only entries written at this moment or after it.
+    pub since: Option<ReadOnlyDate>,
     /// No more than this many entries, the newest.
     pub limit: u32,
 }
 
-/// Where the server's log is kept for an administrator to read.
+/// Where the server's log is read from. Nothing is removed from it through here: what keeps it
+/// decides how long it is kept.
 #[async_trait]
 pub trait ServerLog: Send + Sync + 'static {
     /// The entries that match, the newest first.
     ///
     /// # Errors
     ///
-    /// The log's own failure.
+    /// Where the log cannot be read, whatever the reason.
     async fn read(&self, filter: &LogFilter) -> Result<Vec<LogEntry>, Failure>;
-
-    /// Removes every entry written before `moment`, and answers how many that was. An entry
-    /// written at exactly `moment` is kept.
-    ///
-    /// # Errors
-    ///
-    /// The log's own failure.
-    async fn remove_before(&self, moment: ReadOnlyDate) -> Result<u64, Failure>;
 }

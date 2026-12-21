@@ -22,8 +22,8 @@
 //! and take one away, link an account to a Google account, ask an account to forget itself, forget
 //! one, give a session for one, say whose a session is, whether the sessions hold a cookie and how
 //! many an account has, ask for a way back in to one, say whether a password is an account's, be
-//! told of emails written to an account, tell what email the site has queued, put an entry in the
-//! server's log, tell the API it may not read the events, which is the control of the event store's
+//! told of emails written to an account, tell what email the site has queued, tell the API it may
+//! not read the events, which is the control of the event store's
 //! to do (`test_control_event_store.rs`), laid beneath this one with it, take down the services the
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what
 //! it was asked to judge (`test_control_reader_check.rs`), say which countries the world rankings'
@@ -112,7 +112,6 @@ use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
 use croquetscores_application::operations::tournaments::update_test::UpdateTest;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_application::password_hasher::PasswordCheck;
-use croquetscores_application::server_log::Severity;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::role::Role;
@@ -616,7 +615,7 @@ impl TestControl {
     fn session_routes(&self, mediator: &Arc<Mediator>) -> Option<Router> {
         let accounts = self.accounts.as_ref()?;
         Some({
-            let (queued, logging) = (Arc::clone(accounts), Arc::clone(accounts));
+            let queued = Arc::clone(accounts);
             let (checking, way_back_by) = (Arc::clone(accounts), Arc::clone(mediator));
             let (writing, written_at) = (Arc::clone(accounts), self.clock.clone());
             let (starting, started_at) = (Arc::clone(accounts), self.clock.clone());
@@ -664,10 +663,6 @@ impl TestControl {
                 .route(
                     &format!("{PREFIX}/emails"),
                     get(move |request: Request| emails_queued(Arc::clone(&queued), request)),
-                )
-                .route(
-                    &format!("{PREFIX}/log-entries"),
-                    post(move |request: Request| add_a_log_entry(Arc::clone(&logging), request)),
                 )
         })
     }
@@ -1364,26 +1359,6 @@ pub trait AccountsToControl: Send + Sync + 'static {
     ///
     /// The failure of whatever keeps the emails.
     async fn emails_queued(&self) -> Result<Vec<EmailAsQueued>, Failure>;
-
-    /// Puts `entry` in the server's log, as the log keeps a line the server wrote.
-    ///
-    /// # Errors
-    ///
-    /// The failure of whatever keeps the log.
-    async fn add_log_entry(&self, entry: &LogEntryToAdd) -> Result<(), Failure>;
-}
-
-/// An entry the test control puts in the server's log.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LogEntryToAdd {
-    /// When it is said to have been written.
-    pub written_at: ReadOnlyDate,
-    /// How severe it was.
-    pub severity: Severity,
-    /// What it said.
-    pub message: String,
-    /// The reference a reader was given for it, where it carries one.
-    pub reference: Option<String>,
 }
 
 /// What the test control tells of an email the site has queued, as a scenario that follows its
@@ -3549,44 +3524,6 @@ async fn check_a_password(accounts: Arc<dyn AccountsToControl>, request: Request
         )
             .into_response(),
         Ok(None) => no_account(),
-        Err(failure) => Failed(failure).into_response(),
-    }
-}
-
-// An entry of the server's log, as the logger keeps a line: `{"severity": "Error", "message": "…",
-// "writtenAt": "…"}`, with a `"reference"` where it carries one, so that a scenario about reading
-// the log need not make the site fail first. A call that does not say what it said, when, or at a
-// severity the log writes in, is refused as one nothing can be written of. When is a moment with
-// its offset, as "2031-03-04T05:06:07Z": a moment without one would be read in the zone of
-// whatever machine runs the site, and say something different on each. A severity is named as the
-// log names it, and only so: a name that is not one is refused rather than read as the nearest,
-// since a scenario that named it meant something else.
-async fn add_a_log_entry(accounts: Arc<dyn AccountsToControl>, request: Request) -> Response {
-    let said = body_of(request).await.unwrap_or(Value::Null);
-    let text = |name: &str| said.get(name).and_then(Value::as_str);
-    let written_at = text("writtenAt")
-        .and_then(|at| at.parse::<Timestamp>().ok())
-        .and_then(|at| ReadOnlyDate::from_millis(at.as_millisecond()).ok());
-    let (Some(severity), Some(message), Some(written_at)) = (
-        text("severity").and_then(|named| named.parse::<Severity>().ok()),
-        text("message"),
-        written_at,
-    ) else {
-        return refused("TestControl.NotWritable");
-    };
-    let entry = LogEntryToAdd {
-        written_at,
-        severity,
-        message: message.to_owned(),
-        reference: text("reference").map(str::to_owned),
-    };
-    match accounts.add_log_entry(&entry).await {
-        Ok(()) => (
-            StatusCode::CREATED,
-            [(CONTENT_TYPE, "application/json; charset=utf-8")],
-            "{}",
-        )
-            .into_response(),
         Err(failure) => Failed(failure).into_response(),
     }
 }

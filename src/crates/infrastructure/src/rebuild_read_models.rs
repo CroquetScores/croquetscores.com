@@ -200,7 +200,6 @@ const NOT_MADE_AGAIN: &[&str] = &[
     "handled_requests",
     "failed_sign_ins",
     "password_reset_askings",
-    "server_log",
     "ac_world_ranking_players",
     "gc_world_ranking_players",
 ];

@@ -1,5 +1,5 @@
 //! What an administrator reads and sets through the website's own interface
-//! (administrator.feature): every key that works, the server's log, read and pruned, the
+//! (administrator.feature): every key that works, the server's log, the
 //! tournaments played in countries the world rankings' lists do not name, and whether the site may
 //! use its database; the accounts holding each role, a role given and a role taken away
 //! (accounts.feature); a tournament judged, its notable status removed or, being a test,
@@ -29,7 +29,6 @@ use croquetscores_application::operations::accounts::add_role::AddRole;
 use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccount;
 use croquetscores_application::operations::accounts::remove_role::RemoveRole;
 use croquetscores_application::operations::logs::log_entries::LogEntries;
-use croquetscores_application::operations::logs::prune_log::PruneLog;
 use croquetscores_application::operations::tournaments::anonymise_players::{
     AnonymisePlayers, ChosenPlayer,
 };
@@ -80,10 +79,6 @@ pub fn register_administrator(
         .route(
             "/api/site/logs",
             get(log_entries).fallback(|| async { not_there() }),
-        )
-        .route(
-            "/api/site/logs/prune",
-            post(prune_log).fallback(|| async { not_there() }),
         )
         .route(
             "/api/site/roles/{role}/accounts",
@@ -285,22 +280,6 @@ async fn log_entries(
         "entries",
         format!("[{}]", listed.join(",")),
     )])))
-}
-
-// The log from before the last hour removed, and how many entries that was.
-async fn prune_log(
-    State(mediator): State<Arc<Mediator>>,
-    requested_at: RequestedAt,
-    request: Request,
-) -> Result<Response, Failed> {
-    let reader = match said_by(request).await? {
-        Ok((_, reader)) => reader,
-        Err(refused) => return Ok(refused),
-    };
-    let removed = mediator
-        .send(PruneLog::new(reader, requested_at.moment()))
-        .await?;
-    Ok(not_to_keep(StatusCode::OK, &json!({ "removed": removed })))
 }
 
 // The tournaments played in a country the world rankings' list of their sport does not name.

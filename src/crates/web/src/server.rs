@@ -180,7 +180,6 @@ use croquetscores_application::operations::emergency::when_emergency_access_may_
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_application::operations::help::search_help::SearchHelpHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
-use croquetscores_application::operations::logs::prune_log::PruneLogHandler;
 use croquetscores_application::operations::tournaments::add_block::{
     AddBlockHandler, AddBlockValidator,
 };
@@ -416,6 +415,7 @@ use croquetscores_infrastructure::have_i_been_pwned_passwords::{
     self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
 };
 use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
+use croquetscores_infrastructure::journal_server_log::{JOURNALCTL, JournalServerLog};
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::player_event_anonymising::{
@@ -430,7 +430,6 @@ use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIn
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
-use croquetscores_infrastructure::postgres_server_log::{PostgresServerLog, level_of};
 use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
@@ -442,7 +441,6 @@ use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
-use croquetscores_infrastructure::server_log_stream::{LogRow, LogTable, PostgresLogTable};
 use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
@@ -486,8 +484,8 @@ use crate::security_headers::register_security_headers;
 use crate::security_txt::register_security_file;
 use crate::site::place_requests;
 use crate::test_control::{
-    AccountAsKept, AccountsToControl, EmailAsQueued, LogEntryToAdd, RoleChange, SettableClock,
-    TestControl, TournamentsToControl, register_test_control,
+    AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, SettableClock, TestControl,
+    TournamentsToControl, register_test_control,
 };
 use crate::test_control_event_store::{ReadsRefusable, Work};
 use crate::test_control_kept::{plain_competition, plain_note, plain_tournament};
@@ -1354,7 +1352,6 @@ pub fn give_the_control_accounts(
         sha1,
         written,
         sessions: Arc::new(PostgresSessions::new(Arc::clone(unit_of_work))),
-        log: PostgresLogTable::new(application.pool.clone()),
     }));
     Ok(())
 }
@@ -1670,16 +1667,16 @@ pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Ref
         .handle_command(DeleteManagerNoteHandler::new(tournaments, accounts, notes))
 }
 
-/// Gives the admin what an administrator reads and clears (api/site/administrator.rs): every key
-/// that works, over the keys of the read model; the server's log read and pruned, over the copy of
-/// it kept in Postgres; and the tournaments played in countries the world rankings' lists do not
-/// name (administrator.feature). The lists are the test control's on a site given a token, which
+/// Gives the admin what an administrator reads (api/site/administrator.rs): every key that works,
+/// over the keys of the read model; the server's log, read from the site's journal with the program
+/// the settings name, or `journalctl`; and the tournaments played in countries the world rankings'
+/// lists do not name (administrator.feature). The lists are the test control's on a site given a token, which
 /// name none until a scenario says which, and on any other those the repository keeps, read once as
 /// the site starts. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
-/// When any of the four operations already has a handler, or the mediator has been shared and takes
+/// When any of the three operations already has a handler, or the mediator has been shared and takes
 /// no more, and `WorldRankingCountries.UnreadableRow` or `WorldRankingCountries.Unreadable` where
 /// the repository's lists cannot be read.
 ///
@@ -1697,22 +1694,22 @@ pub fn give_the_admin_its_administration(application: &mut Application) -> Resul
         }
         None => Arc::new(world_ranking_countries_kept()?),
     };
-    let log = Arc::new(PostgresServerLog::new(Arc::clone(
-        &application.unit_of_work,
-    )));
+    let log = Arc::new(JournalServerLog::new(
+        application
+            .config
+            .journalctl
+            .clone()
+            .unwrap_or_else(|| JOURNALCTL.to_owned()),
+    ));
     application
         .mediator
         .handle_query(ApiKeysOfEveryAccountHandler::new(
             Arc::clone(&accounts),
             Arc::new(AccountsByApiKey::new(Arc::clone(&application.unit_of_work))),
         ))?;
-    application.mediator.handle_query(LogEntriesHandler::new(
-        Arc::clone(&accounts),
-        Arc::clone(&log) as _,
-    ))?;
     application
         .mediator
-        .handle_command(PruneLogHandler::new(Arc::clone(&accounts), log))?;
+        .handle_query(LogEntriesHandler::new(Arc::clone(&accounts), log))?;
     application
         .mediator
         .handle_query(TournamentsInUnlistedCountriesHandler::new(
@@ -3229,7 +3226,6 @@ struct KeptAccounts {
     sha1: Option<Sha1Passwords>,
     written: Arc<PostgresEmailsWritten>,
     sessions: Arc<PostgresSessions>,
-    log: PostgresLogTable,
 }
 
 /// The links the site emails, signed and read with the token signing key the settings give: what
@@ -3542,25 +3538,6 @@ impl AccountsToControl for KeptAccounts {
                 fill: email.fill,
             })
             .collect())
-    }
-
-    // Kept as the server's log keeps a line it wrote: the line is what the logger would have
-    // written, its severity in the log's number, what it said, and the reference a reader was
-    // given where there is one.
-    async fn add_log_entry(&self, entry: &LogEntryToAdd) -> Result<(), Failure> {
-        let level = level_of(entry.severity);
-        let mut line = serde_json::json!({ "level": level, "msg": entry.message });
-        if let Some(reference) = &entry.reference {
-            line["correlationId"] = serde_json::Value::from(reference.as_str());
-        }
-        self.log
-            .keep(&[LogRow {
-                written_at: entry.written_at,
-                level,
-                message: entry.message.clone(),
-                details: line.to_string(),
-            }])
-            .await
     }
 }
 

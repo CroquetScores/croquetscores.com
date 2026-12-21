@@ -1,14 +1,12 @@
 @postgres
-Feature: The site, as it is deployed, sends its email, limits its pages and keeps its log
+Feature: The site, as it is deployed, sends its email and limits its pages
 
-  Three things are done at run time by the site program (src/bin/site.rs): it
-  sends the email queue every 10 seconds while it is listening, it refuses an
-  address that asks for more pages in a minute than the settings allow, and it
-  keeps a copy of its log at Warn and worse in the database for an
-  administrator to read. Each is specified on its own
-  (`email_queue_sending.feature`, `postgres_email_queue.feature`,
-  `page_rate_limit.feature`, `postgres_server_log.feature`), against parts put
-  together by the scenarios themselves. Nothing yet says that the site program
+  Two things are done at run time by the site program (src/bin/site.rs): it
+  sends the email queue every 10 seconds while it is listening, and it
+  refuses an address that asks for more pages in a minute than the settings
+  allow. Each is specified on its own (`email_queue_sending.feature`,
+  `postgres_email_queue.feature`, `page_rate_limit.feature`), against parts
+  put together by the scenarios themselves. Nothing yet says that the site program
   puts them together: each was taken out of the site and every scenario of
   `specs/web` and of `specs/web` still passed.
 
@@ -81,29 +79,3 @@ Feature: The site, as it is deployed, sends its email, limits its pages and keep
       And the home page has been asked for 2 times by the reader
       When the home page is asked for by the reader
       Then the answer is the page
-
-  Rule: What the site logs at Warn and worse is kept in the database
-
-    Scenario: A warning the site logs is kept
-      Given a site
-      When the register page is sent a form from another site
-      And the site has had a second to keep its log
-      Then the log kept in the database has an entry "Request failed"
-
-    Scenario: The entry kept carries what the warning carried
-      Given a site
-      When the register page is sent a form from another site
-      And the site has had a second to keep its log
-      Then the newest entry kept carries the code "Request.CrossSite"
-
-    Scenario: What the site logs as information is not kept
-      Given a site
-      When the home page is asked for
-      And the site has had a second to keep its log
-      Then the log kept in the database has no entry "incoming request"
-
-    Scenario: A warning logged just before the site stops is kept
-      Given a site told its own settings
-      When the register page is sent a form from another site
-      And the site is told to stop
-      Then the log kept in the database has an entry "Request failed"

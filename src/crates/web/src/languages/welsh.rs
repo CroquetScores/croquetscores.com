@@ -666,14 +666,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Difrifoldeb"),
     ("admin.logs.text", "Chwilio am"),
     ("admin.logs.show", "Dangos"),
-    ("admin.logs.prune", "Tocio"),
-    ("admin.logs.pruneAsk", "Dileu'r log o cyn yr awr ddiwethaf? Ni all dim ei ddwyn yn ôl."),
-    ("admin.logs.removed", "Dilëwyd {count} cofnod"),
     ("admin.logs.none", "Dim cofnodion log"),
     ("admin.logs.otherwise", "Aeth rhywbeth o'i le ar y wefan."),
     ("admin.hover.logs.show", "Dangos y cofnodion sy'n cyfateb"),
-    ("admin.hover.logs.prune", "Dileu'r log o cyn yr awr ddiwethaf"),
-    ("admin.hover.logs.pruneAgree", "Dileu'r log o cyn yr awr ddiwethaf"),
     ("admin.competitionView.otherwise", "Ni ellir rhedeg y gystadleuaeth hon o'r fan hon."),
     // The Competitions tab.
     ("admin.competitions.block", "Bloc"),
@@ -1160,6 +1155,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("AddScorer.NoSuchAccount", "Nid oes gan y cyfeiriad hwnnw gyfrif y gellir ei wneud yn sgorwr."),
     // Giving, taking and listing roles, which only an administrator can do.
     ("Account.NotAnAdministrator", "Dim ond gweinyddwr all wneud hynny."),
+    ("LogEntries.Unreadable", "Ni ellir darllen y log."),
     ("AddRole.NoSuchAccount", "Nid oes gan y cyfeiriad hwnnw gyfrif y gellir rhoi'r rôl iddo."),
     ("AddRole.NoSuchRole", "Nid oes rôl o'r fath."),
     ("RemoveRole.NoSuchAccount", "Nid oes cyfrif o'r fath."),

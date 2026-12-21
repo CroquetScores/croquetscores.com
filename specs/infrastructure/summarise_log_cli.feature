@@ -1,4 +1,3 @@
-@postgres
 Feature: A summary of the last day's log, emailed to the administrator each morning
 
   The administrator reads the server's log once a day to learn what went wrong
@@ -9,9 +8,11 @@ Feature: A summary of the last day's log, emailed to the administrator each morn
   runs the export of the tournaments (`export_tournaments_cli.feature`).
 
   It is told nothing. It reads the entries written in the last 24 hours at
-  Warn or more severe, from the log kept in the database
-  (`postgres_server_log.feature`), and has Claude write a summary of them,
-  which is emailed to `ADMINISTRATOR_EMAIL_ADDRESS`.
+  Warn or more severe, from the site's journal
+  (`journal_server_log.feature`), and has Claude write a summary of them,
+  which is emailed to `ADMINISTRATOR_EMAIL_ADDRESS`. Cron runs it as
+  `deploy`, which is let read the site's namespace of the journal and
+  nothing else of it (server-setup.md §7).
 
   A summary is not the log. It groups entries that are the same fault into
   one, says how many there were and when the first and the last were written,
@@ -41,13 +42,17 @@ Feature: A summary of the last day's log, emailed to the administrator each morn
   is the same).
 
   Background:
-    Given a migrated database
-    And a server log kept in the database
+    Given the site's journal
     And the moment "2026-10-09T05:00:00Z"
     And the administrator is "croquetscores@gmail.com"
     And a Claude that writes the summary "Two payments were refused."
 
   Rule: The last 24 hours of the log are read, from Warn
+
+    The journal holds every line the site writes, which is one for every
+    request at Info with the address of the reader who asked. Claude is given
+    what went wrong and not who was reading, so nothing below Warn is ever
+    given, however few lines there were at Warn and more severe.
 
     Scenario: An entry from the last day is summarised
       Given an entry written at "2026-10-08T06:00:00Z" saying "Payment refused" at the severity Error
@@ -69,10 +74,23 @@ Feature: A summary of the last day's log, emailed to the administrator each morn
       When the summary is run
       Then Claude was given the entry "Careful"
 
-    Scenario: An entry less severe than Warn is not summarised
-      Given an entry written at "2026-10-09T04:00:00Z" saying "Chatter" at the severity Info
+    Scenario Outline: An entry less severe than Warn is not summarised
+      Given an entry written at "2026-10-09T04:00:00Z" saying "Chatter" at the severity <severity>
+      And an entry written at "2026-10-09T04:01:00Z" saying "Payment refused" at the severity Error
       When the summary is run
       Then Claude was not given the entry "Chatter"
+
+      Examples:
+        | severity |
+        | Trace    |
+        | Debug    |
+        | Info     |
+
+    Scenario: The line a request is logged with is not summarised
+      Given a request for "/" from the address "203.0.113.9" logged at "2026-10-09T04:00:00Z"
+      And an entry written at "2026-10-09T04:01:00Z" saying "Payment refused" at the severity Error
+      When the summary is run
+      Then Claude was not given the text "203.0.113.9"
 
   Rule: A very long day is cut at the newest 300 entries
 

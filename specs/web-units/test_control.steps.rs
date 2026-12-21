@@ -125,9 +125,6 @@ const COMMENTS_EDITED: &str = "/__test/commentaries/comments/edit";
 /// The control's address for deleting a comment.
 const COMMENTS_DELETED: &str = "/__test/commentaries/comments/delete";
 
-/// The control's address for putting an entry in the server's log.
-const LOG_ENTRIES: &str = "/__test/log-entries";
-
 /// The control's address for what a tournament holds, as plain data.
 const TOURNAMENTS_KEPT: &str = "/__test/tournaments/kept";
 
@@ -1075,28 +1072,6 @@ fn the_site_answers_that_it_was_made(world: &mut TestControlSite) {
     assert_eq!(answer.status, StatusCode::CREATED, "{answer:?}");
 }
 
-/// An entry that says something, at a moment, at the severity the scenario names, so that the
-/// severity is the one thing the entry can be refused for.
-///
-/// # Panics
-///
-/// Where no site was started, or the site was given no token.
-#[when(expr = "a log entry of the severity {string} is written")]
-async fn a_log_entry_of_the_severity_is_written(world: &mut TestControlSite, severity: String) {
-    let token = world.token();
-    let body = json!({
-        "severity": severity,
-        "message": "Something was said.",
-        "writtenAt": "2031-03-04T05:06:07Z",
-    });
-    world.answer = Some(
-        world
-            .send(Method::POST, LOG_ENTRIES, Some(&token), Some(body))
-            .await,
-    );
-    world.asked = Some(LOG_ENTRIES.to_owned());
-}
-
 // With the token of a site given one, and none for a site given none, as the clock is asked for,
 // so that a site with no control is asked as any reader would ask it.
 /// Asks the control to tell the API it may not read the events.
@@ -1585,25 +1560,6 @@ fn the_team(world: &TestControlSite, name: &str) -> Value {
         .iter()
         .find(|(each, _)| each == name)
         .map_or(Value::Null, |(_, id)| Value::from(id.clone()))
-}
-
-/// Asks the control to put an entry saying `message`, at the severity `severity`, written at
-/// `written_at`, in the log.
-///
-/// # Panics
-///
-/// As `controlled` does: where no site was started.
-#[when(
-    expr = "an entry {string} at the severity {word} written at {string} is put in the log through the control"
-)]
-async fn an_entry_is_put_in_the_log(
-    world: &mut TestControlSite,
-    message: String,
-    severity: String,
-    written_at: String,
-) {
-    let body = json!({ "message": message, "severity": severity, "writtenAt": written_at });
-    controlled(world, LOG_ENTRIES, body).await;
 }
 
 /// What the runner carries out of these steps: `test_control.feature`, on the runner's runtime.

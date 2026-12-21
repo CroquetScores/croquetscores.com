@@ -17,11 +17,12 @@ pub use croquetscores_web_specs::site::random_hex;
 use croquetscores_web_specs::site::{Waited, migrate, settings_for_a_site};
 use sqlx::AssertSqlSafe;
 use sqlx::postgres::{PgPool, PgPoolOptions};
-use tokio::process::{Child, Command};
+use tokio::process::Child;
 use tokio::sync::OnceCell;
 
 use super::google_stand_in;
 use super::http::client;
+use super::journal;
 
 /// What every database made here begins with, so that whoever finds one left behind knows what it
 /// was for, and so that the site will accept the control over it. Written out here and not read
@@ -156,8 +157,9 @@ fn url_of(environment: &HashMap<String, String>, name: &str) -> String {
     croquetscores_web_specs::site::url_of(&server_url(environment), name)
 }
 
-/// Keeps a line the site said in the run's log.
+/// Keeps a line the site said in the run's log, and in the journal the site reads its log from.
 fn heard(line: String) {
+    journal::hear(&line);
     LOGGED.lock().expect("the log").push(line);
 }
 
@@ -206,6 +208,9 @@ async fn start() -> Started {
     // Where Google answers, which a scenario about Google makes use of by giving the site
     // credentials (google_stand_in.rs).
     told.push(("TEST_GOOGLE_ADDRESS", google_stand_in::start().await));
+    // What the site reads its log with, which answers what the site has said (journal.rs).
+    let journalctl = journal::place(&folder, &program("croquetscores-journal-stand-in"));
+    told.push(("JOURNALCTL", journalctl.display().to_string()));
     for (name, value) in told {
         environment.insert(name.to_owned(), value);
     }
@@ -381,38 +386,6 @@ fn as_html(text: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-/// Tells the site a scenario started for itself to stop, as a host tells a deployed site to
-/// before it ends it, and waits for it to have stopped. The control calls that follow go to the
-/// run's site, which is over the same database.
-///
-/// # Panics
-///
-/// Where the scenario started no site of its own, or it does not stop within the time a host
-/// commonly allows.
-pub async fn tell_another_site_to_stop() {
-    let mut stopping = ANOTHER
-        .lock()
-        .await
-        .take()
-        .expect("The scenario started no site of its own to stop.");
-    let pid = stopping.child.id().expect("the site still running");
-    // The signal a host sends: the site's own handling of it is what is being held to, and the
-    // runtime ends a child only by killing it. Sent by the system's own `kill`, which every Unix
-    // machine the specs are run on has, rather than by a crate brought in for one signal.
-    let told = Command::new("kill")
-        .arg("-TERM")
-        .arg(pid.to_string())
-        .status()
-        .await
-        .expect("the site told to stop");
-    assert!(told.success(), "The site could not be told to stop.");
-    let stopped = tokio::time::timeout(Duration::from_secs(30), stopping.child.wait()).await;
-    if stopped.is_err() {
-        let _ = stopping.child.kill().await;
-        panic!("The site did not stop within 30 seconds of being told to.");
-    }
-}
-
 /// Stops the site a scenario started for itself, if it did.
 pub async fn end_another_site() {
     let ending = ANOTHER.lock().await.take();
@@ -539,6 +512,7 @@ pub async fn forget() {
     loop {
         let answer = posted_until_answered(&format!("{base_url}/__test/reset"), &token, None).await;
         if answer.status() == 204 {
+            journal::empty();
             return;
         }
         assert!(

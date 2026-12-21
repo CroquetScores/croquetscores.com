@@ -130,11 +130,6 @@ Feature: A site over a database the specs made can be controlled by a token
       When the failures to sign in as "not an address" are counted
       Then the site answers that the request was wrong
 
-    Scenario: A log entry of a severity there is none of is answered as a wrong request
-      Given a site given the token "open sesame"
-      When a log entry of the severity "toString" is written
-      Then the site answers that the request was wrong
-
     Scenario: A site given no token has no accounts control
       Given a site given no token
       When a session for "someone@example.com" is asked for
@@ -375,16 +370,6 @@ Feature: A site over a database the specs made can be controlled by a token
       Then the build named is the one named before
 
     # It is said below, under turning database access off and on.
-
-    Scenario: An entry can be put in the server's log as if it had been written then
-      Given a site given the token "open sesame"
-      When an entry "Something happened" at the severity Warn written at "2026-10-03T10:00:00Z" is put in the log through the control
-      Then the site answers that it was made
-
-    Scenario: An entry at a severity there is none of is refused
-      Given a site given the token "open sesame"
-      When an entry "Something happened" at the severity Loud written at "2026-10-03T10:00:00Z" is put in the log through the control
-      Then the site answers that the request was wrong
 
     Scenario: A country can be said to be listed by the world rankings
       Given a site given the token "open sesame"

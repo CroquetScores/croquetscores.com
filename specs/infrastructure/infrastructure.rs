@@ -11,7 +11,7 @@
 
 #![expect(
     clippy::duplicate_mod,
-    reason = "a few small files, lookup.rs, opaque.rs, imported_passwords.rs, server_log_rows.rs \
+    reason = "a few small files, lookup.rs, opaque.rs, imported_passwords.rs, stand_in_journal.rs \
               and world_ranking_tables.rs, are included by the support files that use them as well \
               as here, since each steps file that included one of them on its own still does"
 )]
@@ -230,9 +230,6 @@ mod resetting;
 #[path = "../application/support/sending_again.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod sending_again;
-#[path = "support/server_log_rows.rs"]
-#[allow(dead_code, reason = "each steps file that included it used only part")]
-mod server_log_rows;
 #[path = "support/server_logs.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod server_logs;
@@ -242,6 +239,9 @@ mod signing_in;
 #[path = "../application/support/signing_in_with_google.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod signing_in_with_google;
+#[path = "support/stand_in_journal.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod stand_in_journal;
 #[path = "../application/support/team_player_requests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod team_player_requests;
@@ -327,6 +327,8 @@ mod have_i_been_pwned_passwords;
 mod imported_password_hasher;
 #[path = "infrastructure.steps.rs"]
 mod infrastructure_steps;
+#[path = "journal_server_log.steps.rs"]
+mod journal_server_log;
 #[path = "manager_notes_by_tournament.steps.rs"]
 mod manager_notes_by_tournament;
 #[path = "migrate.steps.rs"]
@@ -351,8 +353,6 @@ mod postgres_event_store;
 mod postgres_handled_requests;
 #[path = "postgres_help_search_index.steps.rs"]
 mod postgres_help_search_index;
-#[path = "postgres_server_log.steps.rs"]
-mod postgres_server_log;
 #[path = "postgres_world_ranking_players.steps.rs"]
 mod postgres_world_ranking_players;
 #[path = "read_only_transaction_behaviour.steps.rs"]
@@ -451,6 +451,7 @@ every! {
     "have_i_been_pwned_passwords.steps.rs" => have_i_been_pwned_passwords,
     "imported_password_hasher.steps.rs" => imported_password_hasher,
     "infrastructure.steps.rs" => infrastructure_steps,
+    "journal_server_log.steps.rs" => journal_server_log,
     "manager_notes_by_tournament.steps.rs" => manager_notes_by_tournament,
     "migrate.steps.rs" => migrate,
     "pg_dump.steps.rs" => pg_dump,
@@ -463,7 +464,6 @@ every! {
     "postgres_event_store.steps.rs" => postgres_event_store,
     "postgres_handled_requests.steps.rs" => postgres_handled_requests,
     "postgres_help_search_index.steps.rs" => postgres_help_search_index,
-    "postgres_server_log.steps.rs" => postgres_server_log,
     "postgres_world_ranking_players.steps.rs" => postgres_world_ranking_players,
     "read_only_transaction_behaviour.steps.rs" => read_only_transaction_behaviour,
     "rebuild_read_models.steps.rs" => rebuild_read_models,

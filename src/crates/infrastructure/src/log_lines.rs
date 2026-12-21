@@ -1,4 +1,4 @@
-//! The lines the server's logger writes (`postgres_server_log.feature`).
+//! The lines the server's logger writes (`journal_server_log.feature`).
 //!
 //! The logger is `tracing`, which is what the libraries the site stands on mostly write to already:
 //! the database driver says what it does through it, so one logger hears the site and much of what
@@ -6,7 +6,7 @@
 //! bridge from it is added where the logger is installed. What is here is the one thing `tracing`
 //! leaves to whoever uses it, which is how a line is written.
 //!
-//! A line is written so that the copy kept in the database (`server_log_stream`) is one table of
+//! A line is written so that whatever reads it back from the journal (`journal_server_log`) reads
 //! one kind of entry: an object on a line of its own, with `level` as the number the log writes a
 //! severity in, `time` in milliseconds, `msg`, and whatever else the line was given to carry. A
 //! name with a full stop in it, as `req.url` is, is carried, a `url` within `req`. The process
@@ -19,19 +19,49 @@ use std::fmt;
 use std::sync::Arc;
 
 use croquetscores_application::server_log::Severity;
+use croquetscores_domain::read_only_date::ReadOnlyDate;
 use serde_json::{Map, Number, Value};
 use tracing::field::{Field, Visit};
 use tracing::{Event, Level, Metadata, Subscriber};
 use tracing_subscriber::Layer;
 use tracing_subscriber::layer::Context;
 
-use crate::postgres_server_log::level_of;
-use crate::server_log_stream::Clock;
-
 /// What takes each line, whole, its ending too.
 pub type Lines = Arc<dyn Fn(&str) + Send + Sync>;
 
-fn severity_of(level: Level) -> Severity {
+/// Where the moment a line is written comes from.
+pub type Clock = Arc<dyn Fn() -> ReadOnlyDate + Send + Sync>;
+
+/// The number a line says a severity in, so that "this and more severe" is a comparison.
+#[must_use]
+pub fn level_of(severity: Severity) -> i64 {
+    match severity {
+        Severity::Trace => 10,
+        Severity::Debug => 20,
+        Severity::Info => 30,
+        Severity::Warn => 40,
+        Severity::Error => 50,
+        Severity::Fatal => 60,
+    }
+}
+
+/// The severity a number says. A number the log does not write in is read as the nearest below it,
+/// so that a line from a newer logger is still shown rather than lost.
+#[must_use]
+pub fn severity_of(level: i64) -> Severity {
+    [
+        Severity::Fatal,
+        Severity::Error,
+        Severity::Warn,
+        Severity::Info,
+        Severity::Debug,
+    ]
+    .into_iter()
+    .find(|severity| level_of(*severity) <= level)
+    .unwrap_or(Severity::Trace)
+}
+
+fn severity_of_level(level: Level) -> Severity {
     match level {
         Level::TRACE => Severity::Trace,
         Level::DEBUG => Severity::Debug,
@@ -147,7 +177,7 @@ impl Visit for Carried {
 
 impl<S: Subscriber> Layer<S> for LogLines {
     fn enabled(&self, metadata: &Metadata<'_>, _context: Context<'_, S>) -> bool {
-        severity_of(*metadata.level()) >= self.least
+        severity_of_level(*metadata.level()) >= self.least
     }
 
     fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
@@ -157,7 +187,7 @@ impl<S: Subscriber> Layer<S> for LogLines {
         let mut line = carried.fields;
         line.insert(
             "level".to_owned(),
-            Value::Number(level_of(severity_of(*event.metadata().level())).into()),
+            Value::Number(level_of(severity_of_level(*event.metadata().level())).into()),
         );
         line.insert(
             "time".to_owned(),

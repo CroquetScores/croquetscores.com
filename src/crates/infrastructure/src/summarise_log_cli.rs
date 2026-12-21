@@ -265,12 +265,14 @@ pub async fn run_summarise_log(world: &dyn SummaryWorld) -> Exit {
     let iso = now.to_iso_string();
     let day = iso.get(..10).unwrap_or(&iso).to_owned();
 
-    // The log is read for the newest entries and not for those since a moment, which would mean a
-    // change to what reads it for one script: an entry is either from the last day or it is older
-    // than every one that is.
+    // Asked for the last day, and not only for the newest entries, so that on a quiet day the
+    // journal is read for one day and not for every day it keeps. Never below Warn: the journal
+    // holds a line for every request, with the address of whoever asked, and the summary is of
+    // what went wrong.
     let filter = LogFilter {
         severity: Some(Severity::Warn),
         mentioning: None,
+        since: ReadOnlyDate::from_millis(now.to_millis() - LAST_DAY).ok(),
         limit: MOST_ENTRIES + 1,
     };
     let mut found = match world.read(&filter).await {
@@ -287,8 +289,6 @@ pub async fn run_summarise_log(world: &dyn SummaryWorld) -> Exit {
             .await;
         }
     };
-    let since = now.to_millis() - LAST_DAY;
-    found.retain(|entry| entry.written_at.to_millis() >= since);
     let most = usize::try_from(MOST_ENTRIES).unwrap_or(usize::MAX);
     let more = found.len() > most;
     found.truncate(most);
