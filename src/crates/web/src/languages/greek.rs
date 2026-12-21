@@ -730,6 +730,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Σοβαρότητα"),
     ("admin.logs.text", "Αναζήτηση"),
     ("admin.logs.show", "Εμφάνιση"),
+    ("admin.logs.reading", "Ανάγνωση αρχείου καταγραφής"),
     ("admin.logs.none", "Καμία εγγραφή καταγραφής"),
     ("admin.logs.otherwise", "Κάτι πήγε στραβά στην ιστοσελίδα."),
     ("admin.logs.older", "Παλαιότερες εγγραφές"),

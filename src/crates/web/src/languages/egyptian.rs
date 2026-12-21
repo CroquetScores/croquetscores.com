@@ -664,6 +664,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "الخطورة"),
     ("admin.logs.text", "دوّر"),
     ("admin.logs.show", "اعرض"),
+    ("admin.logs.reading", "بنقرا ملف السجل"),
     ("admin.logs.none", "مفيش أسطر في السجل"),
     ("admin.logs.otherwise", "حصلت مشكلة في الموقع."),
     ("admin.logs.older", "أسطر أقدم"),

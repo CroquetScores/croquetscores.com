@@ -50,6 +50,44 @@
   }
 }
 
+/* Shown while the log is being read: a wheel, and the words beside it. */
+.log-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A ring with one part of it darker, without which its turning could not be
+   seen. */
+.log-reading-wheel {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  border: 0.1875em solid var(--border);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .log-reading-wheel {
+    animation: log-reading-turn 1s linear infinite;
+  }
+}
+
+/* Where the reader's machine chooses the colours it draws every border in one,
+   but for a colour that is one of its own, so the darker part is given one. */
+@media (forced-colors: active) {
+  .log-reading-wheel {
+    border-top-color: Highlight;
+  }
+}
+
+@keyframes log-reading-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 .log-entries {
   display: grid;
   margin: 0;
@@ -64,11 +102,11 @@
 
 /* Packed close, so that a page of entries is read at a glance, and every
    column in one font, at one size and weight (logs.feature), so that none
-   draws the eye more than another. The font's characters are all one width,
-   so the columns line up down the page set in characters: the severity's as
-   wide as its longest name, the moment's and the id's as wide as theirs. On a
-   phone what it said is below, as there is no width for it beside them, and
-   the gaps are narrow so that the rest fits a 320-pixel screen. */
+   draws the eye more than another by its shape. The font's characters are all
+   one width, so the columns line up down the page set in characters: the
+   severity's as wide as its longest name, the moment's and the id's as wide as
+   theirs. On a phone what it said is below, as there is no width for it beside
+   them, and the gaps are narrow so that the rest fits a 320-pixel screen. */
 .log-entry summary {
   display: grid;
   grid-template-columns: 5ch auto auto;
@@ -104,15 +142,36 @@
   }
 }
 
-.log-entry-written {
-  color: var(--ink-muted);
+/* The line and not the whole entry, so that the details it opens to show, which
+   are read at length, stay in the ink. */
+.log-entry[data-severity="Trace"] summary {
+  color: var(--log-trace);
 }
 
-/* Only what needs attention is drawn as it, since a log is mostly lines
-   that do not. */
-.log-entry-severity[data-severity="Error"],
-.log-entry-severity[data-severity="Fatal"] {
-  color: var(--danger);
+.log-entry[data-severity="Debug"] summary {
+  color: var(--log-debug);
+}
+
+.log-entry[data-severity="Info"] summary {
+  color: var(--log-info);
+}
+
+.log-entry[data-severity="Warn"] summary {
+  color: var(--log-warn);
+}
+
+.log-entry[data-severity="Error"] summary {
+  color: var(--log-error);
+}
+
+.log-entry[data-severity="Fatal"] summary {
+  color: var(--log-fatal);
+}
+
+/* It keeps the underline every link has, since in the line's colour nothing else
+   says it is one. */
+.log-entry-request a {
+  color: inherit;
 }
 
 .log-entry-message {

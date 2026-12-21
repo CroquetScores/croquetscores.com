@@ -700,6 +700,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Alvorlighetsgrad"),
     ("admin.logs.text", "Slå opp"),
     ("admin.logs.show", "Vis"),
+    ("admin.logs.reading", "Leser loggfilen"),
     ("admin.logs.none", "Ingen loggoppføringer"),
     ("admin.logs.otherwise", "Noe gikk galt på nettstedet."),
     ("admin.logs.older", "Eldre oppføringer"),

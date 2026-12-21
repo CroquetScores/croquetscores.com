@@ -668,6 +668,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Difrifoldeb"),
     ("admin.logs.text", "Chwilio am"),
     ("admin.logs.show", "Dangos"),
+    ("admin.logs.reading", "Yn darllen y ffeil log"),
     ("admin.logs.none", "Dim cofnodion log"),
     ("admin.logs.otherwise", "Aeth rhywbeth o'i le ar y wefan."),
     ("admin.logs.older", "Cofnodion hŷn"),

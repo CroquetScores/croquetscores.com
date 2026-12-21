@@ -271,7 +271,12 @@ export const Logs = (): React.JSX.Element => {
         <p className="refused" data-refused={refused}>
           {say(knows(refused) ? refused : "admin.logs.otherwise")}
         </p>
-      ) : entries === undefined ? null : entries.length === 0 ? (
+      ) : entries === undefined ? (
+        <p className="log-reading">
+          <span className="log-reading-wheel" aria-hidden="true" />
+          {say("admin.logs.reading")}
+        </p>
+      ) : entries.length === 0 ? (
         <p data-none="">{say("admin.logs.none")}</p>
       ) : (
         <ul className="log-entries">
@@ -279,14 +284,9 @@ export const Logs = (): React.JSX.Element => {
             const request = requestOf(entry);
             return (
               <li key={entry.id}>
-                <details className="log-entry">
+                <details className="log-entry" data-severity={entry.severity}>
                   <summary>
-                    <span
-                      className="log-entry-severity"
-                      data-severity={entry.severity}
-                    >
-                      {entry.severity}
-                    </span>
+                    <span className="log-entry-severity">{entry.severity}</span>
                     <time
                       className="log-entry-written"
                       dateTime={entry.writtenAt}

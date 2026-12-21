@@ -697,6 +697,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Erns"),
     ("admin.logs.text", "Soek op"),
     ("admin.logs.show", "Wys"),
+    ("admin.logs.reading", "Lees tans loglêer"),
     ("admin.logs.none", "Geen logboekinskrywings nie"),
     ("admin.logs.otherwise", "Iets het op die webwerf skeefgeloop."),
     ("admin.logs.older", "Ouer inskrywings"),
