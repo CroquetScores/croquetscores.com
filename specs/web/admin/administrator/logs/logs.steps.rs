@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 
 use crate::support::http::client;
 use crate::support::journal;
+use crate::support::marks::is_marked;
 use crate::support::page_reads::{attached_within, said};
 use crate::support::pages::wait_for_address;
 use crate::support::site::site;
@@ -110,6 +111,27 @@ fn the_log_has_an_entry_whose_details_name_the_request(
         "details": json!({ "reqId": request }).to_string(),
     });
     journal::hold(&line.to_string(), now.as_millisecond());
+}
+
+/// `count` entries, a millisecond apart and ending now, each saying which it is, at the severity
+/// the step says, or Warn, which the page starts at.
+#[given(regex = r"^the log has (\d+) entries(?: at the severity (\w+))?$")]
+async fn the_log_has_so_many_entries(_world: &mut WebWorld, count: i64, severity: String) {
+    let severity = if severity.is_empty() {
+        "Warn"
+    } else {
+        &severity
+    };
+    let start = Timestamp::now().as_millisecond() - count;
+    for each in 0..count {
+        let when = start + each;
+        let line = json!({
+            "level": level_named(severity),
+            "time": when,
+            "msg": format!("Entry {each}"),
+        });
+        journal::hold(&line.to_string(), when);
+    }
 }
 
 #[given("the log cannot be read")]
@@ -900,6 +922,116 @@ async fn the_first_entrys_columns_are_alike(world: &mut WebWorld) {
             Ok(())
         } else {
             Err(format!("The columns are drawn as {looks:?}."))
+        }
+    })
+    .await;
+}
+
+// Pages ------------------------------------------------------------------------------------------
+
+#[then(expr = "the page shows {int} entries")]
+async fn the_page_shows_so_many_entries(world: &mut WebWorld, count: usize) {
+    let found = entries(world);
+    let found = &found;
+    retried(|| async move {
+        let shown = said(found.count().await)?;
+        if shown == count {
+            Ok(())
+        } else {
+            Err(format!("The page shows {shown} entries."))
+        }
+    })
+    .await;
+}
+
+/// The link to the older, newer or newest entries, as the step names it.
+fn page_link(world: &WebWorld, which: &str) -> Locator {
+    let class = match which {
+        "older" => "log-older",
+        "newer" => "log-newer",
+        "the newest" => "log-newest",
+        other => panic!("There is no link to {other} entries."),
+    };
+    world
+        .page()
+        .locator(format!("main nav.log-pages a.{class}"))
+}
+
+#[then(regex = r"^the page has (a|no) link to (older|newer|the newest) entries$")]
+async fn the_page_has_a_link(world: &mut WebWorld, has: String, which: String) {
+    answered(world).await;
+    let found = page_link(world, &which);
+    let (found, expected, which) = (&found, usize::from(has == "a"), &which);
+    retried(|| async move {
+        let count = said(found.count().await)?;
+        if count == expected {
+            Ok(())
+        } else {
+            Err(format!("The page has {count} links to {which} entries."))
+        }
+    })
+    .await;
+}
+
+// The admin opens the link in place and asks for the entries again, so the step waits until the
+// page that had the link has gone, its link with it: the next page's links start from other
+// entries.
+#[given(regex = r"^the link to (older|newer) entries has been pressed$")]
+#[when(regex = r"^the link to (older|newer) entries is pressed$")]
+async fn the_link_is_pressed(world: &mut WebWorld, which: String) {
+    let found = page_link(world, &which);
+    let found = &found;
+    retried(|| async move { attached_within(found, 100.0).await }).await;
+    let href = found
+        .get_attribute("href")
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| panic!("The link to {which} entries goes nowhere."));
+    found.click(None).await.unwrap_or_else(|failure| {
+        panic!("The link to {which} entries could not be pressed: {failure}")
+    });
+    let gone = world
+        .page()
+        .locator(format!("main nav.log-pages a[href={}]", json!(href)));
+    let gone = &gone;
+    retried(|| async move {
+        if said(gone.count().await)? == 0 {
+            Ok(())
+        } else {
+            Err("The page has not moved.".to_owned())
+        }
+    })
+    .await;
+    answered(world).await;
+}
+
+#[then(expr = "the link to the newest entries goes to {string}")]
+async fn the_link_to_the_newest_goes_to(world: &mut WebWorld, address: String) {
+    let found = page_link(world, "the newest");
+    let (found, address) = (&found, &address);
+    retried(|| async move {
+        attached_within(found, 100.0).await?;
+        let read = said(found.get_attribute("href").await)?;
+        if read.as_deref() == Some(address.as_str()) {
+            Ok(())
+        } else {
+            Err(format!("The link to the newest entries goes to {read:?}."))
+        }
+    })
+    .await;
+}
+
+#[then(regex = r"^the link to (older|newer) entries is in the test locale$")]
+async fn the_link_is_in_the_test_locale(world: &mut WebWorld, which: String) {
+    let found = page_link(world, &which);
+    let found = &found;
+    retried(|| async move {
+        let shown = text_soon(found).await?;
+        if is_marked(&shown) {
+            Ok(())
+        } else {
+            Err(format!("The link says {shown:?}."))
         }
     })
     .await;

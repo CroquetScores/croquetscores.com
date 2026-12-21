@@ -180,8 +180,10 @@ Feature: What an administrator reads and sets through the website's own interfac
 
   Rule: An administrator reads the server's log
 
-    The log is the newest first, and no more than the latest two hundred are
-    answered: narrowing it is what the severity and the text are for. A
+    The log is the newest first, a page of no more than a thousand at a time,
+    which says whether there are older entries and newer ones; the next page
+    is asked for as the entries before the last one listed, and the page newer
+    than it as the entries after the first. A
     severity is that one and every more severe. The log is the site's journal,
     which keeps what it keeps: there is nothing here to clear it with.
 
@@ -232,6 +234,51 @@ Feature: What an administrator reads and sets through the website's own interfac
       And the log is to be read at the severity "Warn"
       When the website's log is read
       Then the log lists the entry "Broken"
+
+    Scenario: The log says where there are no older entries
+      Given the log has an entry "Payment refused"
+      And the caller is signed in as "admin@example.com"
+      When the website's log is read
+      Then the log says there are no older entries
+
+    Scenario: The log says where there are older entries
+      Given the log has 1001 entries
+      And the caller is signed in as "admin@example.com"
+      When the website's log is read
+      Then the log lists 1000 entries
+      And the log says there are older entries
+
+    Scenario: The log is read from before an entry
+      Given the log has an entry "Earlier" written at "2026-10-09T09:00:00Z"
+      And the log has an entry "Later" written at "2026-10-09T09:30:00Z"
+      And the caller is signed in as "admin@example.com"
+      And the log is to be read before the entry "Later"
+      When the website's log is read
+      Then the log lists the entry "Earlier"
+      And the log does not list the entry "Later"
+
+    Scenario: The log is read from after an entry
+      Given the log has an entry "Earlier" written at "2026-10-09T09:00:00Z"
+      And the log has an entry "Later" written at "2026-10-09T09:30:00Z"
+      And the caller is signed in as "admin@example.com"
+      And the log is to be read after the entry "Earlier"
+      When the website's log is read
+      Then the log lists the entry "Later"
+      And the log does not list the entry "Earlier"
+
+    Scenario: The newest of the log says there are no newer entries
+      Given the log has an entry "Payment refused"
+      And the caller is signed in as "admin@example.com"
+      When the website's log is read
+      Then the log says there are no newer entries
+
+    Scenario: The log before an entry says there are newer entries
+      Given the log has an entry "Earlier" written at "2026-10-09T09:00:00Z"
+      And the log has an entry "Later" written at "2026-10-09T09:30:00Z"
+      And the caller is signed in as "admin@example.com"
+      And the log is to be read before the entry "Later"
+      When the website's log is read
+      Then the log says there are newer entries
 
     Scenario: A severity the log does not write in is refused
       Given the caller is signed in as "admin@example.com"

@@ -15,7 +15,7 @@ use std::process::Stdio;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
-use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog};
+use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog, Starting};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::is_whitespace;
 use serde_json::{Map, Value};
@@ -55,15 +55,25 @@ impl JournalServerLog {
 /// moment the filter asks for where it asks for one. A moment is given in whole seconds, rounded
 /// down, since that is what every `journalctl` takes; an entry from the part of a second before it
 /// is left out by when the line says it was written.
+///
+/// Where the filter starts from an entry, the journal is read from the one after it by the
+/// journal's name for it, which an entry's id is: older with `--reverse`, and newer without, so
+/// that the entries read are the nearest it either way. `journalctl` steps past the entry named
+/// itself, and a name it cannot read is its failure.
 #[must_use]
 pub fn arguments(filter: &LogFilter) -> Vec<String> {
     let mut arguments = vec![
         format!("--namespace={NAMESPACE}"),
         "--output=json".to_owned(),
         "--output-fields=MESSAGE,__REALTIME_TIMESTAMP,__CURSOR".to_owned(),
-        "--reverse".to_owned(),
-        "--no-pager".to_owned(),
     ];
+    if !matches!(filter.starting, Starting::After(_)) {
+        arguments.push("--reverse".to_owned());
+    }
+    arguments.push("--no-pager".to_owned());
+    if let Starting::Before(entry) | Starting::After(entry) = &filter.starting {
+        arguments.push(format!("--after-cursor={entry}"));
+    }
     if let Some(since) = filter.since {
         arguments.push(format!("--since=@{}", since.to_millis().div_euclid(1000)));
     }
@@ -267,7 +277,7 @@ impl ServerLog for JournalServerLog {
                     // Enough: the rest of the journal is not read, and the program is stopped
                     // rather than left to write what nobody reads.
                     let _ = journal.kill().await;
-                    return Ok(found);
+                    return Ok(newest_first(found, filter));
                 }
             }
         }
@@ -286,6 +296,15 @@ impl ServerLog for JournalServerLog {
             .to_owned()
             .into());
         }
-        Ok(found)
+        Ok(newest_first(found, filter))
     }
+}
+
+// The entries after an entry are read oldest first, so that they are the nearest it, and are
+// given back newest first, as every reading is.
+fn newest_first(mut found: Vec<LogEntry>, filter: &LogFilter) -> Vec<LogEntry> {
+    if matches!(filter.starting, Starting::After(_)) {
+        found.reverse();
+    }
+    found
 }

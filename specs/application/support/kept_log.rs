@@ -25,24 +25,32 @@ async fn an_entry(
     // A group that took no part is read as empty, which a message and a severity never are.
     let severity = Some(severity.as_str()).filter(|written| !written.is_empty());
     let reference = Some(reference.as_str()).filter(|written| !written.is_empty());
-    world
+    let id = world
         .keeping()
         .keep_log_line(moment(&written_at), &message, severity, reference)
         .await;
+    world.log_kept.insert(message, id);
 }
 
-/// Puts `count` entries in the server's log, all written at the moment `written_at`.
+/// Puts `count` entries in the server's log, all written at the moment `written_at`, at the
+/// severity the step says, or Info.
 ///
 /// # Panics
 ///
 /// Where no part of the application has been stood up, `written_at` cannot be read as a moment,
 /// or the scenario's database cannot be reached or does not keep an entry.
-#[given(regex = r#"^(\d+) entries written at "([^"]*)"$"#)]
-async fn entries(world: &mut Accounts, count: usize, written_at: String) {
+#[given(regex = r#"^(\d+) entries written at "([^"]*)"(?: at the severity (\w+))?$"#)]
+async fn entries(world: &mut Accounts, count: usize, written_at: String, severity: String) {
+    let severity = Some(severity.as_str()).filter(|written| !written.is_empty());
     for each in 0..count {
         world
             .keeping()
-            .keep_log_line(moment(&written_at), &format!("Entry {each}"), None, None)
+            .keep_log_line(
+                moment(&written_at),
+                &format!("Entry {each}"),
+                severity,
+                None,
+            )
             .await;
     }
 }

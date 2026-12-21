@@ -205,6 +205,7 @@ pub trait KeepsAccounts: Send + Sync {
 
     /// Keeps an entry in the server's log as the logger would have written it, `at` the moment it
     /// says it was written, and what it carried besides what it said where the scenario says.
+    /// Answers the entry's id, the name it is read back by.
     ///
     /// # Panics
     ///
@@ -216,7 +217,7 @@ pub trait KeepsAccounts: Send + Sync {
         message: &str,
         severity: Option<&str>,
         reference: Option<&str>,
-    );
+    ) -> String;
 
     /// Has the server's log refuse to be read, as a journal that is not there does.
     ///
@@ -1368,8 +1369,11 @@ pub struct Accounts {
         Vec<croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeyOfAnAccount>,
     >,
     pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
-    /// Reading the log's, in `support/reading_the_log.rs`: the entries the last reading answered.
-    pub log_read: Option<Vec<croquetscores_application::server_log::LogEntry>>,
+    /// Reading the log's, in `support/reading_the_log.rs`: the page the last reading answered, who
+    /// read it, and the id of each entry kept, by what it says, from `support/kept_log.rs`.
+    pub log_read: Option<croquetscores_application::operations::logs::log_entries::LogPage>,
+    pub log_reader: Option<String>,
+    pub log_kept: std::collections::HashMap<String, String>,
     // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
     // last key answered, and the limits that key is to be changed to.
     pub identified:

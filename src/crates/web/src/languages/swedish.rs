@@ -700,6 +700,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.show", "Visa"),
     ("admin.logs.none", "Inga loggposter"),
     ("admin.logs.otherwise", "Något gick fel på webbplatsen."),
+    ("admin.logs.older", "Äldre poster"),
+    ("admin.logs.newer", "Nyare poster"),
+    ("admin.logs.newest", "Nyaste poster"),
     ("admin.hover.logs.show", "Visa posterna som matchar"),
     ("admin.competitionView.otherwise", "Den här tävlingen kan inte drivas härifrån."),
     // Fliken Tävlingar: varje tävlings slag, vad som kan göras med den, och

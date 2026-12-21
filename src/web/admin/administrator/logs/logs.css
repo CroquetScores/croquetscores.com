@@ -104,3 +104,14 @@
   overflow-wrap: anywhere;
   font-family: var(--font-mono, monospace);
 }
+
+/* The links to the pages either side of this one, and back to the newest. */
+.log-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.log-pages:empty {
+  display: none;
+}

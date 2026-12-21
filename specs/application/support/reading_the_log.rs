@@ -1,25 +1,35 @@
 //! The steps of reading the server's log, over the world of the application's features about
 //! accounts: reads sent through the mediator the server log is stood up in, as an administrator
 //! sends them from the logs page. Included by the steps of reading the log.
-use croquetscores_application::operations::logs::log_entries::LogEntries;
-use croquetscores_application::server_log::LogEntry;
+use croquetscores_application::operations::logs::log_entries::{LogEntries, LogPage};
+use croquetscores_application::server_log::{LogEntry, Starting};
 use cucumber::{then, when};
 
 use crate::accounts::{Accounts, moment};
 
 impl Accounts {
-    /// The entries the last reading of the log answered.
+    /// The page the last reading of the log answered.
     ///
     /// # Panics
     ///
     /// Where nothing has been read yet, or the reading was refused.
-    fn entries_read(&self) -> &[LogEntry] {
+    fn log_page_read(&self) -> &LogPage {
         assert_eq!(self.failure, None, "Reading was refused.");
-        self.log_read.as_deref().expect("Nothing has been read.")
+        self.log_read.as_ref().expect("Nothing has been read.")
     }
 
-    /// Asks the mediator for the entries of the log as the account at `reader`, from `severity` and
-    /// mentioning `mentioning` where they are given, and keeps what it answered.
+    /// The entries the last reading of the log answered.
+    ///
+    /// # Panics
+    ///
+    /// As `log_page_read` does.
+    fn entries_read(&self) -> &[LogEntry] {
+        &self.log_page_read().entries
+    }
+
+    /// Asks the mediator for the entries of the log as the account at `reader`, from `severity`,
+    /// mentioning `mentioning`, and before or after an entry where they are given, and keeps what
+    /// it answered.
     ///
     /// # Panics
     ///
@@ -31,14 +41,35 @@ impl Accounts {
         reader: &str,
         severity: Option<&str>,
         mentioning: Option<&str>,
+        starting: Starting,
     ) {
+        let (before, after) = match starting {
+            Starting::AtTheNewest => (None, None),
+            Starting::Before(entry) => (Some(entry), None),
+            Starting::After(entry) => (None, Some(entry)),
+        };
         let query = LogEntries {
             account: self.the_account_at(reader).await.id().value().to_owned(),
             severity: severity.map(str::to_owned),
             mentioning: mentioning.map(str::to_owned),
+            before,
+            after,
         };
         let outcome = self.mediator().query(query).await;
         self.log_read = self.answered_or_refused(outcome);
+        self.log_reader = Some(reader.to_owned());
+    }
+
+    /// The id of the entry the scenario kept saying `message`.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario kept no such entry.
+    fn kept_entry(&self, message: &str) -> String {
+        self.log_kept
+            .get(message)
+            .cloned()
+            .unwrap_or_else(|| panic!("No entry saying \"{message}\" was kept."))
     }
 }
 
@@ -54,17 +85,78 @@ impl Accounts {
 /// or it cannot be read back, no part of the application has been stood up, or asking the mediator
 /// panics, as `Mediator::query` says.
 #[when(
-    regex = r#"^the reader signed in to the account for "([^"]*)" reads the log(?: from the severity ("[^"]*"|\w+))?(?: mentioning ("[^"]*"))?$"#
+    regex = r#"^the reader signed in to the account for "([^"]*)" reads the log(?: from the severity ("[^"]*"|\w+))?(?: mentioning ("[^"]*"))?(?: (before|after) the entry "([^"]*)")?$"#
 )]
-async fn reads_the_log(world: &mut Accounts, reader: String, severity: String, mentioning: String) {
+async fn reads_the_log(
+    world: &mut Accounts,
+    reader: String,
+    severity: String,
+    mentioning: String,
+    way: String,
+    entry: String,
+) {
     let said = |written: &str| (!written.is_empty()).then(|| written.trim_matches('"').to_owned());
+    let starting = match way.as_str() {
+        "before" => Starting::Before(world.kept_entry(&entry)),
+        "after" => Starting::After(world.kept_entry(&entry)),
+        _ => Starting::AtTheNewest,
+    };
     world
         .read_the_log(
             &reader,
             said(&severity).as_deref(),
             said(&mentioning).as_deref(),
+            starting,
         )
         .await;
+}
+
+/// Reads the next page as whoever read the last: the entries before the last one it answered, or
+/// after the first, from a severity where the step says.
+///
+/// # Panics
+///
+/// Where nothing has been read yet, the reading was refused, it answered no entries, or reading
+/// panics, as `reads_the_log` says.
+#[when(
+    regex = r"^the reader reads the log(?: from the severity (\w+))? (before the last|after the first) entry answered$"
+)]
+async fn reads_the_next_page(world: &mut Accounts, severity: String, way: String) {
+    let reader = world.log_reader.clone().expect("Nothing has been read.");
+    let entries = world.entries_read();
+    let starting = if way.starts_with("before") {
+        Starting::Before(entries.last().expect("No entry was answered.").id.clone())
+    } else {
+        Starting::After(entries.first().expect("No entry was answered.").id.clone())
+    };
+    let severity = Some(severity.as_str()).filter(|written| !written.is_empty());
+    world.read_the_log(&reader, severity, None, starting).await;
+}
+
+/// Checks whether the last page answered says there are older entries, or newer.
+///
+/// # Panics
+///
+/// Where nothing has been read yet, the reading was refused, or the page says otherwise.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(regex = r"^the answer says there are (no )?(older|newer) entries$")]
+fn the_answer_says(world: &mut Accounts, none: String, which: String) {
+    let page = world.log_page_read();
+    let said = if which == "older" {
+        page.older
+    } else {
+        page.newer
+    };
+    assert_eq!(
+        said,
+        none.is_empty(),
+        "The page says older: {}, newer: {}.",
+        page.older,
+        page.newer
+    );
 }
 
 /// Checks how many entries of the log are answered.
