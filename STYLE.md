@@ -49,6 +49,8 @@ The **dark palette passes all ten**, the closest being the focus ring on a bar a
 
 The **light palette fails one**: white on `#46a546` — the site name, the navigation and the footer text — reaches **3.12:1** where 4.5:1 is wanted. That green is the current site's, taken deliberately (`LAYOUT.md` §2), and darkening it to `#398639` — the same hue and saturation at 37% lightness rather than 46% — reaches 4.58:1 and fixes it. Changing a brand's colour is not a thing to do quietly, so it is recorded here as known and unfixed rather than left to be discovered.
 
+**The log's colours are the other shortfall, and a chosen one.** `--log-trace` to `--log-fatal` draw a line of the administrator's Logs page by how severe it is, in the colours of a log viewer administrators already read. In light they are those colours exactly, and on the panel orange (Warn) reaches **1.97:1**, gray (Trace) **3.95:1** and red (Error) **4.0:1**. In dark they are lightened, and the lowest reaches 6.1:1. The severity is written on the line too, so nothing is said by colour alone.
+
 **Shape.** `--radius-1` and `--radius-2`, and nothing else. Two radii is a house style; five is an accident.
 
 ---

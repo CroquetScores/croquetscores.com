@@ -85,6 +85,15 @@
   --void: #16181c;
   /* A score that won its game: red. */
   --score-won: #b3261e;
+  /* A line of the server's log by how severe it is: the colours of a log viewer
+     administrators already read (logs.feature), exactly, though three of them
+     are below 4.5:1 on the panel (STYLE.md). */
+  --log-trace: #808080;
+  --log-debug: #000000;
+  --log-info: #008000;
+  --log-warn: #ffa500;
+  --log-error: #ff0000;
+  --log-fatal: #800080;
   /* The thick line round a table and between its groups of columns. */
   --table-rule: #066b00;
 
@@ -155,6 +164,13 @@
     --void: light-dark(#16181c, #050605);
     /* Red in both, and never below 4.5:1 on the panel. */
     --score-won: light-dark(#b3261e, #ff8a80);
+    /* The same hues in dark, light enough to be 6:1 or more on the panel, where
+       black and purple would be lost. Orange stands out from it as it is. */
+    --log-trace: light-dark(#808080, #a0a0a0);
+    --log-debug: light-dark(#000000, #ffffff);
+    --log-info: light-dark(#008000, #4cc04c);
+    --log-error: light-dark(#ff0000, #ff6b6b);
+    --log-fatal: light-dark(#800080, #d68cd6);
     /* The section bar's green in light; in dark, where the bar is black and a
        black line is lost on the dark panel, the muted ink, which is not. */
     --table-rule: light-dark(#066b00, #a6b0a3);

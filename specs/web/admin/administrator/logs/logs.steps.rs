@@ -892,17 +892,22 @@ async fn the_first_entrys_message_is_below_its_severity(world: &mut WebWorld) {
     .await;
 }
 
-/// Checks that the first entry's columns are drawn in one font, at one size and weight, as the
-/// browser works them out, the request's id by its link, which is what is drawn.
-#[then("the first entry's columns are all in the same font, size and weight")]
-async fn the_first_entrys_columns_are_alike(world: &mut WebWorld) {
+/// The first entry's columns, the request's id by its link, which is what is drawn.
+fn first_columns(world: &WebWorld) -> [Locator; 4] {
     let entry = first(world);
-    let columns = [
+    [
         entry.locator(".log-entry-severity"),
         entry.locator("time.log-entry-written"),
         entry.locator(".log-entry-request a"),
         entry.locator(".log-entry-message"),
-    ];
+    ]
+}
+
+/// Checks that the first entry's columns are drawn in one font, at one size and weight, as the
+/// browser works them out.
+#[then("the first entry's columns are all in the same font, size and weight")]
+async fn the_first_entrys_columns_are_alike(world: &mut WebWorld) {
+    let columns = first_columns(world);
     let columns = &columns;
     retried(|| async move {
         let mut looks = Vec::new();
@@ -922,6 +927,77 @@ async fn the_first_entrys_columns_are_alike(world: &mut WebWorld) {
             Ok(())
         } else {
             Err(format!("The columns are drawn as {looks:?}."))
+        }
+    })
+    .await;
+}
+
+// Colours ----------------------------------------------------------------------------------------
+
+/// The colour the browser draws the words of `found` in.
+async fn colour_of(found: &Locator) -> Result<String, String> {
+    attached_within(found, 100.0).await?;
+    said(
+        found
+            .evaluate::<String, ()>("(found) => getComputedStyle(found).color", None)
+            .await,
+    )
+}
+
+#[then(expr = "the first entry's columns are all in the colour {string}")]
+async fn the_first_entrys_columns_are_in_the_colour(world: &mut WebWorld, expected: String) {
+    let columns = first_columns(world);
+    let (columns, expected) = (&columns, &expected);
+    retried(|| async move {
+        let mut colours = Vec::new();
+        for column in columns {
+            colours.push(colour_of(column).await?);
+        }
+        if colours.iter().all(|colour| colour == expected) {
+            Ok(())
+        } else {
+            Err(format!("The columns are in {colours:?}."))
+        }
+    })
+    .await;
+}
+
+#[then(expr = "the first entry's details are in the colour {string}")]
+async fn the_first_entrys_details_are_in_the_colour(world: &mut WebWorld, expected: String) {
+    let details = first(world).locator(".log-entry-details");
+    let (details, expected) = (&details, &expected);
+    retried(|| async move {
+        if !said(details.is_visible().await)? {
+            return Err("The details are hidden.".to_owned());
+        }
+        let colour = colour_of(details).await?;
+        if colour == *expected {
+            Ok(())
+        } else {
+            Err(format!("The details are in {colour}."))
+        }
+    })
+    .await;
+}
+
+#[then("the first entry's request's id is underlined")]
+async fn the_first_entrys_request_is_underlined(world: &mut WebWorld) {
+    let found = first(world).locator(".log-entry-request a");
+    let found = &found;
+    retried(|| async move {
+        attached_within(found, 100.0).await?;
+        let line = said(
+            found
+                .evaluate::<String, ()>(
+                    "(found) => getComputedStyle(found).textDecorationLine",
+                    None,
+                )
+                .await,
+        )?;
+        if line == "underline" {
+            Ok(())
+        } else {
+            Err(format!("The request's id is drawn with the line {line:?}."))
         }
     })
     .await;
