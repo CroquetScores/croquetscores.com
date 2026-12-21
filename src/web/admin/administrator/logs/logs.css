@@ -22,6 +22,44 @@
   }
 }
 
+/* Shown while the log is being read: a wheel, and the words beside it. */
+.log-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A ring with one part of it darker, without which its turning could not be
+   seen. */
+.log-reading-wheel {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  border: 0.1875em solid var(--border);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .log-reading-wheel {
+    animation: log-reading-turn 1s linear infinite;
+  }
+}
+
+/* Where the reader's machine chooses the colours it draws every border in one,
+   but for a colour that is one of its own, so the darker part is given one. */
+@media (forced-colors: active) {
+  .log-reading-wheel {
+    border-top-color: Highlight;
+  }
+}
+
+@keyframes log-reading-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 .log-entries {
   display: grid;
   margin: 0;

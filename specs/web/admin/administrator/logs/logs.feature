@@ -60,6 +60,11 @@ Feature: The page where an administrator reads the server's log
   site. The page then says that the log cannot be read, which is not the
   same as there being nothing in it.
 
+  The log can take a while to read, and until it has been the page would show
+  nothing below the Show button, which looks the same as a page that has
+  failed. So it says "Reading log file" there, beside a wheel that spins, and
+  takes both away before it shows what it read.
+
   A reader who is not an administrator is told the page is not found, as they
   are of every page of the administrator's (`administrator.feature`).
 
@@ -165,6 +170,75 @@ Feature: The page where an administrator reads the server's log
       Given the log cannot be read
       When the page at "/admin/administrator/logs" is opened
       Then the page does not say there are no log entries
+
+  Rule: The page says so while the log is being read
+
+    It says so each time it reads the log, and not only the first: a link to
+    older entries takes the entries away and reads the log again. What it said
+    is gone before the answer is shown, whether that is entries, none, or that
+    the log cannot be read, so that the page never says it is still reading
+    what it has already shown.
+
+    Scenario: The page says the log is being read
+      Given the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page says it is "Reading log file"
+
+    Scenario: A wheel spins while the log is being read
+      Given the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page shows a spinning wheel
+
+    Scenario: The wheel is still for a reader who asked for less motion
+      Given a browser that asks for less motion
+      And the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page shows a wheel that is still
+
+    Scenario: The page does not say there are no entries while the log is being read
+      Given the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page says it is "Reading log file"
+      And the page does not yet say there are no log entries
+
+    Scenario: The words are gone once the entries are shown
+      Given the log has an entry "Payment refused"
+      And the log is slow to be read
+      And the page at "/admin/administrator/logs" is open
+      When the log has been read
+      Then the first entry says "Payment refused"
+      And the page does not say "Reading log file"
+
+    Scenario: The wheel is gone once the entries are shown
+      Given the log has an entry "Payment refused"
+      And the log is slow to be read
+      And the page at "/admin/administrator/logs" is open
+      When the log has been read
+      Then the first entry says "Payment refused"
+      And the page shows no wheel
+
+    Scenario: The words are gone where there is nothing to show
+      Given the log is slow to be read
+      And the page at "/admin/administrator/logs" is open
+      When the log has been read
+      Then the page says there are no log entries
+      And the page does not say "Reading log file"
+
+    Scenario: The words are gone where the log cannot be read
+      Given the log cannot be read
+      And the log is slow to be read
+      And the page at "/admin/administrator/logs" is open
+      When the log has been read
+      Then the page says the log cannot be read
+      And the page does not say "Reading log file"
+
+    Scenario: The page says the log is being read when older entries are asked for
+      Given the log has 1001 entries
+      And the page at "/admin/administrator/logs" is open
+      And the page shows 1000 entries
+      And the log is slow to be read
+      When the link to older entries is pressed
+      Then the page says it is "Reading log file"
 
   Rule: The entries can be narrowed
 
@@ -497,6 +571,12 @@ Feature: The page where an administrator reads the server's log
       Given a browser that asks for "en-XA"
       When the page at "/admin/administrator/logs" is opened
       Then the page's heading is in the test locale
+
+    Scenario: The words shown while the log is being read are in the reader's language
+      Given a browser that asks for "en-XA"
+      And the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the words shown while the log is being read are in the test locale
 
     Scenario: The link to newer entries is in the reader's language
       Given a browser that asks for "en-XA"

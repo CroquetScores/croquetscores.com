@@ -206,7 +206,12 @@ export const Logs = (): React.JSX.Element => {
         <p className="refused" data-refused={refused}>
           {say(knows(refused) ? refused : "admin.logs.otherwise")}
         </p>
-      ) : entries === undefined ? null : entries.length === 0 ? (
+      ) : entries === undefined ? (
+        <p className="log-reading">
+          <span className="log-reading-wheel" aria-hidden="true" />
+          {say("admin.logs.reading")}
+        </p>
+      ) : entries.length === 0 ? (
         <p data-none="">{say("admin.logs.none")}</p>
       ) : (
         <ul className="log-entries">
