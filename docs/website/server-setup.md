@@ -575,6 +575,7 @@ sudo ls /var/log/journal
 The site's namespace is made readable by a group of its own, and not by putting either account in `systemd-journal`, which would let them read everything the server logs. The second `setfacl` makes every journal file made later readable too, as the journal starts new ones:
 
 ```bash
+sudo apt install acl
 sudo groupadd --system croquetscores-log
 sudo usermod -aG croquetscores-log croquetscores
 sudo usermod -aG croquetscores-log deploy
@@ -584,7 +585,7 @@ sudo setfacl -R -d -m g:croquetscores-log:rX "$folder"
 sudo systemctl restart croquetscores
 ```
 
-`setfacl` is in the package `acl` (`sudo apt install acl` if it is missing). The site has the group from its restart, and `deploy` from its next sign-in. Sign out, sign in again as `deploy`, and check that it can read the site's lines without `sudo`:
+`setfacl` is in the package `acl`, which a new Ubuntu server does not have. The site has the group from its restart, and `deploy` from its next sign-in. Sign out, sign in again as `deploy`, and check that it can read the site's lines without `sudo`:
 
 ```bash
 journalctl --namespace=croquetscores -n 5
