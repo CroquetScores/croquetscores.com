@@ -34,25 +34,27 @@
   overflow-wrap: anywhere;
 }
 
-/* Packed close, so that a page of entries is read at a glance. The columns
-   line up down the page because each entry's are the same width: the
-   severity's fixed, and the moment's and the id's set in characters of a
-   font whose characters are all one width. On a phone what it said is below,
-   as there is no width for it beside them, and the gaps are narrow so that
-   the rest fits a 320-pixel screen. */
+/* Packed close, so that a page of entries is read at a glance, and every
+   column in one font, at one size and weight (logs.feature), so that none
+   draws the eye more than another. The font's characters are all one width,
+   so the columns line up down the page set in characters: the severity's as
+   wide as its longest name, the moment's and the id's as wide as theirs. On a
+   phone what it said is below, as there is no width for it beside them, and
+   the gaps are narrow so that the rest fits a 320-pixel screen. */
 .log-entry summary {
   display: grid;
-  grid-template-columns: 3rem auto auto;
+  grid-template-columns: 5ch auto auto;
   justify-content: start;
   gap: 0 var(--space-1);
   padding-block: 0.125rem;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm);
+  font-weight: 400;
   cursor: pointer;
 }
 
 .log-entry-written,
 .log-entry-request {
-  font-family: var(--font-mono, monospace);
-  font-size: var(--text-sm);
   white-space: nowrap;
 }
 
@@ -68,7 +70,7 @@
 
 @media (min-width: 40rem) {
   .log-entry summary {
-    grid-template-columns: 3rem auto auto minmax(0, 1fr);
+    grid-template-columns: 5ch auto auto minmax(0, 1fr);
     justify-content: stretch;
     column-gap: var(--space-2);
   }
@@ -76,10 +78,6 @@
 
 .log-entry-written {
   color: var(--ink-muted);
-}
-
-.log-entry-severity {
-  font-weight: 600;
 }
 
 /* Only what needs attention is drawn as it, since a log is mostly lines

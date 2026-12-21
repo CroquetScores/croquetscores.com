@@ -17,8 +17,13 @@ Feature: The page where an administrator reads the server's log
   administrator looks up to see the rest of that request, so it is in the
   list and not only in the details, and is a link to the page narrowed to it
   from Trace, every line of that request and no other; a line written for no
-  request leaves its column empty. The entries are packed close, a line each with little space
-  between, so that a page of them can be read at a glance; on a phone what it
+  request leaves its column empty.
+
+  Every column is in the one font, at the one size and weight, a font whose
+  characters are all one width, so that the columns line up and none draws
+  the eye more than another; only an error's severity stands out, by its
+  colour. The entries are packed close, a line each with little space
+  between, so that a page of them can be read at a glance. On a phone what it
   said is below the rest, as there is no width for it beside them. The line's
   other details are not in the list, because there are a great many of them;
   an entry is pressed to open and show them all, and pressed again to close.
@@ -304,6 +309,11 @@ Feature: The page where an administrator reads the server's log
       Then no entry is for the address "/"
 
   Rule: The entries are packed close
+
+    Scenario: Every column of an entry is in the same font, size and weight
+      Given the log has an entry "Payment refused" at the severity Error for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's columns are all in the same font, size and weight
 
     Scenario: On a desktop an entry is one line
       Given a viewport 1200 pixels wide
