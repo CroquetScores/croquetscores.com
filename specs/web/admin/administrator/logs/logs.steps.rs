@@ -870,6 +870,41 @@ async fn the_first_entrys_message_is_below_its_severity(world: &mut WebWorld) {
     .await;
 }
 
+/// Checks that the first entry's columns are drawn in one font, at one size and weight, as the
+/// browser works them out, the request's id by its link, which is what is drawn.
+#[then("the first entry's columns are all in the same font, size and weight")]
+async fn the_first_entrys_columns_are_alike(world: &mut WebWorld) {
+    let entry = first(world);
+    let columns = [
+        entry.locator(".log-entry-severity"),
+        entry.locator("time.log-entry-written"),
+        entry.locator(".log-entry-request a"),
+        entry.locator(".log-entry-message"),
+    ];
+    let columns = &columns;
+    retried(|| async move {
+        let mut looks = Vec::new();
+        for column in columns {
+            attached_within(column, 100.0).await?;
+            looks.push(said(
+                column
+                    .evaluate::<String, ()>(
+                        "(found) => { const style = getComputedStyle(found); \
+                         return `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`; }",
+                        None,
+                    )
+                    .await,
+            )?);
+        }
+        if looks.iter().all(|look| *look == looks[0]) {
+            Ok(())
+        } else {
+            Err(format!("The columns are drawn as {looks:?}."))
+        }
+    })
+    .await;
+}
+
 // Pruning ----------------------------------------------------------------------------------------
 
 // Any button that says Prune, wherever it is on the page and whatever it is called, since what is
