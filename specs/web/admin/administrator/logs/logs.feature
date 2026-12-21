@@ -359,8 +359,8 @@ Feature: The page where an administrator reads the server's log
     Scenario Outline: In light every column of an entry is in its severity's colour
       Given a machine that prefers light
       And the log has an entry "Payment refused" at the severity <severity> for the request "req-k3x9p2m7qa"
-      When the page at "/admin/administrator/logs?severity=Trace&text=refused" is opened
-      Then the first entry's columns are all in the colour "<colour>"
+      When the page at "/admin/administrator/logs?severity=Trace" is opened
+      Then the columns of the entry "Payment refused" are all in the colour "<colour>"
 
       Examples:
         | severity | colour             |
@@ -374,8 +374,8 @@ Feature: The page where an administrator reads the server's log
     Scenario Outline: In dark every column of an entry is in its severity's colour
       Given a machine that prefers dark
       And the log has an entry "Payment refused" at the severity <severity> for the request "req-k3x9p2m7qa"
-      When the page at "/admin/administrator/logs?severity=Trace&text=refused" is opened
-      Then the first entry's columns are all in the colour "<colour>"
+      When the page at "/admin/administrator/logs?severity=Trace" is opened
+      Then the columns of the entry "Payment refused" are all in the colour "<colour>"
 
       Examples:
         | severity | colour             |

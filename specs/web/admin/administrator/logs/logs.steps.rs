@@ -892,9 +892,8 @@ async fn the_first_entrys_message_is_below_its_severity(world: &mut WebWorld) {
     .await;
 }
 
-/// The first entry's columns, the request's id by its link, which is what is drawn.
-fn first_columns(world: &WebWorld) -> [Locator; 4] {
-    let entry = first(world);
+/// The columns of `entry`, the request's id by its link, which is what is drawn.
+fn columns_of(entry: &Locator) -> [Locator; 4] {
     [
         entry.locator(".log-entry-severity"),
         entry.locator("time.log-entry-written"),
@@ -907,7 +906,7 @@ fn first_columns(world: &WebWorld) -> [Locator; 4] {
 /// browser works them out.
 #[then("the first entry's columns are all in the same font, size and weight")]
 async fn the_first_entrys_columns_are_alike(world: &mut WebWorld) {
-    let columns = first_columns(world);
+    let columns = columns_of(&first(world));
     let columns = &columns;
     retried(|| async move {
         let mut looks = Vec::new();
@@ -944,9 +943,15 @@ async fn colour_of(found: &Locator) -> Result<String, String> {
     )
 }
 
-#[then(expr = "the first entry's columns are all in the colour {string}")]
-async fn the_first_entrys_columns_are_in_the_colour(world: &mut WebWorld, expected: String) {
-    let columns = first_columns(world);
+// By what the entry says and not as the first: at Trace the site's own line for the page's request
+// can come before it.
+#[then(expr = "the columns of the entry {string} are all in the colour {string}")]
+async fn the_entrys_columns_are_in_the_colour(
+    world: &mut WebWorld,
+    words: String,
+    expected: String,
+) {
+    let columns = columns_of(&entry_saying(world, &words).first());
     let (columns, expected) = (&columns, &expected);
     retried(|| async move {
         let mut colours = Vec::new();
