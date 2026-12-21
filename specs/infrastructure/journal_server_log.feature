@@ -117,6 +117,61 @@ Feature: The server's log, read from the site's own journal for an administrator
       When at most 3 entries are read
       Then the journal was not read to its end
 
+  Rule: Entries are read from before an entry
+
+    So that the log can be read a page at a time, the entries older than one
+    already read are read, newest first, as the journal took them, by the
+    journal's name for that entry.
+
+    Scenario: Only the entries before the one named are read
+      Given an entry written at "2026-10-09T09:00:00Z" saying "Earlier"
+      And an entry written at "2026-10-09T09:01:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      And an entry written at "2026-10-09T09:02:00Z" saying "Later"
+      When the entries before "s=stand-in;i=named" are read
+      Then 1 entry is read
+      And the first entry read says "Earlier"
+
+    Scenario: Entries before an entry are read newest first
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Oldest"
+      And an entry written at "2026-10-09T08:30:00Z" saying "Older"
+      And an entry written at "2026-10-09T09:01:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      When the entries before "s=stand-in;i=named" are read
+      Then the first entry read says "Older"
+
+    Scenario: The journal was asked for what it took before the entry named
+      Given an entry written at "2026-10-09T09:01:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      When the entries before "s=stand-in;i=named" are read
+      Then the journal was asked for what it took before "s=stand-in;i=named"
+
+  Rule: Entries are read from after an entry
+
+    So that a page newer than one read can be read again, the entries newer
+    than one already read are read by the journal's name for it: the ones
+    nearest it, as many as are asked for, and read back newest first, as every
+    page is.
+
+    Scenario: Only the entries after the one named are read
+      Given an entry written at "2026-10-09T09:00:00Z" saying "Earlier"
+      And an entry written at "2026-10-09T09:01:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      And an entry written at "2026-10-09T09:02:00Z" saying "Later"
+      When the entries after "s=stand-in;i=named" are read
+      Then 1 entry is read
+      And the first entry read says "Later"
+
+    Scenario: The entries after an entry are the ones nearest it
+      Given an entry written at "2026-10-09T09:01:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      And an entry written at "2026-10-09T09:02:00Z" saying "Nearer"
+      And an entry written at "2026-10-09T09:03:00Z" saying "Further"
+      When at most 1 entry after "s=stand-in;i=named" is read
+      Then the first entry read says "Nearer"
+
+    Scenario: Entries after an entry are read newest first
+      Given an entry written at "2026-10-09T09:01:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      And an entry written at "2026-10-09T09:02:00Z" saying "Nearer"
+      And an entry written at "2026-10-09T09:03:00Z" saying "Further"
+      When the entries after "s=stand-in;i=named" are read
+      Then the first entry read says "Further"
+
   Rule: Entries are read with the severity they were written at
 
     Scenario Outline: An entry is read with its severity

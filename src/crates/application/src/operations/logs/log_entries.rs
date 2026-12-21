@@ -1,6 +1,6 @@
-//! The newest entries of the server's log, narrowed to a severity and more severe and to those that
-//! mention some text, as an administrator reads them to find out what went wrong, usually for a
-//! reader who was shown a reference on an error page.
+//! The entries of the server's log a page at a time, the newest first, narrowed to a severity and
+//! more severe and to those that mention some text, as an administrator reads them to find out what
+//! went wrong, usually for a reader who was shown a reference on an error page.
 
 use std::sync::Arc;
 
@@ -15,11 +15,12 @@ use crate::failure::Failure;
 use crate::operations::accounts::role_operations::administrator_asking;
 use crate::query::Query;
 use crate::query_handler::QueryHandler;
-use crate::server_log::{LogEntry, LogFilter, ServerLog, Severity};
+use crate::server_log::{LogEntry, LogFilter, ServerLog, Severity, Starting};
 
-/// The most that is answered. A busy week of the log is far more than a phone can show, and
-/// narrowing it is what the filters are for.
-const MOST_ANSWERED: u32 = 200;
+/// The most a page holds (`log_entries.feature`). A busy week of the log is far more than a phone
+/// can show, and a thousand is about what a page packed a line to an entry can be read down before
+/// narrowing is the quicker way to what is wanted.
+const PAGE: usize = 1000;
 
 /// The entries of the log, as the account `account` reads them.
 #[derive(Debug)]
@@ -30,10 +31,27 @@ pub struct LogEntries {
     pub severity: Option<String>,
     /// Text to find. None, or only spaces, asks for none.
     pub mentioning: Option<String>,
+    /// The id of the entry the page is to be the entries before, the next page older than one
+    /// read. Where it is given, `after` is not looked at.
+    pub before: Option<String>,
+    /// The id of the entry the page is to be the entries after, the page newer than one read.
+    pub after: Option<String>,
 }
 
 impl Query for LogEntries {
-    type Answer = Vec<LogEntry>;
+    type Answer = LogPage;
+}
+
+/// A page of the log: its entries, the newest first, and whether there are older entries than the
+/// last of them and newer than the first, so that the page can say where to go next.
+#[derive(Debug, Clone)]
+pub struct LogPage {
+    /// The entries, the newest first.
+    pub entries: Vec<LogEntry>,
+    /// Whether there are entries older than the last.
+    pub older: bool,
+    /// Whether there are entries newer than the first.
+    pub newer: bool,
 }
 
 /// What reading the log is done by.
@@ -73,7 +91,7 @@ impl<E: EventStore<Event = Event>> LogEntriesHandler<E> {
 impl<E: EventStore<Event = Event>> QueryHandler for LogEntriesHandler<E> {
     type Query = LogEntries;
 
-    async fn handle(&self, query: &LogEntries) -> Result<Vec<LogEntry>, Failure> {
+    async fn handle(&self, query: &LogEntries) -> Result<LogPage, Failure> {
         administrator_asking(&self.accounts, &query.account).await?;
         let severity = match query.severity.as_deref() {
             None => None,
@@ -90,12 +108,23 @@ impl<E: EventStore<Event = Event>> QueryHandler for LogEntriesHandler<E> {
             .map(str::trim)
             .filter(|text| !text.is_empty())
             .map(str::to_owned);
-        self.log
+        // An entry named by nothing, as an address that carries none writes it, is none.
+        let named = |entry: &Option<String>| entry.clone().filter(|entry| !entry.is_empty());
+        let starting = match (named(&query.before), named(&query.after)) {
+            (Some(entry), _) => Starting::Before(entry),
+            (None, Some(entry)) => Starting::After(entry),
+            (None, None) => Starting::AtTheNewest,
+        };
+        // One more than a page, so that whether there is more beyond it is known without another
+        // reading.
+        let mut entries = self
+            .log
             .read(&LogFilter {
                 severity,
                 mentioning,
                 since: None,
-                limit: MOST_ANSWERED,
+                starting: starting.clone(),
+                limit: u32::try_from(PAGE + 1).unwrap_or(u32::MAX),
             })
             .await
             .map_err(|failure| -> Failure {
@@ -103,6 +132,41 @@ impl<E: EventStore<Event = Event>> QueryHandler for LogEntriesHandler<E> {
                     "LogEntries.Unreadable",
                     format!("The log cannot be read: {failure}"),
                 ))
-            })
+            })?;
+        let beyond = entries.len() > PAGE;
+        Ok(match starting {
+            Starting::AtTheNewest => {
+                entries.truncate(PAGE);
+                LogPage {
+                    entries,
+                    older: beyond,
+                    newer: false,
+                }
+            }
+            // The entry it starts from is newer, so there are always newer entries. Only where the
+            // address was written by hand, starting from an entry the narrowing leaves out, may
+            // none of them be narrowed to; a page that says so then costs less than reading the
+            // other way every time to be sure. The same is so of `older` after an entry.
+            Starting::Before(_) => {
+                entries.truncate(PAGE);
+                LogPage {
+                    entries,
+                    older: beyond,
+                    newer: true,
+                }
+            }
+            // The entries after an entry are the nearest it, newest first, so the one beyond the
+            // page is the newest and goes; and the entry it starts from is older.
+            Starting::After(_) => {
+                if beyond {
+                    entries.remove(0);
+                }
+                LogPage {
+                    entries,
+                    older: true,
+                    newer: beyond,
+                }
+            }
+        })
     }
 }

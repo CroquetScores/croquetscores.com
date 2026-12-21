@@ -728,8 +728,12 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Σοβαρότητα"),
     ("admin.logs.text", "Αναζήτηση"),
     ("admin.logs.show", "Εμφάνιση"),
+    ("admin.logs.reading", "Ανάγνωση αρχείου καταγραφής"),
     ("admin.logs.none", "Καμία εγγραφή καταγραφής"),
     ("admin.logs.otherwise", "Κάτι πήγε στραβά στην ιστοσελίδα."),
+    ("admin.logs.older", "Παλαιότερες εγγραφές"),
+    ("admin.logs.newer", "Νεότερες εγγραφές"),
+    ("admin.logs.newest", "Οι πιο πρόσφατες εγγραφές"),
     ("admin.hover.logs.show", "Εμφάνιση των εγγραφών που ταιριάζουν"),
     ("admin.competitionView.otherwise", "Αυτό το αγώνισμα δεν μπορεί να διαχειριστεί από εδώ."),
     // Η καρτέλα Αγωνίσματα: το είδος κάθε αγωνίσματος, τι μπορεί να γίνει με

@@ -93,6 +93,20 @@ pub struct LogEntry {
     pub details: serde_json::Value,
 }
 
+/// Where in the log the entries are read from, so that it can be read a page at a time. An entry is
+/// named by its id, as it was read.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub enum Starting {
+    /// The newest entries.
+    #[default]
+    AtTheNewest,
+    /// The entries older than the one named, the nearest it first.
+    Before(String),
+    /// The entries newer than the one named: the nearest it, though read back newest first, as
+    /// every reading is.
+    After(String),
+}
+
 /// What to narrow the entries read to. Nothing is left out for being absent.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogFilter {
@@ -103,6 +117,8 @@ pub struct LogFilter {
     pub mentioning: Option<String>,
     /// Only entries written at this moment or after it.
     pub since: Option<ReadOnlyDate>,
+    /// Where in the log they are read from.
+    pub starting: Starting,
     /// No more than this many entries, the newest.
     pub limit: u32,
 }

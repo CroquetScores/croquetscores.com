@@ -64,15 +64,34 @@ Feature: Every request is logged
 
   Rule: A request's lines name it alike, and each request differently
 
+    A request's name is what an administrator copies from one of its lines
+    and looks up on the Logs page to see the rest of them, so it names one
+    request and no other: not one from before the site last started, which
+    the journal keeps for 90 days beside this run's, and not one whose name
+    it is the start of, as req-1 is the start of req-10 and every name after
+    it in the tens, hundreds and thousands. A name is the same length as every
+    other, so that none is found within another, and short enough to copy by
+    hand.
+
     Scenario: Both lines of a request name it alike
       When a request is made to "/"
-      Then both lines logged name the request "req-1"
+      Then both lines logged name the request alike
 
-    Scenario: The next request is named after the one before it
+    Scenario: The next request is named differently from the one before it
       Given a request has been made to "/"
       When a request is made to "/"
-      Then both lines logged name the request "req-2"
+      Then the request is named differently from the one before it
+
+    Scenario: A request after the site starts again is named differently from one before
+      Given a request has been made to "/"
+      And the site has started again
+      When a request is made to "/"
+      Then the request is named differently from the one before it
+
+    Scenario: No request's name is found within another's
+      Given 1000 requests have been made to "/"
+      Then no request's name is found within another's
 
     Scenario: What answers the request is told its name
       When a request is made to "/"
-      Then the page was told the request is "req-1"
+      Then the page was told the name both lines logged name the request

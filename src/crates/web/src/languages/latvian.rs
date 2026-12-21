@@ -694,8 +694,12 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Svarīgums"),
     ("admin.logs.text", "Meklēt"),
     ("admin.logs.show", "Rādīt"),
+    ("admin.logs.reading", "Notiek žurnāla faila lasīšana"),
     ("admin.logs.none", "Nav žurnāla ierakstu"),
     ("admin.logs.otherwise", "Vietnē kaut kas nogāja greizi."),
+    ("admin.logs.older", "Vecāki ieraksti"),
+    ("admin.logs.newer", "Jaunāki ieraksti"),
+    ("admin.logs.newest", "Jaunākie ieraksti"),
     ("admin.hover.logs.show", "Rādīt ierakstus, kas atbilst"),
     ("admin.competitionView.otherwise", "Šīs sacensības nevar vadīt no šejienes."),
     // Cilne Sacensības: katras sacensības veids, ko ar tām var darīt, un

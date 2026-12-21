@@ -999,7 +999,7 @@ async fn have_no_lines_between_their_cells(world: &mut WebWorld, name: String) {
                     (side) => getComputedStyle(cell).getPropertyValue(`border-${side}-width`) !== "0px",
                   ),
                 )"#,
-                None::<()>,
+                (),
             )
             .await,
         "The cells could not be read",

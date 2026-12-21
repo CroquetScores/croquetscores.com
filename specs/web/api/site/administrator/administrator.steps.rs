@@ -223,11 +223,13 @@ fn entry_called(world: &WebWorld, message: &str) -> Value {
         .unwrap_or_else(|| panic!("The log does not list \"{message}\"."))
 }
 
-/// How the log is to be read, kept beside the world as the limits are.
+/// How the log is to be read, kept beside the world as the limits are: narrowed, and from before or
+/// after the entry saying what `from` says.
 #[derive(Debug, Default)]
 struct LogAsked {
     severity: Option<String>,
     text: Option<String>,
+    from: Option<(&'static str, String)>,
 }
 
 #[given(expr = "the log is to be read at the severity {string}")]
@@ -240,8 +242,28 @@ async fn the_log_is_to_be_read_for_entries_mentioning(world: &mut WebWorld, text
     world.kept_mut::<LogAsked>().text = Some(text);
 }
 
+#[given(regex = r#"^the log is to be read (before|after) the entry "([^"]*)"$"#)]
+async fn the_log_is_to_be_read_from_an_entry(world: &mut WebWorld, way: String, message: String) {
+    let way = if way == "before" { "before" } else { "after" };
+    world.kept_mut::<LogAsked>().from = Some((way, message));
+}
+
 #[when("the website's log is read")]
 async fn the_websites_log_is_read(world: &mut WebWorld) {
+    // The entry a page starts from is named by its id, which the log says as it lists it, so the
+    // log is read whole first to find it.
+    let from = world.kept_mut::<LogAsked>().from.clone();
+    let from = match from {
+        Some((way, message)) => {
+            asked_as_caller(world, "/api/site/logs?severity=Trace").await;
+            let id = entry_called(world, &message)["id"]
+                .as_str()
+                .expect("An entry has an id.")
+                .to_owned();
+            Some((way, id))
+        }
+        None => None,
+    };
     let asked = world.kept_mut::<LogAsked>();
     let mut narrowed = url::form_urlencoded::Serializer::new(String::new());
     if let Some(severity) = &asked.severity {
@@ -250,6 +272,9 @@ async fn the_websites_log_is_read(world: &mut WebWorld) {
     if let Some(text) = &asked.text {
         narrowed.append_pair("text", text);
     }
+    if let Some((way, id)) = &from {
+        narrowed.append_pair(way, id);
+    }
     let narrowed = narrowed.finish();
     let path = if narrowed.is_empty() {
         "/api/site/logs".to_owned()
@@ -257,6 +282,21 @@ async fn the_websites_log_is_read(world: &mut WebWorld) {
         format!("/api/site/logs?{narrowed}")
     };
     asked_as_caller(world, &path).await;
+}
+
+#[then(expr = "the log lists {int} entries")]
+async fn the_log_lists_so_many_entries(world: &mut WebWorld, count: usize) {
+    assert_eq!(entries_of(world).len(), count);
+}
+
+#[then(regex = r"^the log says there are (no )?(older|newer) entries$")]
+async fn the_log_says_there_are(world: &mut WebWorld, none: String, which: String) {
+    let said = answered(world).field(&which).and_then(Value::as_bool);
+    assert_eq!(
+        said,
+        Some(none.is_empty()),
+        "The log says {which}: {said:?}."
+    );
 }
 
 #[then(expr = "the log lists the entry {string}")]

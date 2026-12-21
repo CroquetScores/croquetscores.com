@@ -36,6 +36,9 @@ struct Logging {
     lines: Arc<Mutex<Vec<Value>>>,
     /// What the page was told the last request is called.
     told: Arc<Mutex<Option<String>>>,
+    /// What each request the scenario made was named by the line it arrived with, in the order they
+    /// were made.
+    names: Vec<String>,
 }
 
 /// The router with the one thing under test, over a page that keeps what it was told the request
@@ -106,6 +109,11 @@ async fn asked(world: &mut Logging, address: &str) {
         .with_subscriber(tracing_subscriber::registry().with(written))
         .await
         .expect("A router does not fail to answer.");
+    let name = first(world)["reqId"]
+        .as_str()
+        .expect("The line a request arrived with names it.")
+        .to_owned();
+    world.names.push(name);
 }
 
 fn lines(world: &Logging) -> Vec<Value> {
@@ -221,33 +229,97 @@ fn the_last_line_holds_how_long(world: &mut Logging) {
     );
 }
 
-/// Checks the request was logged with two lines, each naming it `named`.
+/// Makes `count` requests to `address`, one after another.
 ///
 /// # Panics
 ///
-/// Where the request was not logged with two lines, or either names it something else or nothing.
-#[then(expr = "both lines logged name the request {string}")]
-fn both_lines_name(world: &mut Logging, named: String) {
+/// As `asked` does.
+#[given(expr = "{int} requests have been made to {string}")]
+async fn requests_have_been_made(world: &mut Logging, count: usize, address: String) {
+    for _ in 0..count {
+        asked(world, &address).await;
+    }
+}
+
+/// Starts the site again: the next request is made to a router made afresh, as one is when the
+/// site starts, with nothing kept of the one before.
+#[given("the site has started again")]
+fn the_site_has_started_again(world: &mut Logging) {
+    world.router = None;
+}
+
+/// The name the last request was logged with.
+///
+/// # Panics
+///
+/// Where no request was made.
+fn last_name(world: &Logging) -> String {
+    world.names.last().cloned().expect("No request was made.")
+}
+
+/// Checks the request was logged with two lines, each naming it, and alike.
+///
+/// # Panics
+///
+/// Where the request was not logged with two lines, or they name it differently, or one names it
+/// nothing.
+#[then("both lines logged name the request alike")]
+fn both_lines_name_alike(world: &mut Logging) {
+    let named = Value::from(last_name(world));
     let named_by: Vec<Value> = lines(world)
         .iter()
         .map(|line| line["reqId"].clone())
         .collect();
-    assert_eq!(named_by, [Value::from(named.clone()), Value::from(named)]);
+    assert_eq!(named_by, [named.clone(), named]);
 }
 
-/// Checks the page was told the request is called `named`.
+/// Checks the last request is named differently from the one made before it.
+///
+/// # Panics
+///
+/// Where fewer than two requests were made, or the last two are named alike.
+#[then("the request is named differently from the one before it")]
+fn named_differently(world: &mut Logging) {
+    let [.., before, last] = world.names.as_slice() else {
+        panic!("Fewer than two requests were made.");
+    };
+    assert_ne!(before, last, "Two requests were named alike.");
+}
+
+/// Checks that no name a request was given is found within another's, nor is the same as it.
+///
+/// # Panics
+///
+/// Where one is.
+#[then("no request's name is found within another's")]
+fn no_name_within_another(world: &mut Logging) {
+    for (at, name) in world.names.iter().enumerate() {
+        let within = world
+            .names
+            .iter()
+            .enumerate()
+            .find(|(other_at, other)| *other_at != at && other.contains(name.as_str()));
+        assert!(
+            within.is_none(),
+            "The name {name} is found within {:?}.",
+            within.map(|(_, other)| other)
+        );
+    }
+}
+
+/// Checks the page was told the name the request's lines name it by.
 ///
 /// # Panics
 ///
 /// Where the page was told another name, or none.
-#[then(expr = "the page was told the request is {string}")]
-fn the_page_was_told(world: &mut Logging, named: String) {
+#[then("the page was told the name both lines logged name the request")]
+fn the_page_was_told(world: &mut Logging) {
     let told = world
         .told
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .clone();
-    assert_eq!(told, Some(named));
+    assert_eq!(told, Some(last_name(world)));
 }
 
 /// What the runner carries out of these steps: `request_log.feature`, by a world that needs no

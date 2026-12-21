@@ -13,7 +13,10 @@ import "./logs.css";
 //
 // The narrowing is a form sent by GET, so the address carries it and the page
 // is the same one however it is reached: opened from a link an administrator
-// was sent, or returned to.
+// was sent, or returned to. A request's id is such a link too, and so are the
+// links to the older and newer pages, 1,000 entries to a page, which the admin
+// opens in place (navigation.ts), so the narrowing is read again whenever the
+// address changes, as it is when the back button changes it.
 
 const severities = ["Trace", "Debug", "Info", "Warn", "Error", "Fatal"];
 
@@ -25,37 +28,132 @@ interface Entry {
   readonly details: unknown;
 }
 
-// What the address narrows to. A severity the log does not write in is taken
-// as Warn, the same as no severity at all, as a hand-written address may carry
-// one. Warn and not Trace because an administrator comes to the log for what
-// went wrong; Trace is one choice away.
-const narrowedBy = (): { severity: string; text: string } => {
+// Where a moment is shown as it is read: Sydney's clock, which moves between
+// AEDT and AEST with the season, to the second, with the date, as the log goes
+// back 90 days. Written year first, as the parts are put together below.
+const sydney = new Intl.DateTimeFormat("en-AU", {
+  timeZone: "Australia/Sydney",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+// A moment that cannot be read is shown as it was sent, rather than failing the
+// whole list.
+const inSydney = (moment: string): string => {
+  const date = new Date(moment);
+  if (Number.isNaN(date.getTime())) return moment;
+  const parts = Object.fromEntries(
+    sydney.formatToParts(date).map(({ type, value }) => [type, value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+};
+
+const asObject = (value: unknown): Record<string, unknown> | undefined =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+
+// The request a line was written for: its own reqId, where it is one of the
+// request's lines, or the one among what a failure carried, which the site
+// writes under details.
+const requestOf = (entry: Entry): string | undefined => {
+  const line = asObject(entry.details);
+  const named = line?.reqId ?? asObject(line?.details)?.reqId;
+  return typeof named === "string" && named !== "" ? named : undefined;
+};
+
+// The page narrowed to one request, from Trace, so that every line of it is
+// shown whatever the page was narrowed to before.
+const narrowedTo = (request: string): string =>
+  `/admin/administrator/logs?${new URLSearchParams({
+    severity: "Trace",
+    text: request,
+  }).toString()}`;
+
+interface Narrowed {
+  readonly severity: string;
+  readonly text: string;
+  // The id of the entry the page is the entries before, or after, where it is
+  // not the newest.
+  readonly before: string;
+  readonly after: string;
+}
+
+// What the address narrows to, and where the page starts. A severity the log
+// does not write in is taken as Warn, the same as no severity at all, as a
+// hand-written address may carry one. Warn and not Trace because an
+// administrator comes to the log for what went wrong; Trace is one choice
+// away.
+const narrowedBy = (): Narrowed => {
   const asked = new URLSearchParams(window.location.search);
   const severity = asked.get("severity") ?? "";
   return {
     severity: severities.includes(severity) ? severity : "Warn",
     text: asked.get("text") ?? "",
+    before: asked.get("before") ?? "",
+    after: asked.get("after") ?? "",
   };
 };
 
+// The page narrowed as `narrowed` is, from before or after an entry where
+// `from` says, and the newest where it says nothing.
+const pageOf = (
+  narrowed: Narrowed,
+  from: { before: string } | { after: string } | object = {},
+): string =>
+  `/admin/administrator/logs?${new URLSearchParams({
+    severity: narrowed.severity,
+    text: narrowed.text,
+    ...from,
+  }).toString()}`;
+
+interface Page {
+  readonly entries: readonly Entry[];
+  readonly older: boolean;
+  readonly newer: boolean;
+}
+
 export const Logs = (): React.JSX.Element => {
-  const [narrowed] = useState(narrowedBy);
-  const [entries, setEntries] = useState<readonly Entry[] | undefined>();
+  const [narrowed, setNarrowed] = useState(narrowedBy);
+  const [page, setPage] = useState<Page | undefined>();
+  const entries = page?.entries;
+  // The entries the pages either side start from.
+  const newest = entries?.[0];
+  const oldest = entries?.at(-1);
   const [refused, setRefused] = useState<string | undefined>();
 
   useEffect(() => {
+    const moved = (): void => {
+      setNarrowed(narrowedBy());
+    };
+    window.addEventListener("popstate", moved);
+    return () => {
+      window.removeEventListener("popstate", moved);
+    };
+  }, []);
+
+  useEffect(() => {
     let current = true;
+    setPage(undefined);
+    setRefused(undefined);
     const asking = new URLSearchParams({
       severity: narrowed.severity,
       text: narrowed.text,
     });
+    if (narrowed.before !== "") asking.set("before", narrowed.before);
+    else if (narrowed.after !== "") asking.set("after", narrowed.after);
     void fetch(`/api/site/logs?${asking.toString()}`, {
       headers: { accept: "application/json" },
     })
       .then(async (response) => {
         if (response.ok) {
-          const body = (await response.json()) as { entries: Entry[] };
-          if (current) setEntries(body.entries);
+          const body = (await response.json()) as Page;
+          if (current) setPage(body);
         } else {
           const code = await refusalOf(response);
           if (current) setRefused(code);
@@ -72,7 +170,11 @@ export const Logs = (): React.JSX.Element => {
   return (
     <div className="stack" aria-busy={entries === undefined && !refused}>
       <h1>{say("admin.logs.title")}</h1>
-      <form className="log-narrowing" method="get">
+      <form
+        key={`${narrowed.severity} ${narrowed.text}`}
+        className="log-narrowing"
+        method="get"
+      >
         <label>
           {say("admin.logs.severity")}
           <select name="severity" defaultValue={narrowed.severity}>
@@ -104,35 +206,68 @@ export const Logs = (): React.JSX.Element => {
         <p className="refused" data-refused={refused}>
           {say(knows(refused) ? refused : "admin.logs.otherwise")}
         </p>
-      ) : entries === undefined ? null : entries.length === 0 ? (
+      ) : entries === undefined ? (
+        <p className="log-reading">
+          <span className="log-reading-wheel" aria-hidden="true" />
+          {say("admin.logs.reading")}
+        </p>
+      ) : entries.length === 0 ? (
         <p data-none="">{say("admin.logs.none")}</p>
       ) : (
         <ul className="log-entries">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <details className="log-entry">
-                <summary>
-                  <span
-                    className="log-entry-severity"
-                    data-severity={entry.severity}
-                  >
-                    {entry.severity}
-                  </span>
-                  <time
-                    className="log-entry-written"
-                    dateTime={entry.writtenAt}
-                  >
-                    {entry.writtenAt}
-                  </time>
-                  <span className="log-entry-message">{entry.message}</span>
-                </summary>
-                <pre className="log-entry-details">
-                  {JSON.stringify(entry.details, null, 2)}
-                </pre>
-              </details>
-            </li>
-          ))}
+          {entries.map((entry) => {
+            const request = requestOf(entry);
+            return (
+              <li key={entry.id}>
+                <details className="log-entry" data-severity={entry.severity}>
+                  <summary>
+                    <span className="log-entry-severity">{entry.severity}</span>
+                    <time
+                      className="log-entry-written"
+                      dateTime={entry.writtenAt}
+                    >
+                      {inSydney(entry.writtenAt)}
+                    </time>
+                    <span className="log-entry-request">
+                      {request === undefined ? null : (
+                        <a href={narrowedTo(request)}>{request}</a>
+                      )}
+                    </span>
+                    <span className="log-entry-message">{entry.message}</span>
+                  </summary>
+                  <pre className="log-entry-details">
+                    {JSON.stringify(entry.details, null, 2)}
+                  </pre>
+                </details>
+              </li>
+            );
+          })}
         </ul>
+      )}
+      {page === undefined ? null : (
+        <nav className="log-pages">
+          {page.newer && newest !== undefined ? (
+            <a
+              className="log-newer"
+              href={pageOf(narrowed, { after: newest.id })}
+            >
+              {say("admin.logs.newer")}
+            </a>
+          ) : null}
+          {page.older && oldest !== undefined ? (
+            <a
+              className="log-older"
+              href={pageOf(narrowed, { before: oldest.id })}
+            >
+              {say("admin.logs.older")}
+            </a>
+          ) : null}
+          {narrowed.before !== "" || narrowed.after !== "" ? (
+            <a className="log-newest" href={pageOf(narrowed)}>
+              {say("admin.logs.newest")}
+            </a>
+          ) : null}
+        </nav>
       )}
     </div>
   );

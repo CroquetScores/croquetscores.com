@@ -643,7 +643,7 @@ async fn no_link_is_underlined(world: &mut WebWorld) {
     let decorations: Vec<String> = links
         .evaluate_all(
             "(elements) => elements.map((element) => getComputedStyle(element).textDecorationLine)",
-            None::<()>,
+            (),
         )
         .await
         .expect("the links read");

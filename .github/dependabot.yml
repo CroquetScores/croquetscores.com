@@ -9,6 +9,12 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    ignore:
+      # typescript-eslint, which the lint runs on, will not install beside TypeScript 7: every
+      # release of it so far, canary included, asks for a TypeScript below 6.1, so the bump to 7
+      # fails at npm ci before a check can run. Take this out once typescript-eslint accepts 7.
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
   # What the workspace depends on, kept in src/Cargo.lock.
   - package-ecosystem: "cargo"
     directory: "/src"

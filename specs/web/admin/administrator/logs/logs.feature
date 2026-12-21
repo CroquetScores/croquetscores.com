@@ -8,9 +8,31 @@ Feature: The page where an administrator reads the server's log
   up what happened without being on the machine, most often from the
   reference a reader was shown on an error page.
 
-  It is headed Logs, and lists an entry for each line, newest first: how severe
-  it was, when it was written, and what it said, the severity first so that
-  the eye can run down it for the errors. The line's other
+  It is headed Logs, and lists an entry for each line, newest first, in
+  columns: how severe it was, when it was written, the id of the request it
+  was written for, and what it said, the severity first so that the eye can
+  run down it for the errors. When is in Sydney's time, AEDT in summer and
+  AEST in winter, as the site's people read a clock, and to the second, with
+  its date, since the log goes back 90 days. The request's id is the one an
+  administrator looks up to see the rest of that request, so it is in the
+  list and not only in the details, and is a link to the page narrowed to it
+  from Trace, every line of that request and no other; a line written for no
+  request leaves its column empty.
+
+  Every column is in the one font, at the one size and weight, a font whose
+  characters are all one width, so that the columns line up and none draws
+  the eye more than another by its shape. Every column is also in the colour of
+  the entry's severity, so that the eye can run down the page for the ones that
+  matter. The entries are packed close, a line each with little space
+  between, so that a page of them can be read at a glance. On a phone what it
+  said is below the rest, as there is no width for it beside them.
+
+  The page shows 1,000 entries at most (`log_entries.feature`). Where there
+  are older ones, a link below the list goes to the next 1,000 before the last
+  one shown, and where there are newer ones, a link goes to the 1,000 after
+  the first one shown; both are narrowed as the page is. A page that is not
+  the newest also has a link back to the newest. The address carries where
+  the page starts, so any page can be linked to as the first can. The line's other
   details are not in the list, because there are a great many of them; an
   entry is pressed to open and show them all, and pressed again to close.
 
@@ -37,6 +59,11 @@ Feature: The page where an administrator reads the server's log
   The journal is not there in development, and on a server it can refuse the
   site. The page then says that the log cannot be read, which is not the
   same as there being nothing in it.
+
+  The log can take a while to read, and until it has been the page would show
+  nothing below the Show button, which looks the same as a page that has
+  failed. So it says "Reading log file" there, beside a wheel that spins, and
+  takes both away before it shows what it read.
 
   A reader who is not an administrator is told the page is not found, as they
   are of every page of the administrator's (`administrator.feature`).
@@ -68,15 +95,45 @@ Feature: The page where an administrator reads the server's log
       When the page at "/admin/administrator/logs" is opened
       Then the first entry's severity is "Error"
 
-    Scenario: An entry's severity comes before when it was written
-      Given the log has an entry "Broken" at the severity Error
+    Scenario: An entry's columns are its severity, when, its request's id and what it said
+      Given the log has an entry "Broken" at the severity Error for the request "req-k3x9p2m7qa"
       When the page at "/admin/administrator/logs" is opened
-      Then the first entry's severity comes before when it was written
+      Then the first entry shows its severity, when it was written, its request's id and what it said, in that order
 
     Scenario: An entry says when it was written
       Given the log has an entry "Broken" written at "2026-10-09T09:00:00Z"
       When the page at "/admin/administrator/logs" is opened
       Then the entry "Broken" was written at "2026-10-09T09:00:00Z"
+
+    Scenario: When an entry was written is shown in Sydney's summer time
+      Given the log has an entry "Broken" written at "2026-12-21T06:13:52Z"
+      When the page at "/admin/administrator/logs" is opened
+      Then the entry "Broken" shows it was written at "2026-12-21 17:13:52"
+
+    Scenario: When an entry was written is shown in Sydney's winter time
+      Given the log has an entry "Broken" written at "2026-07-01T06:13:52Z"
+      When the page at "/admin/administrator/logs" is opened
+      Then the entry "Broken" shows it was written at "2026-07-01 16:13:52"
+
+    Scenario: An entry shows the id of the request it was written for
+      Given the log has an entry "incoming request" at the severity Warn for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id is "req-k3x9p2m7qa"
+
+    Scenario: An entry shows the id of the request a failure carried
+      Given the log has an entry "Request failed" whose details name the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id is "req-k3x9p2m7qa"
+
+    Scenario: An entry written for no request shows no request's id
+      Given the log has an entry "Server listening" at the severity Warn
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id is empty
+
+    Scenario: An entry's request's id links to the page narrowed to that request
+      Given the log has an entry "Broken" at the severity Error for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id links to "/admin/administrator/logs?severity=Trace&text=req-k3x9p2m7qa"
 
     Scenario: The newest entry is first
       Given the log has an entry "Earlier" written at "2026-10-09T09:00:00Z"
@@ -113,6 +170,75 @@ Feature: The page where an administrator reads the server's log
       Given the log cannot be read
       When the page at "/admin/administrator/logs" is opened
       Then the page does not say there are no log entries
+
+  Rule: The page says so while the log is being read
+
+    It says so each time it reads the log, and not only the first: a link to
+    older entries takes the entries away and reads the log again. What it said
+    is gone before the answer is shown, whether that is entries, none, or that
+    the log cannot be read, so that the page never says it is still reading
+    what it has already shown.
+
+    Scenario: The page says the log is being read
+      Given the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page says it is "Reading log file"
+
+    Scenario: A wheel spins while the log is being read
+      Given the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page shows a spinning wheel
+
+    Scenario: The wheel is still for a reader who asked for less motion
+      Given a browser that asks for less motion
+      And the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page shows a wheel that is still
+
+    Scenario: The page does not say there are no entries while the log is being read
+      Given the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the page says it is "Reading log file"
+      And the page does not yet say there are no log entries
+
+    Scenario: The words are gone once the entries are shown
+      Given the log has an entry "Payment refused"
+      And the log is slow to be read
+      And the page at "/admin/administrator/logs" is open
+      When the log has been read
+      Then the first entry says "Payment refused"
+      And the page does not say "Reading log file"
+
+    Scenario: The wheel is gone once the entries are shown
+      Given the log has an entry "Payment refused"
+      And the log is slow to be read
+      And the page at "/admin/administrator/logs" is open
+      When the log has been read
+      Then the first entry says "Payment refused"
+      And the page shows no wheel
+
+    Scenario: The words are gone where there is nothing to show
+      Given the log is slow to be read
+      And the page at "/admin/administrator/logs" is open
+      When the log has been read
+      Then the page says there are no log entries
+      And the page does not say "Reading log file"
+
+    Scenario: The words are gone where the log cannot be read
+      Given the log cannot be read
+      And the log is slow to be read
+      And the page at "/admin/administrator/logs" is open
+      When the log has been read
+      Then the page says the log cannot be read
+      And the page does not say "Reading log file"
+
+    Scenario: The page says the log is being read when older entries are asked for
+      Given the log has 1001 entries
+      And the page at "/admin/administrator/logs" is open
+      And the page shows 1000 entries
+      And the log is slow to be read
+      When the link to older entries is pressed
+      Then the page says it is "Reading log file"
 
   Rule: The entries can be narrowed
 
@@ -230,6 +356,31 @@ Feature: The page where an administrator reads the server's log
       And the Show button is pressed
       Then an entry says "request completed"
 
+    Scenario: Pressing a request's id shows the line the request was logged with
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is pressed
+      Then an entry says "incoming request"
+
+    Scenario: Pressing a request's id shows the line the request was completed with
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is pressed
+      Then an entry says "request completed"
+
+    Scenario: Pressing a request's id narrows the address to it
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is pressed
+      Then the address's search is the request's id of the entry "Request failed" from Trace
+
+    Scenario: Pressing a request's id shows no line of another request
+      Given the home page has been asked for
+      And the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is pressed
+      Then no entry is for the address "/"
+
     Scenario: Looking up a request's id shows no line of another request
       Given the home page has been asked for
       And the register page has been sent a form from another site
@@ -238,6 +389,156 @@ Feature: The page where an administrator reads the server's log
       And the severity "Info" is chosen
       And the Show button is pressed
       Then no entry is for the address "/"
+
+  Rule: The entries are packed close
+
+    Scenario: Every column of an entry is in the same font, size and weight
+      Given the log has an entry "Payment refused" at the severity Error for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's columns are all in the same font, size and weight
+
+    Scenario: On a desktop an entry is one line
+      Given a viewport 1200 pixels wide
+      And the log has an entry "Payment refused" at the severity Warn for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry is one line tall
+
+    Scenario: On a phone what an entry said is below the rest
+      Given the log has an entry "Payment refused" at the severity Warn for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's message is below its severity
+
+    Scenario: On a phone an entry is two lines
+      Given the log has an entry "Payment refused" at the severity Warn for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry is two lines tall
+
+  Rule: An entry is in the colour of its severity
+
+    The whole line is coloured and not only the severity's name, so that an
+    error is seen from any part of it. Trace is gray, Debug black, Info green,
+    Warn orange, Error red and Fatal purple: the colours of a log viewer
+    administrators already read, so there is nothing new to learn. In light
+    they are those colours exactly, though orange on white is fainter than the
+    site asks of its text; the severity's name is there to be read as well, so
+    nothing is said by colour alone.
+
+    In dark, black and purple would be lost on the dark panel, so Debug is
+    white and the others but orange are lighter shades of the same colours.
+
+    The request's id is in the entry's colour too, and is underlined, so that
+    it is still seen to be a link. The details an entry opens to show are in
+    the page's ordinary ink, since they are read at length.
+
+    Scenario Outline: In light every column of an entry is in its severity's colour
+      Given a machine that prefers light
+      And the log has an entry "Payment refused" at the severity <severity> for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs?severity=Trace" is opened
+      Then the columns of the entry "Payment refused" are all in the colour "<colour>"
+
+      Examples:
+        | severity | colour             |
+        | Trace    | rgb(128, 128, 128) |
+        | Debug    | rgb(0, 0, 0)       |
+        | Info     | rgb(0, 128, 0)     |
+        | Warn     | rgb(255, 165, 0)   |
+        | Error    | rgb(255, 0, 0)     |
+        | Fatal    | rgb(128, 0, 128)   |
+
+    Scenario Outline: In dark every column of an entry is in its severity's colour
+      Given a machine that prefers dark
+      And the log has an entry "Payment refused" at the severity <severity> for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs?severity=Trace" is opened
+      Then the columns of the entry "Payment refused" are all in the colour "<colour>"
+
+      Examples:
+        | severity | colour             |
+        | Trace    | rgb(160, 160, 160) |
+        | Debug    | rgb(255, 255, 255) |
+        | Info     | rgb(76, 192, 76)   |
+        | Warn     | rgb(255, 165, 0)   |
+        | Error    | rgb(255, 107, 107) |
+        | Fatal    | rgb(214, 140, 214) |
+
+    Scenario: An entry's request's id is underlined
+      Given the log has an entry "Payment refused" at the severity Error for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id is underlined
+
+    Scenario: An entry's details are in the page's ordinary ink
+      Given a machine that prefers light
+      And the log has an entry "Payment refused" at the severity Error
+      And the page at "/admin/administrator/logs" is open
+      When the first entry is pressed
+      Then the first entry's details are in the colour "rgb(22, 24, 28)"
+
+  Rule: The entries are shown 1,000 to a page
+
+    Scenario: A page shows no more than 1000 entries
+      Given the log has 1001 entries
+      When the page at "/admin/administrator/logs" is opened
+      Then the page shows 1000 entries
+
+    Scenario: Where there are older entries, the page links to them
+      Given the log has 1001 entries
+      When the page at "/admin/administrator/logs" is opened
+      Then the page has a link to older entries
+
+    Scenario: Where there are no older entries, the page has no link to them
+      Given the log has an entry "Payment refused"
+      When the page at "/admin/administrator/logs" is opened
+      Then the page has no link to older entries
+
+    Scenario: The link to older entries shows the entries before the last one shown
+      Given the log has an entry "Oldest" written at "2026-10-09T08:00:00Z"
+      And the log has 1000 entries
+      And the page at "/admin/administrator/logs" is open
+      When the link to older entries is pressed
+      Then the first entry says "Oldest"
+
+    Scenario: The older entries are narrowed as the page was
+      Given the log has 1001 entries at the severity Error
+      And the page at "/admin/administrator/logs?severity=Error" is open
+      When the link to older entries is pressed
+      Then the severity is "Error"
+
+    Scenario: The newest entries have no link back to the newest
+      Given the log has an entry "Payment refused"
+      When the page at "/admin/administrator/logs" is opened
+      Then the page has no link to the newest entries
+
+    Scenario: Older entries link back to the newest, narrowed as they are
+      Given the log has 1001 entries at the severity Error
+      And the page at "/admin/administrator/logs?severity=Error" is open
+      When the link to older entries is pressed
+      Then the link to the newest entries goes to "/admin/administrator/logs?severity=Error&text="
+
+    Scenario: The newest entries have no link to newer entries
+      Given the log has an entry "Payment refused"
+      When the page at "/admin/administrator/logs" is opened
+      Then the page has no link to newer entries
+
+    Scenario: Older entries link to newer entries
+      Given the log has 1001 entries
+      And the page at "/admin/administrator/logs" is open
+      When the link to older entries is pressed
+      Then the page has a link to newer entries
+
+    Scenario: The link to newer entries shows the entries after the first one shown
+      Given the log has an entry "Oldest" written at "2026-10-09T08:00:00Z"
+      And the log has 1000 entries
+      And the page at "/admin/administrator/logs" is open
+      And the link to older entries has been pressed
+      When the link to newer entries is pressed
+      Then the page shows 1000 entries
+      And no entry says "Oldest"
+
+    Scenario: The newer entries are narrowed as the page was
+      Given the log has 1001 entries at the severity Error
+      And the page at "/admin/administrator/logs?severity=Error" is open
+      And the link to older entries has been pressed
+      When the link to newer entries is pressed
+      Then the severity is "Error"
 
   Rule: The controls share a row where there is width for it
 
@@ -270,3 +571,22 @@ Feature: The page where an administrator reads the server's log
       Given a browser that asks for "en-XA"
       When the page at "/admin/administrator/logs" is opened
       Then the page's heading is in the test locale
+
+    Scenario: The words shown while the log is being read are in the reader's language
+      Given a browser that asks for "en-XA"
+      And the log is slow to be read
+      When the page at "/admin/administrator/logs" is opened
+      Then the words shown while the log is being read are in the test locale
+
+    Scenario: The link to newer entries is in the reader's language
+      Given a browser that asks for "en-XA"
+      And the log has 1001 entries
+      And the page at "/admin/administrator/logs" is open
+      When the link to older entries is pressed
+      Then the link to newer entries is in the test locale
+
+    Scenario: The link to older entries is in the reader's language
+      Given a browser that asks for "en-XA"
+      And the log has 1001 entries
+      When the page at "/admin/administrator/logs" is opened
+      Then the link to older entries is in the test locale

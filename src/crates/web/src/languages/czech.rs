@@ -695,8 +695,12 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Závažnost"),
     ("admin.logs.text", "Vyhledat"),
     ("admin.logs.show", "Zobrazit"),
+    ("admin.logs.reading", "Načítá se soubor protokolu"),
     ("admin.logs.none", "Žádné záznamy protokolu"),
     ("admin.logs.otherwise", "Na webu se něco pokazilo."),
+    ("admin.logs.older", "Starší záznamy"),
+    ("admin.logs.newer", "Novější záznamy"),
+    ("admin.logs.newest", "Nejnovější záznamy"),
     ("admin.hover.logs.show", "Zobrazit odpovídající záznamy"),
     ("admin.competitionView.otherwise", "Tuto soutěž odsud nelze spravovat."),
     // Karta Soutěže: druh každé soutěže, co se s ní dá dělat, a nadpis, pod

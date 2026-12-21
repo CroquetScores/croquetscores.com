@@ -463,10 +463,15 @@ impl KeepsAccounts for PostgresAccounts {
         message: &str,
         severity: Option<&str>,
         reference: Option<&str>,
-    ) {
+    ) -> String {
         let journal = self.journal();
         let line = stand_in_journal::site_line(Some(at), message, severity, reference);
-        journal.hold(&[journal.entry(&line, at, None)]);
+        let entry = journal.entry(&line, at, None);
+        journal.hold(std::slice::from_ref(&entry));
+        entry["__CURSOR"]
+            .as_str()
+            .expect("An entry the journal holds is named.")
+            .to_owned()
     }
 
     /// Takes the journal away, so that the log cannot be read.

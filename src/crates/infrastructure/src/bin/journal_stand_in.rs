@@ -8,8 +8,9 @@
 //! of the program in a folder of its own is a journal of its own, however many are read at once:
 //! the program is what the site and the scenarios are told to run, and they are told nothing else.
 //!
-//! It answers the entries as `journalctl` does, newest first where it is asked for `--reverse`, and
-//! only those the journal took at or after the moment `--since=@<seconds>` names. Every other
+//! It answers the entries as `journalctl` does, newest first where it is asked for `--reverse`,
+//! only those the journal took at or after the moment `--since=@<seconds>` names, and only those
+//! past the entry `--after-cursor=<name>` names, the way it is read. Every other
 //! argument is taken and not acted on, since what it would change is what the file already holds.
 //!
 //! Beside the file it leaves two others, so that a scenario can see what it was asked and how far
@@ -23,6 +24,12 @@
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
+
+// The journal's name for an entry.
+fn cursor_of(entry: &str) -> Option<String> {
+    let entry: serde_json::Value = serde_json::from_str(entry).ok()?;
+    Some(entry.get("__CURSOR")?.as_str()?.to_owned())
+}
 
 // When the journal took an entry, in microseconds, which it writes as text.
 fn taken_at(entry: &str) -> Option<i64> {
@@ -67,7 +74,25 @@ fn main() -> ExitCode {
         !entry.trim().is_empty()
             && since.is_none_or(|since| taken_at(entry).is_some_and(|taken| taken >= since))
     });
-    if arguments.iter().any(|argument| argument == "--reverse") {
+    let reverse = arguments.iter().any(|argument| argument == "--reverse");
+    // From the entry named, and not it, as `journalctl` steps past it: the older entries where it
+    // reads in reverse, and the newer where it does not. A name the journal does not hold answers
+    // nothing here, where `journalctl` would start from the entry nearest it, which no scenario
+    // asks of it.
+    if let Some(named) = arguments
+        .iter()
+        .find_map(|argument| argument.strip_prefix("--after-cursor="))
+    {
+        let at = entries
+            .iter()
+            .position(|entry| cursor_of(entry).as_deref() == Some(named));
+        entries = match at {
+            None => Vec::new(),
+            Some(at) if reverse => entries[..at].to_vec(),
+            Some(at) => entries[at + 1..].to_vec(),
+        };
+    }
+    if reverse {
         entries.reverse();
     }
 
