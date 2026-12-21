@@ -321,7 +321,7 @@ async fn the_options_of_the_forms_country_list_are_on(
     eventually(world, || async {
         let drawn = said(
             field(world, "Country")
-                .evaluate::<Drawn, ()>(DRAWN_SCRIPT, None)
+                .evaluate::<Drawn>(DRAWN_SCRIPT, ())
                 .await,
         )?;
         if drawn.ink == ink && drawn.ground == ground {
@@ -613,7 +613,7 @@ async fn has_the_focus(world: &mut WebWorld, label: String) {
         soon(&found).await?;
         let focused = said(
             found
-                .evaluate::<bool, ()>("(element) => element === document.activeElement", None)
+                .evaluate::<bool>("(element) => element === document.activeElement", ())
                 .await,
         )?;
         if focused {

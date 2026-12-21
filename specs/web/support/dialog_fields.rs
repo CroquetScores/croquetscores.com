@@ -59,7 +59,7 @@ fn input_by_label(field: &str) -> String {
 async fn value_of(world: &WebWorld, field: &str) -> Option<String> {
     world
         .page()
-        .evaluate::<(), Option<String>>(
+        .evaluate::<Option<String>>(
             &format!(
                 r"(() => {{
       const input = {};
@@ -67,7 +67,7 @@ async fn value_of(world: &WebWorld, field: &str) -> Option<String> {
     }})()",
                 input_by_label(field)
             ),
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
@@ -84,7 +84,7 @@ async fn the_field_holds(world: &mut WebWorld, field: String, text: String) {
 async fn messages_beneath(world: &WebWorld, field: &str) -> Option<Vec<String>> {
     world
         .page()
-        .evaluate::<(), Option<Vec<String>>>(
+        .evaluate::<Option<Vec<String>>>(
             &format!(
                 r#"(() => {{
     const input = {};
@@ -96,7 +96,7 @@ async fn messages_beneath(world: &WebWorld, field: &str) -> Option<Vec<String>> 
   }})()"#,
                 input_by_label(field)
             ),
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
@@ -166,7 +166,7 @@ struct Above {
 async fn the_message_is_above_the_fields(world: &mut WebWorld, words: String) {
     let above: Option<Above> = world
         .page()
-        .evaluate::<(), Option<Above>>(
+        .evaluate::<Option<Above>>(
             r#"(() => {
       const problems = document.querySelector("section.dialog #dialog-problems");
       const first = document.querySelector("section.dialog .field");
@@ -177,7 +177,7 @@ async fn the_message_is_above_the_fields(world: &mut WebWorld, words: String) {
         firstField: first.getBoundingClientRect().top,
       };
     })()"#,
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"));

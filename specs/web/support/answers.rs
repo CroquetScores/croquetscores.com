@@ -63,7 +63,7 @@ pub async fn post_and_keep_the_answer(world: &mut WebWorld, path: &str, form: &[
                   redirect: "manual",
                 })
               ).status"#,
-            Some(&json!({ "path": path, "form": form })),
+            &json!({ "path": path, "form": form }),
         )
         .await
         .unwrap_or_else(|failure| panic!("{path} could not be posted to: {failure}"));

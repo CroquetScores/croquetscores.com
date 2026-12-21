@@ -22,9 +22,9 @@ struct AfterGesture(f64);
 async fn text_pixels(world: &WebWorld) -> f64 {
     world
         .page()
-        .evaluate::<(), f64>(
+        .evaluate::<f64>(
             "parseFloat(getComputedStyle(document.documentElement).fontSize)",
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The text could not be measured: {failure}"))
@@ -250,7 +250,7 @@ async fn the_text_is_as_large_as_it_was_before_the_browser_was_closed(world: &mu
 async fn the_page_is_not_zoomed(world: &mut WebWorld) {
     let scale = world
         .page()
-        .evaluate::<(), f64>("window.visualViewport.scale", None)
+        .evaluate::<f64>("window.visualViewport.scale", ())
         .await
         .expect("the page's scale");
     assert_eq!(scale, 1.0);
@@ -260,9 +260,9 @@ async fn the_page_is_not_zoomed(world: &mut WebWorld) {
 async fn the_page_is_no_wider_than_the_screen(world: &mut WebWorld) {
     let (content, screen) = world
         .page()
-        .evaluate::<(), (f64, f64)>(
+        .evaluate::<(f64, f64)>(
             "[document.documentElement.scrollWidth, document.documentElement.clientWidth]",
-            None,
+            (),
         )
         .await
         .expect("the page's widths");

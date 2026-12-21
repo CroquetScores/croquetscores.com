@@ -63,10 +63,7 @@ async fn the_page_is(world: &mut WebWorld, theme: String) {
         surface_of(&theme).unwrap_or_else(|| panic!("There is no {theme} theme to check against."));
     let painted: String = world
         .page()
-        .evaluate(
-            "() => getComputedStyle(document.body).backgroundColor",
-            None::<&()>,
-        )
+        .evaluate("() => getComputedStyle(document.body).backgroundColor", ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be read: {failure}"));
     assert_eq!(painted, wanted, "Expected the {theme} surface.");

@@ -278,7 +278,7 @@ async fn the_keyboard_goes_to_the_first_card(world: &mut WebWorld) {
 async fn evaluated(world: &WebWorld, expression: &str) -> Value {
     world
         .page()
-        .evaluate::<(), Value>(expression, None)
+        .evaluate::<Value>(expression, ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
 }

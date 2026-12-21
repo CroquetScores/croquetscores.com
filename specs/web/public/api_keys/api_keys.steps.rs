@@ -56,7 +56,7 @@ async fn asked_of_the_page<T: serde::de::DeserializeOwned>(
 ) -> T {
     world
         .page()
-        .evaluate::<(), T>(expression, None)
+        .evaluate::<T>(expression, ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
 }
@@ -595,7 +595,7 @@ async fn the_key_on_the_page_was_made_on_a_date_written_for(
         .page()
         .evaluate(
             "({ moment, region }) => new Date(moment).toLocaleDateString(region)",
-            Some(&serde_json::json!({ "moment": moment, "region": region })),
+            &serde_json::json!({ "moment": moment, "region": region }),
         )
         .await
         .expect("the date written for the region");
@@ -846,7 +846,7 @@ async fn suggested(world: &WebWorld) -> Vec<String> {
     world
         .page()
         .locator(format!("{DIALOG} datalist option"))
-        .evaluate_all("(each) => each.map((option) => option.value)", None::<()>)
+        .evaluate_all("(each) => each.map((option) => option.value)", ())
         .await
         .expect("the suggestions read")
 }

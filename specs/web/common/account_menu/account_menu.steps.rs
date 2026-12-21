@@ -301,11 +301,11 @@ async fn drawn_item(world: &WebWorld, item: &str, property: &str) -> String {
         .unwrap_or_else(|| panic!("The menu has no item {item}."));
     world
         .page()
-        .evaluate::<(), String>(
+        .evaluate::<String>(
             &format!(
                 r#"getComputedStyle(document.querySelectorAll(".account-menu {items}")[{at}]).{property}"#
             ),
-            None,
+            (),
         )
         .await
         .expect("the page asked how the item is drawn")

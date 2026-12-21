@@ -515,7 +515,7 @@ async fn the_site_is_opened_as_an_installed_app(world: &mut WebWorld) {
 async fn run(world: &WebWorld, script: &str) {
     world
         .page()
-        .evaluate::<(), Value>(script, None)
+        .evaluate::<Value>(script, ())
         .await
         .unwrap_or_else(|failure| panic!("The page would not run it: {failure}"));
 }
@@ -644,7 +644,7 @@ async fn the_install_button_is_at_least_pixels_tall(world: &mut WebWorld, pixels
 async fn the_browser_is_asked_to_install_the_site(world: &mut WebWorld) {
     let asked = world
         .page()
-        .evaluate::<(), bool>("window.installWasAskedFor === true", None)
+        .evaluate::<bool>("window.installWasAskedFor === true", ())
         .await
         .expect("the page asked");
     assert!(asked, "The browser was not asked to install the site.");

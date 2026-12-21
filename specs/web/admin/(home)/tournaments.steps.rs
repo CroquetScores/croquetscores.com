@@ -1021,7 +1021,7 @@ async fn look_of(element: &Locator) -> HashMap<String, String> {
                 paddingLeft: style.paddingLeft,
               };
             }",
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("How it looks could not be read: {failure}"))

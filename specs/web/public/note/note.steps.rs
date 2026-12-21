@@ -127,9 +127,9 @@ async fn the_second_paragraph_of_the_note_starts_a_full_line_below_the_first(wor
         .unwrap_or_else(|failure| panic!("The second paragraph could not be measured: {failure}"));
     let line = paragraphs
         .nth(0)
-        .evaluate::<f64, ()>(
+        .evaluate::<f64>(
             "(found) => parseFloat(getComputedStyle(found).lineHeight)",
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The note's line could not be read: {failure}"));

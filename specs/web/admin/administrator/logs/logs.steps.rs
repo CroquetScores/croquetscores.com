@@ -1243,10 +1243,10 @@ async fn the_first_entrys_columns_are_alike(world: &mut WebWorld) {
             attached_within(column, 100.0).await?;
             looks.push(said(
                 column
-                    .evaluate::<String, ()>(
+                    .evaluate::<String>(
                         "(found) => { const style = getComputedStyle(found); \
                          return `${style.fontFamily} ${style.fontSize} ${style.fontWeight}`; }",
-                        None,
+                        (),
                     )
                     .await,
             )?);
@@ -1267,7 +1267,7 @@ async fn colour_of(found: &Locator) -> Result<String, String> {
     attached_within(found, 100.0).await?;
     said(
         found
-            .evaluate::<String, ()>("(found) => getComputedStyle(found).color", None)
+            .evaluate::<String>("(found) => getComputedStyle(found).color", ())
             .await,
     )
 }
@@ -1322,10 +1322,7 @@ async fn the_first_entrys_request_is_underlined(world: &mut WebWorld) {
         attached_within(found, 100.0).await?;
         let line = said(
             found
-                .evaluate::<String, ()>(
-                    "(found) => getComputedStyle(found).textDecorationLine",
-                    None,
-                )
+                .evaluate::<String>("(found) => getComputedStyle(found).textDecorationLine", ())
                 .await,
         )?;
         if line == "underline" {

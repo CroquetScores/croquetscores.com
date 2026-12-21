@@ -133,12 +133,12 @@ async fn the_label_for_says(world: &mut WebWorld, value: String, said: String) {
 async fn the_label_for_is_bold(world: &mut WebWorld, value: String) {
     let weight = world
         .page()
-        .evaluate::<(), String>(
+        .evaluate::<String>(
             &format!(
                 "getComputedStyle(document.querySelector({})).fontWeight",
                 serde_json::Value::from(parts_of(&value).label)
             ),
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The label's weight could not be read: {failure}"));

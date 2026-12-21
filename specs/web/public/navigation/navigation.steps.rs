@@ -53,7 +53,7 @@ async fn attribute_of(world: &WebWorld, selector: &str, name: &str) -> Option<St
 async fn evaluated<T: serde::de::DeserializeOwned>(world: &WebWorld, expression: &str) -> T {
     world
         .page()
-        .evaluate::<(), T>(expression, None)
+        .evaluate::<T>(expression, ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked {expression}: {failure}"))
 }
@@ -605,7 +605,7 @@ async fn in_sight(world: &WebWorld, selector: &str, what: &str) -> bool {
              if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) return false; \
              const seen = document.elementFromPoint(x, y); \
              return seen !== null && element.contains(seen); }",
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("{what} could not be found: {failure}"))

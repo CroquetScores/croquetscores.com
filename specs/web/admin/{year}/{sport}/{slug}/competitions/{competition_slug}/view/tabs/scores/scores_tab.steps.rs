@@ -350,7 +350,7 @@ async fn the_score_of_beating_is_struck_through(
                 .locator(".score-winner")
                 .evaluate(
                     "(element) => getComputedStyle(element).textDecorationLine",
-                    None::<()>,
+                    (),
                 )
                 .await,
             "The line could not be read",
@@ -736,11 +736,11 @@ async fn style_of_first_in_use(
     read(
         world
             .page()
-            .evaluate::<(), String>(
+            .evaluate::<String>(
                 &format!(
                     r#"getComputedStyle(document.querySelector('[data-listed="in-use"] > .listed-item {within}')).{property}"#
                 ),
-                None,
+                (),
             )
             .await,
         "The page could not be asked",
@@ -1057,7 +1057,7 @@ async fn the_picture_on_of_the_score_of_beating_can_be_seen(
         let text: f64 = read(
             world
                 .page()
-                .evaluate::<(), String>("getComputedStyle(document.documentElement).fontSize", None)
+                .evaluate::<String>("getComputedStyle(document.documentElement).fontSize", ())
                 .await,
             "The text's size could not be read",
         )?

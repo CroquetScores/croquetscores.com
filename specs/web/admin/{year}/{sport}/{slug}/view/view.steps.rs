@@ -544,8 +544,7 @@ async fn the_tab_rows_help_icon_is_level_with_the_tabs(world: &mut WebWorld) {
     let measuring = &measuring;
     retried(|| async move {
         let boxes: Option<IconAndBar> = read(
-            page.evaluate::<(), Option<IconAndBar>>(measuring, None)
-                .await,
+            page.evaluate::<Option<IconAndBar>>(measuring, ()).await,
             "The page could not be measured",
         )?;
         let boxes = boxes.ok_or_else(|| "One of them is not drawn.".to_owned())?;

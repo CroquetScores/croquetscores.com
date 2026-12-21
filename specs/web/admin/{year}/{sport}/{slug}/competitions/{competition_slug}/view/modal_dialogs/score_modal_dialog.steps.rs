@@ -122,7 +122,7 @@ async fn is_emptied(world: &mut WebWorld, label: String) {
     let field = field_of(world, &label);
     attached(&field).await;
     let tag: String = field
-        .evaluate("(element) => element.tagName", None::<()>)
+        .evaluate("(element) => element.tagName", ())
         .await
         .unwrap_or_else(|failure| panic!("{label} could not be read: {failure}"));
     if tag == "SELECT" {

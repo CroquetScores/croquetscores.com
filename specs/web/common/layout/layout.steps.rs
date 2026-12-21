@@ -49,7 +49,7 @@ async fn the_try_websites_banner_is_black_on_yellow(world: &mut WebWorld) {
         .evaluate(
             "(element) => { const style = getComputedStyle(element); \
              return [style.backgroundColor, style.color]; }",
-            None::<()>,
+            (),
         )
         .await
         .expect("the banner's colours read");
@@ -112,7 +112,7 @@ async fn set_in(found: &Locator) -> String {
         .evaluate(
             "(element) => { const { fontFamily, fontSize, fontWeight } = \
              getComputedStyle(element); return `${fontFamily} ${fontSize} ${fontWeight}`; }",
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("{} could not be read: {failure}", found.selector()))
@@ -159,9 +159,9 @@ async fn the_tournament_has_the_subtitle(world: &mut WebWorld, name: String, ste
 async fn the_page_is_scrolled_to_its_bottom(world: &mut WebWorld) {
     world
         .page()
-        .evaluate::<(), Value>(
+        .evaluate::<Value>(
             "globalThis.scrollTo(0, globalThis.document.body.scrollHeight)",
-            None,
+            (),
         )
         .await
         .expect("the page scrolled");
@@ -217,7 +217,7 @@ pub async fn out_of_sight(found: &Locator) {
              if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) return false; \
              const seen = document.elementFromPoint(x, y); \
              return seen !== null && element.contains(seen); }",
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("{} could not be found: {failure}", found.selector()));
@@ -608,7 +608,7 @@ async fn text_inset_of(locator: &Locator) -> f64 {
         .evaluate(
             "(element) => { const style = getComputedStyle(element); \
              return parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft); }",
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("{} could not be read: {failure}", locator.selector()))
@@ -629,7 +629,7 @@ async fn the_panel_ends_at_the_right_edge_of_the_window(world: &mut WebWorld) {
     let found = box_of(&panel(world), "The panel").await;
     let width = world
         .page()
-        .evaluate::<(), f64>("window.innerWidth", None)
+        .evaluate::<f64>("window.innerWidth", ())
         .await
         .expect("the window's width read");
     assert!(

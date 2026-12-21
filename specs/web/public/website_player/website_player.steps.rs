@@ -264,7 +264,7 @@ async fn weights_of_row(world: &WebWorld, tournament: &str) -> Vec<f64> {
                 .querySelectorAll("main .player-tournaments tbody tr")
                 [at].querySelectorAll("td, td a"),
             ].map((element) => Number(getComputedStyle(element).fontWeight))"#,
-            Some(&at),
+            &at,
         )
         .await
         .unwrap_or_else(|failure| panic!("The row could not be read: {failure}"))

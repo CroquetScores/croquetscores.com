@@ -117,7 +117,7 @@ async fn every_month_of_the_year_is_pressed(world: &mut WebWorld) {
 async fn the_page_has_been_marked(world: &mut WebWorld) {
     world
         .page()
-        .evaluate::<(), Value>("() => { window.marked = true; }", None)
+        .evaluate::<Value>("() => { window.marked = true; }", ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be marked: {failure}"));
 }
@@ -126,7 +126,7 @@ async fn the_page_has_been_marked(world: &mut WebWorld) {
 async fn the_page_is_the_one_that_was_marked(world: &mut WebWorld) {
     let marked: bool = world
         .page()
-        .evaluate("() => window.marked === true", None::<&()>)
+        .evaluate("() => window.marked === true", ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"));
     assert!(marked, "The page was loaded again.");
@@ -292,9 +292,9 @@ async fn the_month_touches_its_column_headings(world: &mut WebWorld, name: Strin
 /// the button as the browser draws it.
 async fn style_of(found: &Locator, property: &str) -> String {
     found
-        .evaluate::<String, &str>(
+        .evaluate::<String>(
             "(element, name) => getComputedStyle(element).getPropertyValue(name)",
-            Some(property),
+            property,
         )
         .await
         .unwrap_or_else(|failure| panic!("Its {property} could not be read: {failure}"))
@@ -497,9 +497,9 @@ async fn the_dates_of_the_month_fit_their_column(world: &mut WebWorld, name: Str
         .locator(".tournament-dates")
         .first();
     let (needed, given): (f64, f64) = cell
-        .evaluate::<(f64, f64), ()>(
+        .evaluate::<(f64, f64)>(
             "(element) => [element.scrollWidth, element.clientWidth]",
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The dates could not be measured: {failure}"));

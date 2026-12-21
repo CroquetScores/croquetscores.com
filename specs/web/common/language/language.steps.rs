@@ -153,7 +153,7 @@ async fn the_way_back_to_the_home_page_names_the_site(world: &mut WebWorld, site
 async fn direction(world: &WebWorld) -> String {
     world
         .page()
-        .evaluate::<(), String>("document.documentElement.dir", None)
+        .evaluate::<String>("document.documentElement.dir", ())
         .await
         .expect("the page asked which way it reads")
 }

@@ -160,7 +160,7 @@ async fn to_is_left_empty(world: &mut WebWorld) {
 #[then("the filter's To is said to be too early")]
 async fn the_filters_to_is_said_to_be_too_early(world: &mut WebWorld) {
     let too_early = field_of(world, "to")
-        .evaluate::<bool, ()>("(to) => to.validity.rangeUnderflow", None)
+        .evaluate::<bool>("(to) => to.validity.rangeUnderflow", ())
         .await
         .unwrap_or_else(|failure| panic!("The field could not be read: {failure}"));
     assert!(too_early, "To is not said to be too early.");

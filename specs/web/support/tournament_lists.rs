@@ -153,9 +153,9 @@ async fn press_at(world: &WebWorld, found: &Locator) {
     // when it is measured.
     read(
         found
-            .evaluate::<Value, ()>(
+            .evaluate::<Value>(
                 r#"(element) => { element.scrollIntoView({ block: "center", behavior: "instant" }); }"#,
-                None,
+                (),
             )
             .await,
         "It could not be brought into view",
@@ -170,7 +170,7 @@ async fn press_at(world: &WebWorld, found: &Locator) {
             .evaluate(
                 "(element, at) => { const top = document.elementFromPoint(at.x, at.y); \
                  return top !== null && element.contains(top); }",
-                Some(json!({ "x": x, "y": y })),
+                json!({ "x": x, "y": y }),
             )
             .await,
         "The page could not be asked what is over it",
@@ -563,10 +563,7 @@ async fn shows_its_sport_on(
     let background: String = read(
         sport_of(world, &name, &tournament)
             .locator(".sport-code")
-            .evaluate(
-                "(badge) => getComputedStyle(badge).backgroundColor",
-                None::<()>,
-            )
+            .evaluate("(badge) => getComputedStyle(badge).backgroundColor", ())
             .await,
         "The sport's colour could not be read",
     );
@@ -617,8 +614,7 @@ async fn the_flag_of_is_named(
 async fn the_name_of_is_a_link(world: &mut WebWorld, tournament: String, listed: String) {
     let name = row_of(world, &listed, &tournament).locator(".tournament-name");
     let element: String = read(
-        name.evaluate("(element) => element.localName", None::<()>)
-            .await,
+        name.evaluate("(element) => element.localName", ()).await,
         "The name could not be read",
     );
     assert_eq!(element, "a");
@@ -923,7 +919,7 @@ async fn drawn_as(found: &Locator, property: &str) -> String {
         found
             .evaluate(
                 "(element, name) => getComputedStyle(element).getPropertyValue(name)",
-                Some(property),
+                property,
             )
             .await,
         &format!("Its {property} could not be read"),
@@ -1003,7 +999,7 @@ async fn have_no_lines_between_their_cells(world: &mut WebWorld, name: String) {
                     (side) => getComputedStyle(cell).getPropertyValue(`border-${side}-width`) !== "0px",
                   ),
                 )"#,
-                None::<()>,
+                (),
             )
             .await,
         "The cells could not be read",

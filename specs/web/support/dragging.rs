@@ -254,7 +254,7 @@ pub async fn handle_out_of_reach(world: &WebWorld, row: &Locator) {
     let handle = handle_of(world, row).await;
     let reached: bool = read(
         handle
-            .evaluate("(element) => element.tabIndex >= 0", None::<()>)
+            .evaluate("(element) => element.tabIndex >= 0", ())
             .await,
         "The handle could not be asked",
     )

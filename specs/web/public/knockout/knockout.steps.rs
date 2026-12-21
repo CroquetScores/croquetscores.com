@@ -130,7 +130,7 @@ async fn words_begin_at(found: &Locator) -> f64 {
                 ? right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth)
                 : left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
             }"#,
-            None::<()>,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("Where its words begin could not be read: {failure}"))
@@ -657,7 +657,7 @@ async fn the_arrow_leads_to(world: &mut WebWorld, back: String, place: String, r
 async fn no_word_of_any_name_in_the_knockout_summary_is_broken(world: &mut WebWorld) {
     let broken: Vec<String> = world
         .page()
-        .evaluate::<(), Vec<String>>(
+        .evaluate::<Vec<String>>(
             r#"(() => {
       const split = [];
       for (const name of document.querySelectorAll("main .knockout-summary .player-name")) {
@@ -676,7 +676,7 @@ async fn no_word_of_any_name_in_the_knockout_summary_is_broken(world: &mut WebWo
       }
       return split;
     })()"#,
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"));
@@ -689,12 +689,12 @@ async fn the_knockout_summary_scrolls_sideways(world: &mut WebWorld, said: Strin
     // lost it is not taken for one that fits.
     let found: Value = world
         .page()
-        .evaluate::<(), Value>(
+        .evaluate::<Value>(
             r#"(() => {
           const found = document.querySelector("main .knockout-summary-scroll");
           return found === null ? null : found.scrollWidth > found.clientWidth;
         })()"#,
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"));

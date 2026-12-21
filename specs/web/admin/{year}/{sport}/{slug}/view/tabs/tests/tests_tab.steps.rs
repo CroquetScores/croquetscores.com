@@ -115,7 +115,7 @@ async fn the_days_of_the_test_are_written_as_spanish_writes_a_day(
                 .evaluate(
                     r#"(day) => new Intl.DateTimeFormat("es", { month: "short", timeZone: "UTC" })
                         .format(new Date(`${day}T00:00:00Z`))"#,
-                    Some(&day),
+                    &day,
                 )
                 .await,
             "The browser could not name the month",

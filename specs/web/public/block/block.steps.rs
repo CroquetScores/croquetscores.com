@@ -109,10 +109,7 @@ async fn score_where(world: &WebWorld, which: &str, player: &str, opponent: &str
 
 async fn background_of(found: &Locator) -> String {
     found
-        .evaluate(
-            "(element) => getComputedStyle(element).backgroundColor",
-            None::<()>,
-        )
+        .evaluate("(element) => getComputedStyle(element).backgroundColor", ())
         .await
         .expect("the background read")
 }
@@ -474,7 +471,7 @@ async fn places_along(found: &Locator) -> Vec<i64> {
     let mut places = Vec::new();
     for each in found.all().await.expect("the headings found") {
         places.push(
-            each.evaluate::<i64, ()>("(cell) => cell.cellIndex", None)
+            each.evaluate::<i64>("(cell) => cell.cellIndex", ())
                 .await
                 .expect("the heading's place read"),
         );
@@ -678,7 +675,7 @@ async fn the_grid_can_be_scrolled_across(world: &mut WebWorld) {
     } = scroller
         .evaluate(
             "(element) => ({ scrollWidth: element.scrollWidth, clientWidth: element.clientWidth })",
-            None::<()>,
+            (),
         )
         .await
         .expect("the grid measured");
@@ -687,10 +684,7 @@ async fn the_grid_can_be_scrolled_across(world: &mut WebWorld) {
         "The grid is no wider than its place."
     );
     let overflow: String = scroller
-        .evaluate(
-            "(element) => getComputedStyle(element).overflowX",
-            None::<()>,
-        )
+        .evaluate("(element) => getComputedStyle(element).overflowX", ())
         .await
         .expect("the overflow read");
     assert!(

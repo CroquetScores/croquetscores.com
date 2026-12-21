@@ -15,7 +15,7 @@ use super::world::WebWorld;
 pub async fn danger_on(world: &WebWorld) -> String {
     world
         .page()
-        .evaluate::<(), String>(
+        .evaluate::<String>(
             r#"(() => {
               const probe = document.createElement("span");
               probe.style.color = "var(--danger)";
@@ -24,7 +24,7 @@ pub async fn danger_on(world: &WebWorld) -> String {
               probe.remove();
               return colour;
             })()"#,
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked its red: {failure}"))
@@ -36,7 +36,7 @@ pub async fn danger_on(world: &WebWorld) -> String {
 ///
 /// Where the mark is not on the page.
 pub async fn colour_of(mark: &Locator) -> String {
-    mark.evaluate::<String, ()>("(element) => getComputedStyle(element).color", None)
+    mark.evaluate::<String>("(element) => getComputedStyle(element).color", ())
         .await
         .unwrap_or_else(|failure| panic!("The mark's colour could not be read: {failure}"))
 }

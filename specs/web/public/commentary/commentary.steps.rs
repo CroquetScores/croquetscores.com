@@ -211,7 +211,7 @@ async fn the_commentary_page_says_there_are_no_comments(world: &mut WebWorld, sa
 async fn the_page_as_it_is_now_is_remembered(world: &mut WebWorld) {
     world
         .page()
-        .evaluate::<(), serde_json::Value>("globalThis.rememberedByTheScenario = true", None)
+        .evaluate::<serde_json::Value>("globalThis.rememberedByTheScenario = true", ())
         .await
         .expect("the page marked");
 }
@@ -220,7 +220,7 @@ async fn the_page_as_it_is_now_is_remembered(world: &mut WebWorld) {
 async fn the_page_is_the_one_remembered(world: &mut WebWorld) {
     let remembered: bool = world
         .page()
-        .evaluate::<(), _>("globalThis.rememberedByTheScenario === true", None)
+        .evaluate("globalThis.rememberedByTheScenario === true", ())
         .await
         .expect("the page asked");
     assert!(remembered, "The page has been drawn again.");
@@ -589,7 +589,7 @@ async fn the_comment_box_says(world: &mut WebWorld, words: String) {
 async fn the_page_is_scrolled_to_its_top(world: &mut WebWorld) {
     world
         .page()
-        .evaluate::<(), serde_json::Value>("globalThis.scrollTo(0, 0)", None)
+        .evaluate::<serde_json::Value>("globalThis.scrollTo(0, 0)", ())
         .await
         .expect("the page scrolled");
 }
@@ -877,9 +877,9 @@ async fn the_way_to_the_comment_has_the_focus(world: &mut WebWorld, way: String,
     // Told apart by where it leads and what it is, which no other link on the page has both of.
     let focused: String = world
         .page()
-        .evaluate::<(), _>(
+        .evaluate(
             "(() => { const active = document.activeElement; return active ? active.className + ' ' + active.getAttribute('href') : ''; })()",
-            None,
+            (),
         )
         .await
         .expect("the focus read");

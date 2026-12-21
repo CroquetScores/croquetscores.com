@@ -6,9 +6,9 @@ use playwright_rs::Locator;
 // The lines `found` is drawn with, as "line-through underline", or "none".
 async fn decoration_lines_of(found: &Locator) -> String {
     found
-        .evaluate::<String, ()>(
+        .evaluate::<String>(
             "(element) => getComputedStyle(element).textDecorationLine",
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("How it is drawn could not be read: {failure}"))
@@ -41,12 +41,12 @@ pub async fn is_underlined(found: &Locator) -> bool {
 pub async fn is_meta_data_struck_through(found: &Locator) -> bool {
     found
         .first()
-        .evaluate::<bool, ()>(
+        .evaluate::<bool>(
             r#"(element) => {
               const style = getComputedStyle(element, "::after");
               return style.content !== "none" && parseFloat(style.borderTopWidth) > 0;
             }"#,
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("How it is drawn could not be read: {failure}"))

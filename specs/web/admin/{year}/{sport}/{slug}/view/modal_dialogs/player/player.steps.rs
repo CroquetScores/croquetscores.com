@@ -104,7 +104,7 @@ async fn the_dialog_is_open(world: &mut WebWorld) {
 async fn is_modal(found: &Locator) -> bool {
     attached(found).await;
     found
-        .evaluate("(element) => element.matches(':modal')", None::<()>)
+        .evaluate("(element) => element.matches(':modal')", ())
         .await
         .unwrap_or_else(|failure| panic!("The dialog could not be asked: {failure}"))
 }
@@ -179,7 +179,7 @@ async fn the_sites_name_in_the_header_is_pressed(world: &mut WebWorld) {
 async fn active_element(world: &WebWorld) -> String {
     world
         .page()
-        .evaluate::<(), String>("document.activeElement?.outerHTML ?? ''", None)
+        .evaluate::<String>("document.activeElement?.outerHTML ?? ''", ())
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
 }
@@ -187,12 +187,12 @@ async fn active_element(world: &WebWorld) -> String {
 async fn focus_in_dialog(world: &WebWorld) -> bool {
     world
         .page()
-        .evaluate::<(), bool>(
+        .evaluate::<bool>(
             &format!(
                 "document.querySelector({})?.contains(document.activeElement) ?? false",
                 serde_json::to_string(OPEN).expect("the selector written as JSON")
             ),
-            None,
+            (),
         )
         .await
         .unwrap_or_else(|failure| panic!("The page could not be asked: {failure}"))
@@ -391,10 +391,7 @@ async fn a_line_is_drawn_in_the_list_of_flags_after(world: &mut WebWorld, flag: 
     ));
     attached(&option).await;
     let next: Option<String> = option
-        .evaluate(
-            "(option) => option.nextElementSibling?.tagName ?? null",
-            None::<()>,
-        )
+        .evaluate("(option) => option.nextElementSibling?.tagName ?? null", ())
         .await
         .unwrap_or_else(|failure| panic!("The flag {flag} could not be asked: {failure}"));
     assert_eq!(
@@ -647,7 +644,7 @@ async fn the_name_of_the_player_has_the_focus(world: &mut WebWorld, name: String
         let focused = read(
             world
                 .page()
-                .evaluate::<(), String>("document.activeElement?.textContent ?? ''", None)
+                .evaluate::<String>("document.activeElement?.textContent ?? ''", ())
                 .await,
             "The page could not be asked",
         )?;
