@@ -2576,6 +2576,11 @@ main {
   .tournament-list .tournament-sport + .tournament-flag a {
     padding-inline-start: 5px;
   }
+
+  /* A flag found by a search is no link, so it has the same gap of its own. */
+  .tournament-list .tournament-sport + .tournament-flag > img {
+    margin-inline-start: 5px;
+  }
 }
 
 .tournament-list .sport-code {
