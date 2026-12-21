@@ -31,6 +31,7 @@ pub mod icons;
               support is; to be taken away once they are"
 )]
 pub mod ids;
+pub mod journal;
 pub mod kept;
 pub mod language;
 pub mod languages;

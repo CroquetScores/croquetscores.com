@@ -698,14 +698,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Gravedad"),
     ("admin.logs.text", "Buscar"),
     ("admin.logs.show", "Mostrar"),
-    ("admin.logs.prune", "Depurar"),
-    ("admin.logs.pruneAsk", "¿Eliminar el registro anterior a la última hora? Nada lo devuelve."),
-    ("admin.logs.removed", "Se eliminaron {count} entradas"),
     ("admin.logs.none", "Ninguna entrada de registro"),
     ("admin.logs.otherwise", "Algo ha salido mal en este sitio."),
     ("admin.hover.logs.show", "Mostrar las entradas que coinciden"),
-    ("admin.hover.logs.prune", "Eliminar el registro anterior a la última hora"),
-    ("admin.hover.logs.pruneAgree", "Eliminar el registro anterior a la última hora"),
     ("admin.competitionView.otherwise", "Esta competición no se puede gestionar desde aquí."),
     // The Competitions tab: each competition's kind, what can be done with it,
     // and the heading the archived ones are under.
@@ -1199,6 +1194,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("AddScorer.NoSuchAccount", "Esa dirección no tiene ninguna cuenta que pueda nombrarse anotador."),
     // Giving, taking and listing roles, which only an administrator can do.
     ("Account.NotAnAdministrator", "Solo un administrador puede hacer eso."),
+    ("LogEntries.Unreadable", "No se puede leer el registro."),
     ("AddRole.NoSuchAccount", "Esa dirección no tiene ninguna cuenta a la que se pueda dar el rol."),
     ("AddRole.NoSuchRole", "No existe ese rol."),
     ("RemoveRole.NoSuchAccount", "No existe esa cuenta."),

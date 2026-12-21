@@ -203,9 +203,8 @@ pub trait KeepsAccounts: Send + Sync {
     /// statement.
     async fn lose_the_events(&self);
 
-    /// Keeps an entry in the server's log as the logger's stream would have written it, `at` the
-    /// moment it says it was written, and what it carried besides what it said where the scenario
-    /// says.
+    /// Keeps an entry in the server's log as the logger would have written it, `at` the moment it
+    /// says it was written, and what it carried besides what it said where the scenario says.
     ///
     /// # Panics
     ///
@@ -219,13 +218,12 @@ pub trait KeepsAccounts: Send + Sync {
         reference: Option<&str>,
     );
 
-    /// What every entry kept in the server's log says, in no order.
+    /// Has the server's log refuse to be read, as a journal that is not there does.
     ///
     /// # Panics
     ///
-    /// Implementations may panic where what keeps the log cannot be reached or does not take the
-    /// query.
-    async fn log_messages(&self) -> Vec<String>;
+    /// Implementations may panic where what keeps the log cannot be reached.
+    async fn make_the_log_unreadable(&self);
 }
 
 /// What keeps the tournaments, beside the accounts, as the scenarios ask it: each asking is a
@@ -1372,9 +1370,6 @@ pub struct Accounts {
     pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
     /// Reading the log's, in `support/reading_the_log.rs`: the entries the last reading answered.
     pub log_read: Option<Vec<croquetscores_application::server_log::LogEntry>>,
-    /// Pruning the log's, in `support/pruning_the_log.rs`: how many entries the last pruning
-    /// removed.
-    pub log_removed: Option<u64>,
     // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
     // last key answered, and the limits that key is to be changed to.
     pub identified:

@@ -1,12 +1,12 @@
 # summarising-the-log.md — The last day's log, summarised and emailed each Australian morning
 
-At four in the morning in Sydney a script reads the last 24 hours of the site's log, has Claude write a summary of what went wrong, and emails it to `ADMINISTRATOR_EMAIL_ADDRESS`. It replaces reading the journal by hand each day (operations.md §2). The reasons, and every rule it keeps, are in `specs/infrastructure/maintenance/summarise_log_cli.feature`; this is how to set it up and look after it.
+At four in the morning in Sydney a script reads the last 24 hours of the site's log, has Claude write a summary of what went wrong, and emails it to `ADMINISTRATOR_EMAIL_ADDRESS`. It replaces reading the journal by hand each day (operations.md §2). The reasons, and every rule it keeps, are in `specs/infrastructure/summarise_log_cli.feature`; this is how to set it up and look after it.
 
-It runs **on the Kamatera server**, as `deploy`, from cron, and needs the same settings the site has (the database and the mail server), which `withsettings` gives it, and one more: an API key for Claude.
+It runs **on the Kamatera server**, as `deploy`, from cron, and needs the same settings the site has (the mail server), which `withsettings` gives it, and one more: an API key for Claude. It reads the site's journal, the namespace `croquetscores`, which `deploy` is let read (server-setup.md §7).
 
 ## 1. What each run does
 
-1. Reads the entries written in the last 24 hours at Warn or more severe from the log kept in the database, which holds seven days (`postgres_server_log.feature`). The journal on the server is not read: it is the same log, and the database copy is the one the site can reach.
+1. Reads the entries written in the last 24 hours at Warn or more severe from the site's journal, with `journalctl --namespace=croquetscores` (`journal_server_log.feature`), or with the program `JOURNALCTL` names. Lines below Warn are never sent, whatever `LOG_LEVEL` lets the journal hold: a line for each request carries the reader's address, and is not what went wrong.
 2. Replaces every email address in them with `[email address]`, so that none leaves the server.
 3. Asks Claude for a summary, giving it the newest 300 entries at most and saying so if there were more. Claude is given no tools, so it can write a summary and do nothing else.
 4. Emails the summary. **It does this on a quiet day too**, saying that nothing was written at Warn or more severe. An email every day means that a day without one is the day to look into.
@@ -19,15 +19,23 @@ It does not read Caddy's log or say whether the site restarted. Those are the ot
 
 Do these once, as `deploy`, after the site is running.
 
-### Step 1. Get an API key
+### Step 1. Check deploy can read the site's journal
+
+```bash
+journalctl --namespace=croquetscores -n 5
+```
+
+It should print the site's last five lines without `sudo`. If it does not, do "Let the site and deploy read the site's lines" in server-setup.md §7 first.
+
+### Step 2. Get an API key
 
 In the Anthropic Console, make a key for this and nothing else, so that it can be taken away alone. A day's summary is one request of a few thousand words at most, so the cost is small, but set a spending limit on the key's workspace anyway.
 
-### Step 2. Give it to the script, and not to the site
+### Step 3. Give it to the script, and not to the site
 
 `withsettings` gives a command the settings the site runs with. The key is kept beside them, in the same file and with the same permissions, as `ANTHROPIC_API_KEY`. The site ignores it: it never speaks to Claude, and a setting it was made to have is one more way for it to refuse to start (the script's own comment says the same).
 
-### Step 3. Run it once by hand
+### Step 4. Run it once by hand
 
 ```bash
 cd /srv/croquetscores/site &&
@@ -56,6 +64,6 @@ Add the line at the bottom, under the `PATH` line the export already needs. The 
 
 ## 5. What this does not do
 
-- **It does not keep what it said.** The email is the record; the log is kept for seven days (`postgres_server_log.feature`), and an administrator can still read it at `/admin/administrator/logs`, so look at a summary within the week.
+- **It does not keep what it said.** The email is the record; the journal is kept for 90 days (server-setup.md §7), and an administrator can still read it at `/admin/administrator/logs`.
 - **It does not know what is new.** Claude sees one day's entries and nothing before them, so "new" is its guess from what the day holds.
 - **It is not a monitor.** It tells you in the morning what happened in the night. An outage at night is still found in the morning, which is issue 286's (operations.md §1).

@@ -5,9 +5,9 @@
 /// asked for by these names.
 const ACTING_AS_A_READER: [&str; 3] = ["link", "state", "code"];
 
-/// What is written where a value was taken out. The log's own stream writes the same where it
-/// takes a link out of a line (`server_log_stream.rs` in the infrastructure), which this crate
-/// does not stand on yet, so the two are kept the same by hand.
+/// What is written where a value was taken out. The reader of the log writes the same where it
+/// takes a link out of a line (`journal_server_log.rs` in the infrastructure), so the two are kept
+/// the same by hand.
 const REMOVED: &str = "[removed]";
 
 /// The value of the hexadecimal digit `digit`, or nothing where it is not one.

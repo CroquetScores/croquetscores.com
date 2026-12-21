@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { ModalDialog } from "../../ModalDialog.js";
 import { refusalOf } from "../../api.js";
 import { knows, say } from "../../words.js";
 import "./logs.css";
 
-// The server's log (logs.feature): the newest entries, each one line that is
-// pressed to open the rest of what it carried, narrowed by a severity and a
-// box to look text up in, and the log from before the last hour removed by
-// Prune, which asks first.
+// The server's log (logs.feature), as the site's journal keeps it: the newest
+// entries, each one line that is pressed to open the rest of what it carried,
+// narrowed by a severity and a box to look text up in. Nothing removes an
+// entry: the journal keeps what it keeps. A log that cannot be read is said to
+// be so by its refusal, LogEntries.Unreadable, which is not the same as one
+// with nothing in it.
 //
 // The narrowing is a form sent by GET, so the address carries it and the page
 // is the same one however it is reached: opened from a link an administrator
@@ -41,9 +42,6 @@ export const Logs = (): React.JSX.Element => {
   const [narrowed] = useState(narrowedBy);
   const [entries, setEntries] = useState<readonly Entry[] | undefined>();
   const [refused, setRefused] = useState<string | undefined>();
-  const [pruning, setPruning] = useState(false);
-  const [removed, setRemoved] = useState<number | undefined>();
-  const [readAgain, setReadAgain] = useState(0);
 
   useEffect(() => {
     let current = true;
@@ -69,77 +67,39 @@ export const Logs = (): React.JSX.Element => {
     return () => {
       current = false;
     };
-  }, [narrowed, readAgain]);
-
-  const prune = useCallback(async () => {
-    setPruning(false);
-    setRemoved(undefined);
-    try {
-      const response = await fetch("/api/site/logs/prune", {
-        method: "POST",
-        headers: { accept: "application/json" },
-      });
-      if (response.ok) {
-        const body = (await response.json()) as { removed: number };
-        setRefused(undefined);
-        setRemoved(body.removed);
-        setReadAgain((times) => times + 1);
-      } else {
-        setRefused(await refusalOf(response));
-      }
-    } catch {
-      setRefused("Unknown");
-    }
-  }, []);
+  }, [narrowed]);
 
   return (
     <div className="stack" aria-busy={entries === undefined && !refused}>
       <h1>{say("admin.logs.title")}</h1>
-      <div className="log-controls">
-        <form className="log-narrowing" method="get">
-          <label>
-            {say("admin.logs.severity")}
-            <select name="severity" defaultValue={narrowed.severity}>
-              {severities.map((severity) => (
-                <option key={severity} value={severity}>
-                  {severity}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {say("admin.logs.text")}
-            <input
-              type="search"
-              name="text"
-              defaultValue={narrowed.text}
-              autoComplete="off"
-            />
-          </label>
-          <button
-            className="button button-submit"
-            type="submit"
-            title={say("admin.hover.logs.show")}
-          >
-            {say("admin.logs.show")}
-          </button>
-        </form>
+      <form className="log-narrowing" method="get">
+        <label>
+          {say("admin.logs.severity")}
+          <select name="severity" defaultValue={narrowed.severity}>
+            {severities.map((severity) => (
+              <option key={severity} value={severity}>
+                {severity}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {say("admin.logs.text")}
+          <input
+            type="search"
+            name="text"
+            defaultValue={narrowed.text}
+            autoComplete="off"
+          />
+        </label>
         <button
-          className="button log-prune"
-          type="button"
-          title={say("admin.hover.logs.prune")}
-          onClick={() => {
-            setPruning(true);
-          }}
+          className="button button-submit"
+          type="submit"
+          title={say("admin.hover.logs.show")}
         >
-          {say("admin.logs.prune")}
+          {say("admin.logs.show")}
         </button>
-      </div>
-      {removed === undefined ? null : (
-        <p role="status" data-removed={removed}>
-          {say("admin.logs.removed", { count: String(removed) })}
-        </p>
-      )}
+      </form>
       {refused !== undefined ? (
         <p className="refused" data-refused={refused}>
           {say(knows(refused) ? refused : "admin.logs.otherwise")}
@@ -174,19 +134,6 @@ export const Logs = (): React.JSX.Element => {
           ))}
         </ul>
       )}
-      {pruning ? (
-        <ModalDialog
-          title={say("admin.logs.prune")}
-          action={say("admin.logs.prune")}
-          hover={say("admin.hover.logs.pruneAgree")}
-          act={() => void prune()}
-          cancel={() => {
-            setPruning(false);
-          }}
-        >
-          <p>{say("admin.logs.pruneAsk")}</p>
-        </ModalDialog>
-      ) : null}
     </div>
   );
 };

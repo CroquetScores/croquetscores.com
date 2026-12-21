@@ -2,7 +2,7 @@
 Feature: What an administrator reads and sets through the website's own interface
 
   An administrator reads the keys apps act with and changes their limits,
-  reads the server's log and clears the old of it, reads which tournaments are
+  reads the server's log, reads which tournaments are
   played in countries the world rankings do not list, and turns the site's
   database access off and on. The website's admin pages ask for each of these.
 
@@ -182,7 +182,8 @@ Feature: What an administrator reads and sets through the website's own interfac
 
     The log is the newest first, and no more than the latest two hundred are
     answered: narrowing it is what the severity and the text are for. A
-    severity is that one and every more severe.
+    severity is that one and every more severe. The log is the site's journal,
+    which keeps what it keeps: there is nothing here to clear it with.
 
     Scenario: An entry is listed with what it said
       Given the log has an entry "Payment refused"
@@ -247,6 +248,12 @@ Feature: What an administrator reads and sets through the website's own interfac
       Then the log lists the entry "Payment refused"
       And the log does not list the entry "Mail sent"
 
+    Scenario: A log that cannot be read is refused as unreadable
+      Given the log cannot be read
+      And the caller is signed in as "admin@example.com"
+      When the website's log is read
+      Then the website refuses it with "LogEntries.Unreadable"
+
     Scenario: The log is not to be kept
       Given the caller is signed in as "admin@example.com"
       When the website's log is read
@@ -265,59 +272,6 @@ Feature: What an administrator reads and sets through the website's own interfac
       Given "admin@example.com" has made a key that may read and write
       And the caller sends that key
       When the website's log is read
-      Then the website says the reader is not signed in
-
-  Rule: An administrator clears the log of what is more than an hour old
-
-    The last hour is what is still being written, and what a reader who has
-    only just met an error is about to be looked up by, so it is kept. The
-    answer says how many entries were removed.
-
-    Scenario: An entry from more than an hour ago is removed
-      Given the log has an entry "Old news" written an hour and a minute ago
-      And the caller is signed in as "admin@example.com"
-      And the log is pruned
-      When the website's log is read
-      Then the log does not list the entry "Old news"
-
-    Scenario: An entry from the last hour is kept
-      Given the log has an entry "Fresh news" written a minute ago
-      And the caller is signed in as "admin@example.com"
-      And the log is pruned
-      When the website's log is read
-      Then the log lists the entry "Fresh news"
-
-    Scenario: The answer says how many entries were removed
-      Given the log has an entry "Old news" written an hour and a minute ago
-      And the log has an entry "Older news" written two hours ago
-      And the log has an entry "Fresh news" written a minute ago
-      And the caller is signed in as "admin@example.com"
-      When the log is pruned
-      Then the website says 2 entries were removed
-
-    Scenario: A reader who is not signed in may not clear it
-      Given the log has an entry "Old news" written an hour and a minute ago
-      When the log is pruned
-      Then the website says the reader is not signed in
-
-    Scenario: A reader who is no administrator may not clear it
-      Given the log has an entry "Old news" written an hour and a minute ago
-      And the caller is signed in as "organiser@example.com"
-      When the log is pruned
-      Then the website refuses it with "Account.NotAnAdministrator"
-
-    Scenario: A refusal removes nothing
-      Given the log has an entry "Old news" written an hour and a minute ago
-      And the caller is signed in as "organiser@example.com"
-      And the log is pruned
-      And the caller is signed in as "admin@example.com"
-      When the website's log is read
-      Then the log lists the entry "Old news"
-
-    Scenario: A key does not stand in for the session
-      Given "admin@example.com" has made a key that may read and write
-      And the caller sends that key
-      When the log is pruned
       Then the website says the reader is not signed in
 
   Rule: An administrator reads the tournaments played in countries the world rankings do not list

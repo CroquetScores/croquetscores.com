@@ -344,8 +344,6 @@ mod postgres_sessions;
 mod postgres_things;
 #[path = "support/projecting.rs"]
 mod projecting;
-#[path = "support/pruning_the_log.rs"]
-mod pruning_the_log;
 #[path = "support/reading_anonymisings.rs"]
 mod reading_anonymisings;
 #[path = "support/reading_public_block.rs"]
@@ -670,8 +668,6 @@ mod players_of_tournament;
 mod players_to_anonymise;
 #[path = "projecting_event_store.steps.rs"]
 mod projecting_event_store;
-#[path = "operations/logs/prune_log.steps.rs"]
-mod prune_log;
 #[path = "operations/tournaments/public_block_of_tournament.steps.rs"]
 mod public_block_of_tournament;
 #[path = "operations/tournaments/public_commentaries_of_tournament.steps.rs"]
@@ -953,7 +949,6 @@ every! {
     "operations/emergency/ask_for_emergency_access.steps.rs" => ask_for_emergency_access,
     "operations/emergency/when_emergency_access_may_be_asked_again.steps.rs" => when_emergency_access_may_be_asked_again,
     "operations/logs/log_entries.steps.rs" => log_entries,
-    "operations/logs/prune_log.steps.rs" => prune_log,
     "operations/tournaments/add_block.steps.rs" => add_block,
     "operations/tournaments/add_knockout.steps.rs" => add_knockout,
     "operations/tournaments/add_losers_knockout.steps.rs" => add_losers_knockout,

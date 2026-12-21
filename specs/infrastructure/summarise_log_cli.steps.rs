@@ -1,11 +1,11 @@
-//! The steps of `summarise_log_cli.feature`, carried out against the script's own function over the
-//! log kept in a database of the scenario's own, with a Claude and a mail sender the scenario can
+//! The steps of `summarise_log_cli.feature`, carried out against the script's own function over a
+//! journal of the scenario's own (`support/stand_in_journal.rs`), read by the same reader as the
+//! site's, with a Claude and a mail sender the scenario can
 //! read and take down. What Claude was asked is what the script would have sent to the Messages
 //! API, so that what it was given is read from the request and not from what the script says it
 //! sent. Not a harness of cargo's: cucumber reads the feature and calls them, and
 //! there are no tests besides (AI.md section 1).
-use crate::database;
-use crate::server_log_rows;
+use crate::stand_in_journal;
 
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
@@ -15,24 +15,21 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::backup_cli::EmailToSend;
+use croquetscores_infrastructure::journal_server_log::JournalServerLog;
 use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::postgres_server_log::PostgresServerLog;
 use croquetscores_infrastructure::summarise_log_cli::{
     MOST_ENTRIES, SummaryWorld, run_summarise_log,
 };
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::{Value, json};
 
-use database::ScenarioDatabase;
-use server_log_rows::keep_line;
+use stand_in_journal::{StandInJournal, site_line};
 
 /// What the scenario says of the world the script runs in, and what the script did in it.
 #[derive(Debug, Default)]
 struct Seen {
     /// What Claude writes, or none where it cannot be reached.
     writes: Option<String>,
-    log_unreadable: bool,
     email_fails: bool,
     asked: Vec<Value>,
     emails: Vec<EmailToSend>,
@@ -41,9 +38,7 @@ struct Seen {
 
 #[derive(Debug, Default, World)]
 struct Summary {
-    database: Option<ScenarioDatabase>,
-    unit_of_work: Option<Arc<UnitOfWork>>,
-    log: Option<Arc<PostgresServerLog>>,
+    journal: Option<StandInJournal>,
     now: Option<ReadOnlyDate>,
     administrator: String,
     seen: Arc<Mutex<Seen>>,
@@ -59,13 +54,12 @@ fn moment(written: &str) -> ReadOnlyDate {
     ReadOnlyDate::from_str(&written.replace('Z', ".000Z")).expect("a moment")
 }
 
-/// The world the script is handed: the scenario's log, read as a request would read it, in a
-/// transaction of its own, and a Claude and a mail sender that keep what they were given.
+/// The world the script is handed: the scenario's journal, read as the script reads the site's,
+/// and a Claude and a mail sender that keep what they were given.
 struct Handed {
     administrator: String,
     now: ReadOnlyDate,
-    unit_of_work: Arc<UnitOfWork>,
-    log: Arc<PostgresServerLog>,
+    log: JournalServerLog,
     seen: Arc<Mutex<Seen>>,
 }
 
@@ -91,19 +85,8 @@ impl SummaryWorld for Handed {
     }
 
     /// The entries of the log `filter` asks for, newest first.
-    ///
-    /// # Panics
-    ///
-    /// Where a lock on what was seen has been poisoned by a panic while it was held.
     async fn read(&self, filter: &LogFilter) -> Result<Vec<LogEntry>, Failure> {
-        if self.seen().log_unreadable {
-            return Err("The database is away.".into());
-        }
-        let log = Arc::clone(&self.log);
-        let filter = filter.clone();
-        self.unit_of_work
-            .in_read_only_transaction(|| async move { log.read(&filter).await })
-            .await
+        self.log.read(filter).await
     }
 
     /// Asks Claude, with `request` as the Messages API takes it, and answers as that API answers.
@@ -145,13 +128,25 @@ impl SummaryWorld for Handed {
 }
 
 impl Summary {
-    /// The scenario's database.
+    /// The scenario's journal.
     ///
     /// # Panics
     ///
-    /// Where the scenario has not made its database.
-    fn database(&self) -> &ScenarioDatabase {
-        self.database.as_ref().expect("There is no database.")
+    /// Where the scenario has not made one.
+    fn journal(&self) -> &StandInJournal {
+        self.journal
+            .as_ref()
+            .expect("There is no journal of the site's.")
+    }
+
+    /// Has the journal hold a line of the site's, written and taken at `written_at`.
+    ///
+    /// # Panics
+    ///
+    /// Where the scenario has not made its journal, or it cannot be written.
+    fn hold(&self, written_at: ReadOnlyDate, line: &str) {
+        let journal = self.journal();
+        journal.hold(&[journal.entry(line, written_at, None)]);
     }
 
     /// What the script has been seen to do, held until the guard is dropped.
@@ -218,28 +213,9 @@ impl Summary {
 
 // The scene -------------------------------------------------------------------
 
-// The harness makes every database with the site's migrations run on it already.
-/// Makes the scenario's database, with the site's migrations run on it.
-///
-/// # Panics
-///
-/// Where the database server cannot be found or reached, or does not make the database, as
-/// `ScenarioDatabase::create` says.
-#[given(expr = "a migrated database")]
-async fn a_migrated_database(world: &mut Summary) {
-    world.database = Some(ScenarioDatabase::create().await);
-}
-
-/// Keeps the server log in the scenario's database, read through a unit of work of its own.
-///
-/// # Panics
-///
-/// Where the scenario has not made its database.
-#[given(expr = "a server log kept in the database")]
-fn a_server_log(world: &mut Summary) {
-    let unit_of_work = Arc::new(UnitOfWork::new(world.database().pool()));
-    world.log = Some(Arc::new(PostgresServerLog::new(Arc::clone(&unit_of_work))));
-    world.unit_of_work = Some(unit_of_work);
+#[given(expr = "the site's journal")]
+fn the_sites_journal(world: &mut Summary) {
+    world.journal = Some(StandInJournal::create());
 }
 
 /// Has the script run at the moment `written`.
@@ -281,14 +257,14 @@ fn a_claude_that_cannot_be_reached(world: &mut Summary) {
     world.seen().writes = None;
 }
 
-/// Has the log refuse to be read.
+/// Takes the journal away, so that reading it fails as it does where the journal is not there.
 ///
 /// # Panics
 ///
-/// Where a lock on what was seen has been poisoned by a panic while it was held.
+/// Where the scenario has not made its journal, or it cannot be taken away.
 #[given(expr = "the log cannot be read")]
 fn the_log_cannot_be_read(world: &mut Summary) {
-    world.seen().log_unreadable = true;
+    world.journal().take_away();
 }
 
 /// Has the mail sender refuse to send.
@@ -301,16 +277,21 @@ fn email_cannot_be_sent(world: &mut Summary) {
     world.seen().email_fails = true;
 }
 
-/// An entry, as the logger's stream wrote it. A part the step does not say is an empty capture.
+/// An entry, as the logger wrote it and the journal took it. A part the step does not say is an
+/// empty capture.
 ///
 /// # Panics
 ///
-/// Where `written_at` is not a moment, `severity` names no level, the scenario has not made its
-/// database, or the database cannot be reached or does not keep the entry.
+/// Where `written_at` is not a moment, `severity` names no level, or the scenario has not made its
+/// journal.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r#"^an entry written at "([^"]*)" saying "([^"]*)" at the severity (\w+)(?: with the reference "([^"]*)")?$"#
 )]
-async fn an_entry(
+fn an_entry(
     world: &mut Summary,
     written_at: String,
     message: String,
@@ -318,14 +299,34 @@ async fn an_entry(
     reference: String,
 ) {
     let reference = Some(reference.as_str()).filter(|written| !written.is_empty());
-    keep_line(
-        world.database(),
-        moment(&written_at),
-        &message,
-        Some(&severity),
-        reference,
-    )
-    .await;
+    let written_at = moment(&written_at);
+    world.hold(
+        written_at,
+        &site_line(Some(written_at), &message, Some(&severity), reference),
+    );
+}
+
+/// The line the site writes for a request at Info, as `request_log.rs` writes it: the address
+/// asked for, and the address the request came from.
+///
+/// # Panics
+///
+/// Where `written_at` is not a moment, or the scenario has not made its journal.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(regex = r#"^a request for "([^"]*)" from the address "([^"]*)" logged at "([^"]*)"$"#)]
+fn a_request_logged(world: &mut Summary, address: String, from: String, written_at: String) {
+    let written_at = moment(&written_at);
+    let line = json!({
+        "level": 30,
+        "time": written_at.to_millis(),
+        "msg": "incoming request",
+        "reqId": "req-1",
+        "req": { "method": "GET", "url": address, "remoteAddress": from },
+    });
+    world.hold(written_at, &line.to_string());
 }
 
 /// A reference that is an email address after so many letters, so that where the entry's other
@@ -333,12 +334,16 @@ async fn an_entry(
 ///
 /// # Panics
 ///
-/// Where `written_at` is not a moment, `severity` names no level, the scenario has not made its
-/// database, or the database cannot be reached or does not keep the entry.
+/// Where `written_at` is not a moment, `severity` names no level, or the scenario has not made its
+/// journal.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(
     regex = r#"^an entry written at "([^"]*)" saying "([^"]*)" at the severity (\w+) with the reference "([^"]*)" after (\d+) letters$"#
 )]
-async fn an_entry_with_a_long_reference(
+fn an_entry_with_a_long_reference(
     world: &mut Summary,
     written_at: String,
     message: String,
@@ -347,48 +352,60 @@ async fn an_entry_with_a_long_reference(
     letters: usize,
 ) {
     let reference = format!("{} {reference}", "x".repeat(letters));
-    keep_line(
-        world.database(),
-        moment(&written_at),
-        &message,
-        Some(&severity),
-        Some(&reference),
-    )
-    .await;
+    let written_at = moment(&written_at);
+    world.hold(
+        written_at,
+        &site_line(
+            Some(written_at),
+            &message,
+            Some(&severity),
+            Some(&reference),
+        ),
+    );
 }
 
 /// Keeps `count` entries written at `written_at` at `severity`, each saying a number of its own.
 ///
 /// # Panics
 ///
-/// Where `written_at` is not a moment, `severity` names no level, the scenario has not made its
-/// database, or the database cannot be reached or does not keep the entries.
+/// Where `written_at` is not a moment, `severity` names no level, or the scenario has not made its
+/// journal.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
 #[given(regex = r#"^(\d+) entries written at "([^"]*)" at the severity (\w+)$"#)]
-async fn entries_written(world: &mut Summary, count: usize, written_at: String, severity: String) {
-    for each in 0..count {
-        keep_line(
-            world.database(),
-            moment(&written_at),
-            &format!("Entry {each}"),
-            Some(&severity),
-            None,
-        )
-        .await;
-    }
+fn entries_written(world: &mut Summary, count: usize, written_at: String, severity: String) {
+    let written_at = moment(&written_at);
+    let journal = world.journal();
+    let entries: Vec<Value> = (0..count)
+        .map(|each| {
+            journal.entry(
+                &site_line(
+                    Some(written_at),
+                    &format!("Entry {each}"),
+                    Some(&severity),
+                    None,
+                ),
+                written_at,
+                None,
+            )
+        })
+        .collect();
+    journal.hold(&entries);
 }
 
 /// Runs the summary script in the world the scenario has said.
 ///
 /// # Panics
 ///
-/// Where the scenario has named no moment, or has kept no server log.
+/// Where the scenario has named no moment, or has made no journal.
 #[when(expr = "the summary is run")]
 async fn the_summary_is_run(world: &mut Summary) {
     let handed = Handed {
         administrator: world.administrator.clone(),
         now: world.now.expect("No moment has been named."),
-        unit_of_work: Arc::clone(world.unit_of_work.as_ref().expect("There is no log.")),
-        log: Arc::clone(world.log.as_ref().expect("There is no log.")),
+        log: JournalServerLog::new(world.journal().program()),
         seen: Arc::clone(&world.seen),
     };
     world.exit = Some(run_summarise_log(&handed).await);
@@ -724,20 +741,11 @@ pub fn carried_out() -> crate::runner::Carried {
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,
-                // since a scenario that quietly did nothing would read as one that passed. Four at
-                // a time, each in its own database. A database is dropped once its scenario is
-                // over, whether it passed or not.
+                // since a scenario that quietly did nothing would read as one that passed. Each
+                // scenario has a journal of its own, removed with its world.
                 let writer = Summary::cucumber()
                     .with_default_cli()
                     .fail_on_skipped()
-                    .max_concurrent_scenarios(4)
-                    .after(|_, _, _, _, world| {
-                        Box::pin(async move {
-                            if let Some(database) = world.and_then(|world| world.database.take()) {
-                                database.discard().await;
-                            }
-                        })
-                    })
                     .filter_run(features, filter)
                     .await;
                 !cucumber::writer::Stats::execution_has_failed(&writer)

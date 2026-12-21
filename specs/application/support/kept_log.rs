@@ -1,12 +1,11 @@
 //! The steps that put entries in the server's log, over the world of the application's features
-//! about accounts: what the logger's stream wrote is kept through what keeps the accounts, since it
-//! is the same database, and read back the same way. Included by the steps of reading the log and
-//! of pruning it.
-use cucumber::{given, then};
+//! about accounts: what the logger wrote is put in the journal through what keeps the accounts,
+//! which stands the log up beside them. Included by the steps of reading the log.
+use cucumber::given;
 
 use crate::accounts::{Accounts, moment};
 
-/// An entry, as the logger's stream wrote it: when, what it said, how severe it was where the
+/// An entry, as the logger wrote it: when, what it said, how severe it was where the
 /// scenario says, and the reference a reader was shown where it carried one.
 ///
 /// # Panics
@@ -48,32 +47,12 @@ async fn entries(world: &mut Accounts, count: usize, written_at: String) {
     }
 }
 
-/// What every entry kept in the server's log says.
+/// Has the server's log refuse to be read.
 ///
 /// # Panics
 ///
-/// Where no part of the application has been stood up, or the scenario's database cannot be
-/// reached or does not take the query.
-async fn messages(world: &Accounts) -> Vec<String> {
-    world.keeping().log_messages().await
-}
-
-/// Checks an entry in the server's log says `said`.
-///
-/// # Panics
-///
-/// Where no entry says it, or the log cannot be read, as `messages` says.
-#[then(expr = "an entry says {string}")]
-async fn an_entry_says(world: &mut Accounts, said: String) {
-    assert!(messages(world).await.contains(&said), "No entry says it.");
-}
-
-/// Checks no entry in the server's log says `said`.
-///
-/// # Panics
-///
-/// Where an entry says it, or the log cannot be read, as `messages` says.
-#[then(expr = "no entry says {string}")]
-async fn no_entry_says(world: &mut Accounts, said: String) {
-    assert!(!messages(world).await.contains(&said), "An entry says it.");
+/// Where no part of the application has been stood up, or the log cannot be made unreadable.
+#[given(expr = "the server log cannot be read")]
+async fn the_server_log_cannot_be_read(world: &mut Accounts) {
+    world.keeping().make_the_log_unreadable().await;
 }

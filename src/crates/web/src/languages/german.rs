@@ -719,14 +719,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Schweregrad"),
     ("admin.logs.text", "Suchen"),
     ("admin.logs.show", "Anzeigen"),
-    ("admin.logs.prune", "Bereinigen"),
-    ("admin.logs.pruneAsk", "Das Protokoll vor der letzten Stunde entfernen? Nichts holt es zurück."),
-    ("admin.logs.removed", "{count} Einträge wurden entfernt"),
     ("admin.logs.none", "Keine Protokolleinträge"),
     ("admin.logs.otherwise", "Auf der Website ist etwas schiefgegangen."),
     ("admin.hover.logs.show", "Die passenden Einträge anzeigen"),
-    ("admin.hover.logs.prune", "Das Protokoll vor der letzten Stunde entfernen"),
-    ("admin.hover.logs.pruneAgree", "Das Protokoll vor der letzten Stunde entfernen"),
     ("admin.competitionView.otherwise", "Dieser Wettbewerb kann von hier aus nicht geleitet werden."),
     // Der Reiter Wettbewerbe: die Art jedes Wettbewerbs, was man mit ihm tun
     // kann, und die Überschrift, unter der die archivierten stehen.
@@ -1229,6 +1224,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("AddScorer.NoSuchAccount", "Zu dieser Adresse gibt es kein Konto, das zum Ergebniserfasser gemacht werden kann."),
     // Rollen vergeben, nehmen und auflisten, was nur ein Administrator kann.
     ("Account.NotAnAdministrator", "Das kann nur ein Administrator."),
+    ("LogEntries.Unreadable", "Das Protokoll kann nicht gelesen werden."),
     ("AddRole.NoSuchAccount", "Zu dieser Adresse gibt es kein Konto, dem die Rolle gegeben werden kann."),
     ("AddRole.NoSuchRole", "Diese Rolle gibt es nicht."),
     ("RemoveRole.NoSuchAccount", "Dieses Konto gibt es nicht."),

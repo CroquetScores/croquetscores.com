@@ -694,14 +694,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.severity", "Svarīgums"),
     ("admin.logs.text", "Meklēt"),
     ("admin.logs.show", "Rādīt"),
-    ("admin.logs.prune", "Iztīrīt"),
-    ("admin.logs.pruneAsk", "Noņemt žurnālu no laika pirms pēdējās stundas? Nekas to neatgriezīs."),
-    ("admin.logs.removed", "Noņemto ierakstu skaits: {count}"),
     ("admin.logs.none", "Nav žurnāla ierakstu"),
     ("admin.logs.otherwise", "Vietnē kaut kas nogāja greizi."),
     ("admin.hover.logs.show", "Rādīt ierakstus, kas atbilst"),
-    ("admin.hover.logs.prune", "Noņemt žurnālu no laika pirms pēdējās stundas"),
-    ("admin.hover.logs.pruneAgree", "Noņemt žurnālu no laika pirms pēdējās stundas"),
     ("admin.competitionView.otherwise", "Šīs sacensības nevar vadīt no šejienes."),
     // Cilne Sacensības: katras sacensības veids, ko ar tām var darīt, un
     // virsraksts, zem kura ir arhivētās.
@@ -1198,6 +1193,7 @@ const WRITTEN: &[(&str, &str)] = &[
     ("AddScorer.NoSuchAccount", "Šai adresei nav konta, ko varētu padarīt par rezultātu ievadītāju."),
     // Lomu piešķiršana, atņemšana un uzskaitīšana, ko var tikai administrators.
     ("Account.NotAnAdministrator", "To var tikai administrators."),
+    ("LogEntries.Unreadable", "Žurnālu nevar nolasīt."),
     ("AddRole.NoSuchAccount", "Šai adresei nav konta, kam varētu piešķirt lomu."),
     ("AddRole.NoSuchRole", "Tādas lomas nav."),
     ("RemoveRole.NoSuchAccount", "Tāda konta nav."),

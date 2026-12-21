@@ -46,6 +46,12 @@ path = "src/bin/restore.rs"
 name = "croquetscores-ssh"
 path = "src/bin/ssh.rs"
 
+# What stands in for `journalctl` where there is no journal of the site's: in the scenarios, and in
+# development where `JOURNALCTL` names it (journal_server_log.feature). Not run on the server.
+[[bin]]
+name = "croquetscores-journal-stand-in"
+path = "src/bin/journal_stand_in.rs"
+
 # Every feature of specs/infrastructure, but the tooling's, is carried out by this one runner, each
 # by the world of the steps file beside it, and not by a runner to each steps file: each of those
 # was linked with all it stood on, and made a template database of its own (infrastructure.feature).
@@ -117,7 +123,7 @@ sha1 = "0.11"
 # and the threads hashing a password is moved to, so that it does not hold up everything else.
 # `fs` and `io-util` are for writing an email to a file without holding everything else up either.
 # `time` is for keeping the log's lines a second after the first of them is written.
-tokio = { version = "1", features = ["fs", "io-util", "rt", "sync", "time"] }
+tokio = { version = "1", features = ["fs", "io-util", "process", "rt", "sync", "time"] }
 # The server's logger, which is what the database driver already writes to.
 # Only the macros a line is logged with, and no attributes.
 tracing = { version = "0.1", default-features = false, features = ["std"] }
