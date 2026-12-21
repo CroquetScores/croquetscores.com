@@ -13,6 +13,9 @@
 //! is in, and the tournament takes the competition's moment then. So no stream has to come before
 //! another in a rebuild, but a competition can be in no tournament until its tournament's stream
 //! has been handed over.
+//!
+//! When a tournament was last played is held here too, worked out of the games `CompetitionGames`
+//! keeps, by whichever of the two projections heard of something that can change it.
 
 use std::collections::BTreeMap;
 use std::str::FromStr;
@@ -385,7 +388,12 @@ impl Tournaments {
             }
             changed.heard(event, at);
         }
-        self.tournament_changed(stream, &mut changed).await
+        self.tournament_changed(stream, &mut changed).await?;
+        // After the row is written above, and so locked, as `last_played_worked_out` says.
+        if events.iter().any(changes_which_games_count) {
+            last_played_worked_out(&self.unit_of_work, stream).await?;
+        }
+        Ok(())
     }
 
     // A tournament has changed when anything was kept of its own events, or of any of its
@@ -517,6 +525,69 @@ fn is_added(event: &Event) -> bool {
     matches!(
         event,
         Event::BlockAdded(_) | Event::KnockoutAdded(_) | Event::SwissAdded(_) | Event::TestAdded(_)
+    )
+}
+
+// Which competitions a tournament has in use says which games count towards when it was last played.
+fn changes_which_games_count(event: &Event) -> bool {
+    is_added(event)
+        || matches!(
+            event,
+            Event::CompetitionArchived(_) | Event::CompetitionRestored(_)
+        )
+}
+
+// Holds when `tournament` was last played: when a game in use in it, in a competition in use, last
+// changed, and nothing where there is none.
+//
+// Worked out from its games each time rather than moved on by each event, since archiving a game or
+// a competition moves it back to a game only the games say. A row that would be left as it is is
+// not written, since every write in a rebuild's one transaction leaves a row behind.
+//
+// Asked only once the tournament's row has been written in the same transaction, which
+// `Tournaments` does for every event of a tournament and of its competitions. That holds back
+// anybody else adding a game to the tournament until this is kept, and they then count this one:
+// without it, two games added at once would each be counted without the other.
+async fn last_played_worked_out(
+    unit_of_work: &UnitOfWork,
+    tournament: &str,
+) -> Result<(), Failure> {
+    unit_of_work
+        .write(&last_played_of("$1"), &[tournament.into()])
+        .await?;
+    Ok(())
+}
+
+/// As `last_played_worked_out`, for the tournament `competition` is in. Where its tournament's
+/// events have not been handed over yet it is in none, and nothing is written: they work it out
+/// when they are.
+///
+/// # Errors
+///
+/// The database's own failure.
+pub(crate) async fn last_played_worked_out_for_competition(
+    unit_of_work: &UnitOfWork,
+    competition: &str,
+) -> Result<(), Failure> {
+    let its_tournament = "(select tournament_id from competitions where competition_id = $1)";
+    unit_of_work
+        .write(&last_played_of(its_tournament), &[competition.into()])
+        .await?;
+    Ok(())
+}
+
+// The one statement both write with, so that which games count is said once, with `tournament` the
+// SQL that names the tournament.
+fn last_played_of(tournament: &str) -> String {
+    format!(
+        "update tournaments t
+            set last_played_at = played.at
+           from (select max(g.changed_at) as at
+                   from competitions c
+                   join competition_games g
+                     on g.competition_id = c.competition_id and not g.archived
+                  where c.tournament_id = {tournament} and not c.archived) played
+          where t.tournament_id = {tournament} and t.last_played_at is distinct from played.at"
     )
 }
 

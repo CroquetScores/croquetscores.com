@@ -5,7 +5,8 @@
 //! are and not which tournament it is in, so no stream has to come before another when the read
 //! models are made again. Each event is written so that writing it twice leaves what writing it
 //! once did. A block's and a Swiss's standings are worked out of them and kept besides
-//! (`competition_standings.rs`), after the events of a competition that can change them.
+//! (`competition_standings.rs`), after the events of a competition that can change them; and when
+//! the competition's tournament was last played is held with the tournament (`tournaments.rs`).
 use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 use std::sync::Arc;
@@ -24,6 +25,7 @@ use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::orders::ORDER_STEP;
 
 use crate::competition_standings::{StandingsToMake, stand_competition};
+use crate::tournaments::last_played_worked_out_for_competition;
 use crate::unit_of_work::UnitOfWork;
 
 /// The read model.
@@ -175,6 +177,10 @@ impl CompetitionGames {
                     )
                     .await?;
             }
+        }
+        // Once for all of them, since it reads every game of the tournament.
+        if events.iter().any(|event| game_of(event).is_some()) {
+            last_played_worked_out_for_competition(&self.unit_of_work, stream).await?;
         }
         let Some(last) = events.iter().rfind(|event| changes_standings(event)) else {
             return Ok(());

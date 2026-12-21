@@ -2144,17 +2144,27 @@ async fn held_in_the_region_before_the_migration(
         .expect("held");
 }
 
-/// Applies the migration that moves Spain's provinces to their communities, alone, to the
-/// scenario's database. Its database was made from every migration already, so this applies it
-/// again to what the scenario has held since; it is found by the end of its name, so that it is
-/// still found when it is numbered again to follow a migration that landed first.
+/// Applies the migration that moves Spain's provinces to their communities, as `migration_applied`
+/// says.
+///
+/// # Panics
+///
+/// As `migration_applied` does.
+#[when("the migration moving Spain's provinces to their communities is applied")]
+async fn the_spanish_migration_is_applied(world: &mut HeldTournaments) {
+    migration_applied(world, "-spanish-regions-as-communities.sql").await;
+}
+
+/// Applies the migration whose name ends with `ending`, alone, to the scenario's database. Its
+/// database was made from every migration already, so this applies it again to what the scenario has
+/// held since; it is found by the end of its name, so that it is still found when it is numbered
+/// again to follow a migration that landed first.
 ///
 /// # Panics
 ///
 /// Where the migration cannot be found or read, or the database cannot be reached or does not take
 /// it.
-#[when("the migration moving Spain's provinces to their communities is applied")]
-async fn the_spanish_migration_is_applied(world: &mut HeldTournaments) {
+async fn migration_applied(world: &mut HeldTournaments, ending: &str) {
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../src/infrastructure/database/migrations");
     let file = std::fs::read_dir(&directory)
@@ -2163,15 +2173,51 @@ async fn the_spanish_migration_is_applied(world: &mut HeldTournaments) {
         .find(|path| {
             path.file_name()
                 .and_then(|name| name.to_str())
-                .is_some_and(|name| name.ends_with("-spanish-regions-as-communities.sql"))
+                .is_some_and(|name| name.ends_with(ending))
         })
-        .expect("the migration moving Spain's provinces to their communities");
+        .unwrap_or_else(|| panic!("No migration's name ends with {ending}."));
     let sql = std::fs::read_to_string(&file).expect("the migration");
     let standing = world.standing().await;
     sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
         .execute(&standing.database.pool())
         .await
         .expect("applied");
+}
+
+/// Holds nothing of when the tournament `name` was last played, written straight to the read model,
+/// as a tournament was held before there was anywhere to keep it.
+///
+/// # Panics
+///
+/// Where no tournament called `name` was created, or the database cannot be reached or does not
+/// take the change.
+#[given(expr = "nothing is held of when {string} was last played, as it was before the migration")]
+async fn last_played_not_held_before_the_migration(world: &mut HeldTournaments, name: String) {
+    let id = world
+        .made
+        .iter()
+        .find(|(made, _, _)| *made == name)
+        .map_or_else(
+            || panic!("No tournament called {name} was made."),
+            |(_, id, _)| id.value().to_owned(),
+        );
+    let standing = world.standing().await;
+    sqlx::query("update tournaments set last_played_at = null where tournament_id = $1")
+        .bind(id)
+        .execute(&standing.database.pool())
+        .await
+        .expect("held");
+}
+
+/// Applies the migration that holds when each tournament was last played, as `migration_applied`
+/// says.
+///
+/// # Panics
+///
+/// As `migration_applied` does.
+#[when("the migration holding when each tournament was last played is applied")]
+async fn the_last_played_migration_is_applied(world: &mut HeldTournaments) {
+    migration_applied(world, "-tournaments-last-played-at.sql").await;
 }
 
 /// Checks the tournament `name` is held as played in no region.
