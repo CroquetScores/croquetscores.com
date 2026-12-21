@@ -21,8 +21,9 @@ Feature: The page where an administrator reads the server's log
 
   Every column is in the one font, at the one size and weight, a font whose
   characters are all one width, so that the columns line up and none draws
-  the eye more than another; only an error's severity stands out, by its
-  colour. The entries are packed close, a line each with little space
+  the eye more than another by its shape. Every column is also in the colour of
+  the entry's severity, so that the eye can run down the page for the ones that
+  matter. The entries are packed close, a line each with little space
   between, so that a page of them can be read at a glance. On a phone what it
   said is below the rest, as there is no width for it beside them.
 
@@ -337,6 +338,65 @@ Feature: The page where an administrator reads the server's log
       Given the log has an entry "Payment refused" at the severity Warn for the request "req-k3x9p2m7qa"
       When the page at "/admin/administrator/logs" is opened
       Then the first entry is two lines tall
+
+  Rule: An entry is in the colour of its severity
+
+    The whole line is coloured and not only the severity's name, so that an
+    error is seen from any part of it. Trace is gray, Debug black, Info green,
+    Warn orange, Error red and Fatal purple: the colours of a log viewer
+    administrators already read, so there is nothing new to learn. In light
+    they are those colours exactly, though orange on white is fainter than the
+    site asks of its text; the severity's name is there to be read as well, so
+    nothing is said by colour alone.
+
+    In dark, black and purple would be lost on the dark panel, so Debug is
+    white and the others but orange are lighter shades of the same colours.
+
+    The request's id is in the entry's colour too, and is underlined, so that
+    it is still seen to be a link. The details an entry opens to show are in
+    the page's ordinary ink, since they are read at length.
+
+    Scenario Outline: In light every column of an entry is in its severity's colour
+      Given a machine that prefers light
+      And the log has an entry "Payment refused" at the severity <severity> for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs?severity=Trace" is opened
+      Then the columns of the entry "Payment refused" are all in the colour "<colour>"
+
+      Examples:
+        | severity | colour             |
+        | Trace    | rgb(128, 128, 128) |
+        | Debug    | rgb(0, 0, 0)       |
+        | Info     | rgb(0, 128, 0)     |
+        | Warn     | rgb(255, 165, 0)   |
+        | Error    | rgb(255, 0, 0)     |
+        | Fatal    | rgb(128, 0, 128)   |
+
+    Scenario Outline: In dark every column of an entry is in its severity's colour
+      Given a machine that prefers dark
+      And the log has an entry "Payment refused" at the severity <severity> for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs?severity=Trace" is opened
+      Then the columns of the entry "Payment refused" are all in the colour "<colour>"
+
+      Examples:
+        | severity | colour             |
+        | Trace    | rgb(160, 160, 160) |
+        | Debug    | rgb(255, 255, 255) |
+        | Info     | rgb(76, 192, 76)   |
+        | Warn     | rgb(255, 165, 0)   |
+        | Error    | rgb(255, 107, 107) |
+        | Fatal    | rgb(214, 140, 214) |
+
+    Scenario: An entry's request's id is underlined
+      Given the log has an entry "Payment refused" at the severity Error for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id is underlined
+
+    Scenario: An entry's details are in the page's ordinary ink
+      Given a machine that prefers light
+      And the log has an entry "Payment refused" at the severity Error
+      And the page at "/admin/administrator/logs" is open
+      When the first entry is pressed
+      Then the first entry's details are in the colour "rgb(22, 24, 28)"
 
   Rule: The entries are shown 1,000 to a page
 
