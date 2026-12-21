@@ -119,6 +119,97 @@ fn the_log_has_an_entry_whose_details_name_the_request(
     journal::hold(&line.to_string(), now.as_millisecond());
 }
 
+/// The lines of the message a scenario is putting together, one step to a line.
+#[derive(Default)]
+struct MessageLines(Vec<String>);
+
+/// The message whose lines the scenario has given.
+///
+/// # Panics
+///
+/// Where it has given none.
+fn message_given(world: &WebWorld) -> String {
+    world
+        .kept::<MessageLines>()
+        .expect("No line of a message has been given.")
+        .0
+        .join("\n")
+}
+
+/// Holds a line saying `message` at Warn, which the page starts at, whose failure is `failure`, as
+/// `errors.rs` writes one: JSON in a string under `details`.
+fn hold_failure(message: &str, failure: &Value) {
+    let now = Timestamp::now();
+    let line = json!({
+        "level": level_named("Warn"),
+        "time": now.as_millisecond(),
+        "msg": message,
+        "details": json!({ "err": failure }).to_string(),
+    });
+    journal::hold(&line.to_string(), now.as_millisecond());
+}
+
+#[given(expr = "a log message whose first line is {string}")]
+fn a_log_message_whose_first_line_is(world: &mut WebWorld, line: String) {
+    world.keep(MessageLines(vec![line]));
+}
+
+#[given(expr = "its second line is {string}")]
+fn its_second_line_is(world: &mut WebWorld, line: String) {
+    world.kept_mut::<MessageLines>().0.push(line);
+}
+
+#[given("the log has an entry that says the message")]
+fn the_log_has_an_entry_that_says_the_message(world: &mut WebWorld) {
+    let now = Timestamp::now();
+    let line = json!({
+        "level": level_named("Warn"),
+        "time": now.as_millisecond(),
+        "msg": message_given(world),
+    });
+    journal::hold(&line.to_string(), now.as_millisecond());
+}
+
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the log has an entry {string} whose failure says the message")]
+fn the_log_has_an_entry_whose_failure_says_the_message(world: &mut WebWorld, message: String) {
+    hold_failure(
+        &message,
+        &json!({ "message": message_given(world), "causes": [] }),
+    );
+}
+
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(expr = "the log has an entry {string} whose failure names the file {string}")]
+fn the_log_has_an_entry_whose_failure_names_the_file(
+    _world: &mut WebWorld,
+    message: String,
+    file: String,
+) {
+    hold_failure(&message, &json!({ "message": file, "causes": [] }));
+}
+
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(
+    expr = "the log has an entry {string} whose failure says the message as a mail server ends its lines"
+)]
+fn the_log_has_an_entry_whose_failure_says_the_message_as_a_mail_server(
+    world: &mut WebWorld,
+    message: String,
+) {
+    let said = message_given(world).replace('\n', "\r\n");
+    hold_failure(&message, &json!({ "message": said, "causes": [] }));
+}
+
 /// `count` entries, a millisecond apart, from the moment the step says or ending now, each saying which it is, at the severity
 /// the step says, or Warn, which the page starts at.
 #[given(
@@ -813,6 +904,98 @@ async fn the_first_entrys_details_include(world: &mut WebWorld, words: String) {
         }
     })
     .await;
+}
+
+/// Checks `lower` is drawn on the line straight below `upper` within `found`. Asked of where the
+/// words are drawn, since the text holds the line break whether or not it is shown, and of the
+/// text between them, since on a phone a long line can wrap there with no line break in it.
+///
+/// # Panics
+///
+/// Where it never is.
+async fn drawn_on_the_line_below(found: &Locator, lower: &str, upper: &str) {
+    let words = json!([upper, lower]);
+    let words = &words;
+    retried(|| async move {
+        attached_within(found, 100.0).await?;
+        let lines: f64 = said(
+            found
+                .evaluate(
+                    r#"(found, words) => {
+                      const written = found.textContent;
+                      const between = written.slice(
+                        written.indexOf(words[0]) + words[0].length,
+                        written.indexOf(words[1]),
+                      );
+                      if (!between.includes("\n")) return -1;
+                      const drawn = words.map((each) => {
+                        const text = found.firstChild;
+                        const at = text?.data?.indexOf(each) ?? -1;
+                        if (at < 0) return undefined;
+                        const range = document.createRange();
+                        range.setStart(text, at);
+                        range.setEnd(text, at + each.length);
+                        return range.getBoundingClientRect();
+                      });
+                      if (drawn.some((each) => each === undefined || each.height === 0)) return -1;
+                      const line = parseFloat(getComputedStyle(found).lineHeight);
+                      return (drawn[1].top - drawn[0].top) / line;
+                    }"#,
+                    Some(words),
+                )
+                .await,
+        )?;
+        if (lines - 1.0).abs() < 0.25 {
+            Ok(())
+        } else {
+            Err(format!(
+                "{lower:?} is {lines} lines below {upper:?}, or has no line break before it."
+            ))
+        }
+    })
+    .await;
+}
+
+#[then(expr = "the first entry's message shows {string} on the line below {string}")]
+async fn the_first_entrys_message_shows_on_the_line_below(
+    world: &mut WebWorld,
+    lower: String,
+    upper: String,
+) {
+    let message = first(world).locator(".log-entry-message");
+    drawn_on_the_line_below(&message, &lower, &upper).await;
+}
+
+#[then(expr = "the first entry's details show {string} on the line below {string}")]
+async fn the_first_entrys_details_show_on_the_line_below(
+    world: &mut WebWorld,
+    lower: String,
+    upper: String,
+) {
+    let details = first(world).locator(".log-entry-details");
+    drawn_on_the_line_below(&details, &lower, &upper).await;
+}
+
+#[then("the first entry's details do not write out a line break")]
+async fn the_first_entrys_details_do_not_write_out_a_line_break(world: &mut WebWorld) {
+    let details = first(world).locator(".log-entry-details");
+    let details = &details;
+    retried(|| async move {
+        let read = text_soon(details).await?;
+        // Details that are hidden read as nothing, which would hold no line break either.
+        if !read.is_empty() && !read.contains(r"\n") && !read.contains(r"\r") {
+            Ok(())
+        } else {
+            Err(format!("The details say {read:?}."))
+        }
+    })
+    .await;
+}
+
+// The details are JSON, so the file's backslash is shown as the two that JSON writes it with.
+#[then(expr = "the first entry's details show the file {string} on one line")]
+async fn the_first_entrys_details_show_the_file_on_one_line(world: &mut WebWorld, file: String) {
+    the_first_entrys_details_include(world, Value::String(file).to_string()).await;
 }
 
 /// Waits for exactly one entry to be drawn, which is when the page has answered.

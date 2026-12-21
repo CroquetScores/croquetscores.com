@@ -27,6 +27,12 @@ Feature: The page where an administrator reads the server's log
   between, so that a page of them can be read at a glance. On a phone what it
   said is below the rest, as there is no width for it beside them.
 
+  What went wrong is sometimes said over several lines. Each is shown on a
+  line of its own, in the list and in the details, since run together, or with
+  the line breaks written out as "\n", they are hard to read. Such an entry is
+  as many lines tall as what it said, the only one that is taller than the
+  rest for a reason other than the width of the screen.
+
   The page shows 1,000 entries at most (`log_entries.feature`). Where there
   are older ones, a link below the list goes to the next 1,000 before the last
   one shown, and where there are newer ones, a link goes to the 1,000 after
@@ -537,6 +543,45 @@ Feature: The page where an administrator reads the server's log
       Given the log has an entry "Payment refused" at the severity Warn for the request "req-k3x9p2m7qa"
       When the page at "/admin/administrator/logs" is opened
       Then the first entry is two lines tall
+
+  Rule: A line break in what was said is shown as one
+
+    Scenario: What an entry said over two lines is shown on two lines
+      Given a log message whose first line is "Payment refused"
+      And its second line is "The card has expired"
+      And the log has an entry that says the message
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's message shows "The card has expired" on the line below "Payment refused"
+
+    Scenario: What a failure said over two lines is shown on two lines in the details
+      Given a log message whose first line is "Payment refused"
+      And its second line is "The card has expired"
+      And the log has an entry "Request failed" whose failure says the message
+      And the page at "/admin/administrator/logs" is open
+      When the first entry is pressed
+      Then the first entry's details show "The card has expired" on the line below "Payment refused"
+
+    Scenario: A line break is not written out in the details
+      Given a log message whose first line is "Payment refused"
+      And its second line is "The card has expired"
+      And the log has an entry "Request failed" whose failure says the message
+      And the page at "/admin/administrator/logs" is open
+      When the first entry is pressed
+      Then the first entry's details do not write out a line break
+
+    Scenario: A mail server's line break is not written out in the details
+      Given a log message whose first line is "Payment refused"
+      And its second line is "The card has expired"
+      And the log has an entry "Request failed" whose failure says the message as a mail server ends its lines
+      And the page at "/admin/administrator/logs" is open
+      When the first entry is pressed
+      Then the first entry's details do not write out a line break
+
+    Scenario: A backslash before an n is not taken for a line break
+      Given the log has an entry "Request failed" whose failure names the file "C:\names.csv"
+      And the page at "/admin/administrator/logs" is open
+      When the first entry is pressed
+      Then the first entry's details show the file "C:\names.csv" on one line
 
   Rule: An entry is in the colour of its severity
 
