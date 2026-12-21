@@ -40,7 +40,7 @@ base64 = "0.23"
 # The token the run makes up for the test control, and the keys the site is given, which nobody
 # may guess. Already in the workspace.
 getrandom = "0.4"
-playwright-rs = { version = "0.21.1", default-features = false, features = ["ring"] }
+playwright-rs = { version = "0.22.0", default-features = false, features = ["ring"] }
 # What a scenario asks the site without a browser is asked with: plain requests, with no redirect
 # followed, so that what is read is what the site sent. Already in the workspace, by way of the
 # infrastructure, with the same features, so that it is built once.
