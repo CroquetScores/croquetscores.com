@@ -138,7 +138,7 @@ pub fn key_made(world: &WebWorld) -> String {
 static ADDRESSES_GIVEN: AtomicUsize = AtomicUsize::new(0);
 
 /// An address no other scenario of the run has asked from.
-fn next_address() -> String {
+pub fn next_address() -> String {
     let given = ADDRESSES_GIVEN.fetch_add(1, Ordering::SeqCst) + 1;
     format!("10.20.{}.{}", (given / 250) % 250, (given % 250) + 1)
 }

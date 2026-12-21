@@ -101,6 +101,24 @@ Neem `kind`, een van `block`, `swiss`, `knockout` of `losers-knockout`, en 'n `n
 
 'n Toets is die wedstryd tussen twee spanne van 'n spantoernooi. Neem `firstTeam` en `secondTeam`, elk 'n span se id ná `team/`, `starts` en `finishes`, `expectedMatches`, `bestOf`, `group`, en dieselfde reëls as 'n kompetisie kan neem. Antwoord met `201` met sy `id`, wat 'n kompetisie s'n is.
 
+### Korrigeer 'n toets {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Neem alles wat om 'n toets by te voeg neem, weer gesê, in die plek van wat die toets gehad het. Die `test` is die deel van sy id ná `competition/`. 'n Toets se spanne word nie verander sodra dit spelle het nie. Antwoord met `204`.
+
+### Verander 'n kompetisie {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Neem wat om 'n kompetisie van sy soort by te voeg neem, sy `kind` ingesluit, weer gesê, in die plek van wat dit gehad het. 'n Kompetisie word nie hiermee 'n ander soort gemaak nie. Antwoord met `204`.
+
+### Maak 'n kompetisie 'n ander soort {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Neem wat om 'n kompetisie van die nuwe soort by te voeg neem, en maak dit daardie soort, wat net 'n kompetisie sonder spelle gemaak kan word. 'n Kompetisie wat met sy eie soort gestuur word, word met `Tournament.CompetitionAlreadyThatKind` geweier, en een met spelle met `Tournament.CompetitionHasGames`. Antwoord met `204`.
+
 ### Skuif, argiveer of herstel 'n kompetisie {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@ Skuif 'n speler een plek op of af, sit hulle in 'n ander plek, onttrek hulle, ke
 
 Elke bye in 'n kompetisie het dieselfde id, so 'n bye word onderskei deur `order`, 'n heelgetal wat as `?order=2` by die adres gevoeg word. Enigiets anders word met `Request.Invalid` geweier.
 
+### Sê wat 'n speler oordra {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Neem die sewe tellings wat 'n speler na die kompetisie kan oordra: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` en `netSf`, elk soos dit getik is, as teks. Al sewe word elke keer gesê, en 'n telling wat leeg gelaat word, dra niks oor nie. Elk is 'n heelgetal vanaf 0, behalwe `netSf`, wat onder 0 mag wees. 'n Telling wat 'n reël breek, word geweier met 'n `code` wat met `CarryForward.` begin, soos `CarryForward.MatchWinsBelowZero` of `CarryForward.GameWinsNotWhole`. Antwoord met `204`.
+
 ## 'n Kompetisie se spelle {#games}
 
 ### Voeg 'n spel by {#add-game}
@@ -194,6 +218,12 @@ Skuif 'n toets se telling een plek op of af, argiveer 'n spel of herstel dit, on
 
 Voeg 'n speler by die toernooi. Neem `name`, en kan `representing`, `handicap`, `flag` en `worldRankingName` neem; wat weggelaat of leeg is, bly ongesê. Antwoord met `201` met die speler se `id`, wat sy hele id is, soos die GET-eindpunte dit sê. 'n Speler sonder 'n naam, of met die naam van een wat reeds daar is, word geweier. 'n Speler word in 'n kompetisie [ingeskryf](#enter-player) met die deel van hierdie `id` ná `tournament-player/`.
 
+### Korrigeer 'n speler {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Neem wat om 'n speler by te voeg neem, weer gesê, in die plek van wat die speler gehad het, en kan `worldRankingPlayerId` neem, die id van die wêreldranglysspeler wat hulle is. Die `player` is die deel van hul id ná `tournament-player/`. Antwoord met `204`.
+
 ### Skuif, argiveer of herstel 'n speler {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@ Neem `name` en `shortName`, en kan `flag` neem. Antwoord met `201` met die span 
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Neem `name`, en kan `worldRankingName` neem. Antwoord met `201` met die speler se `id`.
+
+### Korrigeer 'n span {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Neem `name` en `shortName`, en kan `flag` neem, in die plek van wat die span gehad het. Die `team` is die deel van sy id ná `team/`. Antwoord met `204`.
+
+### Korrigeer 'n span se speler {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Neem `name`, en kan `worldRankingName` en `worldRankingPlayerId` neem, in die plek van wat die speler gehad het. Die `player` is die deel van hul id ná `team-player/`. Antwoord met `204`.
 
 ### Skuif, argiveer of herstel 'n span {#team-actions}
 

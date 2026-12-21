@@ -216,9 +216,12 @@ export const PlayerDialog = ({
       const response = await fetch(
         player === undefined
           ? at.replace("/api/site/", "/api/v1/")
-          : `${at}/${idInAddress(player.id)}${onlyWorldRankingName ? "/world-ranking-name" : ""}`,
+          : onlyWorldRankingName
+            ? `${at}/${idInAddress(player.id)}/world-ranking-name`
+            : `${at.replace("/api/site/", "/api/v1/")}/${idInAddress(player.id)}/correct`,
         {
-          method: player === undefined ? "POST" : "PUT",
+          method:
+            player === undefined || !onlyWorldRankingName ? "POST" : "PUT",
           headers: {
             accept: "application/json",
             "content-type": "application/json",

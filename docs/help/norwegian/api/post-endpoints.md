@@ -101,6 +101,24 @@ En blokk, en sveitsisk konkurranse og en utslagning kan også ta hvordan de spil
 
 En test er kampen mellom to lag i en lagturnering. Tar `firstTeam` og `secondTeam`, hver et lags id etter `team/`, `starts` og `finishes`, `expectedMatches`, `bestOf`, `group` og de samme reglene som en konkurranse kan ta. Svarer `201` med sin `id`, som er en konkurranses.
 
+### Rett en test {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Tar alt det å legge til en test tar, sagt på nytt, i stedet for det testen hadde. `test` er den delen av id-en som står etter `competition/`. Lagene i en test endres ikke når den først har partier. Svarer `204`.
+
+### Endre en konkurranse {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Tar det å legge til en konkurranse av samme slag tar, `kind` medregnet, sagt på nytt, i stedet for det den hadde. En konkurranse gjøres ikke om til et annet slag med dette. Svarer `204`.
+
+### Gjør en konkurranse om til et annet slag {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Tar det å legge til en konkurranse av det nye slaget tar, og gjør den om til det slaget, noe bare en konkurranse uten partier kan gjøres om til. En konkurranse sendt med sitt eget slag avvises med `Tournament.CompetitionAlreadyThatKind`, og en med partier med `Tournament.CompetitionHasGames`. Svarer `204`.
+
 ### Flytt, arkiver eller gjenopprett en konkurranse {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@ Flytter en spiller en plass opp eller ned, setter dem på en annen plass, trekke
 
 Hver bye i en konkurranse har den samme id-en, så en bye skilles ut med `order`, et heltall som legges til adressen som `?order=2`. Alt annet avvises med `Request.Invalid`.
 
+### Si hva en spiller tar med seg {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Tar de sju tallene en spiller kan ta med seg inn i konkurransen: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` og `netSf`, hvert slik det ble skrevet, som tekst. Alle sju sies hver gang, og et tall som står tomt tar ikke med noe. Hvert er et heltall fra 0, unntatt `netSf`, som kan være under 0. Et tall som bryter en regel, avvises med en `code` som begynner med `CarryForward.`, for eksempel `CarryForward.MatchWinsBelowZero` eller `CarryForward.GameWinsNotWhole`. Svarer `204`.
+
 ## En konkurranses partier {#games}
 
 ### Legg til et parti {#add-game}
@@ -194,6 +218,12 @@ Flytter en tests resultat en plass opp eller ned, arkiverer et parti eller gjeno
 
 Legger en spiller til turneringen. Tar `name`, og kan ta `representing`, `handicap`, `flag` og `worldRankingName`; det som er utelatt eller tomt, blir ikke sagt. Svarer `201` med spillerens `id`, som er hele id-en deres, slik GET-endepunktene sier den. En spiller uten navn, eller med navnet til en som allerede er der, avvises. En spiller [meldes på](#enter-player) en konkurranse med den delen av denne `id`-en som står etter `tournament-player/`.
 
+### Rett en spiller {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Tar det å legge til en spiller tar, sagt på nytt, i stedet for det spilleren hadde, og kan ta `worldRankingPlayerId`, id-en til spilleren på verdensrankingen som vedkommende er. `player` er den delen av id-en som står etter `tournament-player/`. Svarer `204`.
+
 ### Flytt, arkiver eller gjenopprett en spiller {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@ Tar `name` og `shortName`, og kan ta `flag`. Svarer `201` med lagets `id`.
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Tar `name`, og kan ta `worldRankingName`. Svarer `201` med spillerens `id`.
+
+### Rett et lag {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Tar `name` og `shortName`, og kan ta `flag`, i stedet for det laget hadde. `team` er den delen av id-en som står etter `team/`. Svarer `204`.
+
+### Rett en lagspiller {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Tar `name`, og kan ta `worldRankingName` og `worldRankingPlayerId`, i stedet for det spilleren hadde. `player` er den delen av id-en som står etter `team-player/`. Svarer `204`.
 
 ### Flytt, arkiver eller gjenopprett et lag {#team-actions}
 

@@ -60,7 +60,7 @@ async fn the_team_is_added_at_the_old_address(
 // What the website's own page lists, which is how a manager sees them.
 #[when(expr = "the teams of {string} are listed to the caller")]
 async fn the_teams_are_listed(world: &mut WebWorld, tournament: String) {
-    let path = teams_at(world, &tournament, "/api/site");
+    let path = teams_at(world, &tournament, "/api/v1");
     listed_to_the_caller(world, &path, "The site would not list the teams.").await;
 }
 
@@ -137,10 +137,7 @@ async fn the_players_of_the_team_are_listed(
     team: String,
     tournament: String,
 ) {
-    let path = format!(
-        "{}/players",
-        team_at(world, &team, &tournament, "/api/site")
-    );
+    let path = format!("{}/players", team_at(world, &team, &tournament, "/api/v1"));
     listed_to_the_caller(world, &path, "The site would not list the players.").await;
 }
 

@@ -26,7 +26,7 @@ Mae'r hyn y mae pob cyfeiriad yn ei ateb yn y [terfynbwyntiau GET](get-endpoints
 
 ## Allweddi {#keys}
 
-Mae darllen i bawb: atebir cais heb allwedd fel un ag allwedd, ac eithrio nodiadau a sgorwyr twrnamaint, na chaiff neb ond ei reolwyr eu darllen (gweler [yr hyn y mae rheolwyr yn unig yn ei ddarllen](get-endpoints.md#managers-only)). Mae allwedd yn dweud pa lwfans y cyfrifir cais yn ei erbyn, a beth y caiff yr un sy'n galw ei wneud y tu hwnt i ddarllen.
+Mae darllen i bawb: atebir cais heb allwedd fel un ag allwedd, ac eithrio'r hyn na chaiff neb ond rheolwyr twrnamaint ei ddarllen, ei nodiadau, ei sgorwyr a'i dimau (gweler [yr hyn y mae rheolwyr yn unig yn ei ddarllen](get-endpoints.md#managers-only)), a'r hyn sy'n eiddo i'r un sy'n galw, megis y twrnameintiau y mae'n gofalu amdanynt, sydd angen allwedd neu rywun wedi mewngofnodi (gweler [yr hyn sy'n eiddo i'r un sy'n galw](get-endpoints.md#callers-own)). Mae allwedd yn dweud pa lwfans y cyfrifir cais yn ei erbyn, a beth y caiff yr un sy'n galw ei wneud y tu hwnt i ddarllen.
 
 Gwneir allwedd i ddarllen, neu i ddarllen ac ysgrifennu. Caiff allwedd sy'n ysgrifennu wneud mewn twrnamaint yr hyn y caiff y cyfrif y gwnaed hi ar ei gyfer ei wneud, sy'n fwy i reolwr nag i sgoriwr (gweler [pwy a gaiff ysgrifennu](post-endpoints.md#who-may-write)), a gellir cyfyngu allwedd i un twrnamaint.
 

@@ -126,8 +126,6 @@ mod api_site_competition_players_competition_players;
 mod api_site_competitions_competitions;
 #[path = "api/site/help_search.steps.rs"]
 mod api_site_help_search;
-#[path = "api/site/my_tournaments/my_tournaments.steps.rs"]
-mod api_site_my_tournaments_my_tournaments;
 #[path = "api/site/tournament_at_address/tournament_at_address.steps.rs"]
 mod api_site_tournament_at_address_tournament_at_address;
 #[path = "api/site/tournament_people/tournament_people.steps.rs"]
@@ -150,6 +148,8 @@ mod api_v1_archived_archived;
 mod api_v1_changed_year_changed_year;
 #[path = "api/v1/competition_actions/competition_actions.steps.rs"]
 mod api_v1_competition_actions_competition_actions;
+#[path = "api/v1/competition_changes/competition_changes.steps.rs"]
+mod api_v1_competition_changes_competition_changes;
 #[path = "api/v1/competition/competition.steps.rs"]
 mod api_v1_competition_competition;
 #[path = "api/v1/competition_game_actions/competition_game_actions.steps.rs"]
@@ -176,6 +176,8 @@ mod api_v1_gc_world_ranking_players_world_ranking_players;
 mod api_v1_manager_notes_manager_notes;
 #[path = "api/v1/moved_from_v0/moved_from_v0.steps.rs"]
 mod api_v1_moved_from_v0_moved_from_v0;
+#[path = "api/v1/my_tournaments/my_tournaments.steps.rs"]
+mod api_v1_my_tournaments_my_tournaments;
 #[path = "api/v1/permissions/permissions.steps.rs"]
 mod api_v1_permissions_permissions;
 #[path = "api/v1/rate_limit/day_with_no_key.steps.rs"]
@@ -190,6 +192,8 @@ mod api_v1_sports_sports;
 mod api_v1_team_actions_team_actions;
 #[path = "api/v1/team_player_actions/team_player_actions.steps.rs"]
 mod api_v1_team_player_actions_team_player_actions;
+#[path = "api/v1/teams_corrected/teams_corrected.steps.rs"]
+mod api_v1_teams_corrected_teams_corrected;
 #[path = "api/v1/tournament_actions/tournament_actions.steps.rs"]
 mod api_v1_tournament_actions_tournament_actions;
 #[path = "api/v1/tournament_details/tournament_details.steps.rs"]

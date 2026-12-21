@@ -113,6 +113,46 @@ Sier notatets `title` og dets `description`, som utelates der notatet ikke sier 
 
 Lister poengførerne i den rekkefølgen de ble lagt til, hver med `id` og `name`. Lederne er ikke blant dem. En turnering som ikke finnes, avvises med `ScorersOfTournament.NoSuchTournament`.
 
+### En turnerings lag {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Lister lagene i en lagturnering i turneringens rekkefølge, de arkiverte medregnet, hvert med `id`, `name`, `shortName`, `slug`, som er hvor siden til laget ligger under turneringens, `archived`, `inATest`, om det spiller i en test, siden et lag som gjør det ikke kan arkiveres, og `flag`, hvor flagget det fører ligger, utelatt der det ikke fører noe. En turnering som ikke finnes, avvises med `TeamsOfTournament.NoSuchTournament`.
+
+### Et lags spillere {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Lister et lags spillere i lagets rekkefølge, de arkiverte medregnet, hver med `id`, `name`, `archived`, `hasPlayed`, om spilleren har spilt et parti, og `worldRankingName` og `worldRankingPlayerId` der spilleren har dem. `team` er den delen av lagets id som står etter `team/`. En turnering som ikke finnes, avvises med `PlayersOfTeam.NoSuchTournament`.
+
+## Det som er den som spør sitt eget {#callers-own}
+
+Disse besvares for nøkkelen som sendes, også en som bare er laget for å lese, eller, uten nøkkel, for den som er logget inn på nettstedet, og for ingen andre: en forespørsel med ingen av delene avvises med `ApiKey.Missing`. Et svar gjelder den som spurte, så det lagres aldri (`Cache-Control: no-store`).
+
+### Turneringene den som spør har ansvar for {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Lister turneringene i året det spørres om som den som spør leder eller fører poeng i, den som begynner sist først, de som begynner samme dag etter navn, og de arkiverte etter resten. Hver har `id`, `name`, `starts`, `finishes`, `address`, som er der nettstedet viser den, `archived`, `country`, `region`, utelatt der den ikke har noen, `worldRankings`, `national`, `international` og `part`, som er `manager`, `scorer` eller `rankingOfficer`. Ved siden av dem sier `administrator` om den som spør er administrator. En administrator får vite om hver turnering på nettstedet, og en verdensrankingansvarlig om hver turnering i idretten vedkommende har ansvar for. En nøkkel får vite det kontoen dens ville fått vite, og en nøkkel laget for én turnering bare om den. Et år som ikke er fire sifre, eller som ikke sendes, avvises med `400` og `MyTournaments.YearUnreadable`.
+
+`GET /api/v1/my/tournament-years`
+
+Lister, som `years`, årene den som spør har en turnering i, det nyeste først, hvert én gang.
+
+### Navnene et skjema foreslår {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+Lister, som `names`, navnene på nettstedets turneringer og konkurranser, så et skjema kan foreslå ett mens det skrives. Hvert navn besvares, uansett hvem som har ansvar for det som har det: å sammenligne dem med det som skrives, er appens sak. En nøkkel laget for én turnering avvises for en annens konkurransenavn med `ApiKey.LimitedToAnotherTournament`.
+
+## Om Advantage Golf Croquet tilbys {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Svarer `offered`, `true` eller `false`: om nettstedet det spørres tar imot en konkurranse spilt som Advantage Golf Croquet. En konkurranse som sier at den er Advantage, avvises med `Advantage.NotOffered` der det ikke tilbys. Det trengs ingen nøkkel, og svaret lagres aldri, siden det kan endre seg.
+
 ## Turneringer som har byttet år {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

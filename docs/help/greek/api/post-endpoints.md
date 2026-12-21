@@ -101,6 +101,24 @@
 
 Ένα τεστ είναι ο αγώνας ανάμεσα σε δύο ομάδες ενός τουρνουά ομάδων. Δέχεται `firstTeam` και `secondTeam`, καθένα το id μιας ομάδας μετά το `team/`, `starts` και `finishes`, `expectedMatches`, `bestOf`, `group` και τους ίδιους κανόνες που μπορεί να δεχτεί ένα αγώνισμα. Απαντά `201` με το `id` του, που είναι ενός αγωνίσματος.
 
+### Διόρθωση τεστ {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Δέχεται ό,τι δέχεται η προσθήκη τεστ, ειπωμένο ξανά, στη θέση αυτού που είχε το τεστ. Το `test` είναι το μέρος του id του μετά το `competition/`. Οι ομάδες ενός τεστ δεν αλλάζουν μόλις έχει παιχνίδια. Απαντά `204`.
+
+### Αλλαγή αγωνίσματος {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Δέχεται ό,τι δέχεται η προσθήκη αγωνίσματος του είδους του, μαζί με το `kind` του, ειπωμένο ξανά, στη θέση αυτού που είχε. Αυτό δεν κάνει ένα αγώνισμα άλλο είδος. Απαντά `204`.
+
+### Μετατροπή αγωνίσματος σε άλλο είδος {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Δέχεται ό,τι δέχεται η προσθήκη αγωνίσματος του νέου είδους και το κάνει αυτό το είδος, κάτι που γίνεται μόνο σε αγώνισμα χωρίς παιχνίδια. Ένα αγώνισμα που στέλνεται με το δικό του είδος απορρίπτεται με `Tournament.CompetitionAlreadyThatKind`, και ένα με παιχνίδια με `Tournament.CompetitionHasGames`. Απαντά `204`.
+
 ### Μετακίνηση, αρχειοθέτηση ή επαναφορά αγωνίσματος {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@
 
 Κάθε bye σε ένα αγώνισμα έχει το ίδιο id, οπότε ένα bye ξεχωρίζει με το `order`, έναν ακέραιο που προστίθεται στη διεύθυνση ως `?order=2`. Οτιδήποτε άλλο απορρίπτεται με `Request.Invalid`.
 
+### Ό,τι μεταφέρει ένας παίκτης {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Δέχεται τις επτά μετρήσεις που μπορεί να μεταφέρει ένας παίκτης στο αγώνισμα: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` και `netSf`, την καθεμία όπως πληκτρολογήθηκε, ως κείμενο. Και οι επτά λέγονται κάθε φορά, και μια μέτρηση που μένει κενή δεν μεταφέρει τίποτα. Η καθεμία είναι ακέραιος από το 0, εκτός από το `netSf`, που μπορεί να είναι κάτω από 0. Μια μέτρηση που παραβαίνει κανόνα απορρίπτεται με `code` που αρχίζει από `CarryForward.`, όπως `CarryForward.MatchWinsBelowZero` ή `CarryForward.GameWinsNotWhole`. Απαντά `204`.
+
 ## Τα παιχνίδια ενός αγωνίσματος {#games}
 
 ### Προσθήκη παιχνιδιού {#add-game}
@@ -194,6 +218,12 @@
 
 Προσθέτει έναν παίκτη στο τουρνουά. Δέχεται `name` και μπορεί να δεχτεί `representing`, `handicap`, `flag` και `worldRankingName`· ό,τι λείπει ή είναι κενό μένει ανείπωτο. Απαντά `201` με το `id` του παίκτη, που είναι ολόκληρο το id του, όπως το λένε τα σημεία πρόσβασης GET. Ένας παίκτης χωρίς όνομα, ή με το όνομα ενός που υπάρχει ήδη, απορρίπτεται. Ένας παίκτης [εγγράφεται](#enter-player) σε ένα αγώνισμα με το μέρος αυτού του `id` μετά το `tournament-player/`.
 
+### Διόρθωση παίκτη {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Δέχεται ό,τι δέχεται η προσθήκη παίκτη, ειπωμένο ξανά, στη θέση αυτού που είχε ο παίκτης, και μπορεί να δεχτεί `worldRankingPlayerId`, το id του παίκτη της παγκόσμιας κατάταξης που είναι. Το `player` είναι το μέρος του id του μετά το `tournament-player/`. Απαντά `204`.
+
 ### Μετακίνηση, αρχειοθέτηση ή επαναφορά παίκτη {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Δέχεται `name` και μπορεί να δεχτεί `worldRankingName`. Απαντά `201` με το `id` του παίκτη.
+
+### Διόρθωση ομάδας {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Δέχεται `name` και `shortName` και μπορεί να δεχτεί `flag`, στη θέση αυτού που είχε η ομάδα. Το `team` είναι το μέρος του id της μετά το `team/`. Απαντά `204`.
+
+### Διόρθωση παίκτη ομάδας {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Δέχεται `name` και μπορεί να δεχτεί `worldRankingName` και `worldRankingPlayerId`, στη θέση αυτού που είχε ο παίκτης. Το `player` είναι το μέρος του id του μετά το `team-player/`. Απαντά `204`.
 
 ### Μετακίνηση, αρχειοθέτηση ή επαναφορά ομάδας {#team-actions}
 

@@ -113,6 +113,46 @@ Sê die nota se `title` en sy `description`, wat weggelaat word waar die nota ni
 
 Lys die telers in die volgorde waarin hulle gemaak is, elk met `id` en `name`. Die bestuurders is nie onder hulle nie. 'n Toernooi wat nie daar is nie word met `ScorersOfTournament.NoSuchTournament` geweier.
 
+### 'n Toernooi se spanne {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Lys 'n spantoernooi se spanne in die toernooi se volgorde, die geargiveerdes ingesluit, elk met `id`, `name`, `shortName`, `slug`, wat is waar sy bladsy onder die toernooi s'n is, `archived`, `inATest`, of dit in 'n toets speel, aangesien een wat dit doen nie geargiveer kan word nie, en `flag`, waar die vlag is wat dit voer, weggelaat waar dit geen voer nie. 'n Toernooi wat nie daar is nie, word met `TeamsOfTournament.NoSuchTournament` geweier.
+
+### 'n Span se spelers {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Lys 'n span se spelers in die span se volgorde, die geargiveerdes ingesluit, elk met `id`, `name`, `archived`, `hasPlayed`, of hulle al 'n spel gespeel het, en `worldRankingName` en `worldRankingPlayerId` waar hulle dit het. Die `team` is die deel van die span se id ná `team/`. 'n Toernooi wat nie daar is nie, word met `PlayersOfTeam.NoSuchTournament` geweier.
+
+## Wat die vraer se eie is {#callers-own}
+
+Dié word beantwoord vir die sleutel wat gestuur word, ook een wat net gemaak is om te lees, of, sonder 'n sleutel, vir die persoon wat by die webwerf aangemeld is, en vir niemand anders nie: 'n versoek met nie een van die twee nie word met `ApiKey.Missing` geweier. 'n Antwoord is vir wie ook al gevra het, en word dus nooit gehou nie (`Cache-Control: no-store`).
+
+### Die toernooie waarna 'n vraer omsien {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Lys die toernooie van die jaar waarvoor gevra is wat die vraer bestuur of in tel, die een wat laaste begin eerste, dié wat op dieselfde dag begin volgens naam, en die geargiveerdes ná die res. Elk het `id`, `name`, `starts`, `finishes`, `address`, wat is waar die webwerf dit wys, `archived`, `country`, `region`, weggelaat waar dit geen het nie, `worldRankings`, `national`, `international` en `part`, wat `manager`, `scorer` of `rankingOfficer` is. Langs hulle sê `administrator` of die vraer 'n administrateur is. 'n Administrateur word van elke toernooi van die webwerf vertel, en 'n wêreldranglysbeampte van elke toernooi van die sportsoort waarna hy omsien. 'n Sleutel word vertel wat sy rekening vertel sou word, en 'n sleutel wat vir een toernooi gemaak is net van daardie een. 'n Jaar wat nie vier syfers is nie, of nie gestuur word nie, word met `400` en `MyTournaments.YearUnreadable` geweier.
+
+`GET /api/v1/my/tournament-years`
+
+Lys, as `years`, die jare waarin die vraer 'n toernooi het, die nuutste eerste, elk een keer.
+
+### Die name wat 'n vorm voorstel {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+Lys, as `names`, die name van die webwerf se toernooie en van sy kompetisies, sodat 'n vorm een kan voorstel terwyl getik word. Elke naam word beantwoord, wie ook al omsien na wat dit dra: om hulle met wat getik is te vergelyk, is die toep s'n. 'n Sleutel wat vir een toernooi gemaak is, word vir 'n ander s'n se kompetisiename met `ApiKey.LimitedToAnotherTournament` geweier.
+
+## Of Advantage Golf Croquet aangebied word {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Antwoord `offered`, `true` of `false`: of die webwerf waarvan gevra word 'n kompetisie neem wat as Advantage Golf Croquet gespeel word. 'n Kompetisie wat sê dit is Advantage, word met `Advantage.NotOffered` geweier waar dit nie aangebied word nie. Dit het geen sleutel nodig nie, en die antwoord word nooit gehou nie, aangesien dit kan verander.
+
 ## Toernooie wat van jaar verander het {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

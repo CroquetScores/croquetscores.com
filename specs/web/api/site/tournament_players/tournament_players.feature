@@ -1,9 +1,10 @@
 @postgres
 Feature: A tournament's players, through the website's own interface
 
-  A tournament's manager lists its players, adds several at once or a pair of
-  two, and corrects one; and a world ranking officer, or the manager, changes
-  the name the world rankings know a player by. A tournament and a player are
+  A tournament's manager lists its players, and adds several at once or a pair
+  of two; and a world ranking officer, or the manager, changes the name the
+  world rankings know a player by. A player is corrected through the API
+  (`api/v1/tournament_players`). A tournament and a player are
   named in the address by the part of their ids after the slash.
 
   Each is asked of the website's own interface, which knows the reader by the
@@ -334,89 +335,6 @@ Feature: A tournament's players, through the website's own interface
       Given "organiser@example.com" has made a key that may read and write
       And the caller sends that key
       When the pair of "Sam Someone" and "Alex Another" is made in "Spring Open"
-      Then the website says the reader is not signed in
-
-  Rule: A manager corrects a player
-
-    Everything they are is said again: their name, what they represent, their
-    handicap, the flag they fly, and the world ranking player they are tied
-    to, where they are tied to one.
-
-    Scenario: A player's name is corrected
-      Given the caller is signed in as "organiser@example.com"
-      And the player is to be called "Samuel Someone"
-      When the player "Sam Someone" of "Spring Open" is corrected
-      Then the website accepts it
-
-    Scenario: The correction is what is listed afterwards
-      Given the caller is signed in as "organiser@example.com"
-      And the player is to be called "Samuel Someone"
-      And the player "Sam Someone" of "Spring Open" is corrected
-      When the players of the tournament "Spring Open" are asked for
-      Then the players listed hold "Samuel Someone"
-
-    Scenario: What a player represents is corrected
-      Given the caller is signed in as "organiser@example.com"
-      And the player is to represent "Wales"
-      And the player "Sam Someone" of "Spring Open" is corrected
-      When the players of the tournament "Spring Open" are asked for
-      Then the player "Sam Someone" listed represents "Wales"
-
-    Scenario: A player corrected with a world ranking player is tied to them
-      Given the association croquet players include "Samuel Someone"
-      And the caller is signed in as "organiser@example.com"
-      And the player is to be tied to the world ranking player "Samuel Someone"
-      When the player "Sam Someone" of "Spring Open" is corrected
-      Then the player "Sam Someone" of "Spring Open" is tied to the world ranking player "Samuel Someone"
-
-    Scenario: A name another player has is refused
-      Given the caller is signed in as "organiser@example.com"
-      And the player is to be called "Alex Another"
-      When the player "Sam Someone" of "Spring Open" is corrected
-      Then the website refuses it with "Tournament.PlayerNameTaken"
-
-    Scenario: A player the tournament has not is refused
-      Given the caller is signed in as "organiser@example.com"
-      And the player is to be called "Samuel Someone"
-      When a player who is not there is corrected in "Spring Open"
-      Then the website refuses it with "Tournament.NoSuchPlayer"
-
-    Scenario: A refused correction leaves the player as they were
-      Given the caller is signed in as "organiser@example.com"
-      And the player is to be called "Alex Another"
-      And the player "Sam Someone" of "Spring Open" is corrected
-      When the players of the tournament "Spring Open" are asked for
-      Then the players listed hold "Sam Someone"
-
-    Scenario: A scorer may not correct a player
-      Given the caller is signed in as "scorer@example.com"
-      And the player is to be called "Samuel Someone"
-      When the player "Sam Someone" of "Spring Open" is corrected
-      Then the website refuses it with "Tournament.NotAManager"
-
-    Scenario: A reader with no part in the tournament may not correct a player
-      Given the caller is signed in as "reader@example.com"
-      And the player is to be called "Samuel Someone"
-      When the player "Sam Someone" of "Spring Open" is corrected
-      Then the website refuses it with "Tournament.NotAManager"
-
-    Scenario: A player of an archived tournament may not be corrected
-      Given "organiser@example.com" has archived the tournament "Spring Open"
-      And the caller is signed in as "organiser@example.com"
-      And the player is to be called "Samuel Someone"
-      When the player "Sam Someone" of "Spring Open" is corrected
-      Then the website refuses it with "Tournament.Archived"
-
-    Scenario: A reader who is not signed in is told so
-      Given the player is to be called "Samuel Someone"
-      When the player "Sam Someone" of "Spring Open" is corrected
-      Then the website says the reader is not signed in
-
-    Scenario: A key does not stand in for the session
-      Given "organiser@example.com" has made a key that may read and write
-      And the caller sends that key
-      And the player is to be called "Samuel Someone"
-      When the player "Sam Someone" of "Spring Open" is corrected
       Then the website says the reader is not signed in
 
   Rule: A manager or a world ranking officer changes the name the world rankings know a player by

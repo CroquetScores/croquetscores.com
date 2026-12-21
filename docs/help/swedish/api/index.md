@@ -26,7 +26,7 @@ Vad varje adress svarar står i [GET-slutpunkterna](get-endpoints.md), och vad v
 
 ## Nycklar {#keys}
 
-Att läsa är öppet för alla: en förfrågan utan nyckel besvaras som en med nyckel, utom en turnerings anteckningar och resultatförare, som bara dess arrangörer får läsa (se [det bara arrangörer läser](get-endpoints.md#managers-only)). En nyckel säger vems kvot en förfrågan räknas mot, och vad den som frågar får göra utöver att läsa.
+Att läsa är öppet för alla: en förfrågan utan nyckel besvaras som en med nyckel, utom det som bara en turnerings arrangörer får läsa, dess anteckningar, resultatförare och lag (se [det bara arrangörer läser](get-endpoints.md#managers-only)), och det som är den frågandes eget, som de turneringar den sköter, vilket kräver en nyckel eller någon som är inloggad (se [det som är den frågandes eget](get-endpoints.md#callers-own)). En nyckel säger vems kvot en förfrågan räknas mot, och vad den som frågar får göra utöver att läsa.
 
 En nyckel skapas för att läsa, eller för att läsa och skriva. En nyckel som skriver får i en turnering göra det som kontot den skapades för får göra, vilket är mer för en arrangör än för en resultatförare (se [vem som får skriva](post-endpoints.md#who-may-write)); och en nyckel kan begränsas till en turnering.
 

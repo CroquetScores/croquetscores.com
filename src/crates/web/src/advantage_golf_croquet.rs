@@ -1,7 +1,7 @@
 //! Whether a website offers Advantage Golf Croquet (`advantage_golf_croquet.feature`), and whether
 //! a request would make a competition Advantage where it does not, which is refused
-//! (advantage.feature). Held once for `/api/site` and `/api/v1`, so that a route moved from the
-//! one to the other is refused as it was. How the refusal is said is each API's own.
+//! (advantage.feature). Asked only by `/api/v1`'s routes now, and held apart from them since what
+//! a website offers is the site's setting and not the API's.
 
 use axum::http::Extensions;
 use croquetscores_application::failure::Failure;
@@ -12,10 +12,6 @@ use serde_json::Value;
 
 use crate::request_body::yes_or_no_of;
 use crate::site::served_as_of;
-
-/// Where `/api/site` answers whether the website offers Advantage Golf Croquet, which the admin
-/// asks before it offers the choice.
-pub const ADVANTAGE_OFFERED_API_PATH: &str = "/api/site/advantage-golf-croquet";
 
 /// Whether `website` offers Advantage Golf Croquet: a manager is given the choice of it, and a
 /// request that says a competition is Advantage is answered.

@@ -29,9 +29,14 @@ Feature: The API takes Advantage for a competition only where it is offered
 
   What the admin needs to begin the dialog on is asked of the site, so that it
   offers a choice only where a request that makes it would be answered: whether
-  Advantage is offered here, and, of each competition it lists, whether it is
-  Advantage. Nobody has to be signed in to ask whether it is offered, since the
-  answer is the same for every reader of the website.
+  Advantage is offered here, with `GET /api/v1/advantage-golf-croquet`, and, of
+  each competition it lists, whether it is Advantage. Nobody has to be signed in
+  to ask whether it is offered, since the answer is the same for every reader of
+  the website. It was asked at `/api/site/advantage-golf-croquet`, which is no
+  longer there, so that there is one address for it to be at.
+
+  A competition and a test are added and changed through the API
+  (`api/v1/competition_changes`, `api/v1/teams_corrected`).
 
   Background:
     Given a manager of a golf croquet tournament "Spring Open", signed in
@@ -178,6 +183,11 @@ Feature: The API takes Advantage for a competition only where it is offered
       And nobody is signed in
       When a request as "croquetscores.com" asks whether Advantage is offered
       Then the answer is that it is offered
+
+    Scenario: The address it was at is gone
+      Given the site is told Advantage Golf Croquet is offered
+      When a request as "croquetscores.com" asks whether Advantage is offered at the address it was at
+      Then the request is answered as not found
 
   Rule: The list of a tournament's competitions says which are Advantage
 

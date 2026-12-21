@@ -101,6 +101,24 @@ Grupa, Šveices sistēma un izslēgšanas turnīrs var pieņemt arī to, kā tos
 
 Tests ir mačs starp divām komandām komandu turnīrā. Pieņem `firstTeam` un `secondTeam`, katrs ir komandas id aiz `team/`, `starts` un `finishes`, `expectedMatches`, `bestOf`, `group` un tos pašus noteikumus, ko var pieņemt sacensības. Atbild ar `201` ar tā `id`, kas ir sacensību id.
 
+### Labot testu {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Pieņem visu, ko pieņem testa pievienošana, pateiktu vēlreiz, tā vietā, kas testam bija. `test` ir tā id daļa aiz `competition/`. Testa komandas vairs nemaina, kad tajā ir partijas. Atbild ar `204`.
+
+### Mainīt sacensības {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Pieņem to, ko pieņem tāda paša veida sacensību pievienošana, arī tā `kind`, pateiktu vēlreiz, tā vietā, kas tām bija. Ar šo sacensības netiek pārveidotas citā veidā. Atbild ar `204`.
+
+### Pārveidot sacensības citā veidā {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Pieņem to, ko pieņem jaunā veida sacensību pievienošana, un pārveido tās šajā veidā, ko var izdarīt tikai ar sacensībām bez partijām. Sacensības, kas nosūtītas ar savu pašu veidu, noraida ar `Tournament.CompetitionAlreadyThatKind`, un tās, kurās ir partijas, ar `Tournament.CompetitionHasGames`. Atbild ar `204`.
+
 ### Pārvietot, arhivēt vai atjaunot sacensības {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@ Pārvieto spēlētāju vienu vietu uz augšu vai uz leju, ieliek viņu citā vie
 
 Katram bye sacensībās ir tas pats id, tāpēc bye atšķir pēc `order`, vesela skaitļa, ko adresei pievieno kā `?order=2`. Jebkas cits tiek noraidīts ar `Request.Invalid`.
 
+### Noteikt, ko spēlētājs pārnes {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Pieņem septiņus skaitļus, ko spēlētājs var pārnest uz sacensībām: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` un `netSf`, katru tā, kā tas ierakstīts, kā tekstu. Visus septiņus pasaka katru reizi, un tukšs atstāts skaitlis neko nepārnes. Katrs ir vesels skaitlis no 0, izņemot `netSf`, kas var būt mazāks par 0. Skaitli, kas pārkāpj noteikumu, noraida ar `code`, kas sākas ar `CarryForward.`, piemēram, `CarryForward.MatchWinsBelowZero` vai `CarryForward.GameWinsNotWhole`. Atbild ar `204`.
+
 ## Sacensību partijas {#games}
 
 ### Pievienot partiju {#add-game}
@@ -194,6 +218,12 @@ Pārvieto testa rezultātu vienu vietu uz augšu vai uz leju, arhivē partiju va
 
 Pievieno turnīram spēlētāju. Pieņem `name` un var pieņemt `representing`, `handicap`, `flag` un `worldRankingName`; kas ir izlaists vai tukšs, paliek nenorādīts. Atbild ar `201` ar spēlētāja `id`, kas ir viņa viss id, kā to norāda GET galapunkti. Spēlētājs bez vārda vai ar tāda spēlētāja vārdu, kas jau ir turnīrā, tiek noraidīts. Spēlētāju sacensībām [pieteic](#enter-player) ar šī `id` daļu aiz `tournament-player/`.
 
+### Labot spēlētāju {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Pieņem to, ko pieņem spēlētāja pievienošana, pateiktu vēlreiz, tā vietā, kas spēlētājam bija, un var pieņemt `worldRankingPlayerId`, tā pasaules ranga spēlētāja id, kas viņš ir. `player` ir viņa id daļa aiz `tournament-player/`. Atbild ar `204`.
+
 ### Pārvietot, arhivēt vai atjaunot spēlētāju {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@ Pieņem `name` un `shortName` un var pieņemt `flag`. Atbild ar `201` ar komanda
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Pieņem `name` un var pieņemt `worldRankingName`. Atbild ar `201` ar spēlētāja `id`.
+
+### Labot komandu {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Pieņem `name` un `shortName` un var pieņemt `flag`, tā vietā, kas komandai bija. `team` ir tās id daļa aiz `team/`. Atbild ar `204`.
+
+### Labot komandas spēlētāju {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Pieņem `name` un var pieņemt `worldRankingName` un `worldRankingPlayerId`, tā vietā, kas spēlētājam bija. `player` ir viņa id daļa aiz `team-player/`. Atbild ar `204`.
 
 ### Pārvietot, arhivēt vai atjaunot komandu {#team-actions}
 

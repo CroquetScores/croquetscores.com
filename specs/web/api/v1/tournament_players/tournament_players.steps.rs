@@ -1,12 +1,13 @@
-//! A tournament's players added through the API (`tournament_players.feature`), asked as the
+//! A tournament's players added and corrected through the API (`tournament_players.feature`), asked as the
 //! website's page or an app asks: a plain request, signed in by a session, a key or neither, as
 //! the scenario chose. Listing them, and the steps that say what a manager sees, are in
 //! `tournament_player_actions.steps.rs`.
 use cucumber::{given, then, when};
 use reqwest::Method;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 use crate::api_site_advantage_api_scene::within;
+use crate::api_site_tournament_players_tournament_players::player_part;
 use crate::api_v1_api_of_apps::{Answer, answered, said_as_text, told};
 use crate::api_v1_permissions_permissions::bare;
 use crate::support::world::WebWorld;
@@ -80,4 +81,60 @@ async fn the_site_lists_the_tournament_player_as_representing(
 ) {
     let found = named(world, &name).unwrap_or_else(|| panic!("{name} is not listed."));
     assert_eq!(found.get("representing"), Some(&json!(representing)));
+}
+
+// ---- Correcting a player
+
+// An id of the right kind that nothing was ever made with.
+const NOBODY: &str = "00000000-0000-4000-8000-000000000001";
+
+/// What the player is to be called, kept beside the world as what is written is.
+struct CalledAs(String);
+
+#[given(expr = "the player is to be called {string}")]
+async fn the_player_is_to_be_called(world: &mut WebWorld, name: String) {
+    world.keep(CalledAs(name));
+}
+
+// The correction sent to `path` with `method`, which the API and the address it was at differ in.
+async fn correct(world: &mut WebWorld, method: Method, path: &str, called: &str) {
+    let name = world
+        .kept::<CalledAs>()
+        .map_or_else(|| called.to_owned(), |CalledAs(name)| name.clone());
+    let mut body = Map::new();
+    body.insert("name".to_owned(), Value::String(name));
+    // What the scenario said of the next player is said over the name, as a spread says it.
+    body.extend(world.of_the_next_player.clone());
+    told(world, method, path, Some(Value::Object(body))).await;
+}
+
+#[given(expr = "the player {string} of {string} is corrected")]
+#[when(expr = "the player {string} of {string} is corrected")]
+async fn the_player_of_is_corrected(world: &mut WebWorld, player: String, tournament: String) {
+    let part = player_part(world, &tournament, &player);
+    let path = format!(
+        "{}/{part}/correct",
+        players_at(world, &tournament, "/api/v1")
+    );
+    correct(world, Method::POST, &path, &player).await;
+}
+
+#[when(expr = "the player {string} of {string} is corrected at the address it was at")]
+async fn the_player_is_corrected_where_it_was(
+    world: &mut WebWorld,
+    player: String,
+    tournament: String,
+) {
+    let part = player_part(world, &tournament, &player);
+    let path = format!("{}/{part}", players_at(world, &tournament, "/api/site"));
+    correct(world, Method::PUT, &path, &player).await;
+}
+
+#[when(expr = "a player who is not there is corrected in {string}")]
+async fn a_player_who_is_not_there_is_corrected_in(world: &mut WebWorld, tournament: String) {
+    let path = format!(
+        "{}/{NOBODY}/correct",
+        players_at(world, &tournament, "/api/v1")
+    );
+    correct(world, Method::POST, &path, "Nobody").await;
 }

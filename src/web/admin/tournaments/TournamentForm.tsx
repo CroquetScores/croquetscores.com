@@ -179,7 +179,7 @@ export const TournamentForm = ({
   // A tournament being changed is not offered its own name, which is the one
   // it has.
   const suggestion = useNameSuggestions({
-    at: "/api/site/tournaments/names",
+    at: "/api/v1/tournaments/names",
     name,
     setName,
     own: begins?.name,

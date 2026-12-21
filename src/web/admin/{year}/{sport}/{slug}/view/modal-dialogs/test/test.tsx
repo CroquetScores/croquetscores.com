@@ -169,7 +169,7 @@ export const TestDialog = ({
   const [sending, setSending] = useState(false);
   const firstTeamField = useRef<HTMLSelectElement>(null);
   const startsField = useRef<HTMLInputElement>(null);
-  const ofTournament = `/api/site/tournaments/${idInAddress(tournament)}`;
+  const ofTournament = `/api/v1/tournaments/${idInAddress(tournament)}`;
 
   useEffect(() => {
     const asked = async <T,>(path: string): Promise<T | undefined> =>
@@ -217,10 +217,10 @@ export const TestDialog = ({
     try {
       const response = await fetch(
         test === undefined
-          ? `${ofTournament.replace("/api/site/", "/api/v1/")}/tests`
-          : `${ofTournament}/tests/${idInAddress(test.id)}`,
+          ? `${ofTournament}/tests`
+          : `${ofTournament}/tests/${idInAddress(test.id)}/correct`,
         {
-          method: test === undefined ? "POST" : "PUT",
+          method: "POST",
           headers: {
             accept: "application/json",
             "content-type": "application/json",

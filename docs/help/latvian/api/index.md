@@ -26,7 +26,7 @@ Ko atbild katra adrese, ir [GET galapunktos](get-endpoints.md), un ko pieņem ka
 
 ## Atslēgas {#keys}
 
-Lasīt drīkst ikviens: pieprasījums bez atslēgas tiek atbildēts tāpat kā ar atslēgu, izņemot turnīra piezīmes un rezultātu ievadītājus, ko drīkst lasīt tikai tā pārvaldnieki (sk. [ko lasa tikai pārvaldnieki](get-endpoints.md#managers-only)). Atslēga nosaka, kura limits pieprasījumam tiek skaitīts, un ko izsaucējs drīkst papildus lasīšanai.
+Lasīt drīkst ikviens: pieprasījums bez atslēgas tiek atbildēts tāpat kā ar atslēgu, izņemot to, ko drīkst lasīt tikai turnīra pārvaldnieki, tā piezīmes, rezultātu ievadītājus un komandas (sk. [ko lasa tikai pārvaldnieki](get-endpoints.md#managers-only)), un to, kas pieder pašam izsaucējam, piemēram, turnīrus, par kuriem tas rūpējas, kam vajag atslēgu vai kādu, kas ir pieteicies (sk. [kas pieder izsaucējam](get-endpoints.md#callers-own)). Atslēga nosaka, kura limits pieprasījumam tiek skaitīts, un ko izsaucējs drīkst papildus lasīšanai.
 
 Atslēgu izveido lasīšanai vai lasīšanai un rakstīšanai. Atslēga, kas raksta, turnīrā drīkst to, ko drīkst konts, kuram tā izveidota, un pārvaldniekam tas ir vairāk nekā rezultātu ievadītājam (skatiet [kas drīkst rakstīt](post-endpoints.md#who-may-write)); atslēgu var arī ierobežot ar vienu turnīru.
 

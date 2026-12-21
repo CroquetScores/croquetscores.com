@@ -310,9 +310,9 @@ async fn a_request_changes_the_block(
     asked(
         world,
         &host,
-        Method::PUT,
+        Method::POST,
         &format!(
-            "/tournaments/{tournament}/competitions/{}",
+            "/api/v1/tournaments/{tournament}/competitions/{}/change",
             bare(&block, "competition")
         ),
         Some(Value::Object(body)),
@@ -401,8 +401,11 @@ async fn a_request_changes_the_test(
     asked(
         world,
         &host,
-        Method::PUT,
-        &format!("/tournaments/{id}/tests/{}", bare(&test, "competition")),
+        Method::POST,
+        &format!(
+            "/api/v1/tournaments/{id}/tests/{}/correct",
+            bare(&test, "competition")
+        ),
         Some(body),
     )
     .await;
@@ -410,6 +413,24 @@ async fn a_request_changes_the_test(
 
 #[when(regex = r#"^a request as "([^"]*)" asks whether Advantage is offered$"#)]
 async fn a_request_asks_whether_advantage_is_offered(world: &mut WebWorld, host: String) {
+    asked(
+        world,
+        &host,
+        Method::GET,
+        "/api/v1/advantage-golf-croquet",
+        None,
+    )
+    .await;
+}
+
+// Where the website's own pages asked before the API was asked.
+#[when(
+    regex = r#"^a request as "([^"]*)" asks whether Advantage is offered at the address it was at$"#
+)]
+async fn a_request_asks_whether_advantage_is_offered_where_it_was(
+    world: &mut WebWorld,
+    host: String,
+) {
     asked(world, &host, Method::GET, "/advantage-golf-croquet", None).await;
 }
 
@@ -436,6 +457,12 @@ async fn the_request_is_answered_as_done(world: &mut WebWorld) {
         answer.status,
         answer.shown()
     );
+}
+
+#[then("the request is answered as not found")]
+async fn the_request_is_answered_as_not_found(world: &mut WebWorld) {
+    let answer = answered_of(world);
+    assert_eq!(answer.status, 404, "{}", answer.shown());
 }
 
 #[then(expr = "the request is refused with {string}")]

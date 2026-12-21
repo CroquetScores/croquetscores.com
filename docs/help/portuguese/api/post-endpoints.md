@@ -101,6 +101,24 @@ Um bloco, um suíço e um mata-mata também podem receber como são jogados e co
 
 Um teste é a partida entre duas equipes de um torneio por equipes. Recebe `firstTeam` e `secondTeam`, cada um o id de uma equipe depois de `team/`, `starts` e `finishes`, `expectedMatches`, `bestOf`, `group` e as mesmas regras que uma competição pode receber. Responde `201` com o seu `id`, que é o de uma competição.
 
+### Corrigir um teste {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Recebe tudo o que adicionar um teste recebe, dito de novo, no lugar do que o teste tinha. O `test` é a parte do id dele depois de `competition/`. As equipes de um teste não mudam depois que ele tem jogos. Responde `204`.
+
+### Mudar uma competição {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Recebe o que adicionar uma competição do seu tipo recebe, o seu `kind` incluído, dito de novo, no lugar do que ela tinha. Isto não faz de uma competição outro tipo. Responde `204`.
+
+### Fazer de uma competição outro tipo {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Recebe o que adicionar uma competição do novo tipo recebe e faz dela esse tipo, o que só se pode fazer com uma competição sem jogos. Uma competição enviada com o seu próprio tipo é recusada com `Tournament.CompetitionAlreadyThatKind`, e uma com jogos com `Tournament.CompetitionHasGames`. Responde `204`.
+
 ### Mover, arquivar ou restaurar uma competição {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@ Movem um jogador um lugar para cima ou para baixo, põem-no em outro lugar, reti
 
 Todo bye em uma competição tem o mesmo id, então um bye se distingue por `order`, um número inteiro acrescentado ao endereço como `?order=2`. Qualquer outra coisa é recusada com `Request.Invalid`.
 
+### Dizer o que um jogador traz de antes {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Recebe as sete contagens que um jogador pode trazer para a competição: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` e `netSf`, cada uma como foi digitada, como texto. As sete são ditas sempre, e uma contagem deixada vazia não traz nada. Cada uma é um número inteiro a partir de 0, exceto `netSf`, que pode ser menor que 0. Uma contagem que quebra uma regra é recusada com um `code` que começa por `CarryForward.`, como `CarryForward.MatchWinsBelowZero` ou `CarryForward.GameWinsNotWhole`. Responde `204`.
+
 ## Os jogos de uma competição {#games}
 
 ### Adicionar um jogo {#add-game}
@@ -194,6 +218,12 @@ Movem o resultado de um teste um lugar para cima ou para baixo, arquivam um jogo
 
 Adiciona um jogador ao torneio. Recebe `name`, e pode receber `representing`, `handicap`, `flag` e `worldRankingName`; o que fica de fora ou vazio fica sem ser dito. Responde `201` com o `id` do jogador, que é o id inteiro dele, como os endpoints GET o dizem. Um jogador sem nome, ou com o nome de um que já está lá, é recusado. Um jogador é [inscrito](#enter-player) numa competição com a parte deste `id` depois de `tournament-player/`.
 
+### Corrigir um jogador {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Recebe o que adicionar um jogador recebe, dito de novo, no lugar do que o jogador tinha, e pode receber `worldRankingPlayerId`, o id do jogador do ranking mundial que ele é. O `player` é a parte do id dele depois de `tournament-player/`. Responde `204`.
+
 ### Mover, arquivar ou restaurar um jogador {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@ Recebe `name` e `shortName`, e pode receber `flag`. Responde `201` com o `id` da
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Recebe `name`, e pode receber `worldRankingName`. Responde `201` com o `id` do jogador.
+
+### Corrigir uma equipe {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Recebe `name` e `shortName`, e pode receber `flag`, no lugar do que a equipe tinha. O `team` é a parte do id dela depois de `team/`. Responde `204`.
+
+### Corrigir um jogador de equipe {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Recebe `name`, e pode receber `worldRankingName` e `worldRankingPlayerId`, no lugar do que o jogador tinha. O `player` é a parte do id dele depois de `team-player/`. Responde `204`.
 
 ### Mover, arquivar ou restaurar uma equipe {#team-actions}
 

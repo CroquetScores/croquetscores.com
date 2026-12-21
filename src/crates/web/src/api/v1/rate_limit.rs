@@ -24,9 +24,9 @@
 //! something: the website's own pages at work, which `/api/site` was never counted for, so a route
 //! moved here does not start being counted. An address there is nothing at is counted whoever asks.
 //! The lists a form of the website chooses from are let through the same way ([`Asks::Choices`]),
-//! since a form asks for them each time it is opened, as it asked `/api/site` before. So is what
-//! only a tournament's managers read ([`Asks::Managed`]), which the admin asks for each time a tab
-//! or a note is opened, and which nobody else is answered; no other read is.
+//! since a form asks for them each time it is opened, as it asked `/api/site` before. So is what the
+//! admin reads of what a reader looks after ([`Asks::Managed`]), which it asks for each time a page,
+//! a tab or a note is opened, and which nobody else is answered; no other read is.
 //!
 //! What such a reader reads is counted by their account rather than by address, with the allowance
 //! of a caller with no key (#1647). An app that works with each manager's own sign-in and has no
@@ -99,10 +99,11 @@ pub enum Asks {
     /// To change something.
     Change,
     /// To read one of the lists a form of the website chooses from: the sports, the formats or the
-    /// countries.
+    /// countries, the names it suggests from, or whether Advantage Golf Croquet is offered.
     Choices,
-    /// To read what only a tournament's managers are answered: its notes, one of them, or its
-    /// scorers.
+    /// To read what the admin reads of what a reader looks after: the tournaments they manage or
+    /// score and their years, or what only a tournament's managers are answered, its notes, one of
+    /// them, its scorers, its teams and a team's players.
     Managed,
 }
 

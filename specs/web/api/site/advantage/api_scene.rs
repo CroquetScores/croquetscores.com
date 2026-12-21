@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use reqwest::Method;
 use serde_json::Value;
 
+use crate::api_v1_api_of_apps::next_address;
 use crate::support::control::{self, call};
 use crate::support::http::client;
 use crate::support::world::WebWorld;
@@ -178,6 +179,11 @@ pub async fn asked(
         .request(method, format!("{}{whole}", world.base_url))
         .header("x-forwarded-host", host)
         .header("sec-fetch-site", "same-origin");
+    // The API counts a caller with no key by their address, so each request comes from one of its
+    // own, and what one scenario asked is not counted against the next.
+    if whole.starts_with("/api/v1/") {
+        request = request.header("x-forwarded-for", next_address());
+    }
     if let Some(session) = &world.api_session {
         request = request.header("cookie", format!("session={session}"));
     }

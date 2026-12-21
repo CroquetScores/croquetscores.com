@@ -113,6 +113,46 @@ Mae'n dweud `title` y nodyn a'i `description`, a adewir allan lle nad yw'r nodyn
 
 Mae'n rhestru'r sgorwyr yn y drefn y cawsant eu gwneud, pob un gydag `id` a `name`. Nid yw'r rheolwyr yn eu plith. Gwrthodir twrnamaint nad yw yno gyda `ScorersOfTournament.NoSuchTournament`.
 
+### Timau twrnamaint {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Mae'n rhestru timau twrnamaint timau yn nhrefn y twrnamaint, gan gynnwys y rhai sydd wedi'u harchifo, pob un gydag `id`, `name`, `shortName`, `slug`, sef lle mae ei dudalen o dan dudalen y twrnamaint, `archived`, `inATest`, a yw'n chwarae mewn prawf, gan na ellir archifo un sy'n gwneud hynny, a `flag`, lle mae'r faner y mae'n ei chwifio, a adewir allan lle nad yw'n chwifio un. Gwrthodir twrnamaint nad yw yno gyda `TeamsOfTournament.NoSuchTournament`.
+
+### Chwaraewyr tîm {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Mae'n rhestru chwaraewyr tîm yn nhrefn y tîm, gan gynnwys y rhai sydd wedi'u harchifo, pob un gydag `id`, `name`, `archived`, `hasPlayed`, a yw wedi chwarae gêm, a `worldRankingName` a `worldRankingPlayerId` lle mae ganddo nhw. Y `team` yw'r rhan o id y tîm sy'n dod ar ôl `team/`. Gwrthodir twrnamaint nad yw yno gyda `PlayersOfTeam.NoSuchTournament`.
+
+## Yr hyn sy'n eiddo i'r un sy'n galw {#callers-own}
+
+Atebir y rhain ar gyfer yr allwedd a anfonir, gan gynnwys un a wnaed i ddarllen yn unig, neu, heb allwedd, ar gyfer y sawl sydd wedi mewngofnodi i'r wefan, ac i neb arall: gwrthodir cais heb y naill na'r llall gyda `ApiKey.Missing`. Mae ateb ar gyfer pwy bynnag a ofynnodd, felly ni chedwir ef byth (`Cache-Control: no-store`).
+
+### Y twrnameintiau y mae'r un sy'n galw yn gofalu amdanynt {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Mae'n rhestru twrnameintiau'r flwyddyn y gofynnwyd amdani y mae'r un sy'n galw yn eu rheoli neu'n sgorio ynddynt, yr un sy'n dechrau olaf yn gyntaf, y rhai sy'n dechrau ar yr un diwrnod yn ôl eu henw, a'r rhai sydd wedi'u harchifo ar ôl y gweddill. Mae gan bob un `id`, `name`, `starts`, `finishes`, `address`, sef lle mae'r wefan yn ei ddangos, `archived`, `country`, `region`, a adewir allan lle nad oes un, `worldRankings`, `national`, `international` a `part`, sef `manager`, `scorer` neu `rankingOfficer`. Wrth eu hochr, mae `administrator` yn dweud a yw'r un sy'n galw yn weinyddwr. Dywedir wrth weinyddwr am bob twrnamaint ar y wefan, ac wrth swyddog safleoedd y byd am bob twrnamaint o'r gamp y mae'n gofalu amdani. Dywedir wrth allwedd yr hyn a ddywedid wrth ei chyfrif, ac wrth allwedd a wnaed ar gyfer un twrnamaint am hwnnw yn unig. Gwrthodir blwyddyn nad yw'n bedwar ffigur, neu nas anfonir, gyda `400` a `MyTournaments.YearUnreadable`.
+
+`GET /api/v1/my/tournament-years`
+
+Mae'n rhestru, fel `years`, y blynyddoedd y mae gan yr un sy'n galw dwrnamaint ynddynt, y diweddaraf yn gyntaf, pob un unwaith.
+
+### Yr enwau y mae ffurflen yn eu hawgrymu {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+Maent yn rhestru, fel `names`, enwau twrnameintiau'r wefan a'i chystadlaethau, fel y gall ffurflen awgrymu un wrth i enw gael ei deipio. Atebir pob enw, pwy bynnag sy'n gofalu am yr hyn sydd â'r enw: gwaith yr ap yw eu cymharu â'r hyn a deipiwyd. Gwrthodir allwedd a wnaed ar gyfer un twrnamaint ar gyfer enwau cystadlaethau twrnamaint arall gyda `ApiKey.LimitedToAnotherTournament`.
+
+## A yw Advantage Golf Croquet yn cael ei gynnig {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Mae'n ateb `offered`, `true` neu `false`: a yw'r wefan a holwyd yn derbyn cystadleuaeth a chwaraeir fel Advantage Golf Croquet. Gwrthodir cystadleuaeth sy'n dweud ei bod yn Advantage gyda `Advantage.NotOffered` lle nad yw'n cael ei gynnig. Nid oes angen allwedd, ac ni chedwir yr ateb byth, gan y gall newid.
+
 ## Twrnameintiau a newidiodd flwyddyn {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

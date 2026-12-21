@@ -113,6 +113,46 @@ Nennt den `title` der Notiz und ihre `description`, die wegfällt, wo die Notiz 
 
 Listet die Ergebniserfasser in der Reihenfolge, in der sie eingetragen wurden, jeden mit `id` und `name`. Die Verantwortlichen sind nicht darunter. Ein Turnier, das es nicht gibt, wird mit `ScorersOfTournament.NoSuchTournament` abgelehnt.
 
+### Die Teams eines Turniers {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Listet die Teams eines Teamturniers in der Reihenfolge des Turniers, die archivierten eingeschlossen, jedes mit `id`, `name`, `shortName`, `slug`, also wo seine Seite unter der des Turniers liegt, `archived`, `inATest`, ob es in einem Test spielt, da ein solches nicht archiviert werden kann, und `flag`, wo die Flagge liegt, die es führt, weggelassen, wo es keine führt. Ein Turnier, das es nicht gibt, wird mit `TeamsOfTournament.NoSuchTournament` abgelehnt.
+
+### Die Spieler eines Teams {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Listet die Spieler eines Teams in der Reihenfolge des Teams, die archivierten eingeschlossen, jeden mit `id`, `name`, `archived`, `hasPlayed`, ob er ein Spiel gespielt hat, und `worldRankingName` und `worldRankingPlayerId`, wo er sie hat. `team` ist der Teil der Team-ID nach `team/`. Ein Turnier, das es nicht gibt, wird mit `PlayersOfTeam.NoSuchTournament` abgelehnt.
+
+## Was dem Aufrufer selbst gehört {#callers-own}
+
+Diese werden für den gesendeten Schlüssel beantwortet, auch einen, der nur zum Lesen angelegt wurde, oder, ohne Schlüssel, für die auf der Website angemeldete Person, und für niemanden sonst: Eine Anfrage mit keinem von beiden wird mit `ApiKey.Missing` abgelehnt. Eine Antwort gilt dem, der gefragt hat, und wird daher nie aufbewahrt (`Cache-Control: no-store`).
+
+### Die Turniere, die ein Aufrufer betreut {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Listet die Turniere des gefragten Jahres, die der Aufrufer leitet oder deren Ergebnisse er erfasst, das zuletzt beginnende zuerst, die am selben Tag beginnenden nach Namen und die archivierten nach den übrigen. Jedes hat `id`, `name`, `starts`, `finishes`, `address`, also wo die Website es zeigt, `archived`, `country`, `region`, weggelassen, wo es keine hat, `worldRankings`, `national`, `international` und `part`, also `manager`, `scorer` oder `rankingOfficer`. Daneben sagt `administrator`, ob der Aufrufer Administrator ist. Einem Administrator wird jedes Turnier der Website genannt, einem Weltranglistenbeauftragten jedes Turnier der Sportart, die er betreut. Einem Schlüssel wird gesagt, was seinem Konto gesagt würde, und einem Schlüssel für ein Turnier nur dieses eine. Ein Jahr, das nicht aus vier Ziffern besteht oder nicht gesendet wird, wird mit `400` und `MyTournaments.YearUnreadable` abgelehnt.
+
+`GET /api/v1/my/tournament-years`
+
+Listet als `years` die Jahre, in denen der Aufrufer ein Turnier hat, das neueste zuerst, jedes einmal.
+
+### Die Namen, die ein Formular vorschlägt {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+Listen als `names` die Namen der Turniere der Website und ihrer Wettbewerbe, damit ein Formular beim Tippen einen vorschlagen kann. Jeder Name wird genannt, wer auch immer betreut, was ihn trägt: Sie mit dem Getippten abzugleichen ist Sache der App. Ein Schlüssel für ein Turnier wird für die Wettbewerbsnamen eines anderen mit `ApiKey.LimitedToAnotherTournament` abgelehnt.
+
+## Ob Advantage Golf Croquet angeboten wird {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Antwortet `offered`, `true` oder `false`: ob die gefragte Website einen als Advantage Golf Croquet gespielten Wettbewerb annimmt. Ein Wettbewerb, der sagt, er sei Advantage, wird mit `Advantage.NotOffered` abgelehnt, wo es nicht angeboten wird. Dafür ist kein Schlüssel nötig, und die Antwort wird nie aufbewahrt, da sie sich ändern kann.
+
 ## Turniere, die das Jahr gewechselt haben {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

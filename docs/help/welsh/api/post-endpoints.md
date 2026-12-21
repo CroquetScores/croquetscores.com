@@ -101,6 +101,24 @@ Caiff bloc, Swisaidd a chnoc-owt gymryd hefyd sut y chwaraeir ac y cyfrifir hwy:
 
 Prawf yw'r gêm rhwng dau dîm mewn twrnamaint timau. Mae'n cymryd `firstTeam` a `secondTeam`, pob un yn id tîm ar ôl `team/`, `starts` a `finishes`, `expectedMatches`, `bestOf`, `group` a'r un rheolau ag y caiff cystadleuaeth eu cymryd. Mae'n ateb `201` gyda'i `id`, sef un cystadleuaeth.
 
+### Cywiro prawf {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Mae'n cymryd popeth y mae ychwanegu prawf yn ei gymryd, wedi'i ddweud eto, yn lle'r hyn oedd gan y prawf. Y `test` yw'r rhan o'i id sy'n dod ar ôl `competition/`. Ni newidir timau prawf unwaith y bydd ganddo gemau. Mae'n ateb `204`.
+
+### Newid cystadleuaeth {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Mae'n cymryd yr hyn y mae ychwanegu cystadleuaeth o'i math yn ei gymryd, gan gynnwys ei `kind`, wedi'i ddweud eto, yn lle'r hyn oedd ganddi. Nid yw hyn yn gwneud cystadleuaeth yn fath arall. Mae'n ateb `204`.
+
+### Gwneud cystadleuaeth yn fath arall {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Mae'n cymryd yr hyn y mae ychwanegu cystadleuaeth o'r math newydd yn ei gymryd, ac yn ei gwneud yn y math hwnnw, na ellir ei wneud ond i gystadleuaeth heb gemau. Gwrthodir cystadleuaeth a anfonir gyda'i math ei hun gyda `Tournament.CompetitionAlreadyThatKind`, ac un â gemau gyda `Tournament.CompetitionHasGames`. Mae'n ateb `204`.
+
 ### Symud, archifo neu adfer cystadleuaeth {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@ Mae `move` yn rhoi'r chwaraewr neu'r bye yn y lle y mae `place` yn ei enwi, cyfa
 
 Mae gan bob bye mewn cystadleuaeth yr un id, felly gwahaniaethir bye gan `order`, cyfanrif a ychwanegir at y cyfeiriad fel `?order=2`. Gwrthodir unrhyw beth arall gyda `Request.Invalid`.
 
+### Dweud yr hyn y mae chwaraewr yn ei gario ymlaen {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Mae'n cymryd y saith cyfrif y caiff chwaraewr eu cario i'r gystadleuaeth: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` a `netSf`, pob un fel y'i teipiwyd, fel testun. Dywedir y saith bob tro, ac nid yw cyfrif a adewir yn wag yn cario dim. Mae pob un yn rhif cyfan o 0 i fyny, ac eithrio `netSf`, a gaiff fod yn is na 0. Gwrthodir cyfrif sy'n torri rheol gyda `code` sy'n dechrau gyda `CarryForward.`, megis `CarryForward.MatchWinsBelowZero` neu `CarryForward.GameWinsNotWhole`. Mae'n ateb `204`.
+
 ## Gemau cystadleuaeth {#games}
 
 ### Ychwanegu gêm {#add-game}
@@ -194,6 +218,12 @@ Maent yn symud sgôr prawf i fyny neu i lawr un lle, yn archifo gêm neu'n ei ha
 
 Mae'n ychwanegu chwaraewr at y twrnamaint. Mae'n cymryd `name`, a chaiff gymryd `representing`, `handicap`, `flag` a `worldRankingName`; mae'r hyn a adewir allan neu sy'n wag yn aros heb ei ddweud. Mae'n ateb `201` gydag `id` y chwaraewr, sef ei id cyfan, fel y mae'r terfynbwyntiau GET yn ei ddweud. Gwrthodir chwaraewr heb enw, neu ag enw un sydd yno eisoes. Mae chwaraewr yn cael ei [roi](#enter-player) mewn cystadleuaeth gyda'r rhan o'r `id` hwn sy'n dod ar ôl `tournament-player/`.
 
+### Cywiro chwaraewr {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Mae'n cymryd yr hyn y mae ychwanegu chwaraewr yn ei gymryd, wedi'i ddweud eto, yn lle'r hyn oedd gan y chwaraewr, a chaiff gymryd `worldRankingPlayerId`, id chwaraewr safleoedd y byd ydyw. Y `player` yw'r rhan o'i id sy'n dod ar ôl `tournament-player/`. Mae'n ateb `204`.
+
 ### Symud, archifo neu adfer chwaraewr {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@ Mae'n cymryd `name` a `shortName`, a chaiff gymryd `flag`. Mae'n ateb `201` gyda
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Mae'n cymryd `name`, a chaiff gymryd `worldRankingName`. Mae'n ateb `201` gydag `id` y chwaraewr.
+
+### Cywiro tîm {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Mae'n cymryd `name` a `shortName`, a chaiff gymryd `flag`, yn lle'r hyn oedd gan y tîm. Y `team` yw'r rhan o'i id sy'n dod ar ôl `team/`. Mae'n ateb `204`.
+
+### Cywiro chwaraewr tîm {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Mae'n cymryd `name`, a chaiff gymryd `worldRankingName` a `worldRankingPlayerId`, yn lle'r hyn oedd gan y chwaraewr. Y `player` yw'r rhan o'i id sy'n dod ar ôl `team-player/`. Mae'n ateb `204`.
 
 ### Symud, archifo neu adfer tîm {#team-actions}
 

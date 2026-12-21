@@ -26,7 +26,7 @@ Wat elke adres antwoord, staan in [die GET-eindpunte](get-endpoints.md), en wat 
 
 ## Sleutels {#keys}
 
-Lees is vir enigeen: 'n versoek sonder sleutel word beantwoord soos een met 'n sleutel, behalwe vir 'n toernooi se notas en telers, wat net sy bestuurders mag lees (sien [wat net bestuurders lees](get-endpoints.md#managers-only)). 'n Sleutel sê wie se kwota 'n versoek teen getel word, en wat die vraer bo lees mag doen.
+Lees is vir enigeen: 'n versoek sonder sleutel word beantwoord soos een met 'n sleutel, behalwe vir wat net 'n toernooi se bestuurders mag lees, sy notas, telers en spanne (sien [wat net bestuurders lees](get-endpoints.md#managers-only)), en wat die vraer se eie is, soos die toernooie waarna hy omsien, wat 'n sleutel of iemand wat aangemeld is nodig het (sien [wat die vraer se eie is](get-endpoints.md#callers-own)). 'n Sleutel sê wie se kwota 'n versoek teen getel word, en wat die vraer bo lees mag doen.
 
 'n Sleutel word gemaak om te lees, of om te lees en te skryf. 'n Sleutel wat skryf, mag in 'n toernooi doen wat die rekening waarvoor dit gemaak is, mag doen, wat meer is vir 'n bestuurder as vir 'n teler (kyk [wie mag skryf](post-endpoints.md#who-may-write)), en 'n sleutel kan tot een toernooi beperk word.
 

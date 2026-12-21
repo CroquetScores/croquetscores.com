@@ -113,6 +113,46 @@ Uvádí `title` poznámky a její `description`, který chybí, pokud poznámka 
 
 Vypíše zapisovatele v pořadí, v jakém byli přidáni, každého s `id` a `name`. Organizátoři mezi nimi nejsou. Turnaj, který neexistuje, je odmítnut s `ScorersOfTournament.NoSuchTournament`.
 
+### Týmy turnaje {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+Vypisuje týmy týmového turnaje v pořadí turnaje, včetně archivovaných, každý s `id`, `name`, `shortName`, `slug`, tedy kde je jeho stránka pod stránkou turnaje, `archived`, `inATest`, zda hraje v testu, protože takový tým nelze archivovat, a `flag`, kde je vlajka, pod kterou hraje, vynechanou, kde žádnou nemá. Turnaj, který neexistuje, je odmítnut s `TeamsOfTournament.NoSuchTournament`.
+
+### Hráči týmu {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+Vypisuje hráče týmu v pořadí týmu, včetně archivovaných, každého s `id`, `name`, `archived`, `hasPlayed`, zda už odehrál nějakou hru, a `worldRankingName` a `worldRankingPlayerId`, kde je má. `team` je část id týmu za `team/`. Turnaj, který neexistuje, je odmítnut s `PlayersOfTeam.NoSuchTournament`.
+
+## Co patří samotnému volajícímu {#callers-own}
+
+Tyto se odpovídají pro poslaný klíč, i takový, který byl vytvořen jen ke čtení, nebo bez klíče pro toho, kdo je přihlášen na webu, a nikomu jinému: požadavek bez obojího je odmítnut s `ApiKey.Missing`. Odpověď patří tomu, kdo se ptal, proto se nikdy neuchovává (`Cache-Control: no-store`).
+
+### Turnaje, o které se volající stará {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+Vypisuje turnaje požadovaného roku, které volající řídí nebo v nichž zapisuje, nejprve ten, který začíná nejpozději, ty, které začínají týž den, podle názvu, a archivované za ostatními. Každý má `id`, `name`, `starts`, `finishes`, `address`, tedy kde ho web ukazuje, `archived`, `country`, `region`, vynechaný, kde žádný nemá, `worldRankings`, `national`, `international` a `part`, což je `manager`, `scorer` nebo `rankingOfficer`. Vedle nich `administrator` říká, zda je volající administrátor. Administrátorovi se řekne o každém turnaji webu a správci světového žebříčku o každém turnaji sportu, o který se stará. Klíči se řekne to, co by se řeklo jeho účtu, a klíči vytvořenému pro jeden turnaj jen o něm. Rok, který nemá čtyři číslice nebo není poslán, je odmítnut s `400` a `MyTournaments.YearUnreadable`.
+
+`GET /api/v1/my/tournament-years`
+
+Vypisuje jako `years` roky, v nichž má volající nějaký turnaj, nejnovější první, každý jednou.
+
+### Názvy, které formulář nabízí {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+Vypisují jako `names` názvy turnajů webu a jeho soutěží, aby formulář mohl nějaký nabídnout při psaní. Odpovídá se každý název, ať se o to, co ho nese, stará kdokoli: porovnat je s napsaným je věcí aplikace. Klíč vytvořený pro jeden turnaj je pro názvy soutěží jiného odmítnut s `ApiKey.LimitedToAnotherTournament`.
+
+## Zda se nabízí Advantage Golf Croquet {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+Odpovídá `offered`, `true` nebo `false`: zda dotázaný web přijímá soutěž hranou jako Advantage Golf Croquet. Soutěž, která říká, že je Advantage, je tam, kde se nenabízí, odmítnuta s `Advantage.NotOffered`. Není potřeba klíč a odpověď se nikdy neuchovává, protože se může změnit.
+
 ## Turnaje, které změnily rok {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

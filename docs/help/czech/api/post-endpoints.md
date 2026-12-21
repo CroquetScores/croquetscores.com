@@ -101,6 +101,24 @@ Blok, švýcarský systém a pavouk mohou také přijmout, jak se hrají a poč�
 
 Test je zápas mezi dvěma týmy v týmovém turnaji. Přijímá `firstTeam` a `secondTeam`, každé id týmu za `team/`, `starts` a `finishes`, `expectedMatches`, `bestOf`, `group` a stejná pravidla jako soutěž. Odpovídá `201` s jeho `id`, což je id soutěže.
 
+### Oprava testu {#correct-test}
+
+`POST /api/v1/tournaments/{id}/tests/{test}/correct`
+
+Přijímá vše, co přijímá přidání testu, řečené znovu, místo toho, co test měl. `test` je část jeho id za `competition/`. Týmy testu se nemění, jakmile má hry. Odpovídá `204`.
+
+### Změna soutěže {#change-competition}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/change`
+
+Přijímá to, co přijímá přidání soutěže jejího druhu, včetně jejího `kind`, řečené znovu, místo toho, co měla. Jiným druhem se soutěž tímto nestane. Odpovídá `204`.
+
+### Změna soutěže na jiný druh {#change-competition-kind}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/kind`
+
+Přijímá to, co přijímá přidání soutěže nového druhu, a změní ji na tento druh, což jde jen u soutěže bez her. Soutěž poslaná s vlastním druhem je odmítnuta s `Tournament.CompetitionAlreadyThatKind` a soutěž s hrami s `Tournament.CompetitionHasGames`. Odpovídá `204`.
+
 ### Posunutí, archivace nebo obnovení soutěže {#competition-actions}
 
 `POST /api/v1/tournaments/{id}/competitions/{competition}/up`
@@ -149,6 +167,12 @@ Posunou hráče o místo nahoru nebo dolů, dají ho na jiné místo, nechají h
 
 Každý bye v soutěži má stejné id, takže bye se rozlišuje podle `order`, celého čísla připojeného k adrese jako `?order=2`. Cokoli jiného je odmítnuto s `Request.Invalid`.
 
+### Co si hráč přenáší {#carry-forward}
+
+`POST /api/v1/tournaments/{id}/competitions/{competition}/players/{player}/carry-forward`
+
+Přijímá sedm údajů, které si hráč může přenést do soutěže: `matchWins`, `matchLosses`, `gameWins`, `gameLosses`, `hoopsFor`, `hoopsAgainst` a `netSf`, každý tak, jak byl napsán, jako text. Všech sedm se říká pokaždé a údaj ponechaný prázdný nepřenáší nic. Každý je celé číslo od 0, kromě `netSf`, který smí být pod 0. Údaj, který porušuje pravidlo, je odmítnut s `code` začínajícím `CarryForward.`, například `CarryForward.MatchWinsBelowZero` nebo `CarryForward.GameWinsNotWhole`. Odpovídá `204`.
+
 ## Hry soutěže {#games}
 
 ### Přidání hry {#add-game}
@@ -194,6 +218,12 @@ Posunou skóre testu o místo nahoru nebo dolů, archivují hru nebo ji obnoví,
 
 Přidá do turnaje hráče. Přijímá `name` a může přijmout `representing`, `handicap`, `flag` a `worldRankingName`; co chybí nebo je prázdné, zůstane neuvedeno. Odpovídá `201` s `id` hráče, což je celé jeho id, jak ho uvádějí koncové body pro GET. Hráč bez jména nebo se jménem hráče, který už v turnaji je, je odmítnut. Hráč se do soutěže [přihlásí](#enter-player) částí tohoto `id` za `tournament-player/`.
 
+### Oprava hráče {#correct-tournament-player}
+
+`POST /api/v1/tournaments/{id}/players/{player}/correct`
+
+Přijímá to, co přijímá přidání hráče, řečené znovu, místo toho, co hráč měl, a může přijmout `worldRankingPlayerId`, id hráče světového žebříčku, kterým je. `player` je část jeho id za `tournament-player/`. Odpovídá `204`.
+
 ### Posunutí, archivace nebo obnovení hráče {#tournament-player-actions}
 
 `POST /api/v1/tournaments/{id}/players/{player}/up`
@@ -223,6 +253,18 @@ Přijímá `name` a `shortName` a může přijmout `flag`. Odpovídá `201` s `i
 `POST /api/v1/tournaments/{id}/teams/{team}/players`
 
 Přijímá `name` a může přijmout `worldRankingName`. Odpovídá `201` s `id` hráče.
+
+### Oprava týmu {#correct-team}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/correct`
+
+Přijímá `name` a `shortName` a může přijmout `flag`, místo toho, co tým měl. `team` je část jeho id za `team/`. Odpovídá `204`.
+
+### Oprava hráče týmu {#correct-team-player}
+
+`POST /api/v1/tournaments/{id}/teams/{team}/players/{player}/correct`
+
+Přijímá `name` a může přijmout `worldRankingName` a `worldRankingPlayerId`, místo toho, co hráč měl. `player` je část jeho id za `team-player/`. Odpovídá `204`.
 
 ### Posunutí, archivace nebo obnovení týmu {#team-actions}
 

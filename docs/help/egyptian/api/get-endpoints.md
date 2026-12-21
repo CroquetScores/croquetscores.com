@@ -113,6 +113,46 @@
 
 بتعرض مسجّلين النتايج بالترتيب اللي اتعملوا بيه، كل واحد بـ `id` و`name`. المديرين مش منهم. البطولة اللي مش موجودة بتتترفض بـ `ScorersOfTournament.NoSuchTournament`.
 
+### فرق البطولة {#teams}
+
+`GET /api/v1/tournaments/{id}/teams`
+
+بيعرض فرق بطولة الفرق بترتيب البطولة، ومعاها المتأرشفة، كل فريق بـ `id` و`name` و`shortName` و`slug`، وده مكان صفحته تحت صفحة البطولة، و`archived` و`inATest`، يعني هل بيلعب في لقاء، لأن الفريق اللي بيلعب مايتأرشفش، و`flag`، مكان العلم اللي بيرفعه، وبيتشال لو مابيرفعش علم. البطولة اللي مش موجودة بتترفض بـ `TeamsOfTournament.NoSuchTournament`.
+
+### لاعبين الفريق {#team-players}
+
+`GET /api/v1/tournaments/{id}/teams/{team}/players`
+
+بيعرض لاعبين الفريق بترتيب الفريق، ومعاهم المتأرشفين، كل لاعب بـ `id` و`name` و`archived` و`hasPlayed`، يعني هل لعب لعبة، و`worldRankingName` و`worldRankingPlayerId` لو عنده. الـ `team` هو الجزء من id الفريق اللي بعد `team/`. البطولة اللي مش موجودة بتترفض بـ `PlayersOfTeam.NoSuchTournament`.
+
+## اللي بتاع المتّصل نفسه {#callers-own}
+
+دول بيتردّ عليهم للمفتاح اللي اتبعت، حتى لو معمول للقراية بس، أو، من غير مفتاح، للشخص المسجّل دخوله في الموقع، ومش لحد تاني: الطلب اللي مفيهوش ولا ده ولا ده بيترفض بـ `ApiKey.Missing`. الرد للي سأل، علشان كده عمره ما بيتحفظ (`Cache-Control: no-store`).
+
+### البطولات اللي المتّصل مسؤول عنها {#my-tournaments}
+
+`GET /api/v1/my/tournaments?year=2026`
+
+بيعرض بطولات السنة المطلوبة اللي المتّصل بيديرها أو بيسجّل نتايجها، الأول اللي بتبدأ آخر حاجة، واللي بتبدأ في نفس اليوم بالاسم، والمتأرشفة بعد الباقي. كل بطولة ليها `id` و`name` و`starts` و`finishes` و`address`، وده المكان اللي الموقع بيعرضها فيه، و`archived` و`country` و`region`، وبيتشال لو مفيش، و`worldRankings` و`national` و`international` و`part`، وده `manager` أو `scorer` أو `rankingOfficer`. وجنبهم `administrator` بيقول هل المتّصل أدمن. الأدمن بيتقاله على كل بطولة في الموقع، ومسؤول التصنيف العالمي على كل بطولة في الرياضة اللي هو مسؤول عنها. المفتاح بيتقاله اللي كان هيتقال لحسابه، والمفتاح المعمول لبطولة واحدة على البطولة دي بس. السنة اللي مش أربع أرقام، أو اللي ماتبعتتش، بتترفض بـ `400` و`MyTournaments.YearUnreadable`.
+
+`GET /api/v1/my/tournament-years`
+
+بيعرض، كـ `years`، السنين اللي المتّصل عنده فيها بطولة، الأحدث الأول، كل سنة مرة واحدة.
+
+### الأسامي اللي الفورم بيقترحها {#names}
+
+`GET /api/v1/tournaments/names`
+
+`GET /api/v1/tournaments/{id}/competition-names`
+
+بيعرضوا، كـ `names`، أسامي بطولات الموقع ومسابقاته، علشان الفورم يقدر يقترح اسم وانت بتكتب. كل اسم بيتردّ بيه، أيًا كان مين مسؤول عن اللي شايله: مقارنتها باللي اتكتب شغل التطبيق. المفتاح المعمول لبطولة واحدة بيترفض لأسامي مسابقات بطولة تانية بـ `ApiKey.LimitedToAnotherTournament`.
+
+## هل Advantage Golf Croquet متاح {#advantage}
+
+`GET /api/v1/advantage-golf-croquet`
+
+بيرد بـ `offered`، `true` أو `false`: هل الموقع المسؤول بياخد مسابقة بتتلعب Advantage Golf Croquet. المسابقة اللي بتقول إنها Advantage بتترفض بـ `Advantage.NotOffered` لو مش متاح. مش محتاج مفتاح، والرد عمره ما بيتحفظ، لأنه ممكن يتغيّر.
+
 ## بطولات غيّرت سنتها {#changed-year}
 
 `GET /api/v1/tournaments/changed-year`

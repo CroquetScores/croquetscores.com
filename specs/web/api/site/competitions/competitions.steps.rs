@@ -1,13 +1,11 @@
 //! What a manager or a scorer asks of the website's own interface for a tournament's
-//! competitions, their players, their games and the teams of a test, and what a manager changes
-//! in them (`competitions.feature`).
-use cucumber::{given, then, when};
-use reqwest::Method;
-use serde_json::{Map, Value, json};
+//! competitions, their players, their games and the teams of a test (`competitions.feature`).
+use cucumber::{then, when};
+use serde_json::{Value, json};
 
 use crate::api_site_advantage_api_scene::within;
 use crate::api_site_as_caller::{asked_as_caller, list_of, listed_before, names_in};
-use crate::api_v1_api_of_apps::{bare, told};
+use crate::api_v1_api_of_apps::bare;
 use crate::support::ids::part_of;
 use crate::support::world::WebWorld;
 
@@ -121,161 +119,6 @@ async fn the_competition_listed_has_each_two_players_playing(
     assert_eq!(competition_listed(world, &name)["rounds"], json!(rounds));
 }
 
-// ---- The names
-
-#[when(expr = "the names of competitions for {string} are asked for")]
-async fn the_names_of_competitions_for_are_asked_for(world: &mut WebWorld, tournament: String) {
-    let path = format!(
-        "/api/site/tournaments/{}/competition-names",
-        bare(world, &tournament)
-    );
-    asked_as_caller(world, &path).await;
-}
-
-#[then(expr = "the names offered hold {string}")]
-async fn the_names_offered_hold(world: &mut WebWorld, name: String) {
-    assert!(
-        list_of(world, "names").contains(&Value::String(name.clone())),
-        "\"{name}\" is not there."
-    );
-}
-
-#[then(expr = "the names offered do not hold {string}")]
-async fn the_names_offered_do_not_hold(world: &mut WebWorld, name: String) {
-    assert!(
-        !list_of(world, "names").contains(&Value::String(name.clone())),
-        "\"{name}\" is there."
-    );
-}
-
-#[then(expr = "the names offered hold {string} once")]
-async fn the_names_offered_hold_once(world: &mut WebWorld, name: String) {
-    let names = list_of(world, "names");
-    assert_eq!(
-        names.iter().filter(|each| **each == name.as_str()).count(),
-        1,
-        "{names:?}"
-    );
-}
-
-// ---- Changing a competition
-
-/// What the manager is about to change a competition to, kept beside the world rather than on
-/// it, which every scenario in `specs/web` shares.
-#[derive(Debug)]
-struct Change {
-    name: Option<String>,
-    best_of: i64,
-    rounds: i64,
-    kind: Option<String>,
-}
-
-impl Default for Change {
-    fn default() -> Self {
-        Self {
-            name: None,
-            best_of: 1,
-            rounds: 1,
-            kind: None,
-        }
-    }
-}
-
-#[given(expr = "the competition is to be called {string}")]
-async fn the_competition_is_to_be_called(world: &mut WebWorld, name: String) {
-    world.kept_mut::<Change>().name = Some(name);
-}
-
-#[given(expr = "each match is to be the best of {int}")]
-async fn each_match_is_to_be_the_best_of(world: &mut WebWorld, best_of: i64) {
-    world.kept_mut::<Change>().best_of = best_of;
-}
-
-#[given(expr = "each two players are to play {int} matches")]
-async fn each_two_players_are_to_play_matches(world: &mut WebWorld, rounds: i64) {
-    world.kept_mut::<Change>().rounds = rounds;
-}
-
-async fn change(world: &mut WebWorld, tournament: &str, competition: &str, called: &str) {
-    let change = world.kept_mut::<Change>();
-    let body = json!({
-        "kind": "block",
-        "name": change.name.as_deref().unwrap_or(called),
-        "bestOf": change.best_of,
-        "rounds": change.rounds,
-    });
-    told(
-        world,
-        Method::PUT,
-        &format!("{tournament}/{competition}"),
-        Some(body),
-    )
-    .await;
-}
-
-#[given(regex = r"^the competition is to be made an? (block|knockout|Swiss)$")]
-async fn the_competition_is_to_be_made_a(world: &mut WebWorld, kind: String) {
-    world.kept_mut::<Change>().kind = Some(kind.to_lowercase());
-}
-
-// The body a change of kind sends, as the dialog sends it: a knockout with a draw of eight places,
-// each round the best of 1, as adding one begins it, and a block or a Swiss as a change says it.
-async fn change_kind(world: &mut WebWorld, tournament: &str, competition: &str, called: &str) {
-    let change = world.kept_mut::<Change>();
-    let name = change.name.as_deref().unwrap_or(called);
-    let body = match change.kind.as_deref().unwrap_or("swiss") {
-        "knockout" => json!({
-            "kind": "knockout",
-            "name": name,
-            "places": 8,
-            "rounds": [1, 1, 1],
-        }),
-        kind => json!({
-            "kind": kind,
-            "name": name,
-            "bestOf": change.best_of,
-            "rounds": change.rounds,
-        }),
-    };
-    told(
-        world,
-        Method::PUT,
-        &format!("{tournament}/{competition}/kind"),
-        Some(body),
-    )
-    .await;
-}
-
-#[given(expr = "the kind of the competition {string} of {string} is changed")]
-#[when(expr = "the kind of the competition {string} of {string} is changed")]
-async fn the_kind_of_the_competition_of_is_changed(
-    world: &mut WebWorld,
-    competition: String,
-    tournament: String,
-) {
-    let at = competitions_at(world, &tournament);
-    let part = competition_part(world, &tournament, &competition);
-    change_kind(world, &at, &part, &competition).await;
-}
-
-#[given(expr = "the competition {string} of {string} is changed")]
-#[when(expr = "the competition {string} of {string} is changed")]
-async fn the_competition_of_is_changed(
-    world: &mut WebWorld,
-    competition: String,
-    tournament: String,
-) {
-    let at = competitions_at(world, &tournament);
-    let part = competition_part(world, &tournament, &competition);
-    change(world, &at, &part, &competition).await;
-}
-
-#[when("a competition that is not there is changed")]
-async fn a_competition_that_is_not_there_is_changed(world: &mut WebWorld) {
-    let at = competitions_at(world, "Spring Open");
-    change(world, &at, NOBODY, "Nothing Here").await;
-}
-
 // ---- The players
 
 fn players_of(world: &WebWorld) -> Vec<Value> {
@@ -364,49 +207,17 @@ const COUNTS: [(&str, &str); 7] = [
     ("net SF%", "netSf"),
 ];
 
-fn count_called(said: &str) -> &'static str {
+/// What the website calls the count a feature calls `said`.
+///
+/// # Panics
+///
+/// Where the specs do not know the count.
+pub fn count_called(said: &str) -> &'static str {
     COUNTS
         .iter()
         .find(|(name, _)| *name == said)
         .unwrap_or_else(|| panic!("The specs do not know the count {said}."))
         .1
-}
-
-/// What the manager is about to say, as it was typed, kept beside the world rather than on it,
-/// which every scenario in `specs/web` shares.
-#[derive(Debug, Default)]
-struct ToSet(Map<String, Value>);
-
-#[given(
-    regex = r#"^the carry forward to set is "([^"]*)" for the (match wins|match losses|game wins|game losses|hoops for|hoops against|net SF%)$"#
-)]
-async fn the_carry_forward_to_set_is(world: &mut WebWorld, typed: String, count: String) {
-    world
-        .kept_mut::<ToSet>()
-        .0
-        .insert(count_called(&count).to_owned(), Value::String(typed));
-}
-
-#[given(expr = "the carry forward of {string} in {string} of {string} is changed")]
-#[when(expr = "the carry forward of {string} in {string} of {string} is changed")]
-async fn the_carry_forward_of_is_changed(
-    world: &mut WebWorld,
-    player: String,
-    competition: String,
-    tournament: String,
-) {
-    let entered = world
-        .entered
-        .get(&within(&within(&tournament, &competition), &player))
-        .unwrap_or_else(|| panic!("{player} is not in {competition}."));
-    let path = format!(
-        "{}/{}/players/{}/carry-forward",
-        competitions_at(world, &tournament),
-        competition_part(world, &tournament, &competition),
-        part_of(entered)
-    );
-    let body = world.kept_mut::<ToSet>().0.clone();
-    told(world, Method::PUT, &path, Some(Value::Object(body))).await;
 }
 
 #[then(
