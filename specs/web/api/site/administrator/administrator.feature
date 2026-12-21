@@ -183,8 +183,9 @@ Feature: What an administrator reads and sets through the website's own interfac
     The log is the newest first, a page of no more than a thousand at a time,
     which says whether there are older entries and newer ones; the next page
     is asked for as the entries before the last one listed, and the page newer
-    than it as the entries after the first. A
-    severity is that one and every more severe. The log is the site's journal,
+    than it as the entries after the first. It is asked for between two times
+    on Sydney's clock, and refused without both. A severity is that one and
+    every more severe. The log is the site's journal,
     which keeps what it keeps: there is nothing here to clear it with.
 
     Scenario: An entry is listed with what it said
@@ -279,6 +280,32 @@ Feature: What an administrator reads and sets through the website's own interfac
       And the log is to be read before the entry "Later"
       When the website's log is read
       Then the log says there are newer entries
+
+    Scenario: An entry written before the range asked for is not listed
+      Given the log has an entry "Earlier" written at "2026-10-09T09:00:00Z"
+      And the caller is signed in as "admin@example.com"
+      And the log is to be read from "2026-10-09T20:01" in Sydney
+      When the website's log is read
+      Then the log does not list the entry "Earlier"
+
+    Scenario: An entry written after the range asked for is not listed
+      Given the log has an entry "Later" written at "2026-10-09T09:00:00Z"
+      And the caller is signed in as "admin@example.com"
+      And the log is to be read to "2026-10-09T19:59" in Sydney
+      When the website's log is read
+      Then the log does not list the entry "Later"
+
+    Scenario: A log asked for without where the range starts is refused
+      Given the caller is signed in as "admin@example.com"
+      And the log is to be read from no time
+      When the website's log is read
+      Then the website refuses it with "LogEntries.FromMissing"
+
+    Scenario: A log asked for without where the range ends is refused
+      Given the caller is signed in as "admin@example.com"
+      And the log is to be read to no time
+      When the website's log is read
+      Then the website refuses it with "LogEntries.ToMissing"
 
     Scenario: A severity the log does not write in is refused
       Given the caller is signed in as "admin@example.com"

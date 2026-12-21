@@ -231,6 +231,11 @@ Feature: The server's log, read from the site's own journal for an administrator
     entries from a moment, the journal is asked only for what it took from
     then, so that a quiet day does not mean reading every day before it.
 
+    `journalctl` refuses to be asked for both an entry to start from and a
+    moment to start from. So where an entry is named the journal is not
+    asked for the moment, and the reading stops at the first entry the
+    journal took before it.
+
     Scenario: An entry written before the moment is not read
       Given an entry written at "2026-10-08T04:59:00Z" saying "Old" that the journal took at "2026-10-08T04:59:00Z"
       When the entries written since "2026-10-08T05:00:00Z" are read
@@ -249,6 +254,60 @@ Feature: The server's log, read from the site's own journal for an administrator
     Scenario: The journal is asked only for what it took from the moment
       When the entries written since "2026-10-08T05:00:00Z" are read
       Then the journal was asked for what it took since "2026-10-08T05:00:00Z"
+
+    Scenario: Entries before an entry are read only from the moment
+      Given an entry written at "2026-10-08T04:59:00Z" saying "Old" that the journal took at "2026-10-08T04:59:00Z"
+      And an entry written at "2026-10-08T06:00:00Z" saying "Recent" that the journal took at "2026-10-08T06:00:00Z"
+      And an entry written at "2026-10-08T07:00:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      When the entries before "s=stand-in;i=named" written since "2026-10-08T05:00:00Z" are read
+      Then 1 entry is read
+      And the first entry read says "Recent"
+
+    Scenario: The journal is not asked for a moment to start from as well as an entry
+      Given an entry written at "2026-10-08T07:00:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      When the entries before "s=stand-in;i=named" written since "2026-10-08T05:00:00Z" are read
+      Then the journal was not asked for a moment to start from
+
+    Scenario: The journal is not read to its end once the moment is passed
+      Given 10000 entries written at "2026-10-08T04:00:00Z"
+      And an entry written at "2026-10-08T07:00:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      When the entries before "s=stand-in;i=named" written since "2026-10-08T05:00:00Z" are read
+      Then the journal was not read to its end
+
+  Rule: Entries are read up to a moment
+
+    An administrator reads the entries of a range of time, which ends as
+    well as starts. The moment is the first that is not in the range. The
+    journal takes a line a little after it is written, so it is asked for
+    what it took up to a minute after the moment, and what was written at the
+    moment or later is left out by when the line says it was written.
+
+    Scenario: An entry written before the moment is read, up to it
+      Given an entry written at "2026-10-08T04:59:59Z" saying "In time" that the journal took at "2026-10-08T04:59:59Z"
+      When the entries written before "2026-10-08T05:00:00Z" are read
+      Then the first entry read says "In time"
+
+    Scenario: An entry written at the moment is not read, up to it
+      Given an entry written at "2026-10-08T05:00:00Z" saying "Edge" that the journal took at "2026-10-08T05:00:00Z"
+      When the entries written before "2026-10-08T05:00:00Z" are read
+      Then no entry is read
+
+    Scenario: An entry written before the moment that the journal took after it is read
+      Given an entry written at "2026-10-08T04:59:59Z" saying "Taken late" that the journal took at "2026-10-08T05:00:04Z"
+      When the entries written before "2026-10-08T05:00:00Z" are read
+      Then the first entry read says "Taken late"
+
+    Scenario: The journal is asked only for what it took up to a minute after the moment
+      When the entries written before "2026-10-08T05:00:00Z" are read
+      Then the journal was asked for what it took until "2026-10-08T05:01:00Z"
+
+    Scenario: Entries after an entry are read only up to the moment
+      Given an entry written at "2026-10-08T03:00:00Z" saying "Named" that the journal names "s=stand-in;i=named"
+      And an entry written at "2026-10-08T04:00:00Z" saying "In time" that the journal took at "2026-10-08T04:00:00Z"
+      And an entry written at "2026-10-08T06:00:00Z" saying "Too late" that the journal took at "2026-10-08T06:00:00Z"
+      When the entries after "s=stand-in;i=named" written before "2026-10-08T05:00:00Z" are read
+      Then 1 entry is read
+      And the first entry read says "In time"
 
   Rule: Entries are looked up by text
 
