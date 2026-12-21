@@ -33,6 +33,13 @@ Feature: The tournaments of every website, asked across the sites
   model is asked for the tournaments with a game changed since a moment, and
   answers exactly that.
 
+  When a tournament was last played is held with the tournament, so that the
+  home page, which asks each time it is opened, reads the tournaments alone
+  and none of their games. It is worked out again whenever a game changes, or
+  a competition is added, archived or restored, and so moves back when the
+  last game is archived. A tournament with no game that counts is held as
+  never played.
+
   The tournaments are held once for every list of them
   (`tournaments.feature`), and are put together when asked.
 
@@ -40,10 +47,9 @@ Feature: The tournaments of every website, asked across the sites
   competition's events do not say which tournament it is in. The tournament's
   do, when the competition is added to it, so the read models keep which
   tournament each competition is in, and each game by its competition
-  (`competition_games.feature`), and are put together when it is asked. That
-  is what lets a rebuild take the streams in any order: a competition's games
-  projected before the tournament that has it are still its games once the
-  tournament is.
+  (`competition_games.feature`). A rebuild takes the streams in any order: a
+  competition's games projected before the tournament that has it are still
+  its games once the tournament is, and count towards when it was last played.
 
   The projection is safe to run twice, as rebuilding the read model does.
 
@@ -241,6 +247,17 @@ Feature: The tournaments of every website, asked across the sites
       And "Spring Open" has its competition "Block A" restored
       When the tournaments played since "2026-09-25T10:00:00Z" are looked for
       Then "Spring Open" is found
+
+    Scenario: Archiving a competition leaves the last game of another as the last
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-29T10:00:00Z"
+      And the block "Block B" is added to "Spring Open"
+      And a game is added to "Block B" of "Spring Open" at "2026-09-30T15:00:00Z"
+      And "Spring Open" has its competition "Block B" archived
+      When the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is held as last played at "2026-09-29T10:00:00Z"
 
     Scenario: A game in another tournament does not count
       Given a tournament "Spring Open" to start on "2026-09-28"
@@ -1013,3 +1030,43 @@ Feature: The tournaments of every website, asked across the sites
       And the tournaments starting from "2026-10-02" to "2026-12-01" are looked for
       Then it is rebuilt without failing
       And "Spring Open" is not found
+
+  Rule: A migration holds when each tournament was last played
+
+    The tournaments held before this was kept are given it by the migration
+    that makes room for it, from the games already held, so that the home page
+    lists the week's results as soon as the site is deployed, with nobody
+    having to remember to rebuild the read models.
+
+    Scenario: A tournament with games is held as last played once migrated
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-29T10:00:00Z"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      And nothing is held of when "Spring Open" was last played, as it was before the migration
+      When the migration holding when each tournament was last played is applied
+      And the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is held as last played at "2026-09-30T15:00:00Z"
+
+    Scenario: An archived game does not count once migrated
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And the game added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z" is archived
+      And nothing is held of when "Spring Open" was last played, as it was before the migration
+      When the migration holding when each tournament was last played is applied
+      And the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
+
+    Scenario: The games of an archived competition do not count once migrated
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T10:00:00Z"
+      And "Spring Open" has its competition "Block A" archived
+      And nothing is held of when "Spring Open" was last played, as it was before the migration
+      When the migration holding when each tournament was last played is applied
+      And the tournaments played since "2026-09-25T10:00:00Z" are looked for
+      Then "Spring Open" is not found
