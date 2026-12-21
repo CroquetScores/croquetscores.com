@@ -27,4 +27,28 @@ Where your browser says the site can be installed, the site shows an **Install t
 
 A browser does not offer this when you are reading in a private window. Open the site in an ordinary window and try again. A browser that is out of date may not offer it at all, and updating it is the way to have it.
 
+## Keeping a tournament to hand {#keeping-a-tournament}
+
+The icon opens the site at its home page, whichever page you put it there from, so it is not a way to keep a tournament. There are two ways back to a tournament you follow.
+
+- **Your Recent Tournaments**, on the home page, lists the last five tournaments you opened, newest first. It needs nothing done: open a tournament once and it is there.
+- A bookmark in your browser keeps a tournament for as long as you want it, however many others you open. Make one for each tournament you follow, as the next two sections say.
+
+## A bookmark in Chrome on Android {#a-bookmark-on-android}
+
+1. Open the tournament in Chrome.
+2. Press the three dots at the top right of the screen to open the menu.
+3. Press the star at the top of the menu. It turns blue to say the page is kept.
+
+To go back to it, open the menu, press **Bookmarks**, and press the tournament's name. Chrome puts a new bookmark in **Mobile bookmarks**.
+
+## A bookmark in Safari on an iPhone or an iPad {#a-bookmark-on-an-iphone}
+
+1. Open the tournament in Safari.
+2. Press **Share**, the square with an arrow pointing up: at the bottom of the screen on an iPhone, and at the top on an iPad.
+3. Press **Add Bookmark**.
+4. Change the name if you like, then press **Save**.
+
+To go back to it, press **Bookmarks**, the open book, and press the tournament's name.
+
 Next: back to [Help for readers](index.md).

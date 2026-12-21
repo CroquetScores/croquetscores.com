@@ -27,4 +27,28 @@ Když prohlížeč oznámí, že web lze nainstalovat, zobrazí web na konci ka�
 
 Prohlížeč to nenabízí, když čtete v anonymním okně. Otevřete web v běžném okně a zkuste to znovu. Zastaralý prohlížeč to nemusí nabízet vůbec a cestou k tomu je jeho aktualizace.
 
+## Jak mít turnaj po ruce {#keeping-a-tournament}
+
+Ikona otevře web na jeho domovské stránce, ať jste ji tam dali z kterékoli stránky, takže turnaj si s ní neuchováte. K turnaji, který sledujete, vedou zpět dvě cesty.
+
+- **Vaše nedávné turnaje** na domovské stránce uvádějí posledních pět turnajů, které jste otevřeli, od nejnovějšího. Nic se dělat nemusí: stačí turnaj jednou otevřít a je tam.
+- Záložka v prohlížeči uchová turnaj, jak dlouho budete chtít, ať otevřete jakýchkoli dalších. Vytvořte si ji pro každý turnaj, který sledujete, jak říkají další dvě části.
+
+## Záložka v Chromu na Androidu {#a-bookmark-on-android}
+
+1. Otevřete turnaj v Chromu.
+2. Klepnutím na tři tečky vpravo nahoře otevřete nabídku.
+3. Klepněte na hvězdičku nahoře v nabídce. Zmodrá, a tím říká, že je stránka uložena.
+
+Chcete-li se k němu vrátit, otevřete nabídku, klepněte na **Záložky** a klepněte na název turnaje. Chrome ukládá novou záložku do **Záložky v mobilu**.
+
+## Záložka v Safari na iPhonu nebo iPadu {#a-bookmark-on-an-iphone}
+
+1. Otevřete turnaj v Safari.
+2. Klepněte na **Sdílet**, čtverec se šipkou mířící nahoru: dole na obrazovce na iPhonu a nahoře na iPadu.
+3. Klepněte na **Přidat záložku**.
+4. Případně změňte název a klepněte na **Uložit**.
+
+Chcete-li se k němu vrátit, klepněte na **Záložky**, otevřenou knihu, a klepněte na název turnaje.
+
 Další: zpět na [Nápovědu pro čtenáře](index.md).

@@ -27,4 +27,28 @@ Når nettleseren din sier at nettstedet kan installeres, viser nettstedet en kna
 
 En nettleser tilbyr ikke dette når du leser i et privat vindu. Åpne nettstedet i et vanlig vindu og prøv igjen. En utdatert nettleser tilbyr det kanskje ikke i det hele tatt, og da er oppdatering veien dit.
 
+## Ha en turnering for hånden {#keeping-a-tournament}
+
+Ikonet åpner nettstedet på forsiden, uansett hvilken side du la det til fra, så det tar ikke vare på en turnering. Det finnes to veier tilbake til en turnering du følger.
+
+- **Dine nylige turneringer**, på forsiden, viser de fem siste turneringene du åpnet, den nyeste først. Det krever ingenting: åpne en turnering én gang, så er den der.
+- Et bokmerke i nettleseren tar vare på en turnering så lenge du vil, uansett hvor mange andre du åpner. Lag ett for hver turnering du følger, slik de to neste delene forteller.
+
+## Et bokmerke i Chrome på Android {#a-bookmark-on-android}
+
+1. Åpne turneringen i Chrome.
+2. Trykk på de tre prikkene øverst til høyre på skjermen for å åpne menyen.
+3. Trykk på stjernen øverst i menyen. Den blir blå for å vise at siden er tatt vare på.
+
+For å gå tilbake til den, åpne menyen, trykk på **Bokmerker** og trykk på navnet på turneringen. Chrome legger et nytt bokmerke i **Bokmerker på mobil**.
+
+## Et bokmerke i Safari på en iPhone eller en iPad {#a-bookmark-on-an-iphone}
+
+1. Åpne turneringen i Safari.
+2. Trykk på **Del**, firkanten med en pil som peker oppover: nederst på skjermen på en iPhone, og øverst på en iPad.
+3. Trykk på **Legg til bokmerke**.
+4. Endre navnet hvis du vil, og trykk deretter på **Arkiver**.
+
+For å gå tilbake til den, trykk på **Bokmerker**, den åpne boken, og trykk på navnet på turneringen.
+
 Neste: tilbake til [Hjelp for lesere](index.md).

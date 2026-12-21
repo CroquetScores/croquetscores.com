@@ -27,4 +27,28 @@ Wenn Ihr Browser meldet, dass sich die Website installieren lässt, zeigt die We
 
 Ein Browser bietet das nicht an, wenn Sie in einem privaten Fenster lesen. Öffnen Sie die Website in einem normalen Fenster und versuchen Sie es noch einmal. Ein veralteter Browser bietet es womöglich gar nicht an; dann hilft nur, ihn zu aktualisieren.
 
+## Ein Turnier griffbereit halten {#keeping-a-tournament}
+
+Das Symbol öffnet die Website auf ihrer Startseite, gleich von welcher Seite aus Sie es dort abgelegt haben. Ein Turnier hält es also nicht fest. Zu einem Turnier, das Sie verfolgen, führen zwei Wege zurück.
+
+- **Zuletzt besuchte Turniere** auf der Startseite listet die letzten fünf Turniere, die Sie geöffnet haben, das neueste zuerst. Dafür ist nichts zu tun: Öffnen Sie ein Turnier einmal, und es steht dort.
+- Ein Lesezeichen im Browser hält ein Turnier fest, so lange Sie es wollen, wie viele andere Sie auch öffnen. Legen Sie für jedes Turnier, das Sie verfolgen, eines an, wie es die nächsten beiden Abschnitte sagen.
+
+## Ein Lesezeichen in Chrome auf Android {#a-bookmark-on-android}
+
+1. Öffnen Sie das Turnier in Chrome.
+2. Tippen Sie oben rechts auf die drei Punkte, um das Menü zu öffnen.
+3. Tippen Sie oben im Menü auf den Stern. Er wird blau, zum Zeichen, dass die Seite gespeichert ist.
+
+Um zurückzukehren, öffnen Sie das Menü, tippen Sie auf **Lesezeichen** und dann auf den Namen des Turniers. Chrome legt ein neues Lesezeichen unter **Mobile Lesezeichen** ab.
+
+## Ein Lesezeichen in Safari auf einem iPhone oder iPad {#a-bookmark-on-an-iphone}
+
+1. Öffnen Sie das Turnier in Safari.
+2. Tippen Sie auf **Teilen**, das Quadrat mit dem Pfeil nach oben: auf einem iPhone unten auf dem Bildschirm, auf einem iPad oben.
+3. Tippen Sie auf **Lesezeichen hinzufügen**.
+4. Ändern Sie bei Bedarf den Namen und tippen Sie dann auf **Sichern**.
+
+Um zurückzukehren, tippen Sie auf **Lesezeichen**, das aufgeschlagene Buch, und dann auf den Namen des Turniers.
+
 Weiter: zurück zur [Hilfe für Leser](index.md).

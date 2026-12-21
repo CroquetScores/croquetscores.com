@@ -27,4 +27,30 @@ Waar jou blaaier sê die werf kan geïnstalleer word, wys die werf 'n **Installe
 
 'n Blaaier bied dit nie aan as jy in 'n private venster lees nie. Maak die werf in 'n gewone venster oop en probeer weer. 'n Verouderde blaaier bied dit dalk glad nie aan nie, en om dit op te dateer is die manier om dit te kry.
 
+## 'n Toernooi byderhand hou {#keeping-a-tournament}
+
+Die ikoon maak die werf by sy tuisblad oop, van watter bladsy jy dit ook al daar gesit het, so dit is nie 'n manier om 'n toernooi te hou nie. Daar is twee maniere terug na 'n toernooi wat jy volg.
+
+- **Jou onlangse toernooie**, op die tuisblad, lys die laaste vyf toernooie wat jy oopgemaak het, nuutste eerste. Dit vra niks van jou nie: maak 'n toernooi een keer oop en dit is daar.
+- 'n Boekmerk in jou blaaier hou 'n toernooi so lank as wat jy dit wil hê, hoeveel ander jy ook al oopmaak. Maak een vir elke toernooi wat jy volg, soos die volgende twee afdelings sê.
+
+## 'n Boekmerk in Chrome op Android {#a-bookmark-on-android}
+
+Die knoppies hieronder dra hul Engelse name, soos hulle op 'n foon in Engels lees.
+
+1. Maak die toernooi in Chrome oop.
+2. Druk die drie kolletjies regs bo op die skerm om die kieslys oop te maak.
+3. Druk die ster bo in die kieslys. Dit word blou om te sê die bladsy is gehou.
+
+Om terug te gaan, maak die kieslys oop, druk **Bookmarks** en druk die toernooi se naam. Chrome sit 'n nuwe boekmerk in **Mobile bookmarks**.
+
+## 'n Boekmerk in Safari op 'n iPhone of 'n iPad {#a-bookmark-on-an-iphone}
+
+1. Maak die toernooi in Safari oop.
+2. Druk **Share**, die vierkant met 'n pyltjie wat opwaarts wys: onder aan die skerm op 'n iPhone, en bo op 'n iPad.
+3. Druk **Add Bookmark**.
+4. Verander die naam as jy wil, en druk dan **Save**.
+
+Om terug te gaan, druk **Bookmarks**, die oop boek, en druk die toernooi se naam.
+
 Volgende: terug na [Hulp vir lesers](index.md).
