@@ -691,6 +691,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.countries.none", "Neviens turnīrs netiek spēlēts valstī, ko saraksti nenosauc"),
     ("admin.countries.otherwise", "Vietnē kaut kas nogāja greizi."),
     ("admin.logs.title", "Žurnāli"),
+    ("admin.logs.from", "No"),
+    ("admin.logs.to", "Līdz"),
     ("admin.logs.severity", "Svarīgums"),
     ("admin.logs.text", "Meklēt"),
     ("admin.logs.show", "Rādīt"),
@@ -1198,6 +1200,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // Lomu piešķiršana, atņemšana un uzskaitīšana, ko var tikai administrators.
     ("Account.NotAnAdministrator", "To var tikai administrators."),
     ("LogEntries.Unreadable", "Žurnālu nevar nolasīt."),
+    ("LogEntries.EndsBeforeItStarts", "Periods beidzas, pirms tas sākas."),
     ("AddRole.NoSuchAccount", "Šai adresei nav konta, kam varētu piešķirt lomu."),
     ("AddRole.NoSuchRole", "Tādas lomas nav."),
     ("RemoveRole.NoSuchAccount", "Tāda konta nav."),

@@ -246,9 +246,10 @@ async fn api_keys(
     )])))
 }
 
-// The server's log a page at a time, the newest first, narrowed to a severity and the more severe,
-// and to the entries that mention some text, from before or after an entry where it is asked, and
-// saying whether there are older entries and newer, so that the page can link to them.
+// The server's log a page at a time, the newest first, of what was written between two times on
+// Sydney's clock, narrowed to a severity and the more severe, and to the entries that mention some
+// text, from before or after an entry where it is asked, and saying whether there are older entries
+// and newer, so that the page can link to them.
 async fn log_entries(
     State(mediator): State<Arc<Mediator>>,
     request: Request,
@@ -261,6 +262,8 @@ async fn log_entries(
     let page = mediator
         .query(LogEntries {
             account: reader.value().to_owned(),
+            from: asked_once(query, "from"),
+            to: asked_once(query, "to"),
             severity: asked_once(query, "severity"),
             mentioning: asked_once(query, "text"),
             before: asked_once(query, "before"),

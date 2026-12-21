@@ -223,13 +223,40 @@ fn entry_called(world: &WebWorld, message: &str) -> Value {
         .unwrap_or_else(|| panic!("The log does not list \"{message}\"."))
 }
 
-/// How the log is to be read, kept beside the world as the limits are: narrowed, and from before or
-/// after the entry saying what `from` says.
-#[derive(Debug, Default)]
+/// How the log is to be read, kept beside the world as the limits are: in a range of time, narrowed,
+/// and from before or after the entry saying what `from` says.
+#[derive(Debug)]
 struct LogAsked {
+    starts: Option<String>,
+    ends: Option<String>,
     severity: Option<String>,
     text: Option<String>,
     from: Option<(&'static str, String)>,
+}
+
+/// A range that every entry is in, whatever moment a scenario gives it, where the scenario names
+/// none, since the log is refused without one.
+impl Default for LogAsked {
+    fn default() -> Self {
+        Self {
+            starts: Some("2026-01-01T00:00".to_owned()),
+            ends: Some("2099-12-31T23:59".to_owned()),
+            severity: None,
+            text: None,
+            from: None,
+        }
+    }
+}
+
+#[given(regex = r#"^the log is to be read (from|to) (?:"([^"]*)" in Sydney|no time)$"#)]
+async fn the_log_is_to_be_read_in_a_range(world: &mut WebWorld, end: String, written: String) {
+    let written = Some(written).filter(|written| !written.is_empty());
+    let asked = world.kept_mut::<LogAsked>();
+    if end == "from" {
+        asked.starts = written;
+    } else {
+        asked.ends = written;
+    }
 }
 
 #[given(expr = "the log is to be read at the severity {string}")]
@@ -255,7 +282,11 @@ async fn the_websites_log_is_read(world: &mut WebWorld) {
     let from = world.kept_mut::<LogAsked>().from.clone();
     let from = match from {
         Some((way, message)) => {
-            asked_as_caller(world, "/api/site/logs?severity=Trace").await;
+            asked_as_caller(
+                world,
+                "/api/site/logs?from=2026-01-01T00:00&to=2099-12-31T23:59&severity=Trace",
+            )
+            .await;
             let id = entry_called(world, &message)["id"]
                 .as_str()
                 .expect("An entry has an id.")
@@ -266,6 +297,12 @@ async fn the_websites_log_is_read(world: &mut WebWorld) {
     };
     let asked = world.kept_mut::<LogAsked>();
     let mut narrowed = url::form_urlencoded::Serializer::new(String::new());
+    if let Some(starts) = &asked.starts {
+        narrowed.append_pair("from", starts);
+    }
+    if let Some(ends) = &asked.ends {
+        narrowed.append_pair("to", ends);
+    }
     if let Some(severity) = &asked.severity {
         narrowed.append_pair("severity", severity);
     }
@@ -275,12 +312,7 @@ async fn the_websites_log_is_read(world: &mut WebWorld) {
     if let Some((way, id)) = &from {
         narrowed.append_pair(way, id);
     }
-    let narrowed = narrowed.finish();
-    let path = if narrowed.is_empty() {
-        "/api/site/logs".to_owned()
-    } else {
-        format!("/api/site/logs?{narrowed}")
-    };
+    let path = format!("/api/site/logs?{}", narrowed.finish());
     asked_as_caller(world, &path).await;
 }
 

@@ -62,11 +62,7 @@ const THE_MOMENT: &str = "2026-09-19T10:00:00.000Z";
 ///
 /// Where `written` is not a moment, with the milliseconds or without them.
 pub fn moment(written: &str) -> ReadOnlyDate {
-    #[expect(
-        clippy::case_sensitive_file_extension_comparisons,
-        reason = "the ending of a moment, not of a file name"
-    )]
-    let written = if written.ends_with(".000Z") {
+    let written = if written.contains('.') {
         written.to_owned()
     } else {
         written.replace('Z', ".000Z")
@@ -1373,6 +1369,9 @@ pub struct Accounts {
     /// read it, and the id of each entry kept, by what it says, from `support/kept_log.rs`.
     pub log_read: Option<croquetscores_application::operations::logs::log_entries::LogPage>,
     pub log_reader: Option<String>,
+    /// The range the log is to be read in, as an administrator enters it.
+    pub log_from: Option<String>,
+    pub log_to: Option<String>,
     pub log_kept: std::collections::HashMap<String, String>,
     // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
     // last key answered, and the limits that key is to be changed to.

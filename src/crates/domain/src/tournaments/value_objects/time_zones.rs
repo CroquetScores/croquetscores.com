@@ -9,6 +9,7 @@
 //! countries that have several zones and whose regions say which.
 
 use jiff::Timestamp;
+use jiff::civil::DateTime;
 use jiff::tz::TimeZone;
 
 use crate::read_only_date::ReadOnlyDate;
@@ -375,6 +376,26 @@ pub fn time_zone_of(country: &str, region: Option<&str>) -> &'static str {
                 .map(|(_, zone)| *zone)
         })
         .unwrap_or("UTC")
+}
+
+/// The moments that `written`, a date and a time to the minute as "2026-10-09T20:00", could be on a
+/// clock in the time zone `time_zone`, the earlier and then the later. They are the one moment but
+/// where the clocks change: an hour that happens twice is two, and one that does not happen is
+/// taken as the clock was before the change and as it is after. Nothing, where `written` is not
+/// such a date and time or the zone database has no zone of that name.
+#[must_use]
+pub fn moments_in_time_zone(
+    written: &str,
+    time_zone: &str,
+) -> Option<(ReadOnlyDate, ReadOnlyDate)> {
+    let zone = TimeZone::get(time_zone).ok()?;
+    let clock = DateTime::strptime("%Y-%m-%dT%H:%M", written).ok()?;
+    let moment = |at: Timestamp| ReadOnlyDate::from_millis(at.as_millisecond()).ok();
+    let could_be = zone.to_ambiguous_timestamp(clock);
+    Some((
+        moment(could_be.earlier().ok()?)?,
+        moment(could_be.later().ok()?)?,
+    ))
 }
 
 /// The day, as "2026-10-03", that the moment `at` falls on in the time zone `time_zone`, or on

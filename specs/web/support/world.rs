@@ -83,6 +83,10 @@ pub struct WebWorld {
     /// The colour scheme the scenario's machine says it prefers, where it does.
     pub colour_scheme: Option<ColourScheme>,
 
+    /// The time zone the scenario's machine is in, by its name in the zone database, where the
+    /// scenario says.
+    pub time_zone: Option<String>,
+
     /// What the scenario's browser says on every request: the languages its reader reads, and the
     /// website a proxy says it was asked for.
     pub extra_headers: HashMap<String, String>,
@@ -203,6 +207,7 @@ impl WebWorld {
             page: None,
             api_session: None,
             colour_scheme: None,
+            time_zone: None,
             extra_headers: HashMap::new(),
             focus_never_left: None,
             tournaments: HashMap::new(),

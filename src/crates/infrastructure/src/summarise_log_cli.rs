@@ -273,6 +273,7 @@ pub async fn run_summarise_log(world: &dyn SummaryWorld) -> Exit {
         severity: Some(Severity::Warn),
         mentioning: None,
         since: ReadOnlyDate::from_millis(now.to_millis() - LAST_DAY).ok(),
+        until: None,
         starting: Starting::AtTheNewest,
         limit: MOST_ENTRIES + 1,
     };

@@ -663,6 +663,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.countries.none", "Nid oes twrnamaint yn cael ei chwarae mewn gwlad nad yw'r rhestri'n ei henwi"),
     ("admin.countries.otherwise", "Aeth rhywbeth o'i le ar y wefan."),
     ("admin.logs.title", "Logiau"),
+    ("admin.logs.from", "O"),
+    ("admin.logs.to", "Hyd at"),
     ("admin.logs.severity", "Difrifoldeb"),
     ("admin.logs.text", "Chwilio am"),
     ("admin.logs.show", "Dangos"),
@@ -1160,6 +1162,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // Giving, taking and listing roles, which only an administrator can do.
     ("Account.NotAnAdministrator", "Dim ond gweinyddwr all wneud hynny."),
     ("LogEntries.Unreadable", "Ni ellir darllen y log."),
+    ("LogEntries.EndsBeforeItStarts", "Mae'r cyfnod yn gorffen cyn iddo ddechrau."),
     ("AddRole.NoSuchAccount", "Nid oes gan y cyfeiriad hwnnw gyfrif y gellir rhoi'r rôl iddo."),
     ("AddRole.NoSuchRole", "Nid oes rôl o'r fath."),
     ("RemoveRole.NoSuchAccount", "Nid oes cyfrif o'r fath."),

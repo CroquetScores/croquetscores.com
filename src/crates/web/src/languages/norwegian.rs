@@ -695,6 +695,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.countries.none", "Ingen turnering spilles i et land listene ikke navngir"),
     ("admin.countries.otherwise", "Noe gikk galt på nettstedet."),
     ("admin.logs.title", "Logger"),
+    ("admin.logs.from", "Fra"),
+    ("admin.logs.to", "Til"),
     ("admin.logs.severity", "Alvorlighetsgrad"),
     ("admin.logs.text", "Slå opp"),
     ("admin.logs.show", "Vis"),
@@ -1200,6 +1202,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // Å gi, ta bort og liste roller, som bare en administrator kan gjøre.
     ("Account.NotAnAdministrator", "Bare en administrator kan gjøre det."),
     ("LogEntries.Unreadable", "Loggen kan ikke leses."),
+    ("LogEntries.EndsBeforeItStarts", "Perioden slutter før den starter."),
     ("AddRole.NoSuchAccount", "Den adressen har ingen konto som kan få rollen."),
     ("AddRole.NoSuchRole", "Det finnes ingen slik rolle."),
     ("RemoveRole.NoSuchAccount", "Det finnes ingen slik konto."),

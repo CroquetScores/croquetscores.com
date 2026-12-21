@@ -692,6 +692,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.countries.none", "Geen toernooi word gespeel in 'n land wat die lyste nie noem nie"),
     ("admin.countries.otherwise", "Iets het op die webwerf skeefgeloop."),
     ("admin.logs.title", "Logboeke"),
+    ("admin.logs.from", "Van"),
+    ("admin.logs.to", "Tot"),
     ("admin.logs.severity", "Erns"),
     ("admin.logs.text", "Soek op"),
     ("admin.logs.show", "Wys"),
@@ -1196,6 +1198,7 @@ const WRITTEN: &[(&str, &str)] = &[
     // Giving, taking and listing roles, which only an administrator can do.
     ("Account.NotAnAdministrator", "Net 'n administrateur kan dit doen."),
     ("LogEntries.Unreadable", "Die logboek kan nie gelees word nie."),
+    ("LogEntries.EndsBeforeItStarts", "Die tydperk eindig voordat dit begin."),
     ("AddRole.NoSuchAccount", "Daardie adres het geen rekening wat die rol kan kry nie."),
     ("AddRole.NoSuchRole", "Daar is geen sodanige rol nie."),
     ("RemoveRole.NoSuchAccount", "Daar is geen sodanige rekening nie."),

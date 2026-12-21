@@ -6,10 +6,10 @@ import "./logs.css";
 
 // The server's log (logs.feature), as the site's journal keeps it: the newest
 // entries, each one line that is pressed to open the rest of what it carried,
-// narrowed by a severity and a box to look text up in. Nothing removes an
-// entry: the journal keeps what it keeps. A log that cannot be read is said to
-// be so by its refusal, LogEntries.Unreadable, which is not the same as one
-// with nothing in it.
+// narrowed by a range of time, a severity and a box to look text up in. Nothing
+// removes an entry: the journal keeps what it keeps. A log that cannot be read
+// is said to be so by its refusal, LogEntries.Unreadable, which is not the same
+// as one with nothing in it.
 //
 // The narrowing is a form sent by GET, so the address carries it and the page
 // is the same one however it is reached: opened from a link an administrator
@@ -53,6 +53,27 @@ const inSydney = (moment: string): string => {
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
 };
 
+// A moment as the boxes hold it, on the same clock: "2026-12-21T17:13".
+const entered = (moment: number): string =>
+  inSydney(new Date(moment).toISOString()).slice(0, 16).replace(" ", "T");
+
+// Read as though it were UTC only to find a day no month has, which is moved on
+// to another and so is not written back the same. What moment it is, on
+// Sydney's clock, is the application's to say (log_entries.feature).
+const isDateAndTime = (written: string): boolean => {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(written)) return false;
+  const date = new Date(`${written}Z`);
+  return (
+    !Number.isNaN(date.getTime()) && date.toISOString().startsWith(written)
+  );
+};
+
+// The last moment the boxes take: a year of more than four digits is a slip,
+// which the browser then says rather than sending.
+const latest = "9999-12-30T23:59";
+
+const day = 24 * 60 * 60 * 1000;
+
 const asObject = (value: unknown): Record<string, unknown> | undefined =>
   typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -67,15 +88,9 @@ const requestOf = (entry: Entry): string | undefined => {
   return typeof named === "string" && named !== "" ? named : undefined;
 };
 
-// The page narrowed to one request, from Trace, so that every line of it is
-// shown whatever the page was narrowed to before.
-const narrowedTo = (request: string): string =>
-  `/admin/administrator/logs?${new URLSearchParams({
-    severity: "Trace",
-    text: request,
-  }).toString()}`;
-
 interface Narrowed {
+  readonly from: string;
+  readonly to: string;
   readonly severity: string;
   readonly text: string;
   // The id of the entry the page is the entries before, or after, where it is
@@ -88,11 +103,19 @@ interface Narrowed {
 // does not write in is taken as Warn, the same as no severity at all, as a
 // hand-written address may carry one. Warn and not Trace because an
 // administrator comes to the log for what went wrong; Trace is one choice
-// away.
+// away. Without both ends of a range the last 24 hours are taken, and not the
+// one end kept, since a range nobody asked for is easier to see as the usual one
+// than as half of another.
 const narrowedBy = (): Narrowed => {
   const asked = new URLSearchParams(window.location.search);
   const severity = asked.get("severity") ?? "";
+  const from = asked.get("from") ?? "";
+  const to = asked.get("to") ?? "";
+  const now = Date.now();
   return {
+    ...(isDateAndTime(from) && isDateAndTime(to)
+      ? { from, to }
+      : { from: entered(now - day), to: entered(now) }),
     severity: severities.includes(severity) ? severity : "Warn",
     text: asked.get("text") ?? "",
     before: asked.get("before") ?? "",
@@ -100,17 +123,37 @@ const narrowedBy = (): Narrowed => {
   };
 };
 
+// Where the page is, narrowed as `asked` says. A colon is left as it is, as it
+// may be in a search, so that an address that is sent to somebody can be read.
+const at = (asked: Record<string, string>): string =>
+  `/admin/administrator/logs?${new URLSearchParams(asked)
+    .toString()
+    .replaceAll("%3A", ":")}`;
+
+// The page narrowed to one request, from Trace, so that every line of it is
+// shown whatever the page was narrowed to before. The range is kept, as the line
+// it is pressed on is in it.
+const narrowedTo = (narrowed: Narrowed, request: string): string =>
+  at({
+    from: narrowed.from,
+    to: narrowed.to,
+    severity: "Trace",
+    text: request,
+  });
+
 // The page narrowed as `narrowed` is, from before or after an entry where
 // `from` says, and the newest where it says nothing.
 const pageOf = (
   narrowed: Narrowed,
   from: { before: string } | { after: string } | object = {},
 ): string =>
-  `/admin/administrator/logs?${new URLSearchParams({
+  at({
+    from: narrowed.from,
+    to: narrowed.to,
     severity: narrowed.severity,
     text: narrowed.text,
     ...from,
-  }).toString()}`;
+  });
 
 interface Page {
   readonly entries: readonly Entry[];
@@ -142,6 +185,8 @@ export const Logs = (): React.JSX.Element => {
     setPage(undefined);
     setRefused(undefined);
     const asking = new URLSearchParams({
+      from: narrowed.from,
+      to: narrowed.to,
       severity: narrowed.severity,
       text: narrowed.text,
     });
@@ -171,10 +216,30 @@ export const Logs = (): React.JSX.Element => {
     <div className="stack" aria-busy={entries === undefined && !refused}>
       <h1>{say("admin.logs.title")}</h1>
       <form
-        key={`${narrowed.severity} ${narrowed.text}`}
+        key={`${narrowed.from} ${narrowed.to} ${narrowed.severity} ${narrowed.text}`}
         className="log-narrowing"
         method="get"
       >
+        <label>
+          {say("admin.logs.from")}
+          <input
+            type="datetime-local"
+            name="from"
+            defaultValue={narrowed.from}
+            max={latest}
+            required
+          />
+        </label>
+        <label>
+          {say("admin.logs.to")}
+          <input
+            type="datetime-local"
+            name="to"
+            defaultValue={narrowed.to}
+            max={latest}
+            required
+          />
+        </label>
         <label>
           {say("admin.logs.severity")}
           <select name="severity" defaultValue={narrowed.severity}>
@@ -230,7 +295,7 @@ export const Logs = (): React.JSX.Element => {
                     </time>
                     <span className="log-entry-request">
                       {request === undefined ? null : (
-                        <a href={narrowedTo(request)}>{request}</a>
+                        <a href={narrowedTo(narrowed, request)}>{request}</a>
                       )}
                     </span>
                     <span className="log-entry-message">{entry.message}</span>

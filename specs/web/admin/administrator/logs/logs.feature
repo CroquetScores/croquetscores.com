@@ -36,14 +36,27 @@ Feature: The page where an administrator reads the server's log
   details are not in the list, because there are a great many of them; an
   entry is pressed to open and show them all, and pressed again to close.
 
-  Above the list are the two ways to narrow it: a severity, which shows that
-  severity and every more severe one, and a box to look up text in. They are
+  Above the list are the three ways to narrow it: the range of time it was
+  written in, From and To; a severity, which shows that severity and every
+  more severe one; and a box to look up text in. They are
   a form that is sent with the Show button, so the page works the same
   whether it has been read once or is being returned to, and the address
-  carries them (`/admin/administrator/logs?severity=Warn&text=9f1c`), which
-  is how an administrator is sent a link to what to look at. The severity
+  carries them
+  (`/admin/administrator/logs?from=2026-10-09T08:00&to=2026-10-10T08:00&severity=Warn&text=9f1c`),
+  which is how an administrator is sent a link to what to look at. The severity
   starts at Warn, since what an administrator comes to the log for is what
   went wrong, and Trace, which is all of it, is one choice away.
+
+  From and To are each a date and a time to the minute, on Sydney's clock
+  wherever the administrator is, as the entries' own times are, so that a
+  time read in the list can be entered as it is read. The log keeps its
+  times in UTC, and the site works out the moments meant
+  (`log_entries.feature`). Both have to be entered. Opened at an address
+  that has not both, the page starts at the last 24 hours: To is the minute
+  it was opened in and From is 24 hours before. A reference from longer ago
+  is found by moving From back. Every link on the page carries its range, so
+  that the pages of a list are all of the one list, however long is spent
+  reading it; opening Logs again is what brings the range up to now.
 
   Below Warn are the lines the site writes for every request at Info: the
   address asked for, the address the request came from, and the request's
@@ -52,9 +65,9 @@ Feature: The page where an administrator reads the server's log
   administrator who looks up the reference, then the request's id at Info,
   sees the whole of that request.
 
-  On a screen as wide as a desktop's, the severity, the box and the Show
-  button are in one row, since stacked they leave most of the width empty and
-  push the log down the page. On a phone they stay stacked.
+  On a screen as wide as a desktop's, From, To, the severity, the box and
+  the Show button are in one row, since stacked they leave most of the width
+  empty and push the log down the page. On a phone they stay stacked.
 
   The journal is not there in development, and on a server it can refuse the
   site. The page then says that the log cannot be read, which is not the
@@ -102,17 +115,17 @@ Feature: The page where an administrator reads the server's log
 
     Scenario: An entry says when it was written
       Given the log has an entry "Broken" written at "2026-10-09T09:00:00Z"
-      When the page at "/admin/administrator/logs" is opened
+      When the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is opened
       Then the entry "Broken" was written at "2026-10-09T09:00:00Z"
 
     Scenario: When an entry was written is shown in Sydney's summer time
       Given the log has an entry "Broken" written at "2026-12-21T06:13:52Z"
-      When the page at "/admin/administrator/logs" is opened
+      When the page at "/admin/administrator/logs?from=2026-12-21T00:00&to=2026-12-22T00:00" is opened
       Then the entry "Broken" shows it was written at "2026-12-21 17:13:52"
 
     Scenario: When an entry was written is shown in Sydney's winter time
       Given the log has an entry "Broken" written at "2026-07-01T06:13:52Z"
-      When the page at "/admin/administrator/logs" is opened
+      When the page at "/admin/administrator/logs?from=2026-07-01T00:00&to=2026-07-02T00:00" is opened
       Then the entry "Broken" shows it was written at "2026-07-01 16:13:52"
 
     Scenario: An entry shows the id of the request it was written for
@@ -131,14 +144,14 @@ Feature: The page where an administrator reads the server's log
       Then the first entry's request's id is empty
 
     Scenario: An entry's request's id links to the page narrowed to that request
-      Given the log has an entry "Broken" at the severity Error for the request "req-k3x9p2m7qa"
-      When the page at "/admin/administrator/logs" is opened
-      Then the first entry's request's id links to "/admin/administrator/logs?severity=Trace&text=req-k3x9p2m7qa"
+      Given the log has an entry "Broken" written at "2026-10-09T09:00:00Z" for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is opened
+      Then the first entry's request's id links to "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00&severity=Trace&text=req-k3x9p2m7qa"
 
     Scenario: The newest entry is first
       Given the log has an entry "Earlier" written at "2026-10-09T09:00:00Z"
       And the log has an entry "Later" written at "2026-10-09T09:30:00Z"
-      When the page at "/admin/administrator/logs" is opened
+      When the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is opened
       Then the entry "Later" comes before the entry "Earlier"
 
     Scenario: An entry opens to show the rest of what it carried
@@ -285,12 +298,12 @@ Feature: The page where an administrator reads the server's log
       Then the text to look up is "refused"
 
     Scenario: Narrowing is in the address
-      Given the page at "/admin/administrator/logs" is open
+      Given the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is open
       When the severity "Error" is chosen
       And "9f1c" is entered to look up
       And the Show button is pressed
       Then the address is "/admin/administrator/logs"
-      And the address's search is "?severity=Error&text=9f1c"
+      And the address's search is "?from=2026-10-09T00:00&to=2026-10-10T00:00&severity=Error&text=9f1c"
 
     Scenario: An address that narrows is opened narrowed
       Given the log has an entry "Chatter" at the severity Debug
@@ -305,6 +318,118 @@ Feature: The page where an administrator reads the server's log
     Scenario: A severity the log does not write in is opened as Warn
       When the page at "/admin/administrator/logs?severity=Loud" is opened
       Then the severity is "Warn"
+
+  Rule: The entries are those of a range of time
+
+    Scenario: To starts at now, on Sydney's clock
+      When the page at "/admin/administrator/logs" is opened
+      Then To is the minute it is in Sydney
+
+    Scenario: From starts 24 hours before To
+      When the page at "/admin/administrator/logs" is opened
+      Then From is 24 hours before To
+
+    Scenario: An entry of the last 24 hours is shown to start with
+      Given the log has an entry "Recent" written 23 hours ago
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry says "Recent"
+
+    Scenario: An entry from before the last 24 hours is not shown to start with
+      Given the log has an entry "Old" written 25 hours ago
+      When the page at "/admin/administrator/logs" is opened
+      Then the page says there are no log entries
+
+    Scenario: An entry written in the minute the page is opened is shown
+      Given the log has an entry "Just now"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry says "Just now"
+
+    Scenario: A range that is entered shows the entries written in it
+      Given the log has an entry "Payment refused" written at "2026-10-09T09:00:00Z"
+      And the page at "/admin/administrator/logs" is open
+      When From is entered as "2026-10-09T20:00"
+      And To is entered as "2026-10-09T20:00"
+      And the Show button is pressed
+      Then the first entry says "Payment refused"
+
+    Scenario: A range that is entered is on Sydney's clock wherever the administrator is
+      Given a browser in the time zone "Europe/London"
+      And the log has an entry "Payment refused" written at "2026-10-09T09:00:00Z"
+      And the page at "/admin/administrator/logs" is open
+      When From is entered as "2026-10-09T20:00"
+      And To is entered as "2026-10-09T20:00"
+      And the Show button is pressed
+      Then the first entry says "Payment refused"
+
+    Scenario: To starts on Sydney's clock wherever the administrator is
+      Given a browser in the time zone "Europe/London"
+      When the page at "/admin/administrator/logs" is opened
+      Then To is the minute it is in Sydney
+
+    Scenario: An address with a range is opened with its From
+      When the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is opened
+      Then From is "2026-10-09T00:00"
+
+    Scenario: An address with a range is opened with its To
+      When the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is opened
+      Then To is "2026-10-10T00:00"
+
+    Scenario: An address without To is opened at the last 24 hours
+      When the page at "/admin/administrator/logs?from=2026-10-09T00:00" is opened
+      Then To is the minute it is in Sydney
+      And From is 24 hours before To
+
+    Scenario: An address without From is opened at the last 24 hours
+      When the page at "/admin/administrator/logs?to=2026-10-10T00:00" is opened
+      Then To is the minute it is in Sydney
+      And From is 24 hours before To
+
+    Scenario: An address whose range is not a date and a time is opened at the last 24 hours
+      When the page at "/admin/administrator/logs?from=yesterday&to=today" is opened
+      Then To is the minute it is in Sydney
+      And From is 24 hours before To
+
+    Scenario: The form is not sent without From
+      Given the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is open
+      When From is emptied
+      And the Show button is pressed
+      Then the address's search is still "?from=2026-10-09T00:00&to=2026-10-10T00:00"
+
+    Scenario: The form is not sent without To
+      Given the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is open
+      When To is emptied
+      And the Show button is pressed
+      Then the address's search is still "?from=2026-10-09T00:00&to=2026-10-10T00:00"
+
+    Scenario Outline: The form is not sent with a year of more than four digits
+      Given the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is open
+      When <end> is entered as "20266-10-09T20:00"
+      And the Show button is pressed
+      Then the address's search is still "?from=2026-10-09T00:00&to=2026-10-10T00:00"
+
+      Examples:
+        | end  |
+        | From |
+        | To   |
+
+    Scenario: A range that ends before it starts is said to be so
+      When the page at "/admin/administrator/logs?from=2026-10-10T00:00&to=2026-10-09T00:00" is opened
+      Then the page says the range ends before it starts
+
+    Scenario: The older entries are of the same range
+      Given the log has 1001 entries written from "2026-10-09T09:00:00Z"
+      And the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is open
+      When the link to older entries is pressed
+      Then From is "2026-10-09T00:00"
+      And To is "2026-10-10T00:00"
+
+    Scenario: The newer entries are of the same range
+      Given the log has 1001 entries written from "2026-10-09T09:00:00Z"
+      And the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00" is open
+      And the link to older entries has been pressed
+      When the link to newer entries is pressed
+      Then From is "2026-10-09T00:00"
+      And To is "2026-10-10T00:00"
 
   Rule: The lines of a request can be shown whole
 
@@ -490,7 +615,7 @@ Feature: The page where an administrator reads the server's log
       Then the page has no link to older entries
 
     Scenario: The link to older entries shows the entries before the last one shown
-      Given the log has an entry "Oldest" written at "2026-10-09T08:00:00Z"
+      Given the log has an entry "Oldest" written 1 hour ago
       And the log has 1000 entries
       And the page at "/admin/administrator/logs" is open
       When the link to older entries is pressed
@@ -508,10 +633,10 @@ Feature: The page where an administrator reads the server's log
       Then the page has no link to the newest entries
 
     Scenario: Older entries link back to the newest, narrowed as they are
-      Given the log has 1001 entries at the severity Error
-      And the page at "/admin/administrator/logs?severity=Error" is open
+      Given the log has 1001 entries at the severity Error written from "2026-10-09T09:00:00Z"
+      And the page at "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00&severity=Error" is open
       When the link to older entries is pressed
-      Then the link to the newest entries goes to "/admin/administrator/logs?severity=Error&text="
+      Then the link to the newest entries goes to "/admin/administrator/logs?from=2026-10-09T00:00&to=2026-10-10T00:00&severity=Error&text="
 
     Scenario: The newest entries have no link to newer entries
       Given the log has an entry "Payment refused"
@@ -525,7 +650,7 @@ Feature: The page where an administrator reads the server's log
       Then the page has a link to newer entries
 
     Scenario: The link to newer entries shows the entries after the first one shown
-      Given the log has an entry "Oldest" written at "2026-10-09T08:00:00Z"
+      Given the log has an entry "Oldest" written 1 hour ago
       And the log has 1000 entries
       And the page at "/admin/administrator/logs" is open
       And the link to older entries has been pressed
@@ -541,6 +666,16 @@ Feature: The page where an administrator reads the server's log
       Then the severity is "Error"
 
   Rule: The controls share a row where there is width for it
+
+    Scenario: On a desktop From is in the severity's row
+      Given a viewport 1200 pixels wide
+      When the page at "/admin/administrator/logs" is opened
+      Then From is in the severity's row
+
+    Scenario: On a desktop To is in the severity's row
+      Given a viewport 1200 pixels wide
+      When the page at "/admin/administrator/logs" is opened
+      Then To is in the severity's row
 
     Scenario: On a desktop the text box is in the severity's row
       Given a viewport 1200 pixels wide
@@ -571,6 +706,16 @@ Feature: The page where an administrator reads the server's log
       Given a browser that asks for "en-XA"
       When the page at "/admin/administrator/logs" is opened
       Then the page's heading is in the test locale
+
+    Scenario: From's label is in the reader's language
+      Given a browser that asks for "en-XA"
+      When the page at "/admin/administrator/logs" is opened
+      Then From's label is in the test locale
+
+    Scenario: To's label is in the reader's language
+      Given a browser that asks for "en-XA"
+      When the page at "/admin/administrator/logs" is opened
+      Then To's label is in the test locale
 
     Scenario: The words shown while the log is being read are in the reader's language
       Given a browser that asks for "en-XA"

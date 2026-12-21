@@ -9,9 +9,11 @@
 //! the program is what the site and the scenarios are told to run, and they are told nothing else.
 //!
 //! It answers the entries as `journalctl` does, newest first where it is asked for `--reverse`,
-//! only those the journal took at or after the moment `--since=@<seconds>` names, and only those
-//! past the entry `--after-cursor=<name>` names, the way it is read. Every other
-//! argument is taken and not acted on, since what it would change is what the file already holds.
+//! only those the journal took at or after the moment `--since=@<seconds>` names and at or before
+//! the one `--until=@<seconds>` names, and only those past the entry `--after-cursor=<name>` names,
+//! the way it is read. It refuses `--since` and `--after-cursor` together, and a moment before 1970,
+//! as `journalctl` does. Every other argument is taken and not acted on, since what it would change
+//! is what the file already holds.
 //!
 //! Beside the file it leaves two others, so that a scenario can see what it was asked and how far
 //! it was read: `journal.jsonl.asked`, its arguments a line each, written before it answers, and
@@ -60,19 +62,39 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
+    if arguments.iter().any(|it| it.starts_with("--since="))
+        && arguments.iter().any(|it| it.starts_with("--after-cursor="))
+    {
+        eprintln!("Please specify only one of --since=, --cursor=, and --after-cursor=.");
+        return ExitCode::FAILURE;
+    }
+
+    if let Some(moment) = arguments
+        .iter()
+        .find_map(|it| it.strip_prefix("--since=").or(it.strip_prefix("--until=")))
+        .filter(|moment| moment.starts_with("@-"))
+    {
+        eprintln!("Failed to parse timestamp: {moment}");
+        return ExitCode::FAILURE;
+    }
+
     // A line still being written as the file was read has no ending yet, and is not an entry until
     // it has.
     let mut entries: Vec<&str> = held.split('\n').collect();
     entries.pop();
-    let since = arguments.iter().find_map(|argument| {
-        argument
-            .strip_prefix("--since=@")
-            .and_then(|seconds| seconds.parse::<i64>().ok())
-            .map(|seconds| seconds.saturating_mul(1_000_000))
-    });
+    let named = |option: &str| {
+        arguments.iter().find_map(|argument| {
+            argument
+                .strip_prefix(option)
+                .and_then(|seconds| seconds.parse::<i64>().ok())
+                .map(|seconds| seconds.saturating_mul(1_000_000))
+        })
+    };
+    let (since, until) = (named("--since=@"), named("--until=@"));
     entries.retain(|entry| {
         !entry.trim().is_empty()
             && since.is_none_or(|since| taken_at(entry).is_some_and(|taken| taken >= since))
+            && until.is_none_or(|until| taken_at(entry).is_some_and(|taken| taken <= until))
     });
     let reverse = arguments.iter().any(|argument| argument == "--reverse");
     // From the entry named, and not it, as `journalctl` steps past it: the older entries where it

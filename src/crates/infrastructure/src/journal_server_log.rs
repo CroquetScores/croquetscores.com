@@ -35,6 +35,9 @@ pub const NAMESPACE: &str = "croquetscores";
 // no time, and the journal's is used instead.
 const LAST_MILLISECOND: f64 = 8.64e15;
 
+// How long after a line is written the journal may take it, in seconds, with a great deal to spare.
+const TAKEN_WITHIN: i64 = 60;
+
 /// The log, read from the journal by `program`.
 #[derive(Debug, Clone)]
 pub struct JournalServerLog {
@@ -59,7 +62,15 @@ impl JournalServerLog {
 /// Where the filter starts from an entry, the journal is read from the one after it by the
 /// journal's name for it, which an entry's id is: older with `--reverse`, and newer without, so
 /// that the entries read are the nearest it either way. `journalctl` steps past the entry named
-/// itself, and a name it cannot read is its failure.
+/// itself, and a name it cannot read is its failure. It refuses to be given both an entry and a
+/// moment to start from, so where there is an entry the moment is left to the reading
+/// (`taken_before`).
+///
+/// No moment before 1970 is asked for: `journalctl` cannot read one, and the journal holds nothing
+/// from before then.
+///
+/// The moment the filter reads up to is asked for with a minute to spare, since the journal takes a
+/// line after it is written; what was written too late is left out by when the line says it was.
 #[must_use]
 pub fn arguments(filter: &LogFilter) -> Vec<String> {
     let mut arguments = vec![
@@ -73,9 +84,17 @@ pub fn arguments(filter: &LogFilter) -> Vec<String> {
     arguments.push("--no-pager".to_owned());
     if let Starting::Before(entry) | Starting::After(entry) = &filter.starting {
         arguments.push(format!("--after-cursor={entry}"));
+    } else if let Some(since) = filter.since {
+        arguments.push(format!(
+            "--since=@{}",
+            since.to_millis().div_euclid(1000).max(0)
+        ));
     }
-    if let Some(since) = filter.since {
-        arguments.push(format!("--since=@{}", since.to_millis().div_euclid(1000)));
+    if let Some(until) = filter.until {
+        arguments.push(format!(
+            "--until=@{}",
+            (until.to_millis().div_euclid(1000) + TAKEN_WITHIN).max(0)
+        ));
     }
     arguments
 }
@@ -143,6 +162,15 @@ fn taken_at(entry: &Map<String, Value>) -> Option<ReadOnlyDate> {
     ReadOnlyDate::from_millis(microseconds.div_euclid(1000)).ok()
 }
 
+// Whether the journal took the entry it answered with `answered` before `since`. Read in reverse,
+// everything after such an entry was taken before then too, and so was written before then.
+fn taken_before(answered: &str, since: ReadOnlyDate) -> bool {
+    serde_json::from_str::<Map<String, Value>>(answered)
+        .ok()
+        .and_then(|entry| taken_at(&entry))
+        .is_some_and(|taken| taken < since)
+}
+
 // The moment a line says it was written, where it says one that is a moment.
 #[expect(
     clippy::cast_possible_truncation,
@@ -201,7 +229,9 @@ pub fn entry_of(answered: &str, filter: &LogFilter) -> Option<LogEntry> {
         return None;
     }
     let written_at = written_at(&line).or_else(|| taken_at(&entry))?;
-    if filter.since.is_some_and(|since| written_at < since) {
+    if filter.since.is_some_and(|since| written_at < since)
+        || filter.until.is_some_and(|until| written_at >= until)
+    {
         return None;
     }
     let message = without_links(&said);
@@ -261,6 +291,11 @@ impl ServerLog for JournalServerLog {
         let mut answer = BufReader::new(stdout);
         let mut line = Vec::new();
         let limit = usize::try_from(filter.limit).unwrap_or(usize::MAX);
+        // The moment to stop at, where the journal could not be told it (`arguments`). After an
+        // entry the journal is read forwards, away from it.
+        let stop_at = filter
+            .since
+            .filter(|_| matches!(filter.starting, Starting::Before(_)));
         loop {
             line.clear();
             if answer.read_until(b'\n', &mut line).await? == 0 {
@@ -271,6 +306,10 @@ impl ServerLog for JournalServerLog {
             let Ok(text) = std::str::from_utf8(&line) else {
                 continue;
             };
+            if stop_at.is_some_and(|since| taken_before(text, since)) {
+                let _ = journal.kill().await;
+                return Ok(newest_first(found, filter));
+            }
             if let Some(entry) = entry_of(text, filter) {
                 found.push(entry);
                 if found.len() >= limit {

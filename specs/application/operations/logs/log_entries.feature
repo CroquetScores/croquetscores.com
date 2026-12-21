@@ -14,7 +14,14 @@ Feature: The server's log, as an administrator reads it
   about what a page packed a line to an entry can be read down before
   narrowing is the quicker way to what is wanted.
 
-  The entries can be narrowed in two ways, which apply together: to those at
+  The entries are those written in a range of time, which has to be asked
+  for, both where it starts and where it ends, so that nobody reads 90 days
+  of the log by leaving something out. The two are dates and times to the
+  minute on Sydney's clock, as an administrator enters them, and are made
+  into the moments they name, in UTC, which the log is kept in. The page
+  that asks is where a range is chosen for whoever chose none.
+
+  The entries can be narrowed in two more ways, which apply together: to those at
   a severity or more severe, and to those that mention some text, wherever
   they do, in what they say or in what else they carried. Asked for no
   severity, every entry is answered, and asked for no text, none is left
@@ -38,6 +45,8 @@ Feature: The server's log, as an administrator reads it
     And "admin@example.com" has been given the role "Administrator"
     And "someone@example.com" has an account, confirmed
     And the account for "someone@example.com" is called "Sam Someone"
+    And the log is to be read from "2026-10-09T00:00" in Sydney
+    And the log is to be read to "2026-10-10T00:00" in Sydney
 
   Rule: The entries are answered newest first
 
@@ -136,6 +145,150 @@ Feature: The server's log, as an administrator reads it
       And the reader reads the log from the severity Error before the last entry answered
       Then 1 entry is answered
       And the first entry answered says "Old failure"
+
+  Rule: The entries are those written in the range asked for
+
+    The range takes in the whole of the minute it starts at and the whole of
+    the minute it ends at, since a reader who asks for the log to 20:00 is
+    not told that an entry written at 20:00:30 has been left out.
+
+    Scenario Outline: The range is of Sydney's summer time, eleven hours ahead of UTC
+      Given the log is to be read from "2026-12-21T17:00" in Sydney
+      And the log is to be read to "2026-12-21T18:00" in Sydney
+      And an entry written at "<written>" saying "Line"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then <answered> entries are answered
+
+      Examples:
+        | written                  | answered |
+        | 2026-12-21T05:59:59.999Z | 0        |
+        | 2026-12-21T06:00:00Z     | 1        |
+        | 2026-12-21T07:00:59.999Z | 1        |
+        | 2026-12-21T07:01:00Z     | 0        |
+
+    Scenario Outline: The range is of Sydney's winter time, ten hours ahead of UTC
+      Given the log is to be read from "2026-07-01T17:00" in Sydney
+      And the log is to be read to "2026-07-01T18:00" in Sydney
+      And an entry written at "<written>" saying "Line"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then <answered> entries are answered
+
+      Examples:
+        | written                  | answered |
+        | 2026-07-01T06:59:59.999Z | 0        |
+        | 2026-07-01T07:00:00Z     | 1        |
+        | 2026-07-01T08:00:59.999Z | 1        |
+        | 2026-07-01T08:01:00Z     | 0        |
+
+    Scenario: The older page is of the range asked for
+      Given the log is to be read from "2026-10-09T19:30" in Sydney
+      And an entry written at "2026-10-09T08:00:00Z" saying "Before the range"
+      And an entry written at "2026-10-09T08:45:00Z" saying "In the range"
+      And an entry written at "2026-10-09T09:00:00Z" saying "Newest"
+      When the reader signed in to the account for "admin@example.com" reads the log before the entry "Newest"
+      Then 1 entry is answered
+      And the first entry answered says "In the range"
+
+    Scenario: The newer page is of the range asked for
+      Given the log is to be read to "2026-10-09T19:50" in Sydney
+      And an entry written at "2026-10-09T08:00:00Z" saying "Oldest"
+      And an entry written at "2026-10-09T08:45:00Z" saying "In the range"
+      And an entry written at "2026-10-09T09:00:00Z" saying "After the range"
+      When the reader signed in to the account for "admin@example.com" reads the log after the entry "Oldest"
+      Then 1 entry is answered
+      And the first entry answered says "In the range"
+
+  Rule: A time the clocks change over is taken so that nothing is left out
+
+    When summer time ends, on 5 April 2026, the hour from 2:00 to 3:00
+    happens twice in Sydney, and a time in it is two moments. When it starts,
+    on 4 October 2026, that hour does not happen at all. A range that starts
+    in either starts at the earlier moment it could mean, and one that ends
+    in either ends at the later, as an entry too many is passed over and one
+    too few is never known about.
+
+    Scenario Outline: A range that starts in the hour that happens twice starts at the first of them
+      Given the log is to be read from "2026-04-05T02:30" in Sydney
+      And the log is to be read to "2026-04-05T12:00" in Sydney
+      And an entry written at "<written>" saying "Line"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then <answered> entries are answered
+
+      Examples:
+        | written              | answered |
+        | 2026-04-04T15:29:00Z | 0        |
+        | 2026-04-04T15:30:00Z | 1        |
+
+    Scenario Outline: A range that ends in the hour that happens twice ends at the second of them
+      Given the log is to be read from "2026-04-04T12:00" in Sydney
+      And the log is to be read to "2026-04-05T02:30" in Sydney
+      And an entry written at "<written>" saying "Line"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then <answered> entries are answered
+
+      Examples:
+        | written              | answered |
+        | 2026-04-04T16:30:00Z | 1        |
+        | 2026-04-04T16:31:00Z | 0        |
+
+    Scenario Outline: A range that starts in the hour that does not happen starts at the earlier moment it could mean
+      Given the log is to be read from "2026-10-04T02:30" in Sydney
+      And the log is to be read to "2026-10-04T12:00" in Sydney
+      And an entry written at "<written>" saying "Line"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then <answered> entries are answered
+
+      Examples:
+        | written              | answered |
+        | 2026-10-03T15:29:00Z | 0        |
+        | 2026-10-03T15:30:00Z | 1        |
+
+    Scenario Outline: A range that ends in the hour that does not happen ends at the later moment it could mean
+      Given the log is to be read from "2026-10-03T12:00" in Sydney
+      And the log is to be read to "2026-10-04T02:30" in Sydney
+      And an entry written at "<written>" saying "Line"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then <answered> entries are answered
+
+      Examples:
+        | written              | answered |
+        | 2026-10-03T16:30:00Z | 1        |
+        | 2026-10-03T16:31:00Z | 0        |
+
+  Rule: The range has to be one
+
+    Scenario: A range that does not say where it starts is refused
+      Given the log is to be read from no time
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then it is refused with "LogEntries.FromMissing"
+
+    Scenario: A range that does not say where it ends is refused
+      Given the log is to be read to no time
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then it is refused with "LogEntries.ToMissing"
+
+    Scenario: A start that is not a date and a time is refused
+      Given the log is to be read from "yesterday" in Sydney
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then it is refused with "LogEntries.FromInvalid"
+
+    Scenario: An end that is not a date and a time is refused
+      Given the log is to be read to "today" in Sydney
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then it is refused with "LogEntries.ToInvalid"
+
+    Scenario: A range that ends before it starts is refused
+      Given the log is to be read from "2026-10-09T20:01" in Sydney
+      And the log is to be read to "2026-10-09T20:00" in Sydney
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then it is refused with "LogEntries.EndsBeforeItStarts"
+
+    Scenario: A range that starts and ends at the same minute is that minute
+      Given the log is to be read from "2026-10-09T20:00" in Sydney
+      And the log is to be read to "2026-10-09T20:00" in Sydney
+      And an entry written at "2026-10-09T09:00:30Z" saying "Line"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then 1 entry is answered
 
   Rule: The entries can be narrowed to a severity and more severe
 
