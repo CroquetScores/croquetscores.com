@@ -24,9 +24,16 @@ Feature: The page where an administrator reads the server's log
   the eye more than another; only an error's severity stands out, by its
   colour. The entries are packed close, a line each with little space
   between, so that a page of them can be read at a glance. On a phone what it
-  said is below the rest, as there is no width for it beside them. The line's
-  other details are not in the list, because there are a great many of them;
-  an entry is pressed to open and show them all, and pressed again to close.
+  said is below the rest, as there is no width for it beside them.
+
+  The page shows 1,000 entries at most (`log_entries.feature`). Where there
+  are older ones, a link below the list goes to the next 1,000 before the last
+  one shown, and where there are newer ones, a link goes to the 1,000 after
+  the first one shown; both are narrowed as the page is. A page that is not
+  the newest also has a link back to the newest. The address carries where
+  the page starts, so any page can be linked to as the first can. The line's other
+  details are not in the list, because there are a great many of them; an
+  entry is pressed to open and show them all, and pressed again to close.
 
   Above the list are the two ways to narrow it: a severity, which shows that
   severity and every more severe one, and a box to look up text in. They are
@@ -331,6 +338,74 @@ Feature: The page where an administrator reads the server's log
       When the page at "/admin/administrator/logs" is opened
       Then the first entry is two lines tall
 
+  Rule: The entries are shown 1,000 to a page
+
+    Scenario: A page shows no more than 1000 entries
+      Given the log has 1001 entries
+      When the page at "/admin/administrator/logs" is opened
+      Then the page shows 1000 entries
+
+    Scenario: Where there are older entries, the page links to them
+      Given the log has 1001 entries
+      When the page at "/admin/administrator/logs" is opened
+      Then the page has a link to older entries
+
+    Scenario: Where there are no older entries, the page has no link to them
+      Given the log has an entry "Payment refused"
+      When the page at "/admin/administrator/logs" is opened
+      Then the page has no link to older entries
+
+    Scenario: The link to older entries shows the entries before the last one shown
+      Given the log has an entry "Oldest" written at "2026-10-09T08:00:00Z"
+      And the log has 1000 entries
+      And the page at "/admin/administrator/logs" is open
+      When the link to older entries is pressed
+      Then the first entry says "Oldest"
+
+    Scenario: The older entries are narrowed as the page was
+      Given the log has 1001 entries at the severity Error
+      And the page at "/admin/administrator/logs?severity=Error" is open
+      When the link to older entries is pressed
+      Then the severity is "Error"
+
+    Scenario: The newest entries have no link back to the newest
+      Given the log has an entry "Payment refused"
+      When the page at "/admin/administrator/logs" is opened
+      Then the page has no link to the newest entries
+
+    Scenario: Older entries link back to the newest, narrowed as they are
+      Given the log has 1001 entries at the severity Error
+      And the page at "/admin/administrator/logs?severity=Error" is open
+      When the link to older entries is pressed
+      Then the link to the newest entries goes to "/admin/administrator/logs?severity=Error&text="
+
+    Scenario: The newest entries have no link to newer entries
+      Given the log has an entry "Payment refused"
+      When the page at "/admin/administrator/logs" is opened
+      Then the page has no link to newer entries
+
+    Scenario: Older entries link to newer entries
+      Given the log has 1001 entries
+      And the page at "/admin/administrator/logs" is open
+      When the link to older entries is pressed
+      Then the page has a link to newer entries
+
+    Scenario: The link to newer entries shows the entries after the first one shown
+      Given the log has an entry "Oldest" written at "2026-10-09T08:00:00Z"
+      And the log has 1000 entries
+      And the page at "/admin/administrator/logs" is open
+      And the link to older entries has been pressed
+      When the link to newer entries is pressed
+      Then the page shows 1000 entries
+      And no entry says "Oldest"
+
+    Scenario: The newer entries are narrowed as the page was
+      Given the log has 1001 entries at the severity Error
+      And the page at "/admin/administrator/logs?severity=Error" is open
+      And the link to older entries has been pressed
+      When the link to newer entries is pressed
+      Then the severity is "Error"
+
   Rule: The controls share a row where there is width for it
 
     Scenario: On a desktop the text box is in the severity's row
@@ -362,3 +437,16 @@ Feature: The page where an administrator reads the server's log
       Given a browser that asks for "en-XA"
       When the page at "/admin/administrator/logs" is opened
       Then the page's heading is in the test locale
+
+    Scenario: The link to newer entries is in the reader's language
+      Given a browser that asks for "en-XA"
+      And the log has 1001 entries
+      And the page at "/admin/administrator/logs" is open
+      When the link to older entries is pressed
+      Then the link to newer entries is in the test locale
+
+    Scenario: The link to older entries is in the reader's language
+      Given a browser that asks for "en-XA"
+      And the log has 1001 entries
+      When the page at "/admin/administrator/logs" is opened
+      Then the link to older entries is in the test locale

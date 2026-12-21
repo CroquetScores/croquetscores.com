@@ -11,7 +11,7 @@
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
-use croquetscores_application::server_log::{LogEntry, LogFilter, Severity};
+use croquetscores_application::server_log::{LogEntry, LogFilter, Severity, Starting};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{is_whitespace, trim};
 use serde_json::{Value, json};
@@ -273,6 +273,7 @@ pub async fn run_summarise_log(world: &dyn SummaryWorld) -> Exit {
         severity: Some(Severity::Warn),
         mentioning: None,
         since: ReadOnlyDate::from_millis(now.to_millis() - LAST_DAY).ok(),
+        starting: Starting::AtTheNewest,
         limit: MOST_ENTRIES + 1,
     };
     let mut found = match world.read(&filter).await {

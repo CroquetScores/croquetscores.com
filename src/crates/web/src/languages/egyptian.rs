@@ -664,6 +664,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.show", "اعرض"),
     ("admin.logs.none", "مفيش أسطر في السجل"),
     ("admin.logs.otherwise", "حصلت مشكلة في الموقع."),
+    ("admin.logs.older", "أسطر أقدم"),
+    ("admin.logs.newer", "أسطر أحدث"),
+    ("admin.logs.newest", "أحدث الأسطر"),
     ("admin.hover.logs.show", "اعرض الأسطر المطابقة"),
     ("admin.competitionView.otherwise", "مينفعش ندير المنافسة دي من هنا."),
     // The Competitions tab.

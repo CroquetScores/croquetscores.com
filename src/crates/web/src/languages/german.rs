@@ -721,6 +721,9 @@ const WRITTEN: &[(&str, &str)] = &[
     ("admin.logs.show", "Anzeigen"),
     ("admin.logs.none", "Keine Protokolleinträge"),
     ("admin.logs.otherwise", "Auf der Website ist etwas schiefgegangen."),
+    ("admin.logs.older", "Ältere Einträge"),
+    ("admin.logs.newer", "Neuere Einträge"),
+    ("admin.logs.newest", "Neueste Einträge"),
     ("admin.hover.logs.show", "Die passenden Einträge anzeigen"),
     ("admin.competitionView.otherwise", "Dieser Wettbewerb kann von hier aus nicht geleitet werden."),
     // Der Reiter Wettbewerbe: die Art jedes Wettbewerbs, was man mit ihm tun

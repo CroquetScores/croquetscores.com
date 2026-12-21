@@ -7,7 +7,7 @@ use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
 use croquetscores_application::failure::Failure;
-use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog, Severity};
+use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog, Severity, Starting};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::journal_server_log::JournalServerLog;
 use croquetscores_infrastructure::log_lines::LogLines;
@@ -206,6 +206,7 @@ fn filter(from: &str, text: Option<String>, limit: u32) -> LogFilter {
         severity: said(from).map(severity),
         mentioning: text,
         since: None,
+        starting: Starting::AtTheNewest,
         limit,
     }
 }
@@ -516,7 +517,42 @@ async fn the_entries_written_since_are_read(world: &mut ServerLogs, since: Strin
             severity: None,
             mentioning: None,
             since: Some(moment(&since)),
+            starting: Starting::AtTheNewest,
             limit: EVERY,
+        })
+        .await;
+}
+
+/// Reads the entries before the entry the journal names `named`.
+///
+/// # Panics
+///
+/// Where there is no journal yet.
+#[when(expr = "the entries before {string} are read")]
+async fn the_entries_before_are_read(world: &mut ServerLogs, named: String) {
+    world
+        .read_with(LogFilter {
+            starting: Starting::Before(named),
+            ..filter("", None, EVERY)
+        })
+        .await;
+}
+
+/// Reads no more than `limit` of the entries after the entry the journal names `named`, or every
+/// one where the step names no limit.
+///
+/// # Panics
+///
+/// Where there is no journal yet.
+#[when(
+    regex = r#"^(?:at most (\d+) entr(?:y|ies) after|the entries after) "([^"]*)" (?:is|are) read$"#
+)]
+async fn the_entries_after_are_read(world: &mut ServerLogs, limit: String, named: String) {
+    let limit = limit.parse().unwrap_or(EVERY);
+    world
+        .read_with(LogFilter {
+            starting: Starting::After(named),
+            ..filter("", None, limit)
         })
         .await;
 }
@@ -659,6 +695,23 @@ fn the_journal_was_not_read_to_its_end(world: &mut ServerLogs) {
     assert!(
         !world.journal().was_read_to_its_end(),
         "The journal was read to its end."
+    );
+}
+
+/// # Panics
+///
+/// Where the journal was not asked for the entries before `named`, in reverse, or was not asked.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(expr = "the journal was asked for what it took before {string}")]
+fn the_journal_was_asked_before(world: &mut ServerLogs, named: String) {
+    let asked = world.journal().asked();
+    assert!(
+        asked.contains(&format!("--after-cursor={named}"))
+            && asked.iter().any(|it| it == "--reverse"),
+        "Asked: {asked:?}"
     );
 }
 

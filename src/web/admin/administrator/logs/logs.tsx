@@ -13,7 +13,8 @@ import "./logs.css";
 //
 // The narrowing is a form sent by GET, so the address carries it and the page
 // is the same one however it is reached: opened from a link an administrator
-// was sent, or returned to. A request's id is such a link too, which the admin
+// was sent, or returned to. A request's id is such a link too, and so are the
+// links to the older and newer pages, 1,000 entries to a page, which the admin
 // opens in place (navigation.ts), so the narrowing is read again whenever the
 // address changes, as it is when the back button changes it.
 
@@ -74,22 +75,56 @@ const narrowedTo = (request: string): string =>
     text: request,
   }).toString()}`;
 
-// What the address narrows to. A severity the log does not write in is taken
-// as Warn, the same as no severity at all, as a hand-written address may carry
-// one. Warn and not Trace because an administrator comes to the log for what
-// went wrong; Trace is one choice away.
-const narrowedBy = (): { severity: string; text: string } => {
+interface Narrowed {
+  readonly severity: string;
+  readonly text: string;
+  // The id of the entry the page is the entries before, or after, where it is
+  // not the newest.
+  readonly before: string;
+  readonly after: string;
+}
+
+// What the address narrows to, and where the page starts. A severity the log
+// does not write in is taken as Warn, the same as no severity at all, as a
+// hand-written address may carry one. Warn and not Trace because an
+// administrator comes to the log for what went wrong; Trace is one choice
+// away.
+const narrowedBy = (): Narrowed => {
   const asked = new URLSearchParams(window.location.search);
   const severity = asked.get("severity") ?? "";
   return {
     severity: severities.includes(severity) ? severity : "Warn",
     text: asked.get("text") ?? "",
+    before: asked.get("before") ?? "",
+    after: asked.get("after") ?? "",
   };
 };
 
+// The page narrowed as `narrowed` is, from before or after an entry where
+// `from` says, and the newest where it says nothing.
+const pageOf = (
+  narrowed: Narrowed,
+  from: { before: string } | { after: string } | object = {},
+): string =>
+  `/admin/administrator/logs?${new URLSearchParams({
+    severity: narrowed.severity,
+    text: narrowed.text,
+    ...from,
+  }).toString()}`;
+
+interface Page {
+  readonly entries: readonly Entry[];
+  readonly older: boolean;
+  readonly newer: boolean;
+}
+
 export const Logs = (): React.JSX.Element => {
   const [narrowed, setNarrowed] = useState(narrowedBy);
-  const [entries, setEntries] = useState<readonly Entry[] | undefined>();
+  const [page, setPage] = useState<Page | undefined>();
+  const entries = page?.entries;
+  // The entries the pages either side start from.
+  const newest = entries?.[0];
+  const oldest = entries?.at(-1);
   const [refused, setRefused] = useState<string | undefined>();
 
   useEffect(() => {
@@ -104,19 +139,21 @@ export const Logs = (): React.JSX.Element => {
 
   useEffect(() => {
     let current = true;
-    setEntries(undefined);
+    setPage(undefined);
     setRefused(undefined);
     const asking = new URLSearchParams({
       severity: narrowed.severity,
       text: narrowed.text,
     });
+    if (narrowed.before !== "") asking.set("before", narrowed.before);
+    else if (narrowed.after !== "") asking.set("after", narrowed.after);
     void fetch(`/api/site/logs?${asking.toString()}`, {
       headers: { accept: "application/json" },
     })
       .then(async (response) => {
         if (response.ok) {
-          const body = (await response.json()) as { entries: Entry[] };
-          if (current) setEntries(body.entries);
+          const body = (await response.json()) as Page;
+          if (current) setPage(body);
         } else {
           const code = await refusalOf(response);
           if (current) setRefused(code);
@@ -206,6 +243,31 @@ export const Logs = (): React.JSX.Element => {
             );
           })}
         </ul>
+      )}
+      {page === undefined ? null : (
+        <nav className="log-pages">
+          {page.newer && newest !== undefined ? (
+            <a
+              className="log-newer"
+              href={pageOf(narrowed, { after: newest.id })}
+            >
+              {say("admin.logs.newer")}
+            </a>
+          ) : null}
+          {page.older && oldest !== undefined ? (
+            <a
+              className="log-older"
+              href={pageOf(narrowed, { before: oldest.id })}
+            >
+              {say("admin.logs.older")}
+            </a>
+          ) : null}
+          {narrowed.before !== "" || narrowed.after !== "" ? (
+            <a className="log-newest" href={pageOf(narrowed)}>
+              {say("admin.logs.newest")}
+            </a>
+          ) : null}
+        </nav>
       )}
     </div>
   );

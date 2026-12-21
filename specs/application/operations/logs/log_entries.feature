@@ -4,8 +4,15 @@ Feature: The server's log, as an administrator reads it
   An administrator reads the server's log (`logs.feature`) to find out what
   went wrong, usually for a reader who was shown a reference on an error
   page. The application answers with the entries of the site's journal
-  (`journal_server_log.feature`), newest first, the newest 200 at most, so
-  that a log of a busy week is not sent whole to a phone.
+  (`journal_server_log.feature`), newest first, a page of 1,000 at most, so
+  that a log of a busy week is not sent whole to a phone. Where there are
+  more, the answer says so, and the next page is asked for as the entries
+  before the last one answered, narrowed as the first page was. A page that
+  is not the newest says there are newer entries, and the page newer than it
+  is asked for as the entries after the first one answered: the 1,000 nearest
+  it, newest first, as every page is. A thousand is
+  about what a page packed a line to an entry can be read down before
+  narrowing is the quicker way to what is wanted.
 
   The entries can be narrowed in two ways, which apply together: to those at
   a severity or more severe, and to those that mention some text, wherever
@@ -54,10 +61,81 @@ Feature: The server's log, as an administrator reads it
       When the reader signed in to the account for "admin@example.com" reads the log
       Then 0 entries are answered
 
-    Scenario: No more than 200 entries are answered
-      Given 201 entries written at "2026-10-09T09:00:00Z"
+  Rule: The entries are answered a page of 1,000 at a time
+
+    Scenario: No more than 1000 entries are answered
+      Given 1001 entries written at "2026-10-09T09:00:00Z"
       When the reader signed in to the account for "admin@example.com" reads the log
-      Then 200 entries are answered
+      Then 1000 entries are answered
+
+    Scenario: Where there are more, the answer says there are older entries
+      Given 1001 entries written at "2026-10-09T09:00:00Z"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then the answer says there are older entries
+
+    Scenario: Where there are no more, the answer says there are no older entries
+      Given 1000 entries written at "2026-10-09T09:00:00Z"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then the answer says there are no older entries
+
+    Scenario: The next page is the entries before the last one answered
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Oldest"
+      And 1000 entries written at "2026-10-09T09:00:00Z"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      And the reader reads the log before the last entry answered
+      Then 1 entry is answered
+      And the first entry answered says "Oldest"
+
+    Scenario: The newest entries say there are no newer entries
+      Given an entry written at "2026-10-09T09:00:00Z" saying "Newest"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      Then the answer says there are no newer entries
+
+    Scenario: The entries before an entry say there are newer entries
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Oldest"
+      And 1000 entries written at "2026-10-09T09:00:00Z"
+      When the reader signed in to the account for "admin@example.com" reads the log
+      And the reader reads the log before the last entry answered
+      Then the answer says there are newer entries
+
+    Scenario: The page newer than another is the entries after the first one answered
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Oldest"
+      And an entry written at "2026-10-09T08:30:00Z" saying "Middle"
+      And an entry written at "2026-10-09T09:00:00Z" saying "Newest"
+      When the reader signed in to the account for "admin@example.com" reads the log before the entry "Newest"
+      And the reader reads the log after the first entry answered
+      Then 1 entry is answered
+      And the first entry answered says "Newest"
+
+    Scenario: The page newer than another says there are older entries
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Oldest"
+      And an entry written at "2026-10-09T09:00:00Z" saying "Newest"
+      When the reader signed in to the account for "admin@example.com" reads the log before the entry "Newest"
+      And the reader reads the log after the first entry answered
+      Then the answer says there are older entries
+
+    Scenario: The page newer than another says there are newer entries where it is not the newest
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Oldest"
+      And 1001 entries written at "2026-10-09T09:00:00Z"
+      When the reader signed in to the account for "admin@example.com" reads the log after the entry "Oldest"
+      Then 1000 entries are answered
+      And the answer says there are newer entries
+
+    Scenario: The page newer than another says there are no newer entries where it is the newest
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Oldest"
+      And 1000 entries written at "2026-10-09T09:00:00Z"
+      When the reader signed in to the account for "admin@example.com" reads the log after the entry "Oldest"
+      Then 1000 entries are answered
+      And the answer says there are no newer entries
+
+    Scenario: The next page is narrowed as the first was
+      Given an entry written at "2026-10-09T08:00:00Z" saying "Old failure" at the severity Error
+      And an entry written at "2026-10-09T08:30:00Z" saying "Chatter" at the severity Info
+      And 1000 entries written at "2026-10-09T09:00:00Z" at the severity Error
+      When the reader signed in to the account for "admin@example.com" reads the log from the severity Error
+      And the reader reads the log from the severity Error before the last entry answered
+      Then 1 entry is answered
+      And the first entry answered says "Old failure"
 
   Rule: The entries can be narrowed to a severity and more severe
 
