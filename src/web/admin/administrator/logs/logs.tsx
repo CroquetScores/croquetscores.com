@@ -13,7 +13,9 @@ import "./logs.css";
 //
 // The narrowing is a form sent by GET, so the address carries it and the page
 // is the same one however it is reached: opened from a link an administrator
-// was sent, or returned to.
+// was sent, or returned to. A request's id is such a link too, which the admin
+// opens in place (navigation.ts), so the narrowing is read again whenever the
+// address changes, as it is when the back button changes it.
 
 const severities = ["Trace", "Debug", "Info", "Warn", "Error", "Fatal"];
 
@@ -24,6 +26,53 @@ interface Entry {
   readonly message: string;
   readonly details: unknown;
 }
+
+// Where a moment is shown as it is read: Sydney's clock, which moves between
+// AEDT and AEST with the season, to the second, with the date, as the log goes
+// back 90 days. Written year first, as the parts are put together below.
+const sydney = new Intl.DateTimeFormat("en-AU", {
+  timeZone: "Australia/Sydney",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+// A moment that cannot be read is shown as it was sent, rather than failing the
+// whole list.
+const inSydney = (moment: string): string => {
+  const date = new Date(moment);
+  if (Number.isNaN(date.getTime())) return moment;
+  const parts = Object.fromEntries(
+    sydney.formatToParts(date).map(({ type, value }) => [type, value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+};
+
+const asObject = (value: unknown): Record<string, unknown> | undefined =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+
+// The request a line was written for: its own reqId, where it is one of the
+// request's lines, or the one among what a failure carried, which the site
+// writes under details.
+const requestOf = (entry: Entry): string | undefined => {
+  const line = asObject(entry.details);
+  const named = line?.reqId ?? asObject(line?.details)?.reqId;
+  return typeof named === "string" && named !== "" ? named : undefined;
+};
+
+// The page narrowed to one request, from Trace, so that every line of it is
+// shown whatever the page was narrowed to before.
+const narrowedTo = (request: string): string =>
+  `/admin/administrator/logs?${new URLSearchParams({
+    severity: "Trace",
+    text: request,
+  }).toString()}`;
 
 // What the address narrows to. A severity the log does not write in is taken
 // as Warn, the same as no severity at all, as a hand-written address may carry
@@ -39,12 +88,24 @@ const narrowedBy = (): { severity: string; text: string } => {
 };
 
 export const Logs = (): React.JSX.Element => {
-  const [narrowed] = useState(narrowedBy);
+  const [narrowed, setNarrowed] = useState(narrowedBy);
   const [entries, setEntries] = useState<readonly Entry[] | undefined>();
   const [refused, setRefused] = useState<string | undefined>();
 
   useEffect(() => {
+    const moved = (): void => {
+      setNarrowed(narrowedBy());
+    };
+    window.addEventListener("popstate", moved);
+    return () => {
+      window.removeEventListener("popstate", moved);
+    };
+  }, []);
+
+  useEffect(() => {
     let current = true;
+    setEntries(undefined);
+    setRefused(undefined);
     const asking = new URLSearchParams({
       severity: narrowed.severity,
       text: narrowed.text,
@@ -72,7 +133,11 @@ export const Logs = (): React.JSX.Element => {
   return (
     <div className="stack" aria-busy={entries === undefined && !refused}>
       <h1>{say("admin.logs.title")}</h1>
-      <form className="log-narrowing" method="get">
+      <form
+        key={`${narrowed.severity} ${narrowed.text}`}
+        className="log-narrowing"
+        method="get"
+      >
         <label>
           {say("admin.logs.severity")}
           <select name="severity" defaultValue={narrowed.severity}>
@@ -108,30 +173,38 @@ export const Logs = (): React.JSX.Element => {
         <p data-none="">{say("admin.logs.none")}</p>
       ) : (
         <ul className="log-entries">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <details className="log-entry">
-                <summary>
-                  <span
-                    className="log-entry-severity"
-                    data-severity={entry.severity}
-                  >
-                    {entry.severity}
-                  </span>
-                  <time
-                    className="log-entry-written"
-                    dateTime={entry.writtenAt}
-                  >
-                    {entry.writtenAt}
-                  </time>
-                  <span className="log-entry-message">{entry.message}</span>
-                </summary>
-                <pre className="log-entry-details">
-                  {JSON.stringify(entry.details, null, 2)}
-                </pre>
-              </details>
-            </li>
-          ))}
+          {entries.map((entry) => {
+            const request = requestOf(entry);
+            return (
+              <li key={entry.id}>
+                <details className="log-entry">
+                  <summary>
+                    <span
+                      className="log-entry-severity"
+                      data-severity={entry.severity}
+                    >
+                      {entry.severity}
+                    </span>
+                    <time
+                      className="log-entry-written"
+                      dateTime={entry.writtenAt}
+                    >
+                      {inSydney(entry.writtenAt)}
+                    </time>
+                    <span className="log-entry-request">
+                      {request === undefined ? null : (
+                        <a href={narrowedTo(request)}>{request}</a>
+                      )}
+                    </span>
+                    <span className="log-entry-message">{entry.message}</span>
+                  </summary>
+                  <pre className="log-entry-details">
+                    {JSON.stringify(entry.details, null, 2)}
+                  </pre>
+                </details>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

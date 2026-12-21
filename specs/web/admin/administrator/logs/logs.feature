@@ -8,11 +8,20 @@ Feature: The page where an administrator reads the server's log
   up what happened without being on the machine, most often from the
   reference a reader was shown on an error page.
 
-  It is headed Logs, and lists an entry for each line, newest first: how severe
-  it was, when it was written, and what it said, the severity first so that
-  the eye can run down it for the errors. The line's other
-  details are not in the list, because there are a great many of them; an
-  entry is pressed to open and show them all, and pressed again to close.
+  It is headed Logs, and lists an entry for each line, newest first, in
+  columns: how severe it was, when it was written, the id of the request it
+  was written for, and what it said, the severity first so that the eye can
+  run down it for the errors. When is in Sydney's time, AEDT in summer and
+  AEST in winter, as the site's people read a clock, and to the second, with
+  its date, since the log goes back 90 days. The request's id is the one an
+  administrator looks up to see the rest of that request, so it is in the
+  list and not only in the details, and is a link to the page narrowed to it
+  from Trace, every line of that request and no other; a line written for no
+  request leaves its column empty. The entries are packed close, a line each with little space
+  between, so that a page of them can be read at a glance; on a phone what it
+  said is below the rest, as there is no width for it beside them. The line's
+  other details are not in the list, because there are a great many of them;
+  an entry is pressed to open and show them all, and pressed again to close.
 
   Above the list are the two ways to narrow it: a severity, which shows that
   severity and every more severe one, and a box to look up text in. They are
@@ -68,15 +77,45 @@ Feature: The page where an administrator reads the server's log
       When the page at "/admin/administrator/logs" is opened
       Then the first entry's severity is "Error"
 
-    Scenario: An entry's severity comes before when it was written
-      Given the log has an entry "Broken" at the severity Error
+    Scenario: An entry's columns are its severity, when, its request's id and what it said
+      Given the log has an entry "Broken" at the severity Error for the request "req-k3x9p2m7qa"
       When the page at "/admin/administrator/logs" is opened
-      Then the first entry's severity comes before when it was written
+      Then the first entry shows its severity, when it was written, its request's id and what it said, in that order
 
     Scenario: An entry says when it was written
       Given the log has an entry "Broken" written at "2026-10-09T09:00:00Z"
       When the page at "/admin/administrator/logs" is opened
       Then the entry "Broken" was written at "2026-10-09T09:00:00Z"
+
+    Scenario: When an entry was written is shown in Sydney's summer time
+      Given the log has an entry "Broken" written at "2026-12-21T06:13:52Z"
+      When the page at "/admin/administrator/logs" is opened
+      Then the entry "Broken" shows it was written at "2026-12-21 17:13:52"
+
+    Scenario: When an entry was written is shown in Sydney's winter time
+      Given the log has an entry "Broken" written at "2026-07-01T06:13:52Z"
+      When the page at "/admin/administrator/logs" is opened
+      Then the entry "Broken" shows it was written at "2026-07-01 16:13:52"
+
+    Scenario: An entry shows the id of the request it was written for
+      Given the log has an entry "incoming request" at the severity Warn for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id is "req-k3x9p2m7qa"
+
+    Scenario: An entry shows the id of the request a failure carried
+      Given the log has an entry "Request failed" whose details name the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id is "req-k3x9p2m7qa"
+
+    Scenario: An entry written for no request shows no request's id
+      Given the log has an entry "Server listening" at the severity Warn
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id is empty
+
+    Scenario: An entry's request's id links to the page narrowed to that request
+      Given the log has an entry "Broken" at the severity Error for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's request's id links to "/admin/administrator/logs?severity=Trace&text=req-k3x9p2m7qa"
 
     Scenario: The newest entry is first
       Given the log has an entry "Earlier" written at "2026-10-09T09:00:00Z"
@@ -230,6 +269,31 @@ Feature: The page where an administrator reads the server's log
       And the Show button is pressed
       Then an entry says "request completed"
 
+    Scenario: Pressing a request's id shows the line the request was logged with
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is pressed
+      Then an entry says "incoming request"
+
+    Scenario: Pressing a request's id shows the line the request was completed with
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is pressed
+      Then an entry says "request completed"
+
+    Scenario: Pressing a request's id narrows the address to it
+      Given the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is pressed
+      Then the address's search is the request's id of the entry "Request failed" from Trace
+
+    Scenario: Pressing a request's id shows no line of another request
+      Given the home page has been asked for
+      And the register page has been sent a form from another site
+      And the page at "/admin/administrator/logs" is open
+      When the request's id of the entry "Request failed" is pressed
+      Then no entry is for the address "/"
+
     Scenario: Looking up a request's id shows no line of another request
       Given the home page has been asked for
       And the register page has been sent a form from another site
@@ -238,6 +302,24 @@ Feature: The page where an administrator reads the server's log
       And the severity "Info" is chosen
       And the Show button is pressed
       Then no entry is for the address "/"
+
+  Rule: The entries are packed close
+
+    Scenario: On a desktop an entry is one line
+      Given a viewport 1200 pixels wide
+      And the log has an entry "Payment refused" at the severity Warn for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry is one line tall
+
+    Scenario: On a phone what an entry said is below the rest
+      Given the log has an entry "Payment refused" at the severity Warn for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry's message is below its severity
+
+    Scenario: On a phone an entry is two lines
+      Given the log has an entry "Payment refused" at the severity Warn for the request "req-k3x9p2m7qa"
+      When the page at "/admin/administrator/logs" is opened
+      Then the first entry is two lines tall
 
   Rule: The controls share a row where there is width for it
 

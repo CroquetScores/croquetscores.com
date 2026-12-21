@@ -34,16 +34,44 @@
   overflow-wrap: anywhere;
 }
 
-/* As tall as a thumb, with the severity first, then the moment, above what it
-   said. The severity's column is as wide as the longest name, so the moments
-   line up down the page. */
+/* Packed close, so that a page of entries is read at a glance. The columns
+   line up down the page because each entry's are the same width: the
+   severity's fixed, and the moment's and the id's set in characters of a
+   font whose characters are all one width. On a phone what it said is below,
+   as there is no width for it beside them, and the gaps are narrow so that
+   the rest fits a 320-pixel screen. */
 .log-entry summary {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  gap: var(--space-1) var(--space-3);
-  min-height: 44px;
-  padding-block: var(--space-3);
+  grid-template-columns: 3rem auto auto;
+  justify-content: start;
+  gap: 0 var(--space-1);
+  padding-block: 0.125rem;
   cursor: pointer;
+}
+
+.log-entry-written,
+.log-entry-request {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* 2026-12-21 17:13:52 */
+.log-entry-written {
+  width: 19ch;
+}
+
+/* req- and ten letters */
+.log-entry-request {
+  width: 14ch;
+}
+
+@media (min-width: 40rem) {
+  .log-entry summary {
+    grid-template-columns: 3rem auto auto minmax(0, 1fr);
+    justify-content: stretch;
+    column-gap: var(--space-2);
+  }
 }
 
 .log-entry-written {
@@ -63,6 +91,12 @@
 
 .log-entry-message {
   grid-column: 1 / -1;
+}
+
+@media (min-width: 40rem) {
+  .log-entry .log-entry-message {
+    grid-column: auto;
+  }
 }
 
 .log-entry-details {
