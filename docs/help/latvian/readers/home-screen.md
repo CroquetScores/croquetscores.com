@@ -27,4 +27,28 @@ Ja pārlūks paziņo, ka vietni var instalēt, vietne katras lapas apakšā rād
 
 Pārlūks to nepiedāvā, ja lasāt privātā logā. Atveriet vietni parastā logā un mēģiniet vēlreiz. Novecojis pārlūks to var nepiedāvāt vispār, un atjaunināšana ir veids, kā to iegūt.
 
+## Kā turēt turnīru pa rokai {#keeping-a-tournament}
+
+Ikona atver vietni tās sākumlapā, no kuras lapas jūs to arī būtu tur ielikuši, tāpēc turnīru tā nesaglabā. Uz turnīru, kuru sekojat, ved atpakaļ divi ceļi.
+
+- **Jūsu nesenie turnīri** sākumlapā uzskaita pēdējos piecus turnīrus, kurus atvērāt, jaunāko pirmo. Nekas nav jādara: atveriet turnīru vienreiz, un tas tur ir.
+- Grāmatzīme pārlūkā saglabā turnīru tik ilgi, cik vēlaties, lai cik citu jūs atvērtu. Izveidojiet to katram turnīram, kuram sekojat, kā saka nākamās divas sadaļas.
+
+## Grāmatzīme pārlūkā Chrome Android ierīcē {#a-bookmark-on-android}
+
+1. Atveriet turnīru pārlūkā Chrome.
+2. Pieskarieties trim punktiem ekrāna augšējā labajā stūrī, lai atvērtu izvēlni.
+3. Pieskarieties zvaigznītei izvēlnes augšā. Tā kļūst zila, lai pateiktu, ka lapa ir saglabāta.
+
+Lai atgrieztos, atveriet izvēlni, pieskarieties **Grāmatzīmes** un pieskarieties turnīra nosaukumam. Chrome jauno grāmatzīmi ieliek mapē **Mobilās grāmatzīmes**.
+
+## Grāmatzīme pārlūkā Safari iPhone tālrunī vai iPad planšetē {#a-bookmark-on-an-iphone}
+
+1. Atveriet turnīru pārlūkā Safari.
+2. Pieskarieties **Kopīgot**, kvadrātam ar bultiņu uz augšu: iPhone tālrunī ekrāna apakšā, iPad planšetē augšā.
+3. Pieskarieties **Pievienot grāmatzīmi**.
+4. Ja vēlaties, nomainiet nosaukumu un pieskarieties **Saglabāt**.
+
+Lai atgrieztos, pieskarieties **Grāmatzīmes**, atvērtajai grāmatai, un pieskarieties turnīra nosaukumam.
+
 Tālāk: atpakaļ uz [Palīdzība lasītājiem](index.md).

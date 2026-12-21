@@ -27,4 +27,28 @@ När din webbläsare säger att webbplatsen kan installeras visar webbplatsen en
 
 En webbläsare erbjuder inte det när du läser i ett privat fönster. Öppna webbplatsen i ett vanligt fönster och försök igen. En föråldrad webbläsare kanske inte erbjuder det alls, och då är uppdatering vägen dit.
 
+## Ha en turnering till hands {#keeping-a-tournament}
+
+Ikonen öppnar webbplatsen på startsidan, vilken sida du än lade dit den från, så den håller inte kvar en turnering. Det finns två vägar tillbaka till en turnering du följer.
+
+- **Dina senaste turneringar**, på startsidan, visar de fem senaste turneringarna du öppnade, den nyaste först. Det kräver ingenting: öppna en turnering en gång så finns den där.
+- Ett bokmärke i webbläsaren håller kvar en turnering så länge du vill, hur många andra du än öppnar. Gör ett för varje turnering du följer, som de två följande avsnitten säger.
+
+## Ett bokmärke i Chrome på Android {#a-bookmark-on-android}
+
+1. Öppna turneringen i Chrome.
+2. Tryck på de tre prickarna längst upp till höger på skärmen för att öppna menyn.
+3. Tryck på stjärnan högst upp i menyn. Den blir blå för att visa att sidan är sparad.
+
+För att gå tillbaka till den, öppna menyn, tryck på **Bokmärken** och tryck på turneringens namn. Chrome lägger ett nytt bokmärke i **Mobila bokmärken**.
+
+## Ett bokmärke i Safari på en iPhone eller en iPad {#a-bookmark-on-an-iphone}
+
+1. Öppna turneringen i Safari.
+2. Tryck på **Dela**, kvadraten med en pil som pekar uppåt: längst ned på skärmen på en iPhone, och längst upp på en iPad.
+3. Tryck på **Lägg till bokmärke**.
+4. Ändra namnet om du vill och tryck sedan på **Spara**.
+
+För att gå tillbaka till den, tryck på **Bokmärken**, den öppna boken, och tryck på turneringens namn.
+
 Nästa: tillbaka till [Hjälp för läsare](index.md).

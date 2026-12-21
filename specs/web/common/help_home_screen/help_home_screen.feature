@@ -37,11 +37,14 @@ Feature: The help tells a reader with an iPhone how to put the site on their hom
       Then each has the bookmark "<bookmark>"
 
       Examples:
-        | bookmark              |
-        | on-an-iphone          |
-        | on-an-ipad            |
-        | on-other-phones       |
-        | if-there-is-no-option |
+        | bookmark                |
+        | on-an-iphone            |
+        | on-an-ipad              |
+        | on-other-phones         |
+        | if-there-is-no-option   |
+        | keeping-a-tournament    |
+        | a-bookmark-on-android   |
+        | a-bookmark-on-an-iphone |
 
   Rule: The page is found from the help for readers
 
@@ -133,6 +136,63 @@ Feature: The help tells a reader with an iPhone how to put the site on their hom
     Scenario: The page says what to do if the option is not there
       When the English page "readers/home-screen" is read
       Then the section "if-there-is-no-option" says "reading in a private window"
+
+  Rule: The page says how to keep a tournament to hand, since the icon does not
+
+    The icon on the home screen opens the site at its home page, whichever
+    page it was put there from. Before the site could be installed, Chrome on
+    Android put a shortcut to the page being read, so a reader kept an icon for
+    each tournament they followed, and now has one icon that opens the list.
+    The page says so, and gives the two ways back to a tournament: Your Recent
+    Tournaments on the home page, which needs nothing done, and a bookmark in
+    the browser, for a reader who follows more tournaments than that list
+    keeps. It says how to make a bookmark in Chrome on Android and in Safari on
+    an iPhone and an iPad, the browsers the site is most often read in on each,
+    and names what the reader presses as the browser names it.
+
+    Scenario: The page says the icon opens the home page
+      When the English page "readers/home-screen" is read
+      Then the section "keeping-a-tournament" says "home page"
+
+    Scenario: The page names Your Recent Tournaments
+      When the English page "readers/home-screen" is read
+      Then the section "keeping-a-tournament" says "Your Recent Tournaments"
+
+    Scenario: The page says a bookmark keeps a tournament
+      When the English page "readers/home-screen" is read
+      Then the section "keeping-a-tournament" says "bookmark"
+
+    Scenario: The page says to open the tournament in Chrome
+      When the English page "readers/home-screen" is read
+      Then the section "a-bookmark-on-android" says "Chrome"
+
+    Scenario: The page says to press the star in Chrome
+      When the English page "readers/home-screen" is read
+      Then the section "a-bookmark-on-android" says "star"
+
+    Scenario: The page says where Chrome keeps its bookmarks
+      When the English page "readers/home-screen" is read
+      Then the section "a-bookmark-on-android" says "Bookmarks"
+
+    Scenario: The Chrome steps are in the order they are done
+      When the English page "readers/home-screen" is read
+      Then the section "a-bookmark-on-android" says "star" before "Bookmarks"
+
+    Scenario: The page says to open the tournament in Safari
+      When the English page "readers/home-screen" is read
+      Then the section "a-bookmark-on-an-iphone" says "Safari"
+
+    Scenario: The page says to press Share in Safari
+      When the English page "readers/home-screen" is read
+      Then the section "a-bookmark-on-an-iphone" says "Share"
+
+    Scenario: The page says to press Add Bookmark
+      When the English page "readers/home-screen" is read
+      Then the section "a-bookmark-on-an-iphone" says "Add Bookmark"
+
+    Scenario: The Safari steps are in the order they are done
+      When the English page "readers/home-screen" is read
+      Then the section "a-bookmark-on-an-iphone" says "Share" before "Add Bookmark"
 
   Rule: A reader who asks in their own words finds the page
 

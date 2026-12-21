@@ -27,4 +27,28 @@ Quando o seu navegador diz que o site pode ser instalado, o site mostra um botã
 
 Um navegador não oferece isto quando você está a ler numa janela privada. Abra o site numa janela normal e tente de novo. Um navegador desatualizado pode não o oferecer de todo, e atualizá-lo é o caminho.
 
+## Ter um torneio à mão {#keeping-a-tournament}
+
+O ícone abre o site na página inicial, seja qual for a página de onde o pôs lá, por isso não serve para guardar um torneio. Há duas maneiras de voltar a um torneio que acompanha.
+
+- **Os seus torneios recentes**, na página inicial, lista os últimos cinco torneios que abriu, o mais recente primeiro. Não é preciso fazer nada: abra um torneio uma vez e ele fica lá.
+- Um marcador no navegador guarda um torneio durante o tempo que quiser, por mais outros que abra. Crie um para cada torneio que acompanha, como dizem as duas secções seguintes.
+
+## Um marcador no Chrome em Android {#a-bookmark-on-android}
+
+1. Abra o torneio no Chrome.
+2. Toque nos três pontos no canto superior direito do ecrã para abrir o menu.
+3. Toque na estrela no topo do menu. Fica azul para dizer que a página foi guardada.
+
+Para voltar a ele, abra o menu, toque em **Marcadores** e toque no nome do torneio. O Chrome põe um novo marcador em **Marcadores de telemóvel**.
+
+## Um marcador no Safari num iPhone ou num iPad {#a-bookmark-on-an-iphone}
+
+1. Abra o torneio no Safari.
+2. Toque em **Partilhar**, o quadrado com uma seta a apontar para cima: na parte de baixo do ecrã num iPhone, e em cima num iPad.
+3. Toque em **Adicionar marcador**.
+4. Mude o nome, se quiser, e toque em **Guardar**.
+
+Para voltar a ele, toque em **Marcadores**, o livro aberto, e toque no nome do torneio.
+
 A seguir: volte para [Ajuda para leitores](index.md).
