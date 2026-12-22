@@ -82,12 +82,6 @@ One trait is implemented by `web` instead: writing an email's words. The email q
   /assets                  css and images served as static files
 /data/world-rankings       the world rankings' lists of events, which the site
                            reads
-/assets                    a link to src/assets, kept until the deploy that
-                           moved them there is out: the site that was running
-                           reads its files where it found them when it
-                           started, and the deploy checks the new commit out
-                           minutes before it restarts it. Taken away by the
-                           next pull request once that deploy is done
 /specs
   /domain, /application    the specs of the crates, each beside its steps
   /infrastructure          the infrastructure's

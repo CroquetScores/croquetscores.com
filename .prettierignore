@@ -1,6 +1,4 @@
 dist/
-# The link to src/assets, kept for one deploy (docs/SETUP.md §3): its files are formatted there.
-/assets
 reports/
 node_modules/
 package-lock.json

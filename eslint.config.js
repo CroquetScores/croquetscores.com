@@ -20,8 +20,6 @@ export default tseslint.config(
       "reports",
       "node_modules",
       "src/assets",
-      // The link to it, kept for one deploy (docs/SETUP.md §3).
-      "assets",
       // Cargo's build output, which takes in the JavaScript of the site's
       // generated documentation whenever `cargo doc` has been run.
       "src/target",
