@@ -220,7 +220,7 @@ export const TournamentForm = ({
   }, [begins]);
 
   // The reader is taken to the first field that needs attention, as every
-  // refused form takes them (STYLE.md §5b).
+  // refused form takes them (docs/STYLE.md §5b).
   useLayoutEffect(() => {
     form.current
       ?.querySelector<HTMLElement>('[aria-invalid="true"], .dialog-problems')

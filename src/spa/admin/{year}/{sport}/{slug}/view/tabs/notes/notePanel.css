@@ -6,8 +6,9 @@
   margin: 0;
 }
 
-/* As a dialog's are (STYLE.md §5b): the one that keeps the note first, and
-   Cancel after it, stacked on a phone and side by side where there is room. */
+/* As a dialog's are (docs/STYLE.md §5b): the one that keeps the note first,
+   and Cancel after it, stacked on a phone and side by side where there is
+   room. */
 .note-panel-buttons {
   display: flex;
   flex-wrap: wrap;

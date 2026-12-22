@@ -51,7 +51,7 @@ Feature: A commentary's page shows its comments, and its writer adds to them
   can scroll back through the commentary and correct any comment in it; and
   beside the pencil a trash can, named Delete, which deletes the comment. A
   deleted comment cannot be brought back (`delete_comment.feature`), so the
-  trash can asks first, in a modal dialog over the commentary (`STYLE.md`
+  trash can asks first, in a modal dialog over the commentary (`docs/STYLE.md`
   §5c) that shows the comment and offers Delete comment and Cancel. Only
   Delete comment takes it away, and the commentary is shown again without
   it; Cancel and Escape close the dialog and take nothing away. A browser

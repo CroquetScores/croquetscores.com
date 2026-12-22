@@ -27,8 +27,8 @@ pub const MISSING_FILL: &str = "EmailWriter.MissingFill";
 // Written out here rather than named, because a mail program reads neither a custom property
 // nor `light-dark()`, and a button whose colours did not arrive would be a line of text where the
 // thing to press should be. The light values are used whatever the reader's own theme, since an
-// email carries no theme to ask about. Kept in step with the stylesheet by hand; `STYLE.md` says
-// what the pairing is for and that it meets WCAG AA.
+// email carries no theme to ask about. Kept in step with the stylesheet by hand; `docs/STYLE.md`
+// says what the pairing is for and that it meets WCAG AA.
 const BUTTON_BACKGROUND_COLOUR: &str = "#066b00";
 const BUTTON_TEXT_COLOUR: &str = "#ffffff";
 

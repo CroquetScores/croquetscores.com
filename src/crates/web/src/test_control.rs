@@ -1,5 +1,5 @@
-//! The site's test control (`test_control.feature`, SETUP.md section 8.3): what lets the specs of the
-//! website alone set up a site they know only by its address. A site is given it by
+//! The site's test control (`test_control.feature`, docs/SETUP.md section 8.3): what lets the specs
+//! of the website alone set up a site they know only by its address. A site is given it by
 //! `TEST_CONTROL_TOKEN`, which it refuses to start with over any database the specs did not make
 //! (config.rs), and every call to it carries the token, or is answered exactly as an address that
 //! is not there would be.

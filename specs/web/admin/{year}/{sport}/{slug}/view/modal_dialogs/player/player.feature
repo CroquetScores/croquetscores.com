@@ -16,7 +16,7 @@ Feature: A player is added to a tournament, or changed, in a modal dialog
   corrected.
 
   It is a modal dialog, which is not the dialog a form that is a page's
-  purpose is drawn in (`STYLE.md`). That stands on a page of its own, at an
+  purpose is drawn in (`docs/STYLE.md`). That stands on a page of its own, at an
   address of its own, and leaving it is going anywhere else. A modal dialog
   sits over the page it was opened from, which stays where it was beneath it:
   nothing outside the dialog can be pressed or reached by the keyboard while

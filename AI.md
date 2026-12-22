@@ -1,6 +1,6 @@
 # AI.md — Working in this repository
 
-For whoever is working here with an AI agent, and for the agent. The other documents say what the repository is: `SETUP.md` how it is built and why, `STYLE.md` what things are called and what the scales are, `LAYOUT.md` what the site looks like. This says how to work in it, and it is the shortest of them on purpose.
+For whoever is working here with an AI agent, and for the agent. The other documents say what the repository is: `docs/SETUP.md` how it is built and why, `docs/STYLE.md` what things are called and what the scales are, `docs/LAYOUT.md` what the site looks like. This says how to work in it, and it is the shortest of them on purpose.
 
 ---
 
@@ -84,7 +84,7 @@ A commit message says what changed and why it changed, in paragraphs. What went 
 
 Dependencies point inwards — web and infrastructure onto application, application onto domain, domain onto nothing — each a crate of `src/crates/`, which depends on the crates inside it and on no other. The web crate names the infrastructure's only where it builds the site (`server.rs` and the programs of `src/bin`). The steps of the domain, the application and the infrastructure name nothing of the web tier's crate or its steps, which `specs/application/layers.feature` holds, since Cargo cannot hold it for a spec.
 
-`specs/web/` is held to a harder rule than any layer: it imports **nothing** of the repository, `src/` and every other spec folder alike, and knows the site only by its address. The site is started as a process of its own, and what a scenario needs that no page gives it is done through the site's guarded test control (`SETUP.md` §8.3), never by reaching into the code. A scenario that can only be written by naming something of the web crate belongs in `specs/web-units/` instead, and a scenario that can be written against the site alone belongs in `specs/web/`.
+`specs/web/` is held to a harder rule than any layer: it imports **nothing** of the repository, `src/` and every other spec folder alike, and knows the site only by its address. The site is started as a process of its own, and what a scenario needs that no page gives it is done through the site's guarded test control (`docs/SETUP.md` §8.3), never by reaching into the code. A scenario that can only be written by naming something of the web crate belongs in `specs/web-units/` instead, and a scenario that can be written against the site alone belongs in `specs/web/`.
 
 Cargo and ESLint enforce this, so breaking it fails the build rather than being noticed in review. One thing they do not: a file of `specs/web` brought in by its path (`#[path]`, `include!`) is not a dependency, and nothing checks it, so that is for review to catch. If a rule is in the way, the thing to question is the design, not the rule.
 
@@ -103,7 +103,7 @@ npm run test:changed
 
 A change under `src/crates/`, whatever else it changes, is also checked with `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `src/`, and the site is run against the features of `specs/web`: those the change reaches, the features of the pages and routes it touches, and all of them where it changes what every page stands on, such as the server, the layout or the languages. With the database up (`npm run db:up`) and the admin and the help built (`npm run build:admin:alongside` and `npm run build:help`), they are run in `src/` with `cargo test --locked --test web -- --input` and the feature files named, from the root of the repository, which builds the site's programs first and starts the site that cargo built in `src/target/debug`.
 
-The CI workflow does all of this again on the pull request, and more widely (`SETUP.md` §13): the lint, the typecheck and the tooling's scenarios, rustfmt, Clippy, and every feature of the site's under `specs/`, those of `specs/web/` against the running site, the `@browser` scenarios included. Running what the change reaches by hand first still tells whoever makes it sooner than a runner does.
+The CI workflow does all of this again on the pull request, and more widely (`docs/SETUP.md` §13): the lint, the typecheck and the tooling's scenarios, rustfmt, Clippy, and every feature of the site's under `specs/`, those of `specs/web/` against the running site, the `@browser` scenarios included. Running what the change reaches by hand first still tells whoever makes it sooner than a runner does.
 
 It is narrowed because the whole suite takes long enough that running it after every change holds the work up, and nearly all of what it runs has nothing to do with the change in front of it. A gate that slow stops being run, which is worse than a gate that is narrow.
 
@@ -173,7 +173,7 @@ The site is live and holds real events, so it is no longer a greenfield site whe
 - **A name is never reused,** for another kind or for another version.
 - **A change to an event says so in its feature,** with a scenario that reads an event as it was kept before the change, so that the old shape is held to the same scenarios as the new. A scenario written only against the new shape would pass while the old events could no longer be read.
 - **Tables whose names begin with `import` are never touched.** `import_errors`, `imported_users`, `imported_tournaments`, `imported_players` and `imported_competitions`, and any made later with such a name, are what the import keeps, and nothing else reads them. A migration does not alter, rename, empty or drop one, however much it would tidy the schema, and nothing but the import writes to one. Where one looks wrong, say so and leave it.
-- **The database schema is the same:** `0001-initial.sql` is never edited, and a change is a migration after it (`SETUP.md` §6.2). A migration may change a read model, which can be made again from the events, and never the events.
+- **The database schema is the same:** `0001-initial.sql` is never edited, and a change is a migration after it (`docs/SETUP.md` §6.2). A migration may change a read model, which can be made again from the events, and never the events.
 
 ---
 

@@ -661,7 +661,7 @@ Feature: The admin lists the reader's tournaments
 
   Rule: The years fit the width of the window
 
-    The section bar wraps its tabs rather than hiding any (`LAYOUT.md`),
+    The section bar wraps its tabs rather than hiding any (`docs/LAYOUT.md`),
     because they are the page's own sections. Years are not: they grow by one
     every season, and a club with fifteen years of tournaments would wrap onto
     four rows on a phone before the list had begun. So the newest years are
@@ -672,7 +672,7 @@ Feature: The admin lists the reader's tournaments
     changes it.
 
     The year chosen is marked where it is. As a tab it is on black, as the
-    section being read is (`LAYOUT.md`). In the drop-down list it is the item
+    section being read is (`docs/LAYOUT.md`). In the drop-down list it is the item
     selected, and no tab is on black. Where the year chosen is a tab, the
     drop-down list selects none of its years and says "Earlier years", which
     is also its name for a reader who is listening rather than looking.
@@ -1635,7 +1635,7 @@ Feature: The admin lists the reader's tournaments
   Rule: The list is laid out for a phone first
 
     A tournament's name is the thing a reader is looking for, so it wraps onto
-    as many lines as it needs rather than being cut short (`LAYOUT.md`), and
+    as many lines as it needs rather than being cut short (`docs/LAYOUT.md`), and
     nothing in a row pushes the page wider than the phone it is read on. Its
     dates are beside it rather than above it, as they are on a wider screen,
     so that a row is read as when and what at a glance, and what can be done

@@ -558,7 +558,7 @@ Feature: Finding your way around the public site
     section being read: a tile of its own, black in light and pale in dark,
     with no line under the words. An underline read as a link like any other
     rather than as where the reader is, and one mark for being here, wherever
-    it is on the page, is one thing to learn rather than two (`LAYOUT.md`).
+    it is on the page, is one thing to learn rather than two (`docs/LAYOUT.md`).
 
     Scenario: The page being read is marked
       Given a viewport 1200 pixels wide

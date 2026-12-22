@@ -21,7 +21,7 @@ Feature: The notes tab of a tournament's page
   text, and is listed as the words it is, with any Markdown in it not drawn.
 
   A note deleted is gone for good (`delete_manager_note.feature`), so Delete
-  asks first, in a modal dialog (`STYLE.md`) titled Delete Note, that names
+  asks first, in a modal dialog (`docs/STYLE.md`) titled Delete Note, that names
   the note, says that it cannot be undone, and offers Delete and Cancel.
   Cancel deletes nothing.
 

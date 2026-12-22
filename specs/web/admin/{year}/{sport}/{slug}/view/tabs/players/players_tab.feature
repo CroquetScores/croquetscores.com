@@ -52,7 +52,7 @@ Feature: The players tab of a tournament's page
   Archiving a player removes them from every competition they are in,
   archived competitions among them, and restoring them does not put them back
   (`archive_player.feature`). So Archive on a player who is in any competition
-  asks first, in a modal dialog (`STYLE.md`) titled Archive Player, that names
+  asks first, in a modal dialog (`docs/STYLE.md`) titled Archive Player, that names
   the player, lists the competitions they will be removed from in the
   tournament's order, says that restoring them will not put them back, and
   offers Archive and Cancel. Cancel archives nobody. A player who is in no

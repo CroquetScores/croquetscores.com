@@ -92,7 +92,7 @@ jobs:
   # Every feature of the site's but those of specs/web, in eight shards side by side. Each feature is a test target,
   # a program of its own linked with all it uses, but for those of specs/domain, which are one target, domain,
   # those of specs/application, which are two, application and application_over_postgres, and
-  # those of specs/infrastructure, which are one, infrastructure (SETUP.md §8), and building and
+  # those of specs/infrastructure, which are one, infrastructure (docs/SETUP.md §8), and building and
   # running them is nearly all of the time it takes, so each shard builds only its own and runs
   # them: every eighth target in the order of their names, which interleaves the crates, so that
   # each shard has a share of the web's features in a browser. But for the runners over Postgres,
@@ -136,7 +136,7 @@ jobs:
           wc -l < shard-tests.txt
         working-directory: src
 
-      # playwright-rs's driver and the Chromium it drives, kept between runs as SETUP.md §8.2
+      # playwright-rs's driver and the Chromium it drives, kept between runs as docs/SETUP.md §8.2
       # asks. Keyed on Cargo.lock, which says the crate's version and so the driver's and the
       # browser's.
       - uses: actions/cache@v4
@@ -167,7 +167,7 @@ jobs:
         working-directory: src
 
       # Chromium with the driver's own command, and the libraries it wants from the system, as
-      # SETUP.md §8.2 installs it, rather than with npm's Playwright, whose version is not tied
+      # docs/SETUP.md §8.2 installs it, rather than with npm's Playwright, whose version is not tied
       # to the crate's. The driver's folder is named for its version and Node's, so it is found
       # rather than written out, and there is only ever one. Every shard runs a share of the
       # website's runner, so every shard has built one, and one that has not cannot open a page.

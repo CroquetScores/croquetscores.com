@@ -598,10 +598,10 @@ pub fn render_dialog(dialog: &Dialog) -> String {
     render_focused(&with_first_field_focused(dialog), None)
 }
 
-/// A dialog laid over the page it was asked from rather than being a page (STYLE.md section 5c):
-/// a `<dialog>` that the page's own script opens with `showModal()`, and that stays out of sight
-/// where there is none. It has a Cancel button of its own, since the page's ways out cannot be
-/// reached while it is open.
+/// A dialog laid over the page it was asked from rather than being a page (docs/STYLE.md
+/// section 5c): a `<dialog>` that the page's own script opens with `showModal()`, and that stays
+/// out of sight where there is none. It has a Cancel button of its own, since the page's ways out
+/// cannot be reached while it is open.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Modal {
     /// The id the page's script opens it by.

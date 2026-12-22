@@ -4,7 +4,7 @@ import { HelpLink } from "./HelpLink.js";
 import { say } from "./words.js";
 import "./modalDialog.css";
 
-// A modal dialog (STYLE.md §5c): over the page it was opened from, with
+// A modal dialog (docs/STYLE.md §5c): over the page it was opened from, with
 // nothing outside it that can be pressed or reached by the keyboard, a Cancel
 // button of its own, and no address. It is a <dialog> opened with showModal(),
 // so that the browser makes the page beneath unreachable and closes it on

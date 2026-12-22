@@ -25,7 +25,7 @@ if (given.length > 0) {
 }
 
 // The admin and the help first, since the scenarios of specs/web are run
-// against what was built (SETUP.md §8.3). The admin is built alongside the
+// against what was built (docs/SETUP.md §8.3). The admin is built alongside the
 // last build so that a site already running keeps the admin it serves. The
 // tooling's features come before the site's because they take seconds and the
 // site's take many minutes, so a failure among them is said soonest. The

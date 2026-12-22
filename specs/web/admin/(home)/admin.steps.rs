@@ -42,7 +42,7 @@ async fn left_of(world: &WebWorld, selector: &str) -> f64 {
         .round()
 }
 
-// The text rather than the panel's edge, since that is what the bars line up with (LAYOUT.md
+// The text rather than the panel's edge, since that is what the bars line up with (docs/LAYOUT.md
 // section 3). Where there is no panel there is no text in one, and the step times out waiting
 // for it, which is the failure wanted.
 #[then("the site name starts at the same left edge as the text in the panel")]

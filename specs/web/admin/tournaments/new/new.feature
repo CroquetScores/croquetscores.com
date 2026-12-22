@@ -38,7 +38,7 @@ Feature: A new tournament is created in the admin
   typed stays typed, so that it can be put right rather than typed again.
 
   The form is a dialog, as every form that is a page's purpose is
-  (`STYLE.md`): its title, its fields, and the one button that does what it
+  (`docs/STYLE.md`): its title, its fields, and the one button that does what it
   is for, with no button to cancel. Its words are in the reader's language, as
   the rest of the admin's are (`admin.feature`), and so are the sports, the
   formats and the countries it offers, which the site names in the reader's

@@ -1,5 +1,5 @@
 # The specs of the website alone (specs/web), carried out against the site as a process of its
-# own and known only by its address (SETUP.md section 8.3). A crate apart, and not test targets
+# own and known only by its address (docs/SETUP.md section 8.3). A crate apart, and not test targets
 # of the web crate, so that Cargo holds the rule AI.md section 5 sets them: it depends on
 # nothing of the repository, and a step that reached for the site's code would not build.
 [package]

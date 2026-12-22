@@ -4,7 +4,7 @@ Feature: Linking a Google account to an account
   signs in to it. It is linked by the subject Google knows that account by,
   which never changes and is never given to another Google account, and not
   by the email address, which can change hands where a subject cannot
-  (`SETUP.md` §7.6). Whether a Google sign-in should be linked to an account
+  (`docs/SETUP.md` §7.6). Whether a Google sign-in should be linked to an account
   at all is the application's to decide (`sign_in_with_google.feature`); this is
   what linking does once it has been decided.
 

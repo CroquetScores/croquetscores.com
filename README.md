@@ -12,7 +12,7 @@ names, which rustup installs itself. Node is for the admin SPA and the scripts.
 ```bash
 npm ci
 npm run db:up                   # Postgres in Docker, and a .env if there is not one
-                                # (or use a Postgres you have: SETUP.md §6)
+                                # (or use a Postgres you have: docs/SETUP.md §6)
 npm run dev                     # the site on http://localhost:3000
 npm run dev:admin               # the admin SPA, proxying to it
 ```
@@ -30,7 +30,7 @@ npm run test:tooling      # the tooling's
 ```
 
 The `@browser` scenarios drive a Chromium that is installed once, by hand, as
-`SETUP.md` §8.2 says.
+`docs/SETUP.md` §8.2 says.
 
 `AI.md` §6 says what passes before anything here is called done.
 
@@ -41,9 +41,9 @@ Four layers — web, infrastructure, application, domain — a crate each in
 installed.
 
 - `AI.md`: How work is done here, for people and for agents. Read this first
-- `SETUP.md`: How the repository is built, and why it was built that way
-- `STYLE.md`: What things are called, and what the scales are
-- `LAYOUT.md`: What the site looks like
+- `docs/SETUP.md`: How the repository is built, and why it was built that way
+- `docs/STYLE.md`: What things are called, and what the scales are
+- `docs/LAYOUT.md`: What the site looks like
 
 To contribute, read `CONTRIBUTING.md` first, and then `CLA.md`, the agreement
 every contributor signs. Open an issue before you start, however small the

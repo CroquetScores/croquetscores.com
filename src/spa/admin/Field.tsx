@@ -67,8 +67,8 @@ interface FieldProps {
   }) => React.JSX.Element;
 }
 
-// A field drawn as every dialog's is (STYLE.md §5b): the box is the label, the
-// label lies on the line until the field is in use, and what is wrong with it
+// A field drawn as every dialog's is (docs/STYLE.md §5b): the box is the label,
+// the label lies on the line until the field is in use, and what is wrong with it
 // is beneath it, tied to it so that it is read out with it.
 export const Field = ({
   name,

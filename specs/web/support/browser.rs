@@ -4,7 +4,7 @@
 //! so a run that wants none pays for none.
 //!
 //! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step is
-//! written with Playwright's own locators and waiting (SETUP.md section 8.2).
+//! written with Playwright's own locators and waiting (docs/SETUP.md section 8.2).
 use std::collections::HashMap;
 use std::process::Command;
 
@@ -36,8 +36,8 @@ static STARTED: OnceCell<Started> = OnceCell::const_new();
 fn the_driver_is_the_crates() {
     let (node, cli) = get_driver_executable().unwrap_or_else(|failure| {
         panic!(
-            "No Playwright driver was found ({failure}). SETUP.md section 8.2 says how to install \
-             the one playwright-rs {} wants.",
+            "No Playwright driver was found ({failure}). docs/SETUP.md section 8.2 says how to \
+             install the one playwright-rs {} wants.",
             playwright_rs::PLAYWRIGHT_VERSION
         )
     });
@@ -60,7 +60,7 @@ fn the_driver_is_the_crates() {
         version,
         playwright_rs::PLAYWRIGHT_VERSION,
         "The Playwright driver at {} is version {version}, and playwright-rs was built for {}. \
-         SETUP.md section 8.2 says how to install the one it wants.",
+         docs/SETUP.md section 8.2 says how to install the one it wants.",
         cli.display(),
         playwright_rs::PLAYWRIGHT_VERSION,
     );
@@ -86,8 +86,8 @@ pub async fn the_browser() -> &'static Browser {
                 .await
                 .unwrap_or_else(|failure| {
                     panic!(
-                        "Chromium did not launch ({failure}). SETUP.md section 8.2 says how to \
-                         install the revision Playwright {} drives.",
+                        "Chromium did not launch ({failure}). docs/SETUP.md section 8.2 says how \
+                         to install the revision Playwright {} drives.",
                         playwright_rs::PLAYWRIGHT_VERSION
                     )
                 });

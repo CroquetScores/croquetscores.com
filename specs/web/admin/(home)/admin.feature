@@ -55,7 +55,7 @@ Feature: The admin is served as the site it belongs to
     the same Donate button, plea and copyright line, drawn by the same code, so
     that there is one of each rather than a copy of each that drifts. They are
     on the page before a script runs, and what the admin draws is what goes
-    between them, in a white panel on the light green page (`LAYOUT.md`).
+    between them, in a white panel on the light green page (`docs/LAYOUT.md`).
 
     Scenario: The admin's header offers the public pages' navigation
       Given a viewport 1200 pixels wide

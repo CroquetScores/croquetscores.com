@@ -1,4 +1,4 @@
-/* A tab control (STYLE.md §5d): tabs drawn as a folder's are, on a box
+/* A tab control (docs/STYLE.md §5d): tabs drawn as a folder's are, on a box
    holding what the tab being read holds. The box's top line is the line
    beneath the row, and the tab being read has a bar along its foot, just above
    that line. Each tab's words keep to one line, and the row is never wider

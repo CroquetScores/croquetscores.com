@@ -211,7 +211,7 @@ SQL
 
 `DATABASE_URL` is then `postgres://croquetscores:<the password>@127.0.0.1:5432/croquetscores` (configuration.md §3).
 
-**Do not use `compose.yaml` here.** It is the development container, with `fsync` turned off for speed and a password written in the repository (SETUP.md §6). After a crash it may not come back. Anything real runs on a Postgres configured for its environment, and this is that.
+**Do not use `compose.yaml` here.** It is the development container, with `fsync` turned off for speed and a password written in the repository (docs/SETUP.md §6). After a crash it may not come back. Anything real runs on a Postgres configured for its environment, and this is that.
 
 ## 4. The domain, at Cloudflare
 

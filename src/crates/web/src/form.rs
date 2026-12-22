@@ -14,7 +14,7 @@
 //! wrong. Nothing here says anything in words of its own.
 //!
 //! A refused form is answered here and not by what answers failures, since what it answers with
-//! is the form, which only the route that showed it can draw (SETUP.md section 7.8).
+//! is the form, which only the route that showed it can draw (docs/SETUP.md section 7.8).
 
 use std::collections::HashMap;
 use std::fmt;

@@ -1,5 +1,5 @@
-//! The steps of `dialog.feature`: a dialog drawn in a page of its own (STYLE.md section 5c), its
-//! shape, its colours and its fields, as the browser draws them.
+//! The steps of `dialog.feature`: a dialog drawn in a page of its own (docs/STYLE.md section 5c),
+//! its shape, its colours and its fields, as the browser draws them.
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use cucumber::{then, when};

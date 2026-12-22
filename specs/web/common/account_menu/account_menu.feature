@@ -18,7 +18,7 @@ Feature: The way to a reader's account is the last thing in the header
   The menu opens with no scripting, as every public page works with none: it is
   a summary and the details under it, which a browser opens and closes by
   itself. Its items are not shown until it is opened, so the header stays the
-  height LAYOUT.md gives it. Almost every scenario here runs in a browser given
+  height docs/LAYOUT.md gives it. Almost every scenario here runs in a browser given
   no scripting at all, which is what makes that a test rather than an
   intention. The exceptions are the ones that open the register page, and they
   say so: that page sends a reader without scripting somewhere else before it

@@ -31,7 +31,7 @@ Feature: The scorers tab of a tournament's page
   off is not archiving them: nothing is kept of them, so they are not listed
   as removed, and they are made a scorer again by their address if they are
   wanted back. Since what Remove does is gone rather than set aside, every
-  Remove asks first, in a modal dialog (`STYLE.md`) that names who will be
+  Remove asks first, in a modal dialog (`docs/STYLE.md`) that names who will be
   taken off and offers Remove and Cancel. Cancel takes nobody off. Unlike a
   manager, every scorer is offered Remove, the last among them, since a
   tournament needs no scorer to be run. The reader is a manager rather than a
