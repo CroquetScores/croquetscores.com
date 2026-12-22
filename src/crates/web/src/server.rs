@@ -21,7 +21,7 @@
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too: the services themselves on a site given no token, and the test control's stand-in on a
-//! site given one (`test_control_reader_check.rs`), so that a site with the control never asks
+//! site given one (`test_control/reader_check.rs`), so that a site with the control never asks
 //! Google or Have I Been Pwned. The register page asks the first.
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
@@ -485,14 +485,14 @@ use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_headers::register_security_headers;
 use crate::security_txt::register_security_file;
 use crate::site::place_requests;
+use crate::test_control::event_store::{ReadsRefusable, Work};
+use crate::test_control::kept::{plain_competition, plain_note, plain_tournament};
+use crate::test_control::reader_check::StandInReaderCheck;
+use crate::test_control::world_ranking_countries::ListedCountries;
 use crate::test_control::{
     AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, SettableClock, TestControl,
     TournamentsToControl, register_test_control,
 };
-use crate::test_control_event_store::{ReadsRefusable, Work};
-use crate::test_control_kept::{plain_competition, plain_note, plain_tournament};
-use crate::test_control_reader_check::StandInReaderCheck;
-use crate::test_control_world_ranking_countries::ListedCountries;
 use crate::theme::read_themes;
 use crate::trusted_proxy::Believed;
 use crate::web_app_manifest::link_the_manifest;
@@ -3830,7 +3830,7 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
 }
 
 // The store whose reads the test control can refuse, as the web tier asks it of one
-// (test_control_event_store.rs). Here, since this is the one place outside the infrastructure that
+// (test_control/event_store.rs). Here, since this is the one place outside the infrastructure that
 // names the store.
 impl<S: Send + Sync + 'static> ReadsRefusable for EventStoreWithRefusableReads<S> {
     fn refuse(&self, refused: bool) {

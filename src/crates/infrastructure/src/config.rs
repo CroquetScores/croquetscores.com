@@ -6,7 +6,7 @@
 //! `search_engines.feature`), whether Advantage Golf Croquet is offered (its
 //! `advantage_golf_croquet.feature`) and how many pages an address may ask for in a minute (its
 //! `page_rate_limit.feature`), reCAPTCHA's keys, which say what judges a reader (its
-//! `test_control_reader_check.feature`), and the salt of the imported passwords, which the test
+//! `test_control/reader_check.feature`), and the salt of the imported passwords, which the test
 //! control brings an account over as the import did with (its `test_control.feature`): any other
 //! setting whose checking is specified where it is used, the mail server among them, comes with
 //! the feature that holds it.

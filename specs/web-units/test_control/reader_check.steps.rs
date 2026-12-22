@@ -1,6 +1,6 @@
-//! The steps of `test_control_reader_check.feature`, carried out against the test control's
+//! The steps of `test_control/reader_check.feature`, carried out against the test control's
 //! stand-in for reCAPTCHA and Have I Been Pwned
-//! (`src/crates/web/src/test_control_reader_check.rs`), asked alone, and against the application
+//! (`src/crates/web/src/test_control/reader_check.rs`), asked alone, and against the application
 //! as the composition root builds it (`src/crates/web/src/server.rs`), over Postgres, for which
 //! the site judges its readers and asks about passwords with, and whether its control tells that
 //! one. Not a harness of cargo's: cucumber reads the feature and calls these, and there are no
@@ -23,7 +23,7 @@ use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_web::reader_check::{Judgement, ReaderCheck};
 use croquetscores_web::server::Application;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
-use croquetscores_web::test_control_reader_check::{
+use croquetscores_web::test_control::reader_check::{
     STAND_IN_SITE_KEY, Service, StandInReaderCheck,
 };
 use cucumber::{World, given, then, when};
@@ -566,11 +566,11 @@ fn no_token_is_kept(world: &mut ReaderCheckSite) {
     assert_eq!(world.stand_in().tokens(), Vec::<String>::new());
 }
 
-/// What the runner carries out of these steps: `test_control_reader_check.feature`, on the runner's
+/// What the runner carries out of these steps: `test_control/reader_check.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/web-units/test_control_reader_check.feature",
+        "specs/web-units/test_control/reader_check.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

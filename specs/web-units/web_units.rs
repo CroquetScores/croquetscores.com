@@ -188,9 +188,9 @@ mod spanish;
 mod swedish;
 #[path = "test_control.steps.rs"]
 mod test_control;
-#[path = "test_control_event_store.steps.rs"]
+#[path = "test_control/event_store.steps.rs"]
 mod test_control_event_store;
-#[path = "test_control_reader_check.steps.rs"]
+#[path = "test_control/reader_check.steps.rs"]
 mod test_control_reader_check;
 #[path = "test_locale.steps.rs"]
 mod test_locale;
@@ -292,8 +292,8 @@ every! {
     "site.steps.rs" => site,
     "sitemap.steps.rs" => sitemap,
     "test_control.steps.rs" => test_control,
-    "test_control_event_store.steps.rs" => test_control_event_store,
-    "test_control_reader_check.steps.rs" => test_control_reader_check,
+    "test_control/event_store.steps.rs" => test_control_event_store,
+    "test_control/reader_check.steps.rs" => test_control_reader_check,
     "test_locale.steps.rs" => test_locale,
     "theme.steps.rs" => theme,
     "trusted_proxy.steps.rs" => trusted_proxy,

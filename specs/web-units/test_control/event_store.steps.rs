@@ -1,5 +1,5 @@
-//! The steps of `test_control_event_store.feature`, carried out against
-//! `src/crates/web/src/test_control_event_store.rs` and the store it tells
+//! The steps of `test_control/event_store.feature`, carried out against
+//! `src/crates/web/src/test_control/event_store.rs` and the store it tells
 //! (`src/crates/infrastructure/src/event_store_with_refusable_reads.rs`). Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
@@ -25,7 +25,7 @@ use croquetscores_infrastructure::event_store_with_refusable_reads::{
     EventStoreWithRefusableReads, EventsReadByMarkedWork,
 };
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
-use croquetscores_web::test_control_event_store::{
+use croquetscores_web::test_control::event_store::{
     mark_requests_to_the_api, register_test_control_event_store,
 };
 use cucumber::{World, given, then, when};
@@ -336,11 +336,11 @@ fn the_event_is_kept(world: &mut Control) {
     assert_eq!(scene.events.kept_in(STREAM), 2);
 }
 
-/// What the runner carries out of these steps: `test_control_event_store.feature`, on the runner's
+/// What the runner carries out of these steps: `test_control/event_store.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/web-units/test_control_event_store.feature",
+        "specs/web-units/test_control/event_store.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

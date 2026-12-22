@@ -1,5 +1,5 @@
 //! What judges whoever is registering, and says whether a password has been breached, for a site
-//! with the test control (`test_control_reader_check.feature`): never Google, and never Have I Been
+//! with the test control (`test_control/reader_check.feature`): never Google, and never Have I Been
 //! Pwned, which a spec run has no business asking, but whatever the scenario says.
 //!
 //! Part of the test control, and guarded as it is: made by the composition root only for a site

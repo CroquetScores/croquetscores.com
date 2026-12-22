@@ -9,7 +9,7 @@
 //! composition root lays none over it (server.rs), so there is nothing that could answer for one.
 //! And a site that was given a token hands a call to the control only when the call carries it.
 //!
-//! It is a layer, as the control of the event store is (`test_control_event_store.rs`): a call
+//! It is a layer, as the control of the event store is (`test_control/event_store.rs`): a call
 //! without the token goes on to the router as if nothing had seen it, and is answered by whatever
 //! the router answers for an address it does not have. A guard inside the control's own routes
 //! would have to imitate that answer, and could be told from it the moment the two differed.
@@ -24,12 +24,12 @@
 //! many an account has, ask for a way back in to one, say whether a password is an account's, be
 //! told of emails written to an account, tell what email the site has queued, tell the API it may
 //! not read the events, which is the control of the event store's
-//! to do (`test_control_event_store.rs`), laid beneath this one with it, take down the services the
+//! to do (`test_control/event_store.rs`), laid beneath this one with it, take down the services the
 //! site would otherwise ask, and bring them back, and be told how reCAPTCHA judges and asked what
-//! it was asked to judge (`test_control_reader_check.rs`), say which countries the world rankings'
-//! lists name (`test_control_world_ranking_countries.rs`), say which players the world rankings
+//! it was asked to judge (`test_control/reader_check.rs`), say which countries the world rankings'
+//! lists name (`test_control/world_ranking_countries.rs`), say which players the world rankings
 //! hold, archive one, give one another number and tell which they hold
-//! (`test_control_world_ranking_players.rs`), turn database access off and on, and say which it is,
+//! (`test_control/world_ranking_players.rs`), turn database access off and on, and say which it is,
 //! and make a tournament for an account, on a website or another, change it, archive it and restore
 //! it, add players and blocks to it, enter a player in a block, add a game to that and archive one,
 //! make somebody a manager or a scorer of it, add a team to it, change that and add a player to it,
@@ -38,8 +38,15 @@
 //! its manager does to what is already there, moving a player, a team, a team's player or a
 //! competition, pairing two players, renaming or archiving a team's player, changing what a player
 //! carries forward, removing a player from a competition and adding a losers knockout, is the
-//! control's too (`test_control_rearranging.rs`). Making a manager or a scorer is sent to the
+//! control's too (`test_control/rearranging.rs`). Making a manager or a scorer is sent to the
 //! operations the API has on every site (server.rs).
+
+pub mod event_store;
+pub mod kept;
+pub mod reader_check;
+pub mod rearranging;
+pub mod world_ranking_countries;
+pub mod world_ranking_players;
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -126,16 +133,14 @@ use sqlx::{AssertSqlSafe, PgPool};
 use subtle::ConstantTimeEq;
 use tower::ServiceExt;
 
+use self::event_store::{
+    ReadsRefusable, mark_requests_to_the_api, register_test_control_event_store,
+};
+use self::reader_check::StandInReaderCheck;
+use self::world_ranking_countries::ListedCountries;
 use crate::admin_page::AdminBuild;
 use crate::errors::Failed;
 use crate::requested_at::{Clock, moment_of};
-use crate::test_control_event_store::{
-    ReadsRefusable, mark_requests_to_the_api, register_test_control_event_store,
-};
-use crate::test_control_reader_check::{self, StandInReaderCheck};
-use crate::test_control_rearranging;
-use crate::test_control_world_ranking_countries::{self, ListedCountries};
-use crate::test_control_world_ranking_players;
 
 /// The header a call to the test control carries its token in.
 pub const TEST_CONTROL_HEADER: &str = "x-test-control";
@@ -334,7 +339,7 @@ impl TestControl {
     }
 
     /// The control, able from now on to say what a tournament holds, as plain data, by `kept`
-    /// (`test_control_kept.rs`).
+    /// (`test_control/kept.rs`).
     pub fn say_what_tournaments_hold_with(&mut self, kept: Arc<dyn TournamentsToControl>) {
         self.kept = Some(kept);
     }
@@ -349,14 +354,14 @@ impl TestControl {
 
     /// The control, able from now on to take down the services the site would otherwise ask, by
     /// `stand_in`, which the site asks in their place, and to put it back as it was when the site
-    /// forgets what it kept (`test_control_reader_check.rs`).
+    /// forgets what it kept (`test_control/reader_check.rs`).
     pub fn stand_in_for_services_with(&mut self, stand_in: Arc<StandInReaderCheck>) {
         self.stand_in = Some(stand_in);
     }
 
     /// The control, able from now on to say which countries the world rankings' lists name, by
     /// `listed`, which the site asks in place of the lists themselves, and to say they name none
-    /// again when the site forgets what it kept (`test_control_world_ranking_countries.rs`).
+    /// again when the site forgets what it kept (`test_control/world_ranking_countries.rs`).
     pub fn list_countries_with(&mut self, listed: Arc<ListedCountries>) {
         self.listed_countries = Some(listed);
     }
@@ -365,7 +370,7 @@ impl TestControl {
     /// store the site is served with, and to let it read them again when the site forgets what it
     /// kept. The control of the event store is laid over the site with it
     /// ([`register_test_control`]), and every request to the API is marked for the store to know
-    /// it by (`test_control_event_store.rs`).
+    /// it by (`test_control/event_store.rs`).
     pub fn refuse_reads_with(&mut self, reads: Arc<dyn ReadsRefusable>) {
         self.reads = Some(reads);
     }
@@ -415,14 +420,14 @@ impl TestControl {
         // Only where the site has been given the stand-in, so that a site that was not has no
         // address for it, as `account_routes` says.
         let routes = match &self.stand_in {
-            Some(stand_in) => routes.merge(test_control_reader_check::routes(stand_in)),
+            Some(stand_in) => routes.merge(reader_check::routes(stand_in)),
             None => routes,
         };
         let routes = match &self.listed_countries {
-            Some(listed) => routes.merge(test_control_world_ranking_countries::routes(listed)),
+            Some(listed) => routes.merge(world_ranking_countries::routes(listed)),
             None => routes,
         };
-        let routes = routes.merge(test_control_world_ranking_players::routes(
+        let routes = routes.merge(world_ranking_players::routes(
             &self.pool,
             &self.clock.clock(),
         ));
@@ -683,11 +688,7 @@ impl TestControl {
             );
             Router::new()
                 .merge(tournament_contents(mediator, accounts, &self.clock))
-                .merge(test_control_rearranging::routes(
-                    mediator,
-                    accounts,
-                    &self.clock.clock(),
-                ))
+                .merge(rearranging::routes(mediator, accounts, &self.clock.clock()))
                 .route(
                     &format!("{PREFIX}/tournaments/teams"),
                     post(move |request: Request| {
@@ -948,7 +949,7 @@ async fn switch_database_access(
 }
 
 // More than a moment could ever be written in. The API's limit on a body, as the event store's
-// control has it (test_control_event_store.rs).
+// control has it (test_control/event_store.rs).
 const BODY_LIMIT: usize = 1024 * 1024;
 
 // Sets the time to the moment the body names, as `{"now": "2031-03-04T05:06:07Z"}`.
@@ -3719,7 +3720,7 @@ async fn forget_everything(pool: &PgPool) -> Result<(), Failure> {
 ///
 /// A call the control has nothing for is handed on even when it carries the token, so that it is
 /// answered as an address that is not there is, and so that another part of the control laid
-/// beneath this one, as the control of the event store is (`test_control_event_store.rs`), is
+/// beneath this one, as the control of the event store is (`test_control/event_store.rs`), is
 /// reached whichever order the two are laid in. That covers a call to one of its addresses in a
 /// way it does not answer, which the router alone would answer as one it does not allow, and
 /// which is answered as an address that is not there.

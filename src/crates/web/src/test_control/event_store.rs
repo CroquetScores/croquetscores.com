@@ -1,4 +1,4 @@
-//! What lets a scenario hold the public API to the read models (`test_control_event_store.feature`):
+//! What lets a scenario hold the public API to the read models (`test_control/event_store.feature`):
 //! while it is told to, a read of the event store made for a request to /api/v1 fails that
 //! request, so that an endpoint that goes back to the events is seen to rather than quietly
 //! working. Only the API's requests are held to it, and only reads are refused, so the site goes
