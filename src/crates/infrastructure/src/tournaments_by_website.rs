@@ -399,10 +399,11 @@ impl Asked for TournamentsByWebsite {
         .await?)
     }
 
-    // The newest version kept of the tournament and of each of its competitions, all made into one,
-    // so that anything kept of any of them changes the mark; read from the events themselves and
-    // not from a moment, so that something kept late, or at the same moment as another, still
-    // changes it.
+    // The version the tournament's stream is at and each of its competitions', all made into one,
+    // so that anything kept of any of them changes the mark. Versions and not moments, so that
+    // something kept late, or at the same moment as another, still changes it; and held by the
+    // tournaments read model (`tournaments.rs`) rather than read from the events, as a query reads
+    // a read model. A competition none of whose own events has been kept is at version 0.
     /// A mark for each tournament of `website`, none archived, that changes whenever anything is
     /// kept of the tournament or of any of its competitions, and not otherwise.
     async fn fingerprints_of(
@@ -411,23 +412,19 @@ impl Asked for TournamentsByWebsite {
     ) -> Result<Vec<TournamentFingerprint>, Failure> {
         let rows: Vec<(String, String)> = sqlx::query_as(
             "with streams as (
-               select t.tournament_id, t.tournament_id as stream_id
+               select t.tournament_id, t.tournament_id as stream_id, t.version
                  from tournaments t
                 where t.website = $1 and not t.archived
                union all
-               select c.tournament_id, c.competition_id
+               select c.tournament_id, c.competition_id, c.version
                  from competitions c
                  join tournaments t on t.tournament_id = c.tournament_id
                 where t.website = $1 and not t.archived
              )
              select s.tournament_id,
-                    md5(string_agg(s.stream_id || ':' || coalesce(v.version, 0),
+                    md5(string_agg(s.stream_id || ':' || s.version,
                                    ',' order by s.stream_id)) as fingerprint
                from streams s
-               left join lateral (
-                 select max(e.version) as version from events e
-                  where e.stream_id = s.stream_id
-               ) v on true
               group by s.tournament_id
               order by s.tournament_id",
         )

@@ -40,6 +40,13 @@ Feature: The tournaments of every website, asked across the sites
   last game is archived. A tournament with no game that counts is held as
   never played.
 
+  The export copies again only the tournaments that have changed since it last
+  did, by a fingerprint of each that changes whenever anything is kept of the
+  tournament or of any of its competitions (`tournament_fingerprints.feature`).
+  How many events have been kept of a tournament, and of each of its
+  competitions, is held with each, so that the fingerprints are read from the
+  tournaments alone and none of their events.
+
   The tournaments are held once for every list of them
   (`tournaments.feature`), and are put together when asked.
 
@@ -1070,3 +1077,65 @@ Feature: The tournaments of every website, asked across the sites
       When the migration holding when each tournament was last played is applied
       And the tournaments played since "2026-09-25T10:00:00Z" are looked for
       Then "Spring Open" is not found
+
+  Rule: A fingerprint changes with every event kept, whenever it says it happened
+
+    It is made of how many events were kept and not of when, since a moment
+    says nothing of something kept at the same moment as another, or kept by a
+    slow transaction after a later one. When a tournament last changed moves
+    only forwards, so a change that says it happened before the last would
+    leave it as it was, and the export would not copy the tournament again.
+
+    Scenario: A fingerprint changes when a competition keeps something that says it happened earlier
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      And the fingerprints of the tournaments have been asked for
+      And the game added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z" is corrected at "2026-09-29T10:00:00Z"
+      When the fingerprints of the tournaments are asked for
+      Then the fingerprint of "Spring Open" has changed
+
+    Scenario: A fingerprint stays the same while nothing is kept
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      And the fingerprints of the tournaments have been asked for
+      When the fingerprints of the tournaments are asked for
+      Then the fingerprint of "Spring Open" is as it was
+
+  Rule: A fingerprint is as it was once the read model is rebuilt
+
+    A rebuild hands every event of each stream over again, so a tournament
+    rebuilt is held with as many events as it was, and the export does not copy
+    it again for having been rebuilt.
+
+    Scenario: A fingerprint is as it was once rebuilt
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      And the fingerprints of the tournaments have been asked for
+      When the read model is rebuilt from the events
+      And the fingerprints of the tournaments are asked for
+      Then the fingerprint of "Spring Open" is as it was
+
+  Rule: A migration holds how many events were kept of each tournament and competition
+
+    The tournaments held before this was kept are given it by the migration
+    that makes room for it, counted from the events already kept, so that each
+    fingerprint is the one the export was last given, and nothing is copied
+    again for the site having been deployed.
+
+    Scenario: A fingerprint is as it was once migrated
+      Given a tournament "Spring Open" to start on "2026-09-28"
+      And "Spring Open" is created by the account for "organiser@example.com"
+      And the block "Block A" is added to "Spring Open"
+      And a game is added to "Block A" of "Spring Open" at "2026-09-30T15:00:00Z"
+      And the fingerprints of the tournaments have been asked for
+      And the events of "Spring Open" are in the event store
+      And nothing is held of how many events were kept of "Spring Open", as it was before the migration
+      When the migration holding how many events were kept of each tournament is applied
+      And the fingerprints of the tournaments are asked for
+      Then the fingerprint of "Spring Open" is as it was

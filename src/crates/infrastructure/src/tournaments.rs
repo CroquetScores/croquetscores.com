@@ -16,6 +16,10 @@
 //!
 //! When a tournament was last played is held here too, worked out of the games `CompetitionGames`
 //! keeps, by whichever of the two projections heard of something that can change it.
+//!
+//! The version each tournament's stream and each competition's is at is held as well, which is how
+//! many events each has kept, so that the fingerprints the export compares are read from here and
+//! not from the events (`TournamentsByWebsite::fingerprints_of`).
 
 use std::collections::BTreeMap;
 use std::str::FromStr;
@@ -173,7 +177,8 @@ impl Tournaments {
     ///
     /// Never in practice: an event is made of what JSON can say, as `Event::data` says.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
-        self.project_events(stream, events).await
+        // A rebuild hands over every event of a stream, from its first.
+        self.project_events(stream, 1, events).await
     }
 
     // Kept as it is first projected, since a competition is added once and its rules are changed
@@ -219,7 +224,19 @@ impl Tournaments {
         clippy::too_many_lines,
         reason = "one arm for each kind of event, read best side by side"
     )]
-    async fn project_events(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
+    async fn project_events(
+        &self,
+        stream: &str,
+        first_event: u64,
+        events: &[Event],
+    ) -> Result<(), Failure> {
+        // The version of the last of them, which is how many events the stream has kept: a stream's
+        // versions are counted from one with none left out.
+        let version = u64::try_from(events.len())
+            .ok()
+            .and_then(|count| (first_event + count).checked_sub(1))
+            .and_then(|last| i64::try_from(last).ok())
+            .ok_or("A stream has kept more events than can be counted.")?;
         // A competition's own events say only when it last changed, since they do not say which
         // tournament it is in, and the latest of them written once leaves what each of them
         // written in turn would. No other stream is held here.
@@ -229,7 +246,7 @@ impl Tournaments {
                 latest = latest.max(Some(occurred_at(event)?));
             }
             if let Some(at) = latest {
-                self.competition_changed(stream, at).await?;
+                self.competition_changed(stream, at, version).await?;
             }
             return Ok(());
         }
@@ -388,7 +405,8 @@ impl Tournaments {
             }
             changed.heard(event, at);
         }
-        self.tournament_changed(stream, &mut changed).await?;
+        self.tournament_changed(stream, &mut changed, version)
+            .await?;
         // After the row is written above, and so locked, as `last_played_worked_out` says.
         if events.iter().any(changes_which_games_count) {
             last_played_worked_out(&self.unit_of_work, stream).await?;
@@ -406,10 +424,16 @@ impl Tournaments {
     // later than now, which is when the row is written, since an event may say it happened after
     // it was written, as imported ones did, and a row given that moment would be told of by every
     // answer of what has changed since.
+    //
+    // Its version is written with it, the later of what is there and the version of the last event
+    // handed over, for the same reason: it is what the fingerprints are made of
+    // (`TournamentsByWebsite::fingerprints_of`), and a moment cannot stand in for it, since an
+    // event that says it happened before the last leaves the moment as it was.
     async fn tournament_changed(
         &self,
         tournament: &str,
         changed: &mut Changed,
+        version: i64,
     ) -> Result<(), Failure> {
         self.every_competition_changed(tournament, changed).await?;
         for (competition, at) in &changed.competitions {
@@ -426,9 +450,10 @@ impl Tournaments {
             self.unit_of_work
                 .write(
                     "update tournaments
-                    set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now()))
+                    set changed_at = greatest(changed_at, least(to_timestamp($2 / 1000.0), now())),
+                        version = greatest(version, $3)
                   where tournament_id = $1",
-                    &[tournament.into(), at.into()],
+                    &[tournament.into(), at.into(), version.into()],
                 )
                 .await?;
         }
@@ -473,14 +498,21 @@ impl Tournaments {
 
     // A competition's own events are heard of whichever order the streams come in, so its row is
     // made here where its tournament's events have not made it, with no tournament until they do.
-    async fn competition_changed(&self, competition: &str, at: i64) -> Result<(), Failure> {
+    // Its version is written as the tournament's is (`Tournaments::tournament_changed`).
+    async fn competition_changed(
+        &self,
+        competition: &str,
+        at: i64,
+        version: i64,
+    ) -> Result<(), Failure> {
         self.unit_of_work
             .write(
-                "insert into competitions (competition_id, changed_at)
-             values ($1, least(to_timestamp($2 / 1000.0), now()))
+                "insert into competitions (competition_id, changed_at, version)
+             values ($1, least(to_timestamp($2 / 1000.0), now()), $3)
              on conflict (competition_id) do update
-               set changed_at = greatest(competitions.changed_at, excluded.changed_at)",
-                &[competition.into(), at.into()],
+               set changed_at = greatest(competitions.changed_at, excluded.changed_at),
+                   version = greatest(competitions.version, excluded.version)",
+                &[competition.into(), at.into(), version.into()],
             )
             .await?;
         self.unit_of_work
@@ -666,9 +698,9 @@ impl Projection<Event> for Tournaments {
     async fn project(
         &self,
         stream: &str,
-        _first_event: u64,
+        first_event: u64,
         events: &[Event],
     ) -> Result<(), Failure> {
-        self.project_events(stream, events).await
+        self.project_events(stream, first_event, events).await
     }
 }
