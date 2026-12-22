@@ -66,11 +66,13 @@ use croquetscores_web::requests::anonymous_limit::limit_anonymous_requests;
 use croquetscores_web::requests::requested_at::Clock;
 use croquetscores_web::route_check::{LIST_ROUTES, routes_of};
 use croquetscores_web::server::{
-    Application, Serving, build_application, give_the_accounts_their_operations,
-    give_the_admin_its_accounts, give_the_admin_its_tournaments, give_the_api_its_world_rankings,
-    give_the_control_accounts, give_the_control_the_build, give_the_control_tournaments,
-    give_the_site_its_operations, google_routes, make_the_help_searchable, report_failures,
-    repository_root, router, signed_links, signing_in, tell_of_outages, the_email_queue_to_send,
+    Application, Serving, accounts::give_the_accounts_their_operations, accounts::google_routes,
+    accounts::signed_links, accounts::signing_in, admin::give_the_admin_its_accounts,
+    admin::give_the_admin_its_tournaments, api::give_the_api_its_world_rankings, build_application,
+    control::give_the_control_accounts, control::give_the_control_the_build,
+    control::give_the_control_tournaments, give_the_site_its_operations,
+    pages::make_the_help_searchable, report_failures, repository_root, router, tell_of_outages,
+    the_email_queue_to_send,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::sitemap::register_sitemap;
