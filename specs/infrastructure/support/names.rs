@@ -27,7 +27,7 @@ impl KeepingAccounts {
     /// # Panics
     ///
     /// Where `address` is not an email address, or no account was registered for it.
-    fn account_registered_for(&self, address: &str) -> AccountId {
+    pub fn account_registered_for(&self, address: &str) -> AccountId {
         self.registered_for(address)
             .last()
             .cloned()

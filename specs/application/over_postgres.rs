@@ -195,6 +195,8 @@ mod fake_have_i_been_pwned;
 mod fake_world_rankings;
 #[path = "support/finding_profiles.rs"]
 mod finding_profiles;
+#[path = "support/finding_signed_in_accounts.rs"]
+mod finding_signed_in_accounts;
 #[path = "support/finding_what_players_represent.rs"]
 mod finding_what_players_represent;
 #[path = "support/finding_world_ranking_players.rs"]
@@ -748,6 +750,8 @@ mod set_new_password;
 mod sign_in;
 #[path = "operations/accounts/sign_in_with_google.steps.rs"]
 mod sign_in_with_google;
+#[path = "operations/accounts/signed_in_account.steps.rs"]
+mod signed_in_account;
 #[path = "operations/tournaments/standings_for_apps.steps.rs"]
 mod standings_for_apps;
 #[path = "operations/tournaments/start_commentary.steps.rs"]
@@ -924,6 +928,7 @@ every! {
     "operations/accounts/set_new_password.steps.rs" => set_new_password,
     "operations/accounts/sign_in.steps.rs" => sign_in,
     "operations/accounts/sign_in_with_google.steps.rs" => sign_in_with_google,
+    "operations/accounts/signed_in_account.steps.rs" => signed_in_account,
     "operations/accounts/what_a_confirmation_link_is_worth.steps.rs" => what_a_confirmation_link_is_worth,
     "operations/accounts/what_a_forgetting_link_is_worth.steps.rs" => what_a_forgetting_link_is_worth,
     "operations/accounts/what_a_set_new_password_link_is_worth.steps.rs" => what_a_set_new_password_link_is_worth,

@@ -129,6 +129,12 @@ pub struct KeepingAccounts {
     pub name_found: Lookup<String>,
     pub names_found: usize,
     pub names_noted: Vec<String>,
+    // What was found of an account among those confirmed, and the rows of their table noted, in
+    // support/confirmed.rs.
+    pub confirmed_found: Lookup<
+        croquetscores_application::operations::accounts::signed_in_account::AccountSignedInTo,
+    >,
+    pub confirmed_noted: Vec<String>,
     pub noted: Vec<(i32, String, Value)>,
     pub encryptions: Vec<String>,
     // The check of the kinds of account event.

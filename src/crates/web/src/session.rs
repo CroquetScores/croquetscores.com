@@ -28,7 +28,7 @@ use axum::response::IntoResponse;
 use axum::routing::post;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::account_profile::AccountProfile;
+use croquetscores_application::operations::accounts::signed_in_account::SignedInAccount;
 use croquetscores_application::sessions::Sessions;
 use croquetscores_application::transactions::Transactions;
 use croquetscores_domain::accounts::account::AccountId;
@@ -102,10 +102,11 @@ fn kept(id: &str) -> String {
 /// for that: a browser counts a cookie's life from when it was given it, and would otherwise drop
 /// it 90 days after signing in however often its reader came back.
 ///
-/// Whether the account has a password, and whether it is an administrator, are asked of its
-/// profile only once a session has been found, and so only for a reader who is signed in. Both
-/// are asked on every request rather than kept with the session, so that a role taken away is gone
-/// from the next page.
+/// Whether the account has a password, and whether it is an administrator, are asked only once a
+/// session has been found, and so only for a reader who is signed in. Both are asked on every
+/// request rather than kept with the session, so that a role taken away is gone from the next page,
+/// and so are asked of a read model and not of the account's profile, which reads every event the
+/// account has (`signed_in_account.feature`).
 ///
 /// A request for one of the site's own files is not asked at all. Nothing under /assets/ is drawn
 /// for a reader, so there is nothing there to know, and the answer is sent as public and kept for
@@ -119,7 +120,7 @@ pub struct ReaderFromSessions {
     pub sessions: Arc<dyn Sessions>,
     /// Where a session is looked up, in a transaction of its own.
     pub transactions: Arc<dyn Transactions>,
-    /// What the account's profile is asked of.
+    /// What answers for the account the session is of.
     pub mediator: Arc<Mediator>,
 }
 
@@ -166,18 +167,16 @@ impl Reader for ReaderFromSessions {
             return Ok(None);
         };
         said_back.append(SET_COOKIE, HeaderValue::from_str(&kept(&id))?);
-        let profile = self
+        let signed_in = self
             .mediator
-            .query(AccountProfile {
+            .query(SignedInAccount {
                 account: account.value().to_owned(),
             })
             .await?;
         Ok(Some(SignedInReader {
             account,
-            has_password: profile.as_ref().is_some_and(|profile| profile.has_password),
-            is_administrator: profile
-                .as_ref()
-                .is_some_and(|profile| profile.is_administrator),
+            has_password: signed_in.is_some_and(|account| account.has_password),
+            is_administrator: signed_in.is_some_and(|account| account.is_administrator),
         }))
     }
 }

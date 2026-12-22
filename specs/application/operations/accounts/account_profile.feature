@@ -13,12 +13,13 @@ Feature: What an account is called, and where it is reached
   (`sign_in_with_google.feature`), and the pages that ask for the password the
   account has now are neither offered to it nor there for it
   (`profile.feature`, `account_menu.feature`). It answers too with whether the
-  account holds the Administrator role, which the administrator's pages ask on
-  every request (`administrator.feature`). An account with nothing to show
-  answers with nothing: one that has been forgotten, whose name and address are
-  gone, and one that has never been confirmed, which has no name yet and cannot
-  be signed in to, whatever its events say. The pages treat an answer of nothing
-  as nobody signed in.
+  account holds the Administrator role, which an app asking for the account's
+  tournaments is told (`my_tournaments.feature`). What every page asks of the
+  account is not asked here (`signed_in_account.feature`). An account with
+  nothing to show answers with nothing: one that has been forgotten, whose
+  name and address are gone, and one that has never been confirmed, which has
+  no name yet and cannot be signed in to, whatever its events say. The pages
+  treat an answer of nothing as nobody signed in.
 
   The account is named by the session, so one that is no account's id is a
   mistake in whatever asked, and is refused.

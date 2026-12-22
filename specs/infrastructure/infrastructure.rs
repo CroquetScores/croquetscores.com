@@ -113,6 +113,8 @@ mod claiming;
 #[path = "../application/support/commentaries.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod commentaries;
+#[path = "support/confirmed.rs"]
+mod confirmed;
 #[path = "../application/support/confirming.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod confirming;
@@ -305,6 +307,8 @@ mod competition_games;
 mod competition_standings;
 #[path = "config.steps.rs"]
 mod config;
+#[path = "confirmed_accounts.steps.rs"]
+mod confirmed_accounts;
 #[path = "crypto_api_keys.steps.rs"]
 mod crypto_api_keys;
 #[path = "database_access_cli.steps.rs"]
@@ -440,6 +444,7 @@ every! {
     "competition_games.steps.rs" => competition_games,
     "competition_standings.steps.rs" => competition_standings,
     "config.steps.rs" => config,
+    "confirmed_accounts.steps.rs" => confirmed_accounts,
     "crypto_api_keys.steps.rs" => crypto_api_keys,
     "database_access_cli.steps.rs" => database_access_cli,
     "deploy_cli.steps.rs" => deploy_cli,

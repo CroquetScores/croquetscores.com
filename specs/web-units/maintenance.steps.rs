@@ -12,7 +12,7 @@
 //! The switch is held in memory, since what it is kept in is `file_database_access.feature`'s to
 //! say, and a file would be something written outside the scenario's own database. What says who
 //! the reader is stands for the sessions: it reads which account the reader is signed in to from
-//! a cookie of its own, and asks the application for that account's profile, which uses the
+//! a cookie of its own, and asks the application of that account what a session asks, which uses the
 //! database as a session does.
 use crate::application;
 use crate::example_requests;
@@ -40,8 +40,8 @@ use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_application::failure::Failure;
 use croquetscores_application::handled_requests::HandledRequests;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::account_profile::{
-    AccountProfile, AccountProfileHandler,
+use croquetscores_application::operations::accounts::signed_in_account::{
+    SignedInAccount, SignedInAccountHandler,
 };
 use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
@@ -49,6 +49,7 @@ use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::confirmed_accounts::ConfirmedAccounts;
 use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
@@ -184,16 +185,16 @@ impl DatabaseAccess for HeldInMemory {
 
 /// Says who the reader is as the sessions will: the account named by the scenarios' cookie, asked
 /// of the application, which asks the database.
-struct ProfileOfTheAccount(Arc<Mediator>);
+struct AccountNamed(Arc<Mediator>);
 
 #[async_trait]
-impl Reader for ProfileOfTheAccount {
-    /// The reader signed in to the account the scenarios' cookie names, where it has a profile.
+impl Reader for AccountNamed {
+    /// The reader signed in to the account the scenarios' cookie names, where it can be signed in to.
     ///
     /// # Panics
     ///
-    /// Where the account the cookie names has a profile and yet is not written as an account's id,
-    /// or as `Mediator::query` does: where a behaviour or the profile's handler panics.
+    /// Where the account the cookie names can be signed in to and yet is not written as an account's id,
+    /// or as `Mediator::query` does: where a behaviour or the query's handler panics.
     async fn reader_of(
         &self,
         asked: &Parts,
@@ -202,16 +203,16 @@ impl Reader for ProfileOfTheAccount {
         let Some(account) = cookie(&asked.headers, SIGNED_IN_AS) else {
             return Ok(None);
         };
-        let profile = self
+        let signed_in = self
             .0
-            .query(AccountProfile {
+            .query(SignedInAccount {
                 account: account.to_owned(),
             })
             .await?;
-        Ok(profile.map(|profile| SignedInReader {
+        Ok(signed_in.map(|signed_in| SignedInReader {
             account: AccountId::from_str(account).expect("an account's id"),
-            has_password: profile.has_password,
-            is_administrator: profile.is_administrator,
+            has_password: signed_in.has_password,
+            is_administrator: signed_in.is_administrator,
         }))
     }
 }
@@ -428,11 +429,11 @@ impl Maintained {
     /// an earlier request in the scenario does.
     fn serve(&mut self) {
         let unit_of_work = Arc::clone(&self.built().application().unit_of_work);
-        let accounts = accounts_of(self.built());
+        let confirmed = Arc::new(ConfirmedAccounts::new(Arc::clone(&unit_of_work)));
         let command_handled = self.command_handled;
         let registering = self.built().registering();
         registering
-            .handle_query(AccountProfileHandler::new(accounts))
+            .handle_query(SignedInAccountHandler::new(confirmed))
             .expect("registered");
         if command_handled {
             registering
@@ -463,7 +464,7 @@ impl Maintained {
                 get(|| async { "The status of database access." }),
             );
         }
-        let reader: Arc<dyn Reader> = Arc::new(ProfileOfTheAccount(mediator));
+        let reader: Arc<dyn Reader> = Arc::new(AccountNamed(mediator));
         let config = &self.built().application().config;
         let administrator_email_address = config.administrator_email_address.clone();
         let routes = know_the_reader(routes, Arc::clone(&reader));

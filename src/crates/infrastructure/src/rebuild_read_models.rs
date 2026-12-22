@@ -21,6 +21,7 @@ use crate::accounts_by_google_account::AccountsByGoogleAccount;
 use crate::accounts_by_role::AccountsByRole;
 use crate::commentaries_by_tournament::CommentariesByTournament;
 use crate::competition_games::CompetitionGames;
+use crate::confirmed_accounts::ConfirmedAccounts;
 use crate::manager_notes_by_tournament::ManagerNotesByTournament;
 use crate::postgres_event_store::PostgresEventStore;
 use crate::search_by_website::SearchByWebsite;
@@ -120,6 +121,7 @@ rebuildable!(
     AccountsByGoogleAccount,
     AccountsByApiKey,
     AccountsByRole,
+    ConfirmedAccounts,
     Tournaments,
     TournamentsByAddress,
     TournamentsByAccount,
@@ -241,6 +243,7 @@ impl ReadModelsRebuild {
             Box::new(AccountsByGoogleAccount::new(on(), key)),
             Box::new(AccountsByApiKey::new(on())),
             Box::new(AccountsByRole::new(on())),
+            Box::new(ConfirmedAccounts::new(on())),
             Box::new(Tournaments::new(on())),
             Box::new(TournamentsByAddress::new(on())),
             Box::new(TournamentsByAccount::new(on())),
