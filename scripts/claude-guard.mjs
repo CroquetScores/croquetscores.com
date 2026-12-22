@@ -54,7 +54,7 @@ const text = [
 
 if (/(?:^|\/)migrations\/0001-initial\.sql$/.test(path)) {
   refuse(
-    "0001-initial.sql is never edited: it is the schema as it was when the site first went live, and a database that has applied it is told so by its name. A change is a migration numbered after it (SETUP.md §6.2, AI.md §9).",
+    "0001-initial.sql is never edited: it is the schema as it was when the site first went live, and a database that has applied it is told so by its name. A change is a migration numbered after it (docs/SETUP.md §6.2, AI.md §9).",
   );
 }
 

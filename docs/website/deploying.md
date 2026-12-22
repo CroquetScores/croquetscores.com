@@ -152,7 +152,7 @@ Only one version back is kept, and `site.previous` is gone once it has been used
 
 Do not run the migrations going back. It has nothing to undo, and it would apply nothing; the database stays as the newer build left it.
 
-**The database: not by a migration.** There is no "down". Migrations are only ever applied forward, and once the site holds real data a migration is never rewritten or merged (SETUP.md §6.2). What can follow a bad migration:
+**The database: not by a migration.** There is no "down". Migrations are only ever applied forward, and once the site holds real data a migration is never rewritten or merged (docs/SETUP.md §6.2). What can follow a bad migration:
 
 1. If the older code still runs against the newer schema, which adding a column or a table leaves true, put the older code back as above and leave the schema.
 2. If it does not, restore the data copied at step one of §2 into a new database and point the site at it (backup-and-restore.md §7), **with the older code put back first**: the restore makes the tables by the migrations of the code it is run from, and the copy's data is as the older migrations left it. **Whatever was entered between the copy and the restore is lost.** This is why the copy is made first, and why a migration that is not an addition is done with the site stopped (§4), so that nothing is entered in the gap.

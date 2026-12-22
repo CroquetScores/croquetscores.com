@@ -5,6 +5,6 @@ Read `AI.md` and work to it. It says how work is done here: behaviour is specifi
 It is the whole of the guidance. The rest of the documents say what the repository is rather than how to work in it:
 
 - `AI.md`: How to work here. Read this first
-- `SETUP.md`: How the repository is built, and why it was built that way
-- `STYLE.md`: What things are called, and what the scales are
-- `LAYOUT.md`: What the site looks like
+- `docs/SETUP.md`: How the repository is built, and why it was built that way
+- `docs/STYLE.md`: What things are called, and what the scales are
+- `docs/LAYOUT.md`: What the site looks like

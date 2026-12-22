@@ -1,7 +1,7 @@
-//! What a scenario that opens a page in a browser stands on (SETUP.md section 8.2): a site served
-//! on a real socket for the browser to reach, one browser for the whole run, and a context of its
-//! own for each scenario, in which scripting is switched off, since the public pages are required
-//! to work without it.
+//! What a scenario that opens a page in a browser stands on (docs/SETUP.md section 8.2): a site
+//! served on a real socket for the browser to reach, one browser for the whole run, and a context
+//! of its own for each scenario, in which scripting is switched off, since the public pages are
+//! required to work without it.
 //!
 //! The browser is driven by `playwright-rs`, which runs Playwright's own driver, so a step is
 //! written with Playwright's own locators and waiting. A feature's steps serve its site with
@@ -98,8 +98,8 @@ static STARTED: OnceCell<Started> = OnceCell::const_new();
 fn the_driver_is_the_crates() {
     let (node, cli) = get_driver_executable().unwrap_or_else(|failure| {
         panic!(
-            "No Playwright driver was found ({failure}). SETUP.md section 8.2 says how to install \
-             the one playwright-rs {} wants.",
+            "No Playwright driver was found ({failure}). docs/SETUP.md section 8.2 says how to \
+             install the one playwright-rs {} wants.",
             playwright_rs::PLAYWRIGHT_VERSION
         )
     });
@@ -122,7 +122,7 @@ fn the_driver_is_the_crates() {
         version,
         playwright_rs::PLAYWRIGHT_VERSION,
         "The Playwright driver at {} is version {version}, and playwright-rs was built for {}. \
-         SETUP.md section 8.2 says how to install the one it wants.",
+         docs/SETUP.md section 8.2 says how to install the one it wants.",
         cli.display(),
         playwright_rs::PLAYWRIGHT_VERSION,
     );
@@ -146,7 +146,7 @@ async fn browser() -> &'static Browser {
             let playwright = Playwright::launch()
                 .await
                 .expect("Playwright's driver started");
-            // The browser is installed by hand, once, with the driver's own command (SETUP.md
+            // The browser is installed by hand, once, with the driver's own command (docs/SETUP.md
             // section 8.2), so a run without it says where to look.
             let browser = playwright
                 .chromium()
@@ -154,8 +154,8 @@ async fn browser() -> &'static Browser {
                 .await
                 .unwrap_or_else(|failure| {
                     panic!(
-                        "Chromium did not launch ({failure}). SETUP.md section 8.2 says how to \
-                     install the revision Playwright {} drives.",
+                        "Chromium did not launch ({failure}). docs/SETUP.md section 8.2 says how \
+                     to install the revision Playwright {} drives.",
                         playwright_rs::PLAYWRIGHT_VERSION
                     )
                 });

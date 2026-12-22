@@ -6,7 +6,7 @@ name: Comment on closed issues
 # there yet. So each issue the merged pull request closes is told so.
 on:
   # Not pull_request_target: it is blocked here unless an Actions policy allows
-  # it (SETUP.md §13), and allowing it for this is more than this needs. A pull
+  # it (docs/SETUP.md §13), and allowing it for this is more than this needs. A pull
   # request from a fork is given a token that cannot comment, so its merge is
   # passed over, and its issues are not told.
   pull_request:

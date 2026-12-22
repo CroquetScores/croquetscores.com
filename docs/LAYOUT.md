@@ -1,8 +1,8 @@
 # LAYOUT.md — Copying the Current Site's Layout
 
-Taking the shape of https://croquetscores.com/ — its green header, its dark green secondary navigation and its green footer — and rebuilding it here in the vocabulary `STYLE.md` sets out. The body between the green bars is not part of this: what goes there arrives with the features that specify it.
+Taking the shape of https://croquetscores.com/ — its green header, its dark green secondary navigation and its green footer — and rebuilding it here in the vocabulary `docs/STYLE.md` sets out. The body between the green bars is not part of this: what goes there arrives with the features that specify it.
 
-`SETUP.md` says how the repository is built. `STYLE.md` says what things are called and what the scales are. This says what the site looks like.
+`docs/SETUP.md` says how the repository is built. `docs/STYLE.md` says what things are called and what the scales are. This says what the site looks like.
 
 ---
 
@@ -61,7 +61,7 @@ Measured from the live site, rather than taken from a screenshot by eye. Recorde
 
 **The top bar is pinned to the top of the window** and stays there as the page scrolls, as the current site's does. It holds the site's name, the search, the navigation and the account, and nothing else, so it is the same one row on every page. Everything below it — the name strip, the section bar — scrolls away. That is what keeps a three-line tournament name off a phone screen once reading has started, while the site name and the way out remain in reach.
 
-The last thing in the pinned bar is the account menu, drawn as a filled person: pressed, it opens on what a reader can do with their account — registering, signing in and asking for a way back in, or, once they are signed in, their own pages and the way out (`account_menu.feature`). It opens with no scripting, as a summary and the details beneath it, and its items are a panel hanging under the bar, in the dialog's surfaces (`STYLE.md` §5b) rather than the bar's green, so that what is read against them is read against white. The person is drawn inline rather than fetched or set in a font: it is one shape, it costs no request, and it takes the colour of the words beside it. It is named in words as well, for a reader who cannot see it. Whichever of its pages is being read is marked inside the menu, as the section bar marks its own, because the pages an account has are in here rather than in the navigation beside it.
+The last thing in the pinned bar is the account menu, drawn as a filled person: pressed, it opens on what a reader can do with their account — registering, signing in and asking for a way back in, or, once they are signed in, their own pages and the way out (`account_menu.feature`). It opens with no scripting, as a summary and the details beneath it, and its items are a panel hanging under the bar, in the dialog's surfaces (`docs/STYLE.md` §5b) rather than the bar's green, so that what is read against them is read against white. The person is drawn inline rather than fetched or set in a font: it is one shape, it costs no request, and it takes the colour of the words beside it. It is named in words as well, for a reader who cannot see it. Whichever of its pages is being read is marked inside the menu, as the section bar marks its own, because the pages an account has are in here rather than in the navigation beside it.
 
 Where the links are behind the menu button, on a phone and on a tablet held upright, the way home is in the pinned bar as well, beside the button: the house, as among the links, at least `44px` each way since it is pressed with a thumb, and marked on the home page as the page being read is (`navigation.feature`). The house among the links was two presses away there, and the site's name, the only way home in sight, does not look like a link. The menu keeps its own house, so that it offers the same links at every width, and where the links are in the open the house in the bar is not drawn, so that there is one way home and not two. Between the house and the button is the word `Tournaments`, leading to this year's page (`/2026`), shown and hidden as the house is and marked on this year's page alone: the home page lists only what is being played now or starts soon, and a tournament further off or long finished is on its year's page, which was a scroll down the home page away. It is the year by the server's clock in UTC, as the home page's `All tournaments in` takes it. It is a word and not a second name for home, which the house already is. At `320px` in Welsh, the longest word, the bar stays on one line, the site's name wrapping within it.
 
@@ -75,7 +75,7 @@ The section bar appears only on pages with sections to move between, and is abse
 
 Content sits in a **white panel with near-black text** on the light green page. That is what makes the tint work: the green is the surface the page is laid on, not the surface anything is read against.
 
-A page whose purpose is a form has no panel. The form is a dialog standing on the light green page instead, centred, with its own title bar, content and buttons (`STYLE.md` §5b).
+A page whose purpose is a form has no panel. The form is a dialog standing on the light green page instead, centred, with its own title bar, content and buttons (`docs/STYLE.md` §5b).
 
 Everything in a bar lines up with the text inside that panel — the site name, the tabs, the donate button — rather than with the panel's edge. One token carries the offset, so the alignment is a fact stated once instead of a number copied into four rules.
 
@@ -96,7 +96,7 @@ As the window narrows, the bars stay and their contents wrap. The current site w
 
 ## 5. What changes in the style foundation
 
-`STYLE.md` and `assets/site.css` were written before this brief. Three things in them change, each named here so it is a decision rather than a drift.
+`docs/STYLE.md` and `assets/site.css` were written before this brief. Three things in them change, each named here so it is a decision rather than a drift.
 
 **The centred column gives way to full-width bars.** The foundation holds everything to `--page-max`. The bars now run edge to edge, and `.page` keeps its job of holding the _contents_ of a bar off the window edge. Prose stays held to `--measure`, because a line of text spanning a desktop window is tiring to read whatever the bars do.
 
@@ -122,7 +122,7 @@ Those pairs sit behind `@supports (color: light-dark(#000, #fff))`, and the plai
 
 The cookie is `HttpOnly`, `SameSite=Lax`, a year long, and **always `Secure`**. It is not worked out from the request: behind whatever terminates HTTPS in front of the application, the connection that reaches it is plain HTTP, so `request.protocol` would say `http` on every request and the cookie would never be `Secure` where it most needs to be — and reading `X-Forwarded-Proto` instead means trusting a header any client can send. Chromium and Firefox treat `localhost` and `127.0.0.1` as secure contexts, so development over plain HTTP loses nothing there. Safari has historically not, so a developer checking the theme choice in Safari against `http://localhost` should expect it not to stick.
 
-**Another site cannot make the choice.** A page elsewhere could otherwise put a button in front of a reader that posts to `/theme`, and the reader's browser would carry the result back and keep it for a year. Such a post is refused with `403`, by the same guard that stands in front of every change on this site (`SETUP.md` §7.7).
+**Another site cannot make the choice.** A page elsewhere could otherwise put a button in front of a reader that posts to `/theme`, and the reader's browser would carry the result back and keep it for a year. Such a post is refused with `403`, by the same guard that stands in front of every change on this site (`docs/SETUP.md` §7.7).
 
 **A page that depends on a cookie is not a page anyone else may cache.** The public pages were `public, max-age=60`; they are now `private, no-cache` with `Vary: Cookie`. The `ETag` still does the work — a revalidation that finds nothing changed costs a `304` and no body — but a shared cache can no longer hand one reader's theme to another.
 

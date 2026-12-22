@@ -99,7 +99,7 @@ Feature: The home page lists recent results and upcoming tournaments
   is wanted for them. The
   column headings are in the colours of the secondary navigation, every other
   row is on a colour of its own so that a row is followed across, and there
-  are no lines between cells (`LAYOUT.md`).
+  are no lines between cells (`docs/LAYOUT.md`).
 
   Where a scenario says nothing else, a tournament is for the sport "ac" and
   is played in the region "can" of the country "nz".
@@ -1263,7 +1263,7 @@ Feature: The home page lists recent results and upcoming tournaments
     The country, the region, the sport and the two days are chosen from side by
     side, so a field a few pixels shorter than its neighbour looks like a
     mistake. Each is at least 44 pixels tall, as anything meant to be pressed
-    is (`STYLE.md`), and they are all the same height.
+    is (`docs/STYLE.md`), and they are all the same height.
 
     Scenario: The country list is as tall as a thumb
       Given the home page is open

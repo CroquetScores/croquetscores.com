@@ -29,7 +29,7 @@ Feature: What a competition's player carries forward is changed in a modal dialo
   The counts are two to a row, what was won beside what was lost: matches,
   then games, then hoops for and against, or in an Advantage competition net
   SF% on a row of its own. Each is labelled whole, "Match wins"
-  rather than "Wins", since a label rests inside its own field (`STYLE.md`)
+  rather than "Wins", since a label rests inside its own field (`docs/STYLE.md`)
   and a screen reader reads each field alone. A count is a number, so each is
   typed on a phone's keypad of numbers, but for net SF% (rule below).
 

@@ -23,7 +23,7 @@ Feature: Archiving a tournament's player
   withdrawn or not (`remove_archived_player.feature`). Each competition records
   the removal as done by whoever archived the player. Archiving the player
   and every removal are one command, so they are kept in the one transaction
-  (`SETUP.md`): all of them are kept, or none is, and a player is never
+  (`docs/SETUP.md`): all of them are kept, or none is, and a player is never
   archived while still in a competition, nor removed from one while not
   archived. A player the tournament refuses to archive is left in every
   competition they are in, and a player one of the competitions refuses to

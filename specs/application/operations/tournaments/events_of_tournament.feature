@@ -2,7 +2,7 @@
 Feature: The events of a tournament, as an administrator reads them
 
   What a tournament is was decided by what happened to it, and the events are
-  how that is kept (`SETUP.md`). An administrator who is looking into a
+  how that is kept (`docs/SETUP.md`). An administrator who is looking into a
   tournament, to find out how it came to be as it is, reads them as they were
   kept rather than as the read models make them.
 

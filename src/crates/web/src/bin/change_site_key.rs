@@ -8,7 +8,7 @@
 //!
 //! Stop the site first, and afterwards set `ACCOUNT_ENCRYPTION_KEY` to the new key before starting
 //! it: a site started with the old one is refused every account's key as another site's.
-//! `ACCOUNT_EMAIL_ADDRESS_HASH_KEY` is not changed this way, and is never changed (SETUP.md,
+//! `ACCOUNT_EMAIL_ADDRESS_HASH_KEY` is not changed this way, and is never changed (docs/SETUP.md,
 //! section 7.6).
 //!
 //! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run

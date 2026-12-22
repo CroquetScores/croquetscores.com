@@ -12,8 +12,8 @@
 // cargo is run in src/, since rustup chooses the toolchain by the folder it is
 // run in and finds src/rust-toolchain.toml only there.
 // The migrations are applied first, as the specs of the website alone apply
-// them before they start the site (SETUP.md §8.3), since the site does not
-// apply them itself.
+// them before they start the site (docs/SETUP.md §8.3), since the site does
+// not apply them itself.
 //
 // It does not watch for changes: the site is stopped and this is run again,
 // which builds only what changed.

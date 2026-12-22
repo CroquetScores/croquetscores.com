@@ -31,7 +31,7 @@ Feature: The site's emails are written in their reader's language
   site. The colours are
   the site's darker green and the white on it, written out rather than named,
   because mail programs read neither a custom property nor `light-dark()`; the
-  writer holds them, and `STYLE.md` says what they are on a page. The name
+  writer holds them, and `docs/STYLE.md` says what they are on a page. The name
   emails are sent from is configured, as the address they are sent from is.
 
   Whatever fills an email in — a link, the name of a service, a moment — is

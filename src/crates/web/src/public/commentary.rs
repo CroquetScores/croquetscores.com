@@ -468,8 +468,8 @@ fn key_of(commentary: &PublicCommentary) -> String {
     each.join(" ")
 }
 
-// The modal dialog the trash can opens where there is scripting (STYLE.md §5c). Which comment it
-// shows, and where its form sends the delete, are filled in by the script as it opens.
+// The modal dialog the trash can opens where there is scripting (docs/STYLE.md §5c). Which comment
+// it shows, and where its form sends the delete, are filled in by the script as it opens.
 fn delete_dialog(speaking: &Speaking<'_>) -> String {
     let nothing = HashMap::new();
     let say = |key: &str| escape(&speaking.say(key, &nothing));

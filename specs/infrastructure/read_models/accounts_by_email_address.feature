@@ -38,7 +38,7 @@ Feature: Finding an account by its email address
   nothing else about the person. The table gives it up with the account.
 
   Rebuilding is a deliberate act rather than a background one, and an
-  infrastructure task rather than an application one, as SETUP.md §5 says of
+  infrastructure task rather than an application one, as docs/SETUP.md §5 says of
   every read model: a maintenance script reads every event kept and puts the
   table together again from them. That script is not written yet, and until it
   is, only the scenarios rebuild; the application neither offers rebuilding nor

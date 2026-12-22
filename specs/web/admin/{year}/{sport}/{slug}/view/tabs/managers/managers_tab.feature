@@ -29,7 +29,7 @@ Feature: The managers tab of a tournament's page
   manager off is not archiving them: nothing is kept of them, so they are not
   listed as removed, and they are made a manager again by their address if
   they are wanted back. Since what Remove does is gone rather than set aside,
-  every Remove asks first, in a modal dialog (`STYLE.md`) that names who will
+  every Remove asks first, in a modal dialog (`docs/STYLE.md`) that names who will
   be taken off and offers Remove and Cancel. Cancel takes nobody off. A
   tournament always has a manager (`remove_manager.feature`), so the last one
   is not offered Remove.

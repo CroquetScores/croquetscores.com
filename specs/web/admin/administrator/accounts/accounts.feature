@@ -9,7 +9,7 @@ Feature: The accounts page, where an administrator gives and takes roles
   It has three sections, Administrators, Association Croquet World Ranking
   Officers and Golf Croquet World Ranking Officers, one for each role, laid out
   and behaving the same way. Each is headed by its name, on the
-  section bar's colours (`STYLE.md`), so that the two read as two parts of the
+  section bar's colours (`docs/STYLE.md`), so that the two read as two parts of the
   page. Under the heading are the accounts holding the role, each by name with
   Remove beside it, then a field for an email address and Add.
 

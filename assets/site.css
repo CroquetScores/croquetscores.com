@@ -2,7 +2,7 @@
    site.css — the style foundation, shared by the public pages and the admin
    SPA. Sections are in cascade order: tokens, reset, base, layout, components,
    utilities. A rule that has to come later than it reads is in the wrong
-   section. See STYLE.md for the vocabulary and LAYOUT.md for the shape.
+   section. See docs/STYLE.md for the vocabulary and docs/LAYOUT.md for the shape.
    ========================================================================= */
 
 /* --- Tokens -------------------------------------------------------------- */
@@ -87,7 +87,7 @@
   --score-won: #b3261e;
   /* A line of the server's log by how severe it is: the colours of a log viewer
      administrators already read (logs.feature), exactly, though three of them
-     are below 4.5:1 on the panel (STYLE.md). */
+     are below 4.5:1 on the panel (docs/STYLE.md). */
   --log-trace: #808080;
   --log-debug: #000000;
   --log-info: #008000;
@@ -1581,7 +1581,7 @@ main {
 
 /* Which build this is: a thing to say back when reporting a problem. Not
    dimmed to sit quietly: white on the footer's green is already short of the
-   contrast wanted (STYLE.md), and less would be worse. */
+   contrast wanted (docs/STYLE.md), and less would be worse. */
 .site-footer .site-version {
   font-variant-numeric: tabular-nums;
 }
@@ -3241,7 +3241,7 @@ main {
   font-size: var(--text-sm);
 }
 
-/* A modal dialog (STYLE.md §5c), drawn as a dialog is and laid over the page:
+/* A modal dialog (docs/STYLE.md §5c), drawn as a dialog is and laid over the page:
    centred, 32rem at most and the full width inside the gutter on a phone. A
    dialog taller than the window scrolls within itself, and the page beneath
    stays where it was. The page behind it is dimmed, so that what can be used

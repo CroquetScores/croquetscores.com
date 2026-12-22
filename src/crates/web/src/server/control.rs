@@ -1,6 +1,6 @@
 //! The test control's part of the composition root: the accounts and tournaments it makes and
-//! changes, by the commands the site's own pages send, and the build of the admin it serves (SETUP.md
-//! section 8.3). Laid only over a site given a token.
+//! changes, by the commands the site's own pages send, and the build of the admin it serves
+//! (docs/SETUP.md section 8.3). Laid only over a site given a token.
 
 use croquetscores_application::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;

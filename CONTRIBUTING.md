@@ -40,11 +40,11 @@ If you are contributing on behalf of an employer, or your employer may have righ
 - **Comments say why, not what.** Plain words over jargon. A commit message says what changed and why, in paragraphs, not a list of files.
 - An email address is always an email address, in code, in settings and in words, and never `email` on its own. An email is what is sent.
 
-The other documents say what the repository is: [`SETUP.md`](SETUP.md) how it is built and why, [`STYLE.md`](STYLE.md) what things are called, and [`LAYOUT.md`](LAYOUT.md) what the site looks like.
+The other documents say what the repository is: [`docs/SETUP.md`](docs/SETUP.md) how it is built and why, [`docs/STYLE.md`](docs/STYLE.md) what things are called, and [`docs/LAYOUT.md`](docs/LAYOUT.md) what the site looks like.
 
 ## Running it
 
-[`README.md`](README.md) says how to get the site running. The scenarios that need a database run against Postgres: either the container (`npm run db:up`) or one you already have installed, which [`SETUP.md`](SETUP.md) section 6 explains.
+[`README.md`](README.md) says how to get the site running. The scenarios that need a database run against Postgres: either the container (`npm run db:up`) or one you already have installed, which [`docs/SETUP.md`](docs/SETUP.md) section 6 explains.
 
 ## Before you open a pull request
 

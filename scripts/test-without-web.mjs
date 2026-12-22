@@ -7,7 +7,7 @@
 // The features of specs/domain, specs/infrastructure and specs/web-units are
 // carried out by a test target each, domain, infrastructure and web_units, and
 // those of specs/application by two, application and application_over_postgres
-// (SETUP.md §8), and cargo runs them one after another. They are built once by
+// (docs/SETUP.md §8), and cargo runs them one after another. They are built once by
 // cargo and then shared out among shards as CI's are, the runners that carry
 // out a share each to every shard and the others in the order of their names
 // to each shard in turn, and each shard runs its targets' programs itself, in

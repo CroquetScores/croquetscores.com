@@ -12,7 +12,7 @@ Feature: Signing in with Google
   is found by its subject alone, whatever email address it carries now.
 
   One not yet linked is matched by its email address. This is the decision
-  `SETUP.md` §7.6 asks to be made in the open, and it is made this way: an
+  `docs/SETUP.md` §7.6 asks to be made in the open, and it is made this way: an
   email address Google has verified belongs to the reader as surely as one
   they followed a link from, which is all confirming an address or setting a
   new password asks of them. So an account at that address is linked to the

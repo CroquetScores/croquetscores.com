@@ -84,7 +84,7 @@ workspace = true
 # For what the application asks of the web tier that it answers by waiting, as the pages of
 # the built help are listed.
 async-trait = "0.1"
-# The web framework, confined to this crate (SETUP.md section 1). What happens to every request
+# The web framework, confined to this crate (docs/SETUP.md section 1). What happens to every request
 # and answer is a layer over the router (requests/security_headers.rs). The router and its middleware,
 # and the server that listens on a socket over HTTP/1.1, which the site as a command is served
 # by (src/bin/site.rs); the extractors of forms and queries and the rest come with the items
@@ -202,10 +202,10 @@ url = "2"
 
 [dev-dependencies]
 cucumber = "0.23.0"
-# What drives a browser from the steps (SETUP.md sections 1 and 8.2): Playwright's own driver, run
-# by the crate, so that a step is written with Playwright's own locators and waiting. Its default
-# features bring OpenSSL by way of native-tls, so they are off, and ring is asked for as the TLS
-# its build script downloads the driver with.
+# What drives a browser from the steps (docs/SETUP.md sections 1 and 8.2): Playwright's own driver,
+# run by the crate, so that a step is written with Playwright's own locators and waiting. Its
+# default features bring OpenSSL by way of native-tls, so they are off, and ring is asked for as the
+# TLS its build script downloads the driver with.
 playwright-rs = { version = "0.22.0", default-features = false, features = ["ring"] }
 # What a page in a browser answers a step with is read into the step's own types.
 serde = { version = "1", features = ["derive"] }

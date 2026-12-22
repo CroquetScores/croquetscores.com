@@ -1,7 +1,7 @@
-//! The steps for a modal dialog (STYLE.md section 5c), which more than one of the admin's pages
-//! opens: the Managers and Scorers tabs ask in one before taking somebody off, and the Players tab
-//! before archiving a player in competitions. Here rather than beside any one of them, since they
-//! are the dialog's and not the page's.
+//! The steps for a modal dialog (docs/STYLE.md section 5c), which more than one of the admin's
+//! pages opens: the Managers and Scorers tabs ask in one before taking somebody off, and the
+//! Players tab before archiving a player in competitions. Here rather than beside any one of them,
+//! since they are the dialog's and not the page's.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{WaitForOptions, WaitForState};

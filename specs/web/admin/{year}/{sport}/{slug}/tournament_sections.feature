@@ -3,7 +3,7 @@ Feature: The section bar of a tournament and its competitions
 
   A tournament's page and each of its competitions' pages (`view.feature`
   beneath each) have a section bar, which is for moving between pages
-  (`LAYOUT.md`). It leads to the tournament's page, as Tournament, and to the
+  (`docs/LAYOUT.md`). It leads to the tournament's page, as Tournament, and to the
   page of each of its competitions, by the competition's name, so that a
   manager or a scorer moves from the tournament to a competition and between
   competitions without going back through the Competitions tab.
@@ -15,7 +15,7 @@ Feature: The section bar of a tournament and its competitions
   (`Tournament.CompetitionArchived`), so leading to it would lead nowhere.
 
   The page being read is marked, as the section bar marks the section being
-  read (`LAYOUT.md`): Tournament on the tournament's page, and the competition
+  read (`docs/LAYOUT.md`): Tournament on the tournament's page, and the competition
   on its own. The bar is the same for a scorer as for a manager, since a
   scorer opens the competitions' pages too.
 
@@ -226,7 +226,7 @@ Feature: The section bar of a tournament and its competitions
   Rule: The bar is laid out for a phone first
 
     The bar is as tall as every section bar is, its words with a little
-    above and below (`LAYOUT.md`), which clears the 24 pixels WCAG 2.2 asks
+    above and below (`docs/LAYOUT.md`), which clears the 24 pixels WCAG 2.2 asks
     of anything pressed. A competition's tile is only as wide as its name,
     with no minimum width, so that a short name does not stand in a wide tile.
 

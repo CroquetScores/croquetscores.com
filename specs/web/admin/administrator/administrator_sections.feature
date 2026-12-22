@@ -2,7 +2,7 @@
 Feature: The section bar of the administrator's pages
 
   Every one of the administrator's pages (`administrator.feature`) has a
-  section bar, which is for moving between pages (`LAYOUT.md`). It leads back
+  section bar, which is for moving between pages (`docs/LAYOUT.md`). It leads back
   to the tournaments, as Tournaments, which is where an administrator runs a
   tournament as its managers do; to the accounts, as Accounts, which is the
   first of the administrator's own pages; and to the page where the players

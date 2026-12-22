@@ -4,10 +4,10 @@ import { say } from "./words.js";
 
 import "./tabControl.css";
 
-// A tab control (STYLE.md §5d): a row of tabs in the panel beneath a page's
-// heading, and beneath them the tab panel holding what the tab being read
-// holds, which the page gives as children. The tabs have no addresses, so they
-// are buttons.
+// A tab control (docs/STYLE.md §5d): a row of tabs in the panel beneath a
+// page's heading, and beneath them the tab panel holding what the tab being
+// read holds, which the page gives as children. The tabs have no addresses, so
+// they are buttons.
 
 interface Props<Tab extends string> {
   /** The tabs, in their order. */

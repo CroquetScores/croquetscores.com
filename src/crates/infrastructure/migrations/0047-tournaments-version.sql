@@ -2,7 +2,7 @@
 -- which is the version its stream is at, kept by the tournaments read model, so
 -- that the fingerprints the export compares (`tournament_fingerprints.feature`)
 -- are read from the tournaments and their competitions alone. They were read
--- from the events, which a query does not read (SETUP.md §7.4).
+-- from the events, which a query does not read (docs/SETUP.md §7.4).
 --
 -- A version and not when each last changed, which is already held, since that
 -- moves only forwards: an event that says it happened before the last, kept by

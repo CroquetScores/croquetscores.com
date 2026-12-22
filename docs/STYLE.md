@@ -2,7 +2,7 @@
 
 One vocabulary for how this site looks, shared by the server-rendered public pages and the admin SPA. It is a foundation and not a design: it settles what things are called, what the scales are, and how the page is put together, so that the screens arriving later argue about themselves rather than about spacing.
 
-`SETUP.md` says how the repository is built. This says how it looks, and is held to the same rule: it does not specify behaviour. Where a thing has behaviour worth stating — a menu that opens — the behaviour belongs to the markup that provides it, and is named here only where it constrains the CSS.
+`docs/SETUP.md` says how the repository is built. This says how it looks, and is held to the same rule: it does not specify behaviour. Where a thing has behaviour worth stating — a menu that opens — the behaviour belongs to the markup that provides it, and is named here only where it constrains the CSS.
 
 ---
 
@@ -13,7 +13,7 @@ One vocabulary for how this site looks, shared by the server-rendered public pag
 - **Tokens are custom properties with semantic names**: `--ink` and `--surface` survive a change of palette. `--grey-700` does not
 - **A theme follows the machine, until a reader says otherwise**: `color-scheme: light dark` with `light-dark()` values, so the choice is one property rather than a second palette. The reader's choice is a cookie the server reads, because the public side has no JavaScript to keep it
 - **Fluid type through `clamp()`**: A type scale that interpolates needs no breakpoint of its own, and no size is ever unreadable between two of them
-- **The public navigation is a `<details>` element**: `SETUP.md` decision 1 says the public pages work with JavaScript switched off. `<details>` opens, closes, takes focus and announces itself with no script at all
+- **The public navigation is a `<details>` element**: `docs/SETUP.md` decision 1 says the public pages work with JavaScript switched off. `<details>` opens, closes, takes focus and announces itself with no script at all
 - **Breakpoints are written out, not tokenised**: `@media` cannot read a custom property. A token that only worked in half the places it was wanted would be worse than a number written twice
 - **A modal dialog is a `<dialog>` opened with `showModal()`**: The browser then makes everything outside it unreachable, closes it on Escape and lays it over everything else, so none of that is scripting of the site's own to get wrong
 
@@ -21,7 +21,7 @@ One vocabulary for how this site looks, shared by the server-rendered public pag
 
 ## 2. One stylesheet, two consumers
 
-`assets/site.css` is the whole foundation. The public pages link it under the hashed name the asset manifest gives them (`SETUP.md` §7.8). The admin SPA imports it from `main.tsx`, so Vite bundles and hashes it the same way it does everything else. Neither side has a stylesheet of its own at this stage; when the SPA grows screens that need styles nobody else does, those go in files beside their components and are still written in the vocabulary below.
+`assets/site.css` is the whole foundation. The public pages link it under the hashed name the asset manifest gives them (`docs/SETUP.md` §7.8). The admin SPA imports it from `main.tsx`, so Vite bundles and hashes it the same way it does everything else. Neither side has a stylesheet of its own at this stage; when the SPA grows screens that need styles nobody else does, those go in files beside their components and are still written in the vocabulary below.
 
 The file is in sections, in this order, because CSS cascades and the order is the argument: **tokens → reset → base elements → layout primitives → components → utilities**. A rule that has to come later than it reads has been put in the wrong section.
 
@@ -35,7 +35,7 @@ The vocabulary, declared on `:root`.
 
 **Type.** `--text-sm` through `--text-3xl`, each a `clamp()` of a minimum, a viewport-relative middle and a maximum, so the scale grows with the screen and stops at both ends. `--leading-tight` for headings, `--leading-body` for prose. One family, `--font-body`, resolving to the reader's own system font: it is already installed, already legible to them, and costs no request.
 
-**Measure.** `--measure`, the width beyond which a line of prose is tiring to read. There is no page width: the bars run the full width of the window (`LAYOUT.md` §3), so what holds content off the window edge is a gutter rather than a column.
+**Measure.** `--measure`, the width beyond which a line of prose is tiring to read. There is no page width: the bars run the full width of the window (`docs/LAYOUT.md` §3), so what holds content off the window edge is a gutter rather than a column.
 
 The measure is not applied to every paragraph. The panel runs the width of the window, and most of what will go in it — scores, tables, standings — wants that width; prose held to `65ch` inside it left the right half of the panel empty and read as unfinished. So `.prose` asks for the measure where a block of text wants it, and nothing gets it by default. The cost is honest: a paragraph at `1280px` runs to about 134 characters a line, and at `1920px` to about 205, both beyond what is comfortable. Text that is meant to be read at length should carry `.prose`.
 
@@ -47,7 +47,7 @@ Dark is not light inverted. The bars give up the brand's green for black, since 
 
 The **dark palette passes all ten**, the closest being the focus ring on a bar at 3.83:1.
 
-The **light palette fails one**: white on `#46a546` — the site name, the navigation and the footer text — reaches **3.12:1** where 4.5:1 is wanted. That green is the current site's, taken deliberately (`LAYOUT.md` §2), and darkening it to `#398639` — the same hue and saturation at 37% lightness rather than 46% — reaches 4.58:1 and fixes it. Changing a brand's colour is not a thing to do quietly, so it is recorded here as known and unfixed rather than left to be discovered.
+The **light palette fails one**: white on `#46a546` — the site name, the navigation and the footer text — reaches **3.12:1** where 4.5:1 is wanted. That green is the current site's, taken deliberately (`docs/LAYOUT.md` §2), and darkening it to `#398639` — the same hue and saturation at 37% lightness rather than 46% — reaches 4.58:1 and fixes it. Changing a brand's colour is not a thing to do quietly, so it is recorded here as known and unfixed rather than left to be discovered.
 
 **The log's colours are the other shortfall, and a chosen one.** `--log-trace` to `--log-fatal` draw a line of the administrator's Logs page by how severe it is, in the colours of a log viewer administrators already read. In light they are those colours exactly, and on the panel orange (Warn) reaches **1.97:1**, gray (Trace) **3.95:1** and red (Error) **4.0:1**. In dark they are lightened, and the lowest reaches 6.1:1. The severity is written on the line too, so nothing is said by colour alone.
 
@@ -123,7 +123,7 @@ The page behind it is dimmed, so that what can be used is what stands out. The b
 
 ## 5d. Tabs
 
-A tab control divides what one page holds into parts the reader moves between without leaving the page: a tournament's players, competitions, notes, managers and scorers, on the tournament's page in the admin. A note's description is written in one of its own, Write and Preview, in the panel that adds or edits a note. The parts are one page rather than pages of their own, so the control is inside the panel, beneath the page's heading, and not in the section bar, which is for moving between pages (`LAYOUT.md`). A page with a tab control and no pages to move between has no section bar.
+A tab control divides what one page holds into parts the reader moves between without leaving the page: a tournament's players, competitions, notes, managers and scorers, on the tournament's page in the admin. A note's description is written in one of its own, Write and Preview, in the panel that adds or edits a note. The parts are one page rather than pages of their own, so the control is inside the panel, beneath the page's heading, and not in the section bar, which is for moving between pages (`docs/LAYOUT.md`). A page with a tab control and no pages to move between has no section bar.
 
 It is a row of tabs across the top of the panel's content, and what the tab being read holds beneath the row, in a box of its own: a `1px` line of `--tab-line` all round it — the header's green in light, and in dark, where the header is black and a black line would be lost on the panel, the colour of every other border — the full width of the panel, with `1rem` of room inside it, so that what the tabs hold reads as one thing apart from the rest of the page. The top of the box is the line beneath the row. Each tab is drawn with the same line around its top and sides, as a tab on a folder is, and is its words, as tall as a thumb (`44px`), with `--space-3` of room either side; neighbouring tabs share the line between them. The corners are rounded to `--radius-1`: each tab's top two, and the box's, all but the one the first tab stands on. The tab being read has its background the panel's, its words in `--ink`, and a `3px` bar of `--action` along its foot, just above the box's line. The others have the box's line beneath them, their words in `--ink-muted`, and `--surface` behind them when pointed at. Nothing else marks the one being read, so the row reads as tabs on what they hold rather than as buttons.
 

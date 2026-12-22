@@ -531,7 +531,7 @@ On the server there is no cargo, so there the script builds nothing and runs the
 
 ### README.md
 
-Written for whoever arrives at the repository knowing nothing: what this is, how to get it running, and where to look next. It is not this document. `SETUP.md` says how the repository was built and why; the README says how to use it, and links here for the rest.
+Written for whoever arrives at the repository knowing nothing: what this is, how to get it running, and where to look next. It is not this document. `docs/SETUP.md` says how the repository was built and why; the README says how to use it, and links here for the rest.
 
 It is short on purpose. Anything that has to be kept in step with the code — the list of operations, the shape of an endpoint — belongs in a `.feature` file, which cannot go stale without the build going red.
 

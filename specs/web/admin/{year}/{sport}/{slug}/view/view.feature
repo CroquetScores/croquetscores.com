@@ -22,7 +22,7 @@ Feature: A tournament's page in the admin
   tab a scorer could only look at would be a tab of things they cannot use.
 
   The tabs are a tab control in the panel, beneath the tournament's name
-  (`STYLE.md` §5d), and the tab being read is marked. The tabs are parts of
+  (`docs/STYLE.md` §5d), and the tab being read is marked. The tabs are parts of
   the one page rather than pages of their own, so they are not in the section
   bar, which is for moving between pages: it leads to the tournament and its
   competitions (`tournament_sections.feature`). Nor do they

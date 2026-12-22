@@ -222,7 +222,7 @@ Feature: A reader can put the site on their phone's home screen
     The browser says so when it can, and when it does not, as in a browser that
     has no such thing or one where the site is already installed, there is
     nothing to offer. The button is as tall as the footer's other buttons that
-    are pressed with a thumb (`LAYOUT.md`), and says in words what it does.
+    are pressed with a thumb (`docs/LAYOUT.md`), and says in words what it does.
 
     Scenario: A reader whose browser says it can install the site is offered the button
       Given scripting is switched on

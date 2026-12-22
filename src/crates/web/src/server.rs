@@ -1,5 +1,5 @@
 //! The composition root (server.feature): where the application is put together, once, and the
-//! only file outside the infrastructure that names a concrete implementation (SETUP.md section
+//! only file outside the infrastructure that names a concrete implementation (docs/SETUP.md section
 //! 7.8).
 //!
 //! A route knows nothing of the application but the mediator. So the mediator's behaviours, the
