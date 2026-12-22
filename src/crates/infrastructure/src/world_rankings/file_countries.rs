@@ -1,5 +1,5 @@
 //! The countries the world rankings' lists name, read from the files the lists are kept in
-//! (`file_world_ranking_countries.feature`).
+//! (`world_rankings/file_countries.feature`).
 
 use std::collections::{HashMap, HashSet};
 
@@ -8,7 +8,7 @@ use croquetscores_application::world_ranking_lists::WorldRankingSport;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::text::trim;
 
-use crate::countries_of_lists::{country_named_in_list, country_of_letters};
+use crate::world_rankings::countries_of_lists::{country_named_in_list, country_of_letters};
 
 const AC_COUNTRIES: &str = "ac-world-ranking-countries.csv";
 const GC_EVENTS: &str = "gc-world-ranking-events.csv";

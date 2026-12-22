@@ -47,7 +47,7 @@ use sqlx::PgConnection;
 use crate::batching_connection::Value;
 use crate::competition_standings::{StandingsToMake, stand_competition};
 use crate::unit_of_work::UnitOfWork;
-use crate::world_ranking_ids::{Known, ids_among, known_by_name, look_for_ids_again};
+use crate::world_rankings::ids::{Known, ids_among, known_by_name, look_for_ids_again};
 
 /// The read model.
 pub struct TournamentContents {

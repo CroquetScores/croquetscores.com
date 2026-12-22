@@ -1,4 +1,4 @@
-//! The steps of `file_world_ranking_countries.feature`, carried out against the lists as the files
+//! The steps of `world_rankings/file_countries.feature`, carried out against the lists as the files
 //! they are kept in are read. The lists a scenario gives are written as those files, and read as
 //! the site reads them, so that what is read is what the files hold and not what the scenario
 //! means. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use croquetscores_application::world_ranking_countries::WorldRankingCountries;
 use croquetscores_application::world_ranking_lists::WorldRankingSport;
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::file_world_ranking_countries::{
+use croquetscores_infrastructure::world_rankings::file_countries::{
     FileWorldRankingCountries, WorldRankingCountryFiles,
 };
 use cucumber::{World, given, then, when};
@@ -142,11 +142,11 @@ fn reading_is_refused(world: &mut Lists, code: String) {
     assert_eq!(refusal.code(), code);
 }
 
-/// What the runner carries out of these steps: `file_world_ranking_countries.feature`, on the
+/// What the runner carries out of these steps: `world_rankings/file_countries.feature`, on the
 /// runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/file_world_ranking_countries.feature",
+        "specs/infrastructure/world_rankings/file_countries.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

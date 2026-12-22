@@ -321,7 +321,7 @@ mod export_tournaments_cli;
 mod file_database_access;
 #[path = "file_email_sender.steps.rs"]
 mod file_email_sender;
-#[path = "file_world_ranking_countries.steps.rs"]
+#[path = "world_rankings/file_countries.steps.rs"]
 mod file_world_ranking_countries;
 #[path = "google_open_id_connect.steps.rs"]
 mod google_open_id_connect;
@@ -397,7 +397,7 @@ mod tournaments_by_website;
 mod tournaments_steps;
 #[path = "transaction_behaviour.steps.rs"]
 mod transaction_behaviour;
-#[path = "world_ranking_website.steps.rs"]
+#[path = "world_rankings/website.steps.rs"]
 mod world_ranking_website;
 
 /// The runtime the features are run on, one for the whole run, so that what is made once for a
@@ -451,7 +451,7 @@ every! {
     "cli/export_tournaments.steps.rs" => export_tournaments_cli,
     "file_database_access.steps.rs" => file_database_access,
     "file_email_sender.steps.rs" => file_email_sender,
-    "file_world_ranking_countries.steps.rs" => file_world_ranking_countries,
+    "world_rankings/file_countries.steps.rs" => file_world_ranking_countries,
     "google_open_id_connect.steps.rs" => google_open_id_connect,
     "passwords/have_i_been_pwned.steps.rs" => have_i_been_pwned_passwords,
     "passwords/imported_hasher.steps.rs" => imported_password_hasher,
@@ -489,7 +489,7 @@ every! {
     "tournaments_by_address.steps.rs" => tournaments_by_address,
     "tournaments_by_website.steps.rs" => tournaments_by_website,
     "transaction_behaviour.steps.rs" => transaction_behaviour,
-    "world_ranking_website.steps.rs" => world_ranking_website,
+    "world_rankings/website.steps.rs" => world_ranking_website,
 }
 
 fn main() {

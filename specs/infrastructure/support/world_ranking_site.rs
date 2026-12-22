@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use croquetscores_application::world_ranking_lists::WorldRankingSport;
-use croquetscores_infrastructure::world_ranking_website::WorldRankingWebsite;
+use croquetscores_infrastructure::world_rankings::website::WorldRankingWebsite;
 use cucumber::given;
 
 use crate::accounts::{Accounts, Rankings};

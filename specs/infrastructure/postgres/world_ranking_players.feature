@@ -2,7 +2,7 @@
 Feature: Keeping the world ranking players in Postgres
 
   The players the world rankings know are kept in two tables, one for each
-  sport, since the two lists are not the same players (`world_ranking_website.feature`).
+  sport, since the two lists are not the same players (`world_rankings/website.feature`).
   They are kept rather than projected: nothing on the site records them as
   events, since they are the rankings' and not the site's. Both sports' are
   kept by world ranking number, as below, and an import brings them up to
@@ -238,7 +238,7 @@ Feature: Keeping the world ranking players in Postgres
 
     An empty list is no list the rankings would send, and archiving everybody
     for it would be the worst way to find out. The reading refuses one
-    (`world_ranking_website.feature`); this holds it to the same where the store
+    (`world_rankings/website.feature`); this holds it to the same where the store
     is asked directly.
 
     Scenario: Nobody given archives nobody
@@ -366,7 +366,7 @@ Feature: Keeping the world ranking players in Postgres
 
     An empty list is no list the rankings would send, and archiving everybody
     for it would be the worst way to find out. The reading refuses one
-    (`world_ranking_website.feature`); this holds it to the same where the store
+    (`world_rankings/website.feature`); this holds it to the same where the store
     is asked directly.
 
     Scenario: Nobody given archives nobody

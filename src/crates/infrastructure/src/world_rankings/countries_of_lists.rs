@@ -1,6 +1,6 @@
 //! The site's country for each way the world rankings' lists write one: the association croquet
 //! list by name, as it keeps them, and the golf croquet list by the three letters used for a
-//! country in that sport (`world_ranking_website.feature`, `file_world_ranking_countries.feature`).
+//! country in that sport (`world_rankings/website.feature`, `world_rankings/file_countries.feature`).
 
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::country::Country;

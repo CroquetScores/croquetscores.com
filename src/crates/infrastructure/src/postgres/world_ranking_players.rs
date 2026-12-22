@@ -17,7 +17,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use sqlx::AssertSqlSafe;
 
 use crate::unit_of_work::UnitOfWork;
-use crate::world_ranking_ids::look_for_ids_again;
+use crate::world_rankings::ids::look_for_ids_again;
 
 // Statements here are built with `AssertSqlSafe`, since a table's name cannot be a bound value. That is
 // safe because every name in one comes from the functions below, chosen by the sport's enum, and

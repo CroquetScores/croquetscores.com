@@ -1,5 +1,5 @@
 //! The players' lists as the world rankings keep them on their own site
-//! (`world_ranking_website.feature`): a file for each sport, a line to a player, the player's
+//! (`world_rankings/website.feature`): a file for each sport, a line to a player, the player's
 //! details separated by commas. Only each player's full name is read, and the number the rankings
 //! give them, and where they are from.
 
@@ -12,7 +12,7 @@ use croquetscores_application::world_ranking_lists::{
     DuplicateName, ListRefused, ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
 
-use crate::countries_of_lists::{country_named_in_list, country_of_letters};
+use crate::world_rankings::countries_of_lists::{country_named_in_list, country_of_letters};
 
 /// Where the world rankings keep each sport's list.
 #[must_use]

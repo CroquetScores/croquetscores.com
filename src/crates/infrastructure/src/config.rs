@@ -32,7 +32,7 @@ use url::Url;
 use crate::google_open_id_connect::{GoogleCredentials, GoogleEndpoints};
 use crate::pool::DEFAULT_CONNECTION_LIMIT;
 use crate::smtp_email_sender::SmtpSettings;
-use crate::world_ranking_website::{DEFAULT_WAIT, world_ranking_address};
+use crate::world_rankings::website::{DEFAULT_WAIT, world_ranking_address};
 
 /// What the specs name every database they make, so that a site can tell one from a real one by
 /// its name alone. It is their prefix and not the one the crates' own scenarios name theirs by,

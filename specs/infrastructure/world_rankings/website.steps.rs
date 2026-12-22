@@ -1,4 +1,4 @@
-//! The steps of `world_ranking_website.feature`, carried out against the reading of the lists,
+//! The steps of `world_rankings/website.feature`, carried out against the reading of the lists,
 //! asking a fake of the rankings' site on a port of its own
 //! (`infrastructure/support/world_ranking_site.rs`). The world and the steps are the application's,
 //! which ask what reads the lists through the application's own trait
@@ -10,11 +10,11 @@ use crate::accounts;
 use accounts::Accounts;
 use cucumber::World;
 
-/// What the runner carries out of these steps: `world_ranking_website.feature`, on the runner's
+/// What the runner carries out of these steps: `world_rankings/website.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/world_ranking_website.feature",
+        "specs/infrastructure/world_rankings/website.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

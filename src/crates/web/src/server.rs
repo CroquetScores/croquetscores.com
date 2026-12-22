@@ -406,9 +406,6 @@ use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWi
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
-use croquetscores_infrastructure::file_world_ranking_countries::{
-    FileWorldRankingCountries, WorldRankingCountryFiles,
-};
 use croquetscores_infrastructure::google_open_id_connect::{
     Asking as GoogleAsking, GoogleOpenIdConnect, Returned as GoogleReturned,
 };
@@ -458,8 +455,11 @@ use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::tournaments_tied_to::PostgresTournamentsTiedTo;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
-use croquetscores_infrastructure::world_ranking_player_games::WorldRankingPlayerGames;
-use croquetscores_infrastructure::world_ranking_website::WorldRankingWebsite;
+use croquetscores_infrastructure::world_rankings::file_countries::{
+    FileWorldRankingCountries, WorldRankingCountryFiles,
+};
+use croquetscores_infrastructure::world_rankings::player_games::WorldRankingPlayerGames;
+use croquetscores_infrastructure::world_rankings::website::WorldRankingWebsite;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 

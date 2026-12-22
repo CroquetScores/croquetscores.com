@@ -8,7 +8,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::world_ranking_lists::WorldRankingSport;
 use sqlx::{AssertSqlSafe, PgConnection};
 
-use crate::countries_of_lists::{country_named_in_list, country_of_letters};
+use crate::world_rankings::countries_of_lists::{country_named_in_list, country_of_letters};
 
 // Statements here are built with `AssertSqlSafe`, since a table's name cannot be a bound value. That is
 // safe because every name in one comes from the functions below, chosen by the sport's enum, and
