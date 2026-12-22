@@ -1,6 +1,6 @@
 Feature: The help is built from its markdown into what the site reads
 
-  The help is written as markdown in docs/help, one folder for each language,
+  The help is written as markdown in src/help, one folder for each language,
   named for the language in English. The build turns each page into a file of
   what the site reads, beneath a folder named by the language's tag, and puts
   each language's pictures beneath images, in a folder for that language. The
@@ -115,7 +115,7 @@ Feature: The help is built from its markdown into what the site reads
     Scenario: A folder named for no language
       Given the help has the "klingon" page "index.md" called "Help"
       When the help is built
-      Then the build fails saying "docs/help/klingon has no language of that name."
+      Then the build fails saying "src/help/klingon has no language of that name."
 
   Rule: A build that fails leaves the help that was there
 

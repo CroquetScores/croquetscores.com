@@ -4,7 +4,7 @@ Feature: The help's pictures are taken of the site in each language
   The guide for tournament managers shows the screens it talks about, and
   each language's guide shows them in its own words. The pictures are taken
   by the program croquetscores-help-screenshots, run by hand with the
-  language folders of docs/help to take them in, such as "welsh".
+  language folders of src/help to take them in, such as "welsh".
 
   It works the way a manager does. It makes a database of its own and runs
   the site over it, so that nothing of the development database is touched
@@ -28,14 +28,14 @@ Feature: The help's pictures are taken of the site in each language
       Then the program fails saying "Say which language folders, such as: welsh french"
       And no database was made for it
 
-    Scenario: A folder that is not a language folder of docs/help
+    Scenario: A folder that is not a language folder of src/help
       When the pictures are taken in "klingon"
-      Then the program fails saying "\"klingon\" is not a language folder of docs/help."
+      Then the program fails saying "\"klingon\" is not a language folder of src/help."
       And no database was made for it
 
-    Scenario: A folder that would climb out of docs/help
+    Scenario: A folder that would climb out of src/help
       When the pictures are taken in "../english"
-      Then the program fails saying "\"../english\" is not a language folder of docs/help."
+      Then the program fails saying "\"../english\" is not a language folder of src/help."
 
     Scenario: A mistyped option
       When the pictures are taken in "english" with the option "--onyl"

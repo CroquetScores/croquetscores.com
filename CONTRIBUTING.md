@@ -74,7 +74,7 @@ CI runs every scenario on your pull request, the `@browser` ones included. Nothi
 
 ## Translations
 
-The help is in [`docs/help`](docs/help), a folder for each language the site speaks. The words the screen shows are in `src/crates/web/src/languages`, and the help must use the same ones for a button or a tab. [`docs/help/translate-prompt.md`](docs/help/translate-prompt.md) says how. A native speaker reading a translation and saying where it reads wrongly is one of the most useful contributions there is. To ask for a language to be added, email <croquetscores@gmail.com>, or open an issue.
+The help is in [`src/help`](src/help), a folder for each language the site speaks. The words the screen shows are in `src/crates/web/src/languages`, and the help must use the same ones for a button or a tab. [`src/help/translate-prompt.md`](src/help/translate-prompt.md) says how. A native speaker reading a translation and saying where it reads wrongly is one of the most useful contributions there is. To ask for a language to be added, email <croquetscores@gmail.com>, or open an issue.
 
 ## Reporting a security problem
 

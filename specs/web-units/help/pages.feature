@@ -1,6 +1,6 @@
 Feature: Help written in markdown becomes pages of the site
 
-  The help is written as markdown in docs/help, one folder for each language,
+  The help is written as markdown in src/help, one folder for each language,
   and is read on the site as pages. Each page names the others by the file
   they are written in, and shows its pictures by where they sit among the
   files, because that is how it reads where it is written. On the site neither

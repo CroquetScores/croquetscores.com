@@ -120,7 +120,7 @@ pub struct Walking<'a> {
     pub browser: &'a Browser,
     /// Where the site is, with no slash after.
     pub base_url: &'a str,
-    /// The language's folder of `docs/help`.
+    /// The language's folder of `src/help`.
     pub folder: &'a str,
     /// What the site calls the language.
     pub tag: &'static str,

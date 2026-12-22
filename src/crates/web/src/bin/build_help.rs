@@ -1,4 +1,4 @@
-//! `croquetscores-build-help`: turns the Markdown of docs/help into what the site reads, in
+//! `croquetscores-build-help`: turns the Markdown of src/help into what the site reads, in
 //! dist/help (`help/build.feature`). Says what is wrong with the help, every problem a line, and
 //! ends in failure where anything is.
 //!
@@ -13,7 +13,7 @@ use croquetscores_web::server::repository_root;
 fn main() -> ExitCode {
     let root = repository_root();
     let finished = root.join("dist").join("help");
-    match build_help(&root.join("docs").join("help"), &finished) {
+    match build_help(&root.join("src").join("help"), &finished) {
         Ok(languages) => {
             println!(
                 "Built the help in {languages} languages into {}.",

@@ -1,5 +1,5 @@
 //! The steps of `languages.feature`, carried out against the catalogues of
-//! `src/crates/web/src/languages` as they are on disk, and the help beside them in `docs/help`.
+//! `src/crates/web/src/languages` as they are on disk, and the help beside them in `src/help`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 use crate::help_folders;
@@ -53,9 +53,9 @@ fn language_files() -> BTreeSet<String> {
 ///
 /// # Panics
 ///
-/// As `named` does: where `docs/help`, or an entry in it, cannot be read.
+/// As `named` does: where `src/help`, or an entry in it, cannot be read.
 fn help_folders() -> BTreeSet<String> {
-    named("docs/help", |entry| {
+    named("src/help", |entry| {
         let is_a_folder = entry.file_type().is_ok_and(|kind| kind.is_dir());
         is_a_folder.then(|| entry.file_name().into_string().ok())?
     })

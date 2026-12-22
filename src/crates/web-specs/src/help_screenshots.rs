@@ -1,5 +1,5 @@
 //! `croquetscores-help-screenshots`: photographs the screens the help shows, in each language
-//! asked for, into that language's own pictures folders under `docs/help`
+//! asked for, into that language's own pictures folders under `src/help`
 //! (`help_screenshots.feature`).
 //!
 //! It works the way a manager does. A database of its own is made and migrated, the site is
@@ -9,9 +9,9 @@
 //! dropped on every way out, a failure or an interruption included, so that a run that went wrong
 //! leaves nothing behind beside the development database.
 //!
-//! It is run from the root of the repository, whose `docs/help` holds the language folders and
+//! It is run from the root of the repository, whose `src/help` holds the language folders and
 //! whose `.env` holds the settings, beneath what the environment says. Options: `--out
-//! <directory>` writes beneath that directory instead of `docs/help`, and `--only <name,name>`
+//! <directory>` writes beneath that directory instead of `src/help`, and `--only <name,name>`
 //! takes only the pictures so named, stopping once it has them.
 pub mod asked;
 pub mod pictures;
@@ -47,7 +47,7 @@ pub const MADE_THE_DATABASE: &str = "Made the database ";
 /// whether it did what was asked.
 pub async fn run(arguments: Vec<String>) -> ExitCode {
     let here = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    let asked = match asked(&arguments, &here.join("docs").join("help")) {
+    let asked = match asked(&arguments, &here.join("src").join("help")) {
         Ok(asked) => asked,
         Err(refused) => {
             eprintln!("{refused}");

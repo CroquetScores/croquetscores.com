@@ -199,7 +199,7 @@ Feature: The help tells a reader with an iPhone how to put the site on their hom
     Readers do not ask for the home screen. They ask how to install the app, or
     how to get the site as an icon, and the help has to answer both. The
     questions are put to the English help as it is written, which is the pages
-    of `docs/help` as the build makes them, and not to pages a scenario made up.
+    of `src/help` as the build makes them, and not to pages a scenario made up.
 
     A question is held to the page being first, which is a ranking that another
     page written later could change, and it is meant to: a page that outranks

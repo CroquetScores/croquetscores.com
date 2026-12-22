@@ -1,6 +1,6 @@
 //! The steps of `help/search_configurations.feature`, carried out against
 //! `src/crates/web/src/help/search_configurations.rs`, and the help as it is on disk in
-//! `docs/help`. Not a harness of cargo's: cucumber reads the feature and calls these, and there
+//! `src/help`. Not a harness of cargo's: cucumber reads the feature and calls these, and there
 //! are no tests besides (`AI.md` section 1).
 use crate::help_folders;
 use crate::scenario_lookup;
@@ -82,7 +82,7 @@ fn the_help_is_searched_by_words_as_they_are_written(world: &mut Searching) {
 ///
 /// # Panics
 ///
-/// Where `docs/help`, or an entry in it, cannot be read, or a folder is not named in Unicode, as
+/// Where `src/help`, or an entry in it, cannot be read, or a folder is not named in Unicode, as
 /// `help_folders` says.
 #[given(expr = "the folders of the help")]
 fn the_folders_of_the_help(world: &mut Searching) {

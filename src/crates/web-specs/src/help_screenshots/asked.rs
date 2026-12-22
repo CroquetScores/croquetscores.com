@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 /// A language the pictures are taken in.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Language {
-    /// Its folder of `docs/help`, such as `welsh`.
+    /// Its folder of `src/help`, such as `welsh`.
     pub folder: String,
     /// What the site calls it, such as `cy`.
     pub tag: &'static str,
@@ -23,9 +23,9 @@ pub struct Asked {
     pub only: Option<Vec<String>>,
 }
 
-// Each language folder of docs/help and what the site calls its language. Written out here, since
+// Each language folder of src/help and what the site calls its language. Written out here, since
 // the folders are named for the language in English and the site knows a language by its tag, and
-// nothing the site serves joins the two. A folder added to docs/help without a line here is
+// nothing the site serves joins the two. A folder added to src/help without a line here is
 // refused as not a language, which says where the line is missing.
 const LANGUAGES: [(&str, &str); 12] = [
     ("afrikaans", "af"),
@@ -94,13 +94,13 @@ pub fn asked(arguments: &[String], help: &Path) -> Result<Asked, String> {
     })
 }
 
-// A folder is a language's name and nothing that could climb out of docs/help, and is there.
+// A folder is a language's name and nothing that could climb out of src/help, and is there.
 fn language_folder(folder: String, help: &Path) -> Result<Language, String> {
     let named = folder.bytes().all(|letter| letter.is_ascii_lowercase()) && !folder.is_empty();
     match LANGUAGES.iter().find(|(known, _)| *known == folder) {
         Some((_, tag)) if named && help.join(&folder).is_dir() => Ok(Language { folder, tag }),
         _ => Err(format!(
-            "\"{folder}\" is not a language folder of docs/help."
+            "\"{folder}\" is not a language folder of src/help."
         )),
     }
 }
