@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-guard.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude/claude-guard.mjs\""
           }
         ]
       }
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-stop-check.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude/claude-stop-check.mjs\"",
             "timeout": 600
           }
         ]

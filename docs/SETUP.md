@@ -92,7 +92,8 @@ One trait is implemented by `web` instead: writing an email's words. The email q
                            Claude Code's guard, in claude/, and the World they
                            share, in support/
 /scripts                   the repository's own tooling: running the scenarios
-                           and the site's programs, and deploying
+                           and the site's programs, and deploying, and
+                           Claude Code's hooks, in claude/
 /assets                    css and images served as static files
 /docs                      these documents, and how the website is run
                            (website/)

@@ -56,7 +56,7 @@ const asked = (world: SpecWorld): string => {
 };
 
 When("the guard is asked", function (this: SpecWorld) {
-  const run = spawnSync(process.execPath, ["scripts/claude-guard.mjs"], {
+  const run = spawnSync(process.execPath, ["scripts/claude/claude-guard.mjs"], {
     input: asked(this),
     encoding: "utf8",
   });
