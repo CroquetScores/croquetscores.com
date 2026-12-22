@@ -94,7 +94,7 @@ pub fn id_among(
 /// what the ids of a tournament's players are looked for among (`ids_among`). Read for every name
 /// the events of a tournament handed over together say, rather than for each player, since a read
 /// sends the writes kept back before it, and a read for each player sent a tournament's players'
-/// writes a few at a time (`rebuild_read_models.feature`). Nothing for a sport with no rankings'
+/// writes a few at a time (`read_models/rebuild.feature`). Nothing for a sport with no rankings'
 /// players.
 ///
 /// # Errors

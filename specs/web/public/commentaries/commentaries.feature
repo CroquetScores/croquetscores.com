@@ -40,7 +40,7 @@ Feature: A tournament's commentaries page
   is edited, since what they read is no longer what it says; a comment taken
   away is not news, and nor is a title changed. When each commentary last
   changed is kept by a read model, so that no page reads comments to know it
-  (`commentaries_by_tournament.feature`). A commentary whose writer has been
+  (`read_models/commentaries_by_tournament.feature`). A commentary whose writer has been
   forgotten is not listed, and so is never news. What a reader has read is
   remembered by their browser, in a cookie, as their notes are; the asterisk
   is said to a screen reader as the word "new".

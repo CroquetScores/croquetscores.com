@@ -45,7 +45,7 @@ Feature: The commentaries on a tournament, for anybody to read
   have not read as it is now.
 
   So are its commentaries, each by its id with when it last changed
-  (`commentaries_by_tournament.feature`), since every page of a tournament
+  (`read_models/commentaries_by_tournament.feature`), since every page of a tournament
   marks its Commentary section the same way.
 
   A tournament's commentaries page says whether the tournament is played by
@@ -53,7 +53,7 @@ Feature: The commentaries on a tournament, for anybody to read
   answered too.
 
   The writers are named from the read models alone: the read models keep
-  what each account is called (`account_names.feature`), so naming a
+  what each account is called (`read_models/account_names.feature`), so naming a
   commentary's writer reads none of the account's events. The application is
   given no event store to answer it with, so no scenario here takes the
   account events away to show it.
@@ -148,7 +148,7 @@ Feature: The commentaries on a tournament, for anybody to read
     changed, and the time is what that is told by: when it was started, or
     when a comment was last added to it or edited in it. It is answered from
     the read model of a tournament's commentaries
-    (`commentaries_by_tournament.feature`), which reads no comment.
+    (`read_models/commentaries_by_tournament.feature`), which reads no comment.
 
     Background:
       Given "writer@example.com" has started the commentary "Day one" on "Spring Open"

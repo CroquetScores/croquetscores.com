@@ -49,13 +49,13 @@ Feature: A commentary on a tournament, for anybody to read
   has a note there they have not read as it is now.
 
   So are its commentaries, each by its id with when it last changed
-  (`commentaries_by_tournament.feature`), since every page of a tournament
+  (`read_models/commentaries_by_tournament.feature`), since every page of a tournament
   marks its Commentary section the same way.
 
   The commentary and its comments are read from the read models alone: the
   read model of a tournament's commentaries keeps its comments
-  (`commentaries_by_tournament.feature`), and the read models keep what each
-  account is called (`account_names.feature`). The application is given no
+  (`read_models/commentaries_by_tournament.feature`), and the read models keep what each
+  account is called (`read_models/account_names.feature`). The application is given no
   event store to answer it with, so no scenario here takes the events away to
   show it.
 

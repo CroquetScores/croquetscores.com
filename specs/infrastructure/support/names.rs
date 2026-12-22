@@ -7,7 +7,7 @@ use croquetscores_application::event_store::EventStore;
 use croquetscores_application::operations::accounts::account_names::AccountNames as _;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_infrastructure::account_names::AccountNames;
+use croquetscores_infrastructure::read_models::account_names::AccountNames;
 use cucumber::{given, then, when};
 
 use crate::keeping_accounts::{KeepingAccounts, Lookup, code_of};

@@ -17,7 +17,7 @@ Feature: The manager's notes of a tournament, for anybody to read
   told by.
 
   A list is not where a note is read, so the notes are answered from the
-  read model of the tournament's notes (`manager_notes_by_tournament.feature`),
+  read model of the tournament's notes (`read_models/manager_notes_by_tournament.feature`),
   which holds no description, rather than from each note's own stream.
 
   The page is a section of the tournament's, so the tournament is answered
@@ -36,7 +36,7 @@ Feature: The manager's notes of a tournament, for anybody to read
   of the tournament answers them, since every page marks its Notes section
   while a reader has a note there they have not read as it is now; and its
   commentaries likewise, for the section bar to mark Commentary by
-  (`commentaries_by_tournament.feature`).
+  (`read_models/commentaries_by_tournament.feature`).
 
   An address no tournament of the website has been found at, or whose
   tournament is archived, is refused as

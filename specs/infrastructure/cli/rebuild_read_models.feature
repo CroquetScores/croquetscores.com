@@ -38,7 +38,7 @@ Feature: Rebuilding the read models turns database access off while it runs
   rounded up.
 
   An update is said each time the rebuild says it has read a hundred streams
-  and handed them over (`rebuild_read_models.feature`), and not by the clock:
+  and handed them over (`read_models/rebuild.feature`), and not by the clock:
   the rebuild does its work a hundred streams at a time, and an update said in
   the middle of a hundred says nothing the next will not. No update is said
   once everything is done, since the script says how long it took in the next
@@ -91,7 +91,7 @@ Feature: Rebuilding the read models turns database access off while it runs
   The time does not count the wait before it began, nor counting the streams.
 
   A rebuild that fails leaves every read model as it was, being one
-  transaction (`rebuild_read_models.feature`), so nothing the site would answer
+  transaction (`read_models/rebuild.feature`), so nothing the site would answer
   from is wrong. Access is turned on again, so that a site is not left down by
   a failure nobody is watching, and the script says what failed and exits with
   failure. The one thing it does not do is carry on: whoever is told it failed
@@ -126,7 +126,7 @@ Feature: Rebuilding the read models turns database access off while it runs
   says how far it has got as each hundred streams is done, as the rebuild of
   the site does. It has a hundred streams where the scenario does not say, and
   five events in each. The rebuild it is given on the site, of every read
-  model the site has, is held to `rebuild_read_models.feature`.
+  model the site has, is held to `read_models/rebuild.feature`.
 
   Background:
     Given a database access file that does not exist

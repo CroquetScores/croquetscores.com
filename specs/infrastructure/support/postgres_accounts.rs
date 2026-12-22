@@ -115,9 +115,9 @@ use croquetscores_infrastructure::passwords::imported_hasher::{IMPORTED, Importe
 use croquetscores_infrastructure::passwords::sha1_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::postgres::emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres::handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::signed_links::SignedLinks;
-use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use cucumber::given;
 use serde_json::Value;

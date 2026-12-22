@@ -23,8 +23,8 @@ use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::commentary::{CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
-use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::passwords::imported_hasher::ImportedPasswordHasher;
+use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
 
 use crate::accounts::{GoogleFinding, Pairing, WhileChecking, done_meanwhile, wait_for_the_other};
 use crate::kept_accounts::Store;
@@ -114,7 +114,7 @@ impl EventStore for Paired {
 /// nothing held it.
 pub(super) struct HeldAtOnce {
     pub(super) read_model:
-        Arc<croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament>,
+        Arc<croquetscores_infrastructure::read_models::commentaries_by_tournament::CommentariesByTournament>,
     pub(super) holding: Arc<Mutex<Option<Arc<tokio::sync::Barrier>>>>,
 }
 
@@ -170,7 +170,7 @@ impl TournamentCommentaries for HeldAtOnce {
 /// scenario says two are.
 pub(super) struct NotesHeldAtOnce {
     pub(super) read_model:
-        Arc<croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament>,
+        Arc<croquetscores_infrastructure::read_models::manager_notes_by_tournament::ManagerNotesByTournament>,
     pub(super) holding: Arc<Mutex<Option<Arc<tokio::sync::Barrier>>>>,
 }
 
@@ -245,7 +245,7 @@ impl PasswordHasher for Interrupting {
 /// signing in it happens during is still underway on this one.
 pub(super) struct WatchedGoogle {
     pub(super) read_model:
-        Arc<croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount>,
+        Arc<croquetscores_infrastructure::read_models::accounts_by_google_account::AccountsByGoogleAccount>,
     pub(super) next: Arc<Mutex<Option<GoogleFinding>>>,
 }
 

@@ -150,7 +150,7 @@ impl<R: EventRegistry> PostgresEventStore<R> {
 
 impl<R: EventRegistry> PostgresEventStore<R> {
     /// Every stream there is, by its name, in the order of the names, which says nothing of when it
-    /// was begun. What rebuilding the read models counts its work in (`rebuild_read_models.feature`).
+    /// was begun. What rebuilding the read models counts its work in (`read_models/rebuild.feature`).
     /// Not part of the event store the application is handed, since no command or query has any
     /// business reading every stream.
     ///
@@ -166,7 +166,7 @@ impl<R: EventRegistry> PostgresEventStore<R> {
     }
 
     /// How many events there are, in every stream. What rebuilding the read models says how far it
-    /// has got in (`rebuild_read_models.feature`), and not part of the event store the application
+    /// has got in (`read_models/rebuild.feature`), and not part of the event store the application
     /// is handed, as `stream_ids` is not.
     ///
     /// # Errors

@@ -69,7 +69,7 @@ Feature: A knockout of a tournament, for anybody to read
   have not read as it is now (`notes.feature`).
 
   So are its commentaries, each by its id with when it last changed
-  (`commentaries_by_tournament.feature`), since every page of a tournament
+  (`read_models/commentaries_by_tournament.feature`), since every page of a tournament
   marks its Commentary section the same way (`commentaries.feature`).
 
   What a page shows of a knockout is kept as the events say it, so that

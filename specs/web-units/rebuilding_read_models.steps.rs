@@ -1,6 +1,6 @@
 //! The steps of `rebuilding_read_models.feature`, carried out against the rebuild the site's own
 //! application runs (`src/crates/web/src/server.rs`), which makes every read model again with the
-//! infrastructure's rebuild (`rebuild_read_models.rs`), over Postgres. Not a harness of cargo's:
+//! infrastructure's rebuild (`read_models/rebuild.rs`), over Postgres. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
 //! Each scenario has a site of its own, built as the site runs, with the site's own events and
@@ -24,13 +24,13 @@ use croquetscores_application::operations::tournaments::tournaments_of_account::
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::tournaments::value_objects::website::Website;
-use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
-use croquetscores_infrastructure::rebuild_read_models::{
+use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::read_models::rebuild::{
     RebuildProgress, StreamsAndEvents, tables_made_again,
 };
+use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::site_events::SiteEvents;
-use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use cucumber::{World, given, then, when};

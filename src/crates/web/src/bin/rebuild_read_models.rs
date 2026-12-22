@@ -19,7 +19,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::cli::rebuild_read_models::{
     ScriptWorld, run_rebuild_read_models,
 };
-use croquetscores_infrastructure::rebuild_read_models::{RebuildProgress, Rebuilding};
+use croquetscores_infrastructure::read_models::rebuild::{RebuildProgress, Rebuilding};
 use croquetscores_web::server::{Application, build_application};
 
 #[path = "support/mod.rs"]

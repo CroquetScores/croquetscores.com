@@ -9,7 +9,7 @@ Feature: A competition of a tournament, as an app is told of it
   whether what it holds is out of date.
 
   It is asked of the read model that keeps what is in a tournament
-  (`tournament_contents.feature`), and of nothing else. A tournament there is
+  (`read_models/tournament_contents.feature`), and of nothing else. A tournament there is
   not is refused as `CompetitionOfTournamentForApps.NoSuchTournament`, and so
   is one that is archived, one on another website, and an id that is no id at
   all, since an app that mistyped an address has no use for a finer answer. A

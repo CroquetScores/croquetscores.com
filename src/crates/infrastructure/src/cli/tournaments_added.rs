@@ -18,7 +18,7 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::cli::backup::{EmailToSend, escaped};
 use crate::maintenance::Exit;
-use crate::tournaments::TournamentAdded;
+use crate::read_models::tournaments::TournamentAdded;
 
 /// What the script is given of the world it runs in.
 #[async_trait]

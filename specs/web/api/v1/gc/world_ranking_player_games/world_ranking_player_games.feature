@@ -13,7 +13,7 @@ Feature: An app lists the games of a golf croquet world ranking player
   golf croquet tournament is the world ranking player, which the tournament's
   player is found to be by the name the rankings know them by, and where two
   world ranking players have that name, by who the tournament's player
-  represents and where the tournament is played (`tournament_contents.feature`).
+  represents and where the tournament is played (`read_models/tournament_contents.feature`).
   A tournament's player the rankings' names do not tell apart is nobody's, since
   a game given to the wrong one is worse than a game left out. It does not
   matter whether the competition counts towards the world rankings: every game

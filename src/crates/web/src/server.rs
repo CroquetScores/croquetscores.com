@@ -389,17 +389,7 @@ use croquetscores_domain::tournaments::manager_note::{
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
-use croquetscores_infrastructure::account_names::AccountNames;
-use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
-use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
-use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
-use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
-use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
-use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
-use croquetscores_infrastructure::competition_games::CompetitionGames;
-use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::config::{Config, RecaptchaKeys};
-use croquetscores_infrastructure::confirmed_accounts::ConfirmedAccounts;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::event_registry::EventRegistry;
 use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
@@ -411,7 +401,6 @@ use croquetscores_infrastructure::google_open_id_connect::{
 };
 use croquetscores_infrastructure::journal_server_log::{JOURNALCTL, JournalServerLog};
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
-use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::passwords::argon2id::Argon2id;
 use croquetscores_infrastructure::passwords::have_i_been_pwned::{
     self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
@@ -433,26 +422,37 @@ use croquetscores_infrastructure::postgres::password_reset_askings::PostgresPass
 use croquetscores_infrastructure::postgres::sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::postgres::tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::postgres::world_ranking_players::PostgresWorldRankingPlayers;
-use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
-use croquetscores_infrastructure::rebuild_read_models::{
+use croquetscores_infrastructure::read_models::account_names::AccountNames;
+use croquetscores_infrastructure::read_models::accounts_by_api_key::AccountsByApiKey;
+use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::read_models::accounts_by_google_account::AccountsByGoogleAccount;
+use croquetscores_infrastructure::read_models::accounts_by_role::AccountsByRole;
+use croquetscores_infrastructure::read_models::archived_tournaments::ArchivedTournaments;
+use croquetscores_infrastructure::read_models::commentaries_by_tournament::CommentariesByTournament;
+use croquetscores_infrastructure::read_models::competition_games::CompetitionGames;
+use croquetscores_infrastructure::read_models::competition_standings::CompetitionStandings;
+use croquetscores_infrastructure::read_models::confirmed_accounts::ConfirmedAccounts;
+use croquetscores_infrastructure::read_models::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::read_models::rebuild::{
     ReadModelsRebuild, RebuildProgress, Rebuilding,
 };
+use croquetscores_infrastructure::read_models::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::read_models::tournament_contents::TournamentContents;
+use croquetscores_infrastructure::read_models::tournament_pages::TournamentPages as TournamentPagesKept;
+use croquetscores_infrastructure::read_models::tournament_rankings::TournamentRankings as TournamentRankingsKept;
+use croquetscores_infrastructure::read_models::tournament_year_changes::TournamentYearChanges;
+use croquetscores_infrastructure::read_models::tournaments::Tournaments;
+use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
+use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
+use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
+use croquetscores_infrastructure::read_models::tournaments_tied_to::PostgresTournamentsTiedTo;
+use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
-use croquetscores_infrastructure::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
-use croquetscores_infrastructure::tournament_contents::TournamentContents;
-use croquetscores_infrastructure::tournament_pages::TournamentPages as TournamentPagesKept;
-use croquetscores_infrastructure::tournament_rankings::TournamentRankings as TournamentRankingsKept;
-use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
-use croquetscores_infrastructure::tournaments::Tournaments;
-use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
-use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
-use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
-use croquetscores_infrastructure::tournaments_tied_to::PostgresTournamentsTiedTo;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::world_rankings::file_countries::{
@@ -3605,7 +3605,7 @@ fn put_together(unit_of_work: &Arc<UnitOfWork>) -> (Mediator, ValidationBehaviou
 }
 
 // Every read model, each given every event as it is appended. The same list the rebuild makes
-// again (rebuild_read_models.rs), written out twice because the rebuild's is of what it can make
+// again (read_models/rebuild.rs), written out twice because the rebuild's is of what it can make
 // again and this is of what is projected, and the two traits are not one; nothing holds them
 // together yet, so a read model added to either is added to both. The rebuild through the site
 // (`Application::rebuild_read_models`, rebuilding_read_models.feature) empties every table a

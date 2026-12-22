@@ -2,7 +2,7 @@
 //! `support/held_tournaments.rs`: players added to and changed in its tournaments, by events made
 //! as the tournament would make them; the world rankings' players, written into their tables as
 //! their lists keep them; and the players' table read back. Included by the steps of
-//! `tournament_contents.feature`.
+//! `read_models/tournament_contents.feature`.
 use std::str::FromStr;
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;

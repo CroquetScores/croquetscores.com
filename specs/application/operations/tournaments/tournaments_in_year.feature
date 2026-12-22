@@ -12,7 +12,7 @@ Feature: The tournaments starting in a year
   finishes. Every tournament starting in the year is answered, played or not
   and past or still to come, since a reader looking at a year is looking for
   any tournament in it. An archived tournament is not answered, since it is
-  not one a reader is sent to (`tournaments_by_website.feature`).
+  not one a reader is sent to (`read_models/tournaments_by_website.feature`).
 
   They are answered the soonest first, as a year is read, and those starting
   on the same day by name, so that the order does not change from one visit to

@@ -109,7 +109,7 @@ Feature: A block of a tournament, for anybody to read
   have not read as it is now (`notes.feature`).
 
   So are its commentaries, each by its id with when it last changed
-  (`commentaries_by_tournament.feature`), since every page of a tournament
+  (`read_models/commentaries_by_tournament.feature`), since every page of a tournament
   marks its Commentary section the same way (`commentaries.feature`).
 
   These scenarios run against Postgres, with the application's event store and

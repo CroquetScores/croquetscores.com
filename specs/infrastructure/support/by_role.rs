@@ -10,7 +10,7 @@ use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
-use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
+use croquetscores_infrastructure::read_models::accounts_by_role::AccountsByRole;
 use cucumber::{given, then, when};
 
 use crate::keeping_accounts::{KeepingAccounts, code_of};

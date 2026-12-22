@@ -10,7 +10,7 @@ Feature: The notes of a tournament, as a manager lists them
   comes back to put right.
 
   A list is not where a note is read, so it is answered from the read model
-  of the tournament's notes (`manager_notes_by_tournament.feature`), which holds
+  of the tournament's notes (`read_models/manager_notes_by_tournament.feature`), which holds
   no description. The note a manager edits is asked for by itself, with its
   description, once they choose it (`manager_note_to_edit.feature`).
 

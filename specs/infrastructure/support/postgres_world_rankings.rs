@@ -26,8 +26,8 @@ use croquetscores_application::world_ranking_lists::{
     ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
 use croquetscores_infrastructure::postgres::world_ranking_players::PostgresWorldRankingPlayers;
+use croquetscores_infrastructure::read_models::tournaments_tied_to::PostgresTournamentsTiedTo;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
-use croquetscores_infrastructure::tournaments_tied_to::PostgresTournamentsTiedTo;
 use cucumber::given;
 use serde_json::Value;
 use sqlx::AssertSqlSafe;

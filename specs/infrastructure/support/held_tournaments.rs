@@ -45,15 +45,15 @@ use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
-use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::search_by_website::SearchByWebsite;
-use croquetscores_infrastructure::tournament_contents::TournamentContents;
-use croquetscores_infrastructure::tournament_pages::TournamentPages;
-use croquetscores_infrastructure::tournaments::Tournaments;
-use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
-use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
-use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
+use croquetscores_infrastructure::read_models::competition_games::CompetitionGames;
+use croquetscores_infrastructure::read_models::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::read_models::tournament_contents::TournamentContents;
+use croquetscores_infrastructure::read_models::tournament_pages::TournamentPages;
+use croquetscores_infrastructure::read_models::tournaments::Tournaments;
+use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
+use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
+use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::{Value, json};
@@ -1528,7 +1528,7 @@ async fn rebuilt(world: &mut HeldTournaments) {
         .unit_of_work
         .in_transaction(|| {
             // Its writes kept back and sent together, as a rebuild of the read models keeps
-            // them (`rebuild_read_models.feature`).
+            // them (`read_models/rebuild.feature`).
             standing.unit_of_work.batching_writes(|| async {
                 read_model.clear().await?;
                 // Emptied before any stream is handed to anything, as a rebuild empties every read

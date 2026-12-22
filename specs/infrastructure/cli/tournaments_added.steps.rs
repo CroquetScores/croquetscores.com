@@ -19,7 +19,7 @@ use croquetscores_infrastructure::cli::tournaments_added::{
     TournamentsAddedWorld, run_tournaments_added,
 };
 use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::tournaments::{TournamentAdded, Tournaments};
+use croquetscores_infrastructure::read_models::tournaments::{TournamentAdded, Tournaments};
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use held_tournaments::HeldTournaments;

@@ -5,7 +5,7 @@ Feature: Starting a commentary
   rather than as a part of its tournament: a tournament is read on every one
   of its pages, and none of them needs its commentaries' starts or comments
   but through the read model of a tournament's commentaries
-  (`commentaries_by_tournament.feature`), as a manager's notes are kept
+  (`read_models/commentaries_by_tournament.feature`), as a manager's notes are kept
   (`add.feature`). The commentary's id is given it by whatever starts it, and
   names its stream. Starting it is its first event, and says which
   tournament it is on, its title (`commentary_title.feature`), its slug, and

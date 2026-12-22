@@ -10,7 +10,7 @@ use croquetscores_application::operations::accounts::signed_in_account::{
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
-use croquetscores_infrastructure::confirmed_accounts::ConfirmedAccounts;
+use croquetscores_infrastructure::read_models::confirmed_accounts::ConfirmedAccounts;
 use cucumber::{given, then, when};
 
 use crate::keeping_accounts::{KeepingAccounts, Lookup, code_of};

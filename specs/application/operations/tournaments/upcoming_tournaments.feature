@@ -26,7 +26,7 @@ Feature: The tournaments about to start
 
   Tournaments starting on the same day are answered by name, so that the
   order does not change from one visit to the next. An archived tournament is
-  not answered (`tournaments_by_website.feature`).
+  not answered (`read_models/tournaments_by_website.feature`).
 
   The list is of the website asked about, and can be narrowed to a country, a
   region of it and a sport (`tournament_filter.feature`). A country is named by

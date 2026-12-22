@@ -9,7 +9,7 @@ Feature: The tournaments of an account
   An account's tournaments are those it manages or scores on the website
   being read, starting in the year asked for, each with the part the account
   has in it. In what order they are listed, and what is said of each, is the
-  read model's (`tournaments_by_account.feature`); what is asked here is
+  read model's (`read_models/tournaments_by_account.feature`); what is asked here is
   whose list is answered.
 
   An account that administers the site is answered every tournament on the

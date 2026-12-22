@@ -10,7 +10,7 @@ Feature: One of a tournament's manager's notes, for anybody to read
 
   It is read from the read model of the tournament's notes, which keeps what
   each note says beside its title as the note's events say
-  (`manager_notes_by_tournament.feature`), so that a note's page is not read
+  (`read_models/manager_notes_by_tournament.feature`), so that a note's page is not read
   of the note's own stream. The note is asked for by its slug, which is where
   its page is found (`public_manager_notes_of_tournament.feature`), and found
   at it by that read model. A slug no note of the tournament is found at, a
@@ -22,7 +22,7 @@ Feature: One of a tournament's manager's notes, for anybody to read
   its name, where it is found now, its subtitle, each of its notes by its id
   with when it last changed, for the section bar to mark its Notes section
   by, each of its commentaries likewise, for it to mark Commentary by
-  (`commentaries_by_tournament.feature`), its competitions in use with where
+  (`read_models/commentaries_by_tournament.feature`), its competitions in use with where
   each is found, and whether it is played by teams. An address no tournament
   of the website has been found at, or whose tournament is archived, is
   refused as `PublicManagerNoteOfTournament.NoSuchTournament`. An address the

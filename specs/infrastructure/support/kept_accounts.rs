@@ -25,25 +25,25 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
-use croquetscores_infrastructure::account_names::AccountNames;
-use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
-use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
-use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
-use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
-use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
-use croquetscores_infrastructure::competition_games::CompetitionGames;
-use croquetscores_infrastructure::confirmed_accounts::ConfirmedAccounts;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
-use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
 use croquetscores_infrastructure::player_event_anonymising::PlayerEventAnonymising;
 use croquetscores_infrastructure::postgres::email_queue::{PostgresEmailQueue, QueuedEmail};
 use croquetscores_infrastructure::postgres::event_store::{InTurn, PostgresEventStore};
-use croquetscores_infrastructure::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::read_models::account_names::AccountNames;
+use croquetscores_infrastructure::read_models::accounts_by_api_key::AccountsByApiKey;
+use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::read_models::accounts_by_google_account::AccountsByGoogleAccount;
+use croquetscores_infrastructure::read_models::accounts_by_role::AccountsByRole;
+use croquetscores_infrastructure::read_models::commentaries_by_tournament::CommentariesByTournament;
+use croquetscores_infrastructure::read_models::competition_games::CompetitionGames;
+use croquetscores_infrastructure::read_models::confirmed_accounts::ConfirmedAccounts;
+use croquetscores_infrastructure::read_models::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::read_models::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::read_models::tournament_contents::TournamentContents;
+use croquetscores_infrastructure::read_models::tournaments::Tournaments;
+use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
+use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::site_events::SiteEvents;
-use croquetscores_infrastructure::tournament_contents::TournamentContents;
-use croquetscores_infrastructure::tournaments::Tournaments;
-use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
-use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use serde_json::Value;
 use sqlx::Row;
@@ -648,7 +648,7 @@ impl KeptAccounts {
     }
 
     /// `work` in a request of its own with its writes kept back and sent together, as a rebuild of
-    /// the read models does its work (`rebuild_read_models.feature`).
+    /// the read models does its work (`read_models/rebuild.feature`).
     ///
     /// # Errors
     ///

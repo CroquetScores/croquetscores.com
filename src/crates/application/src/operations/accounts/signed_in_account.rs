@@ -36,7 +36,7 @@ impl Query for SignedInAccount {
     type Answer = Option<AccountSignedInTo>;
 }
 
-/// Where the accounts somebody has shown are theirs are found (`confirmed_accounts.feature`).
+/// Where the accounts somebody has shown are theirs are found (`read_models/confirmed_accounts.feature`).
 #[async_trait]
 pub trait ConfirmedAccounts: Send + Sync + 'static {
     /// What is known of `account`, or nothing where it is not confirmed or is forgotten.

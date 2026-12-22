@@ -21,7 +21,7 @@ use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
 use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::rebuild_read_models::{
+use croquetscores_infrastructure::read_models::rebuild::{
     RebuildProgress, Rebuilding, StreamsAndEvents,
 };
 use cucumber::{World, given, then, when};

@@ -16,7 +16,7 @@ Feature: What a key may do in a tournament
 
   The part is asked of the tournaments by account read model, and never of
   the tournament's events, since an app asks on every request it makes
-  (#699, `tournaments_by_account.feature`).
+  (#699, `read_models/tournaments_by_account.feature`).
 
   A key that is not one that works is answered with nothing, and no more is
   said of which of the reasons it was (`identify_api_key.feature`). A

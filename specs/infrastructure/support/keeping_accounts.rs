@@ -39,9 +39,9 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::account_event_sealing::PERSONAL;
 use croquetscores_infrastructure::account_keys::AccountKeys;
-use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
-use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::postgres::email_queue::QueuedEmail;
+use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::read_models::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::Value;
@@ -155,7 +155,7 @@ pub struct KeepingAccounts {
     pub holding: Option<Account>,
     /// A key made for an account nothing was kept of, as it was kept then.
     pub key_made_before: Option<(AccountId, Vec<u8>)>,
-    /// The read model of `accounts_by_google_account.feature`, with the key it names.
+    /// The read model of `read_models/accounts_by_google_account.feature`, with the key it names.
     pub keyed_google: Option<Opaque<Arc<AccountsByGoogleAccount>>>,
 }
 

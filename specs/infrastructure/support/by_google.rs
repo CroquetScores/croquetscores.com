@@ -10,7 +10,7 @@ use croquetscores_application::operations::accounts::sign_in_with_google::Accoun
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::{Event, GoogleAccountLinked};
-use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
+use croquetscores_infrastructure::read_models::accounts_by_google_account::AccountsByGoogleAccount;
 use cucumber::{given, then, when};
 
 use crate::keeping_accounts::{KeepingAccounts, Opaque, code_of};
