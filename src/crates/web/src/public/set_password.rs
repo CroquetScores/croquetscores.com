@@ -33,7 +33,7 @@ use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::profile::{PROFILE_PATH, to_sign_in};
 use crate::public::{PublicPages, minted_request_id, request_id_from};
 use crate::reader::{has_password, reader_known, reader_of};
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -84,7 +84,7 @@ fn sent(pages: &PublicPages, extensions: &Extensions, body: &str, frame: Frame) 
             secondary: None,
             stylesheet: None,
             current_path: Some(SET_PASSWORD_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

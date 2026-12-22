@@ -23,7 +23,7 @@ use crate::layout::encoded_component;
 pub const LONGEST_QUESTION: usize = 200;
 
 /// How many questions one address may ask in a minute, by the API or by the form, counted with
-/// the site's other limits on what is asked with no session (`anonymous_limit.rs`). Sixty is a
+/// the site's other limits on what is asked with no session (`requests/anonymous_limit.rs`). Sixty is a
 /// question a second, far past anything typed; a page showing results as they are typed asks once
 /// the typing pauses, not at each key.
 pub const QUESTIONS_A_MINUTE: u32 = 60;

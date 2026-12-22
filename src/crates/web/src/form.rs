@@ -65,7 +65,7 @@ pub fn typed_from(headers: &HeaderMap, body: &[u8]) -> Typed {
 }
 
 /// What was typed, from what a page's form was sent with as the site's reader of bodies read it
-/// (`request_body.rs`): each field sent once as text. A field sent twice is read there as the list
+/// (`requests/body.rs`): each field sent once as text. A field sent twice is read there as the list
 /// of what it was sent, and a body that is not a form's may hold anything, and neither was typed
 /// into the form, so they count as nothing typed rather than as something for the form to fail on
 /// when writing it back.

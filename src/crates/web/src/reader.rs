@@ -12,7 +12,7 @@
 //! route calls, since an extractor is run again by every route that asks, and the account menu
 //! and the page it is on would each read the session.
 //!
-//! Like `security_headers.rs`, the layer covers only the routes and the fallback already on the
+//! Like `requests/security_headers.rs`, the layer covers only the routes and the fallback already on the
 //! router when it is laid, so it is laid over the router once its pages are on it.
 
 use std::sync::Arc;

@@ -37,7 +37,7 @@ use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{
     GameShown, TournamentPage, game_shown, is_a_year, moved_on, refused_as, tournament_page_drawn,
 };
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
 use crate::visited_tournaments::visit_remembered;
 

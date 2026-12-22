@@ -40,7 +40,7 @@ use crate::cookies::cookie_of;
 use crate::errors::Failed;
 use crate::public::theme::KEPT_BY_THE_SERVER;
 use crate::reader::{Reader, SignedInReader};
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 
 /// The name of the cookie a session's id is kept in.
 pub const SESSION_COOKIE: &str = "session";

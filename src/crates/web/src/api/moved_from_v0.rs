@@ -20,7 +20,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 
 use crate::errors::{Failed, not_there};
-use crate::request_body::said_in;
+use crate::requests::body::said_in;
 
 /// Where the API was.
 pub const API_V0_PATH: &str = "/api/v0";

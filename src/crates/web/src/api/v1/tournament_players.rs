@@ -17,8 +17,8 @@ use croquetscores_application::operations::tournaments::update_player::UpdatePla
 
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed, made};
-use crate::request_body::player_from;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::player_from;
+use crate::requests::requested_at::RequestedAt;
 
 /// A player added, as whoever the request is for adds one, and answered with their id.
 ///

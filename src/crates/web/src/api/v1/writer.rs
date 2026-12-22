@@ -8,7 +8,7 @@
 //! wiser.
 //!
 //! A browser on another website is refused whichever it sends, since a request that changes
-//! something is refused when it came from somewhere else (`cross_site.rs`). An app that is not a
+//! something is refused when it came from somewhere else (`requests/cross_site.rs`). An app that is not a
 //! browser page is not.
 //!
 //! What every such route does before it sends its own command, and how it answers once it has, is
@@ -39,7 +39,7 @@ use crate::api::v1::rate_limit::{Allowances, Asks, Caller, Counted};
 use crate::api::v1::{admitted, refusal, with_headers};
 use crate::errors::Failed;
 use crate::reader::reader_of;
-use crate::request_body::{BODY_LIMIT, said_in_up_to};
+use crate::requests::body::{BODY_LIMIT, said_in_up_to};
 
 /// The account, as its id is written, that a request from `caller` changes things for, the
 /// reader signed in being in `extensions`. `tournament` is the id of the one the request is about,

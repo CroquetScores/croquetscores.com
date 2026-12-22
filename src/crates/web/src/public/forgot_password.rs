@@ -31,11 +31,11 @@ use crate::language::{Speaking, speaking_of};
 use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::{PublicPages, minted_request_id, request_id_from};
 use crate::reader::{has_password, reader_known, signed_in};
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
+use crate::requests::trusted_proxy::address_of;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
-use crate::trusted_proxy::address_of;
 
 /// Where the page is.
 pub const FORGOT_PASSWORD_PATH: &str = "/account/forgot-password";
@@ -92,7 +92,7 @@ fn page_of(pages: &PublicPages, extensions: &Extensions, body: &str, frame: Fram
             secondary: None,
             stylesheet: None,
             current_path: Some(FORGOT_PASSWORD_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

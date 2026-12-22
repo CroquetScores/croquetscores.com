@@ -45,7 +45,7 @@
 //! `into_make_service_with_connect_info::<SocketAddr>()`. The site as a command (src/bin/site.rs)
 //! applies them, among the routes this is handed, and serves it that way.
 //!
-//! The limit on pages (`page_limit.rs`) counts by the address of the connection too, so it is laid
+//! The limit on pages (`requests/page_limit.rs`) counts by the address of the connection too, so it is laid
 //! here only where whatever serves the site says how many pages an address is allowed
 //! ([`Serving::page_requests_a_minute`]), as the site as a command does; a router sent requests in
 //! process has no address to count by. It is laid over the routes and their fallback, so that an
@@ -464,9 +464,7 @@ use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
 use crate::admin_page::AdminBuild;
-use crate::answered_to_the_end::answer_to_the_end;
 use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
-use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::email_queue_sending::QueueToSend;
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
@@ -474,15 +472,18 @@ use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_cha
 use crate::help::pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
-use crate::page_limit::limit_pages;
 use crate::page_preview::preview_pages;
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
-use crate::request_log::log_requests;
-use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
+use crate::requests::answered_to_the_end::answer_to_the_end;
+use crate::requests::cross_site::refuse_cross_site;
+use crate::requests::log::log_requests;
+use crate::requests::page_limit::limit_pages;
+use crate::requests::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
+use crate::requests::security_headers::register_security_headers;
+use crate::requests::trusted_proxy::Believed;
 use crate::search_engines::{ask_search_engines, register_robots_file};
-use crate::security_headers::register_security_headers;
 use crate::security_txt::register_security_file;
 use crate::site::place_requests;
 use crate::test_control::event_store::{ReadsRefusable, Work};
@@ -494,7 +495,6 @@ use crate::test_control::{
     TournamentsToControl, register_test_control,
 };
 use crate::theme::read_themes;
-use crate::trusted_proxy::Believed;
 use crate::web_app_manifest::link_the_manifest;
 
 /// Where every event is kept, with every projection given each as it is appended.
@@ -3721,7 +3721,7 @@ pub struct Serving {
     pub languages: Vec<Language>,
     /// Who the reader of a request is.
     pub reader: Arc<dyn Reader>,
-    /// The proxies whose word is taken for the host a request was sent to (`trusted_proxy.rs`).
+    /// The proxies whose word is taken for the host a request was sent to (`requests/trusted_proxy.rs`).
     pub trusted_proxies: Vec<String>,
     /// What a failure is drawn with and told of.
     pub errors: ErrorMapping,
@@ -3734,7 +3734,7 @@ pub struct Serving {
     /// for a site put together without it, such as one a feature of the web tier's own lays it
     /// over itself.
     pub maintenance: Option<Maintenance>,
-    /// How many pages an address may ask for in a minute (`page_limit.rs`), and nothing for a site
+    /// How many pages an address may ask for in a minute (`requests/page_limit.rs`), and nothing for a site
     /// that is not served from a socket, which has no address to count a request by, or one a
     /// feature of the web tier's own lays the limit over itself.
     pub page_requests_a_minute: Option<u32>,
@@ -3761,19 +3761,19 @@ pub fn give_the_control_the_build(application: &mut Application, build: Arc<Admi
 /// The site as it is served: `routes`, each able to reach the mediator as the state of the router
 /// it is on, and nothing else of the application, with an address nothing answers answered as not
 /// there. Every request is stamped with the moment the clock read as it arrived
-/// (`requested_at.rs`), placed on the website it was sent to (site.rs), spoken to in its language
+/// (`requests/requested_at.rs`), placed on the website it was sent to (site.rs), spoken to in its language
 /// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
 /// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
 /// reader (reader.rs), counted against the pages its address may ask for in a minute where
-/// `serving` gives an allowance (`page_limit.rs`), and refused where it would change something and
-/// came from another site (`cross_site.rs`); every page a reader is sent to is given its canonical
+/// `serving` gives an allowance (`requests/page_limit.rs`), and refused where it would change something and
+/// came from another site (`requests/cross_site.rs`); every page a reader is sent to is given its canonical
 /// link and its preview as it leaves all of those (`page_preview.rs`); every failure is answered as
 /// errors.rs says, over all of those, since an error page is drawn with them; every page, an error
 /// page included, is given the links to the manifest and to the website's pictures
 /// (`web_app_manifest.rs`); every answer, an error page included, tells search engines what they
 /// are asked (`search_engines.rs`); the security headers are laid over the whole of it
-/// (`security_headers.rs`); and every request is logged as it arrives and once it is answered, over
-/// all of that (`request_log.rs`). The robots file is added to the routes here, since every site
+/// (`requests/security_headers.rs`); and every request is logged as it arrives and once it is answered, over
+/// all of that (`requests/log.rs`). The robots file is added to the routes here, since every site
 /// served this way has one, as it has the header, and an address holding a null character is
 /// answered as not there before any route is asked (errors.rs).
 ///

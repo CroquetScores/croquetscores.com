@@ -22,8 +22,8 @@ use serde_json::Value;
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, made};
 use crate::api::v1::{refusal, with_headers};
-use crate::request_body::text_of;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::text_of;
+use crate::requests::requested_at::RequestedAt;
 
 /// One of the tournament's players entered, by the part of their id after `tournament-player/`, as
 /// whoever the request is for enters one, and answered with their id in the competition.

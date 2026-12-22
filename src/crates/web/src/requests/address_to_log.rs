@@ -1,4 +1,4 @@
-//! The address a request is logged with (`address_to_log.feature`).
+//! The address a request is logged with (`requests/address_to_log.feature`).
 
 /// What in an address lets whoever holds it act as a reader: a signed link sent in an email,
 /// and the state and code a reader brings back from Google. Nothing else the site answers is

@@ -52,12 +52,12 @@ use crate::public::google_offer::{GOOGLE_PATH, SentFrom, refusal_from_google, wi
 use crate::public::register::REGISTER_PATH;
 use crate::public::{PublicPages, given_once};
 use crate::reader::{has_password, reader_known, signed_in};
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
+use crate::requests::trusted_proxy::{Believed, address_of};
 use crate::session::start_session;
 use crate::site::{site_name_of, website_of};
 use crate::theme::{safe_return_path, theme_of};
-use crate::trusted_proxy::{Believed, address_of};
 
 /// Where the page is.
 pub const SIGN_IN_PATH: &str = "/account/sign-in";
@@ -87,7 +87,7 @@ pub struct SigningIn {
     pub failed_sign_ins: Arc<dyn FailedSignIns>,
     /// Where the counting and the starting are each done in a transaction of their own.
     pub transactions: Arc<dyn Transactions>,
-    /// The proxies whose word is taken for the address an attempt came from (`trusted_proxy.rs`).
+    /// The proxies whose word is taken for the address an attempt came from (`requests/trusted_proxy.rs`).
     pub believed: Option<Believed>,
     /// Where each asking for a way back in is counted (`forgot_password.rs`).
     pub askings: Arc<dyn PasswordResetAskings>,
@@ -280,7 +280,7 @@ fn show(
             secondary: None,
             stylesheet: None,
             current_path: Some(SIGN_IN_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

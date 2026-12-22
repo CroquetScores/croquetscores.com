@@ -44,8 +44,8 @@ use crate::api::v1::rate_limit::{Allowances, Asks};
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::{Asked, asked_to_change, asked_to_read_as, changed, read_for};
 use crate::errors::Failed;
-use crate::request_body::{count_of, number_of, numbers_of, optional_text_of, rules_of, text_of};
-use crate::requested_at::RequestedAt;
+use crate::requests::body::{count_of, number_of, numbers_of, optional_text_of, rules_of, text_of};
+use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
 
 /// What the website's competitions are called, for the dialog to suggest a name from, less those

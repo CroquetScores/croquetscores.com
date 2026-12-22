@@ -36,7 +36,7 @@ use tokio::sync::watch;
 
 use crate::database_outage::{Log, Sending};
 use crate::errors::{ErrorReport, FailedRequest};
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::Placed;
 
 /// How many emails the administrator is sent about failures in an hour.

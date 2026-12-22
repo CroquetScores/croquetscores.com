@@ -47,8 +47,8 @@ use crate::public::tournament_pages::{
     TournamentPage, ago, is_a_year, refused_as, tournament_page_drawn_at,
 };
 use crate::reader::reader_of;
-use crate::request_body::{NOTE_BODY_LIMIT, said_in_up_to};
-use crate::requested_at::RequestedAt;
+use crate::requests::body::{NOTE_BODY_LIMIT, said_in_up_to};
+use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
 
 /// The commentary's page, by the tournament's year, sport and name, and the commentary's slug.

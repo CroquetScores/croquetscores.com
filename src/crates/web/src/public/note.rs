@@ -32,7 +32,7 @@ use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{
     TournamentPage, ago, is_a_year, refused_as, tournament_page_drawn_having_read,
 };
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
 
 // The page, by the tournament's year, sport and name, and the note's slug. The year is not held

@@ -1,7 +1,7 @@
-//! The steps of `cross_site.feature`, carried out against `src/crates/web/src/cross_site.rs`.
+//! The steps of `cross_site.feature`, carried out against `src/crates/web/src/requests/cross_site.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
-use croquetscores_web::cross_site::{Provenance, is_refused};
+use croquetscores_web::requests::cross_site::{Provenance, is_refused};
 use cucumber::{World, given, then};
 
 /// Where a request is sent when a scenario does not say: an address that is not the site's own
@@ -113,5 +113,5 @@ fn it_is_let_through(world: &mut Requests) {
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Requests>("specs/web-units/cross_site.feature")
+    crate::runner::Carried::of::<Requests>("specs/web-units/requests/cross_site.feature")
 }

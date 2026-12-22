@@ -10,7 +10,7 @@ use croquetscores_application::operations::tournaments::competitions_of_tourname
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
 use serde_json::Value;
 
-use crate::request_body::yes_or_no_of;
+use crate::requests::body::yes_or_no_of;
 use crate::site::served_as_of;
 
 /// Whether `website` offers Advantage Golf Croquet: a manager is given the choice of it, and a

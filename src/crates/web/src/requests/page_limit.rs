@@ -27,8 +27,8 @@ use croquetscores_application::failure::Failure;
 use crate::assets::ASSETS_PATH;
 use crate::errors::{Failed, WithStatus};
 use crate::reader::signed_in;
-use crate::requested_at::Clock;
-use crate::trusted_proxy::{Believed, counted_by, forwarded_for};
+use crate::requests::requested_at::Clock;
+use crate::requests::trusted_proxy::{Believed, counted_by, forwarded_for};
 
 /// What a refusal is named by, for a program to tell it from any other.
 pub const PAGES_PER_MINUTE: &str = "RateLimit.PagesPerMinute";
@@ -60,7 +60,7 @@ fn is_a_page(request: &Request) -> bool {
 /// A reader who is signed in is not counted: the site knows who they are, and an address shared
 /// by a club or a school is not made to stand for all of them. So this is laid beneath what knows
 /// the reader (reader.rs), which has decided by the time a request reaches it. The address is the
-/// one `trusted_proxies` say a request is to be read as coming from (`trusted_proxy.rs`), so that
+/// one `trusted_proxies` say a request is to be read as coming from (`requests/trusted_proxy.rs`), so that
 /// behind a load balancer it is the reader's and not the balancer's; and the moment is read from
 /// `clock` as the request reaches it.
 ///

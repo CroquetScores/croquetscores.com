@@ -1,4 +1,4 @@
-//! The steps of `page_rate_limit.feature`, carried out against `src/crates/web/src/page_limit.rs`
+//! The steps of `page_rate_limit.feature`, carried out against `src/crates/web/src/requests/page_limit.rs`
 //! laid over the application as the composition root builds it (`src/crates/web/src/server.rs`),
 //! with the site's own events, over Postgres, and asked in process; and against the loader the
 //! site's settings are read by, which is where the allowance is refused. Not a harness of cargo's:
@@ -35,8 +35,8 @@ use axum::routing::get;
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
-use croquetscores_web::page_limit::limit_pages;
 use croquetscores_web::reader::know_the_reader;
+use croquetscores_web::requests::page_limit::limit_pages;
 use cucumber::{World, given, then, when};
 use jiff::SignedDuration;
 use scenario_reader::{ReaderTheScenariosSet, signed_in};

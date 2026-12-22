@@ -1,7 +1,7 @@
-//! The steps of `address_to_log.feature`, carried out against
-//! `src/crates/web/src/address_to_log.rs`. Not a harness of cargo's: cucumber reads the feature
+//! The steps of `requests/address_to_log.feature`, carried out against
+//! `src/crates/web/src/requests/address_to_log.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
-use croquetscores_web::address_to_log::address_to_log;
+use croquetscores_web::requests::address_to_log::address_to_log;
 use cucumber::{World, given, then, when};
 
 /// The address a scenario requested, and what the log was given for it.
@@ -37,10 +37,10 @@ fn the_address_is_logged_as(world: &mut Addresses, expected: String) {
     assert_eq!(world.logged, Some(expected));
 }
 
-/// What the runner carries out of these steps: `address_to_log.feature`, by a world that needs no
+/// What the runner carries out of these steps: `requests/address_to_log.feature`, by a world that needs no
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Addresses>("specs/web-units/address_to_log.feature")
+    crate::runner::Carried::of::<Addresses>("specs/web-units/requests/address_to_log.feature")
 }

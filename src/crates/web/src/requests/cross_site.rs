@@ -48,8 +48,8 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use url::Url;
 
 use crate::errors::{Failed, WithStatus};
+use crate::requests::trusted_proxy::Believed;
 use crate::site;
-use crate::trusted_proxy::Believed;
 
 /// What a refusal is named by, for a program to tell it from any other.
 pub const CROSS_SITE: &str = "Request.CrossSite";

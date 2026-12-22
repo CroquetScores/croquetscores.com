@@ -10,7 +10,7 @@
 //! ([`ReadsRefusable`]), and named by the composition root (server.rs). What is here says which
 //! requests are the API's, and lets a scenario say whether to refuse.
 //!
-//! It is two layers, as the security headers are (`security_headers.rs`). The control is a layer
+//! It is two layers, as the security headers are (`requests/security_headers.rs`). The control is a layer
 //! and not a route so that a call without the token goes on to the router as if nothing had seen
 //! it, and is answered by whatever the router answers for an address it does not have: a route
 //! of its own would have to imitate that answer, and could be told from it the moment the two

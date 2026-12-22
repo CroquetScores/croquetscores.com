@@ -38,7 +38,7 @@ use super::{flag_as_seen, listed_as, not_to_keep, said_by, signed_in_or_refused}
 use crate::api::v1::conditional::{object, or_null, text};
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 
 const COMPETITIONS: &str = "/api/site/tournaments/{id}/competitions";
 

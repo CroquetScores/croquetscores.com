@@ -17,7 +17,7 @@ use croquetscores_application::operations::tournaments::restore_tournament::Rest
 
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed};
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 
 /// The tournament archived, as whoever the request is for archives it.
 ///

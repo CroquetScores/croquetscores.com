@@ -1002,7 +1002,7 @@ fn day_field(name: &str, label: &str, day: Option<&str>) -> String {
 }
 
 // The script of the region list following the country, the same on every page, so that the policy
-// for what a page may run can name it by its hash (security_headers.rs). The words it shows are
+// for what a page may run can name it by its hash (requests/security_headers.rs). The words it shows are
 // given beside it, on its element.
 pub(crate) const REGIONS_SCRIPT: &str = r#"
             (function () {
@@ -1369,7 +1369,7 @@ pub fn drawn(pages: &PublicPages, extensions: &Extensions, page: &Page<'_>, body
             secondary: page.years.map(|(bar, _)| bar.as_str()),
             stylesheet: page.years.map(|(_, address)| address.as_str()),
             current_path: page.current_path,
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

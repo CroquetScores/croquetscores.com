@@ -86,7 +86,7 @@ mod scenario_reader;
 
 // The steps files, each of which says what it carries out.
 
-#[path = "address_to_log.steps.rs"]
+#[path = "requests/address_to_log.steps.rs"]
 mod address_to_log;
 #[path = "advantage_golf_croquet.steps.rs"]
 mod advantage_golf_croquet;
@@ -100,7 +100,7 @@ mod assets;
 mod changing_the_site_key;
 #[path = "country_order.steps.rs"]
 mod country_order;
-#[path = "cross_site.steps.rs"]
+#[path = "requests/cross_site.steps.rs"]
 mod cross_site;
 #[path = "languages/czech.steps.rs"]
 mod czech;
@@ -166,15 +166,15 @@ mod portuguese;
 mod reader;
 #[path = "rebuilding_read_models.steps.rs"]
 mod rebuilding_read_models;
-#[path = "request_log.steps.rs"]
+#[path = "requests/log.steps.rs"]
 mod request_log;
-#[path = "requested_at.steps.rs"]
+#[path = "requests/requested_at.steps.rs"]
 mod requested_at;
 #[path = "route_check.steps.rs"]
 mod route_check;
 #[path = "search_engines.steps.rs"]
 mod search_engines;
-#[path = "security_headers.steps.rs"]
+#[path = "requests/security_headers.steps.rs"]
 mod security_headers;
 #[path = "server.steps.rs"]
 mod server;
@@ -196,7 +196,7 @@ mod test_control_reader_check;
 mod test_locale;
 #[path = "theme.steps.rs"]
 mod theme;
-#[path = "trusted_proxy.steps.rs"]
+#[path = "requests/trusted_proxy.steps.rs"]
 mod trusted_proxy;
 #[path = "web_units.steps.rs"]
 mod web_units_steps;
@@ -240,13 +240,13 @@ macro_rules! every {
 }
 
 every! {
-    "address_to_log.steps.rs" => address_to_log,
+    "requests/address_to_log.steps.rs" => address_to_log,
     "advantage_golf_croquet.steps.rs" => advantage_golf_croquet,
     "asset_names.steps.rs" => asset_names,
     "assets.steps.rs" => assets,
     "changing_the_site_key.steps.rs" => changing_the_site_key,
     "country_order.steps.rs" => country_order,
-    "cross_site.steps.rs" => cross_site,
+    "requests/cross_site.steps.rs" => cross_site,
     "database_outage.steps.rs" => database_outage,
     "database_unavailable.steps.rs" => database_unavailable,
     "dialog.steps.rs" => dialog,
@@ -283,11 +283,11 @@ every! {
     "page_rate_limit.steps.rs" => page_rate_limit,
     "reader.steps.rs" => reader,
     "rebuilding_read_models.steps.rs" => rebuilding_read_models,
-    "request_log.steps.rs" => request_log,
-    "requested_at.steps.rs" => requested_at,
+    "requests/log.steps.rs" => request_log,
+    "requests/requested_at.steps.rs" => requested_at,
     "route_check.steps.rs" => route_check,
     "search_engines.steps.rs" => search_engines,
-    "security_headers.steps.rs" => security_headers,
+    "requests/security_headers.steps.rs" => security_headers,
     "server.steps.rs" => server,
     "site.steps.rs" => site,
     "sitemap.steps.rs" => sitemap,
@@ -296,7 +296,7 @@ every! {
     "test_control/reader_check.steps.rs" => test_control_reader_check,
     "test_locale.steps.rs" => test_locale,
     "theme.steps.rs" => theme,
-    "trusted_proxy.steps.rs" => trusted_proxy,
+    "requests/trusted_proxy.steps.rs" => trusted_proxy,
     "web_units.steps.rs" => web_units_steps,
 }
 

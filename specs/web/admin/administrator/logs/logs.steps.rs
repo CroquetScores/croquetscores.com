@@ -496,7 +496,7 @@ async fn the_register_page_has_been_sent_a_form_from_another_site(_world: &mut W
 }
 
 // The id alone, as an administrator copies it from the entry's details: no name the site gives a
-// request is found within another's (`request_log.feature`), so it needs nothing around it. The
+// request is found within another's (`requests/log.feature`), so it needs nothing around it. The
 // journal here holds only the names of the site under test.
 #[when(expr = "the request's id of the entry {string} is entered to look up")]
 async fn the_requests_id_of_the_entry_is_entered(world: &mut WebWorld, message: String) {

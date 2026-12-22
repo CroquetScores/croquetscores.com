@@ -16,7 +16,7 @@
 //! to the fallback, and the one that forgot would serve a page as no website at all.
 //!
 //! axum reads no host of its own, so that is done here, the forwarded one included where a
-//! proxy is trusted, from the proxies `trusted_proxy.rs` believes and from nothing else.
+//! proxy is trusted, from the proxies `requests/trusted_proxy.rs` believes and from nothing else.
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -29,7 +29,7 @@ use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
 
-use crate::trusted_proxy::Believed;
+use crate::requests::trusted_proxy::Believed;
 
 /// Where the health check is (`maintenance.rs` says why it is let through).
 const HEALTH_CHECK: &str = "/api/site/health";
@@ -162,7 +162,7 @@ async fn placing(believed: Option<&Believed>, mut request: Request, next: Next) 
 /// The host `request` was addressed to: the one forwarded to the site, where it came from a
 /// proxy the site believes and one was, and otherwise its own. Its own is in its Host header,
 /// or, for a request sent over HTTP/2, which has none, in its address. The refusal of changes
-/// asked for by another site reads it too (`cross_site.rs`), so that an origin is judged against
+/// asked for by another site reads it too (`requests/cross_site.rs`), so that an origin is judged against
 /// the host the request was placed by and not against one read another way.
 pub(crate) fn host_of(request: &Request, believed: Option<&Believed>) -> Option<String> {
     // The address of the connection is put on every request by the server that listens for

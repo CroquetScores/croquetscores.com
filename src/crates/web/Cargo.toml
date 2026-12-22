@@ -72,7 +72,7 @@ harness = false
 workspace = true
 
 # The layers beneath are each added when something here first needs them. The domain is, for
-# the website a request is addressed to (cross_site.rs), and the steps of country_order.feature
+# the website a request is addressed to (requests/cross_site.rs), and the steps of country_order.feature
 # take from it the order a language puts names in, which they hand to the groups as a page
 # will, and the English catalogue takes from it what the sports, the formats and the countries
 # are called. The application is, for what the web tier hands it: the pages of the built help,
@@ -85,7 +85,7 @@ workspace = true
 # the built help are listed.
 async-trait = "0.1"
 # The web framework, confined to this crate (SETUP.md section 1). What happens to every request
-# and answer is a layer over the router (security_headers.rs). The router and its middleware,
+# and answer is a layer over the router (requests/security_headers.rs). The router and its middleware,
 # and the server that listens on a socket over HTTP/1.1, which the site as a command is served
 # by (src/bin/site.rs); the extractors of forms and queries and the rest come with the items
 # that use them. Its tokio feature is for the address a connection came in on, which the limit
@@ -112,7 +112,7 @@ hmac = "0.13"
 # its data compiled in, and the language read as the domain reads it.
 icu_decimal = "2.4"
 icu_locale = "2.4.0"
-# What the server's clock answers with (requested_at.rs): the moment it is now, in the zone the
+# What the server's clock answers with (requests/requested_at.rs): the moment it is now, in the zone the
 # server is in, as the domain's days are worked out with. With the machine's zone read from the
 # machine, which is what the machine's clock is read in, and the zone database bundled, as the
 # domain has it.

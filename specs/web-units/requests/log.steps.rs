@@ -1,4 +1,4 @@
-//! The steps of `request_log.feature`, carried out against `src/crates/web/src/request_log.rs`.
+//! The steps of `requests/log.feature`, carried out against `src/crates/web/src/requests/log.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
 use std::net::SocketAddr;
@@ -12,7 +12,7 @@ use axum::routing::get;
 use croquetscores_application::server_log::Severity;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::log_lines::LogLines;
-use croquetscores_web::request_log::{RequestId, log_requests};
+use croquetscores_web::requests::log::{RequestId, log_requests};
 use cucumber::{World, given, then, when};
 use serde_json::Value;
 use tower::ServiceExt;
@@ -322,10 +322,10 @@ fn the_page_was_told(world: &mut Logging) {
     assert_eq!(told, Some(last_name(world)));
 }
 
-/// What the runner carries out of these steps: `request_log.feature`, by a world that needs no
+/// What the runner carries out of these steps: `requests/log.feature`, by a world that needs no
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Logging>("specs/web-units/request_log.feature")
+    crate::runner::Carried::of::<Logging>("specs/web-units/requests/log.feature")
 }

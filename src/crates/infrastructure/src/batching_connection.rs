@@ -178,7 +178,7 @@ fn json_text(value: &serde_json::Value) -> String {
 /// `value` with every null character left out of its text and of the names of its parts, which
 /// Postgres keeps in neither (`postgres/event_store.feature`). Two names that are the same once it
 /// is left out are one part, holding what one of them said. The site's reader of bodies has the
-/// same of its own (`request_body.rs` in the web crate), which does not use this one.
+/// same of its own (`requests/body.rs` in the web crate), which does not use this one.
 #[must_use]
 pub fn without_null_characters(value: serde_json::Value) -> serde_json::Value {
     use serde_json::Value as Json;

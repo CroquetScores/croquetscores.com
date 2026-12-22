@@ -144,7 +144,7 @@ Feature: Which website a request is for, read from the host it was addressed to
     calls the site, and the host the reader typed is in a header the balancer
     writes: a header anything that can reach the site can write for itself.
     So it is read from the proxies the site is told forward to it
-    (`trusted_proxy.rs`), and from nothing else.
+    (`requests/trusted_proxy.rs`), and from nothing else.
 
     Scenario: A host forwarded by the proxy the site trusts is the request's
       Given a site told that the proxy at "192.0.2.10" forwards requests to it

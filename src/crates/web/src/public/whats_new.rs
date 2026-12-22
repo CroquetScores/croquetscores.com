@@ -14,7 +14,7 @@ use crate::errors::Failed;
 use crate::language::speaking_of;
 use crate::public::PublicPages;
 use crate::public::theme::{sent_back_keeping, unrecognised};
-use crate::request_body::said_in;
+use crate::requests::body::said_in;
 use crate::whats_new::{AlertKind, Choice, WHATS_NEW_CHOICE_PATH, release_of, remembering_choice};
 
 /// The router given, with the alert's choices on it.

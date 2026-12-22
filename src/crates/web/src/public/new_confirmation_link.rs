@@ -34,7 +34,7 @@ use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::sign_in::SIGN_IN_PATH;
 use crate::public::{PublicPages, carried_in, link_followed, minted_request_id, request_id_from};
 use crate::reader::{has_password, reader_known, signed_in};
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -159,7 +159,7 @@ fn show(
             secondary: None,
             stylesheet: None,
             current_path: Some(NEW_CONFIRMATION_LINK_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

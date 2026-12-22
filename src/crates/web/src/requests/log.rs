@@ -1,14 +1,14 @@
-//! Every request logged as it arrives and once it is answered (`address_to_log.feature`).
+//! Every request logged as it arrives and once it is answered (`requests/address_to_log.feature`).
 //!
 //! Two lines a request, at Info: `incoming request`, with what it asked under `req`, and
 //! `request completed`, with the status it was answered with under `res` and how long that took
 //! in milliseconds. Both name the request by `reqId`, as every other line a request writes does
 //! (errors.rs), so that what one request did can be found among the rest.
 //!
-//! The address is written without what lets somebody act as a reader (`address_to_log.rs`): the log
+//! The address is written without what lets somebody act as a reader (`requests/address_to_log.rs`): the log
 //! is kept for longer than a link is good for, and read by whoever looks after the site, none of
 //! whom need it. The address the request came from is the one it is counted as coming from
-//! (`trusted_proxy.rs`).
+//! (`requests/trusted_proxy.rs`).
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -19,9 +19,9 @@ use axum::extract::{ConnectInfo, Request};
 use axum::middleware::{Next, from_fn};
 use axum::response::Response;
 
-use crate::address_to_log::address_to_log;
+use crate::requests::address_to_log::address_to_log;
+use crate::requests::trusted_proxy::{Believed, counted_from, forwarded_for};
 use crate::site::host_of;
-use crate::trusted_proxy::{Believed, counted_from, forwarded_for};
 
 /// The name the lines a request writes call it by, as [`request_name`] makes it.
 #[derive(Debug, Clone)]
@@ -36,7 +36,7 @@ const NAME_LETTERS: &[u8; 32] = b"abcdefghijkmnpqrstuvwxyz23456789";
 /// after some forty million requests, far more than the journal keeps.
 const NAME_LENGTH: usize = 10;
 
-/// A name for a request that no other is given (`request_log.feature`): random, rather than
+/// A name for a request that no other is given (`requests/log.feature`): random, rather than
 /// counted, since a count starts again with the site, and the journal keeps the requests of
 /// every run. Each is as long as every other, so that none is found within another, as `req-1` is
 /// within `req-10`. Made from the randomness the reference of an unhandled error is

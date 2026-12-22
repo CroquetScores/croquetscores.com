@@ -6,7 +6,7 @@ Feature: Every request is logged
   request writes names it by too, so that what one request did can be found
   among the rest.
 
-  The address is logged as address_to_log.feature says, without what lets
+  The address is logged as requests/address_to_log.feature says, without what lets
   somebody act as a reader. Where it came from is the address it is counted as
   coming from (trusted_proxy.feature): the connection's, or the one a proxy the
   site believes says it forwarded the request for.

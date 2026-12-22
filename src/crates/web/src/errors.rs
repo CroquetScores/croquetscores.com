@@ -45,8 +45,8 @@ use crate::escape::escape;
 use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::{ReaderNotFound, has_password, reader_known, signed_in};
-use crate::request_log::{RequestId, request_name};
-use crate::requested_at::RequestedAt;
+use crate::requests::log::{RequestId, request_name};
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{Placed, site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -415,7 +415,7 @@ const RETRY_AFTER_SECONDS: &str = "30";
 const UNAVAILABLE: &str = "The site cannot answer just now. Try again shortly.";
 
 // What the code of every refusal of a body that could not be read begins with
-// (request_body.rs).
+// (requests/body.rs).
 const UNREADABLE: &str = "FST_ERR_CTP_";
 
 // The kinds of refusal the API passes on as the caller's to hear, by the part of the code before
@@ -705,7 +705,7 @@ impl Mapping {
             // A body that could not be read is the caller's mistake, as a broken rule is, and a
             // warning is for what somebody should look at. Programs that scan the site send a few
             // dozen of these in minutes, which buried the warnings worth reading. Named by the
-            // prefix of the codes request_body.rs refuses a body with.
+            // prefix of the codes requests/body.rs refuses a body with.
             if let Some(code) = chosen.code.filter(|code| code.starts_with(UNREADABLE)) {
                 log.write(
                     Severity::Info,
@@ -902,7 +902,7 @@ impl Mapping {
                 secondary: None,
                 stylesheet: None,
                 current_path: None,
-                this_year: crate::requested_at::this_year_of(extensions),
+                this_year: crate::requests::requested_at::this_year_of(extensions),
                 theme: theme_of(extensions),
                 page_name: None,
                 search_text: None,

@@ -306,7 +306,7 @@ fn an_entry(
     );
 }
 
-/// The line the site writes for a request at Info, as `request_log.rs` writes it: the address
+/// The line the site writes for a request at Info, as `requests/log.rs` writes it: the address
 /// asked for, and the address the request came from.
 ///
 /// # Panics

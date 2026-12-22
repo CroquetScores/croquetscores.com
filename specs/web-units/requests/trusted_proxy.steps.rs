@@ -123,5 +123,5 @@ fn what_it_says_names_the_setting(world: &mut Starting) {
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Starting>("specs/web-units/trusted_proxy.feature")
+    crate::runner::Carried::of::<Starting>("specs/web-units/requests/trusted_proxy.feature")
 }

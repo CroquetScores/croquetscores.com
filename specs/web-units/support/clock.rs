@@ -6,13 +6,13 @@
 //! The zone is the clock's, and not the process's, set by `TZ`: setting the environment is unsafe
 //! code in Rust, which the workspace forbids, and it would be shared by every scenario running
 //! beside this one. It is where the zone could reach the site in any case, since the site reads the
-//! time only from its clock (`requested_at.rs`).
+//! time only from its clock (`requests/requested_at.rs`).
 //!
 //! Included by the runner as `scenario_clock`, for the steps that set the clock. It defines no
 //! steps, since a step belongs to one world.
 use std::sync::{Arc, Mutex};
 
-use croquetscores_web::requested_at::Clock;
+use croquetscores_web::requests::requested_at::Clock;
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 

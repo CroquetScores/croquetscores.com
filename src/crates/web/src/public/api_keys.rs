@@ -62,8 +62,8 @@ use crate::layout::{Frame, Shell, encoded_component, render};
 use crate::public::profile::{account_forgotten, to_sign_in};
 use crate::public::{PublicPages, given_once};
 use crate::reader::{has_password, reader_known, reader_of};
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -419,7 +419,7 @@ macro_rules! suggesting {
 // finishes it. The two dialogs are laid over the list where there is a <dialog> to lay; where there
 // is not, the links they replace lead to pages that ask the same. Focus goes back to whatever
 // opened one when it closes. The same on every page, so that the policy for what a page may run
-// can name it by its hash (security_headers.rs): the words, and whether there is a key to copy and
+// can name it by its hash (requests/security_headers.rs): the words, and whether there is a key to copy and
 // names to suggest, are given beside it, on its element.
 pub(crate) const LIST_SCRIPT: &str = concat!(
     r#"
@@ -555,7 +555,7 @@ fn send(
             secondary: None,
             stylesheet: None,
             current_path: Some(path),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,
@@ -776,7 +776,7 @@ async fn show_keys(
 }
 
 // What suggests the names on the page of its own. The same on every page, so that the policy for
-// what a page may run can name it by its hash (security_headers.rs).
+// what a page may run can name it by its hash (requests/security_headers.rs).
 pub(crate) const DIALOG_SCRIPT: &str = concat!(
     r#"
           (function () {"#,

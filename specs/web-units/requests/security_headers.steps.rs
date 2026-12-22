@@ -1,5 +1,5 @@
 //! The steps of `security_headers.feature`, carried out against
-//! `src/crates/web/src/security_headers.rs`. Not a harness of cargo's: cucumber reads the feature
+//! `src/crates/web/src/requests/security_headers.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
 use axum::Router;
 use axum::body::Body;
@@ -7,7 +7,7 @@ use axum::http::header::{CONTENT_SECURITY_POLICY, X_CONTENT_TYPE_OPTIONS};
 use axum::http::{HeaderMap, Request};
 use axum::response::IntoResponse;
 use axum::routing::get;
-use croquetscores_web::security_headers::register_security_headers;
+use croquetscores_web::requests::security_headers::register_security_headers;
 use cucumber::{World, then, when};
 use tower::ServiceExt;
 
@@ -97,5 +97,5 @@ fn it_asks_that_its_kind_is_not_guessed(world: &mut Answers) {
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Answers>("specs/web-units/security_headers.feature")
+    crate::runner::Carried::of::<Answers>("specs/web-units/requests/security_headers.feature")
 }

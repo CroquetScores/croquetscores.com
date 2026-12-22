@@ -29,7 +29,7 @@ use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::language::Words;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::german::GERMAN;
-use croquetscores_web::requested_at::stamp_requests;
+use croquetscores_web::requests::requested_at::stamp_requests;
 use croquetscores_web::site::place_requests;
 use cucumber::{World, given, then, when};
 use scenario_clock::ScenarioClock;

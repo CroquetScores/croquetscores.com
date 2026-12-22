@@ -24,8 +24,8 @@ use croquetscores_application::operations::tournaments::scorers_of_tournament::S
 use crate::api::v1::conditional::{object, text};
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, asked_to_read, changed, read_for};
-use crate::request_body::text_of;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::text_of;
+use crate::requests::requested_at::RequestedAt;
 
 /// The tournament's scorers, in the order they were made, each by their name.
 ///

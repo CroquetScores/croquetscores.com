@@ -377,7 +377,7 @@ That is one hook on the server, in front of every route, rather than a token thr
 - `/admin`, `/admin/*`: The built SPA; every path falls back to its `index.html`, rendered
 - `/*`: Server-rendered public pages
 
-Three routes of `/api/site` answer with no session, and each is limited for each address or left out with the reason (`anonymous_limit.rs`): `/api/site/help/search` to 60 questions a minute, counted with the form on the help's first page; `/api/site/advantage-golf-croquet` to 60 a minute, a reader who is signed in not counted; and `/api/site/health` not at all, since the load balancer, the container's healthcheck and the deployment ask it often from one or two addresses, and a refused health check marks a working site as down. A refusal is `429` with `Retry-After`.
+Three routes of `/api/site` answer with no session, and each is limited for each address or left out with the reason (`requests/anonymous_limit.rs`): `/api/site/help/search` to 60 questions a minute, counted with the form on the help's first page; `/api/site/advantage-golf-croquet` to 60 a minute, a reader who is signed in not counted; and `/api/site/health` not at all, since the load balancer, the container's healthcheck and the deployment ask it often from one or two addresses, and a refused health check marks a working site as down. A refusal is `429` with `Retry-After`.
 
 A public page works with JavaScript switched off. The admin SPA builds from `src/spa/admin/` into `dist/admin/`; in development Vite's dev server (`npm run dev:admin`) proxies `/api` and `/auth` to the site on port 3000.
 

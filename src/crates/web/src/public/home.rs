@@ -52,8 +52,8 @@ use crate::public::tournament_lists::{
 };
 use crate::public::tournament_lists::{Column, Order};
 use crate::public::{PublicPages, fields_of};
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::visited_tournaments::{visit_forgotten, visited_of};
 use crate::whats_new::{AlertKind, release_of, whats_new_alert};
@@ -90,11 +90,11 @@ pub fn register_home_page(
 
 // Removes the tournament the form names from those the device visited, and sends the reader back
 // to the page with GET, so that the back button does not offer to post it again. A post from
-// another site is refused before it gets here, by the guard over every route (`cross_site.rs`),
+// another site is refused before it gets here, by the guard over every route (`requests/cross_site.rs`),
 // since otherwise a page elsewhere could empty a reader's list. A form whose fields say anything
 // but one address is taken as naming none, and changes nothing, but is not refused: the list is the
 // reader's own. A body that is no form the site reads is refused as every route refuses one
-// (`request_body.rs`), since no page of the site sends it.
+// (`requests/body.rs`), since no page of the site sends it.
 async fn remove_visited(address: Uri, headers: HeaderMap, body: Body) -> Result<Response, Failed> {
     let said = said_in(&headers, body).await?;
     let removed = said

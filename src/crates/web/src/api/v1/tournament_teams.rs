@@ -15,8 +15,8 @@ use croquetscores_application::operations::tournaments::add_team_player::AddTeam
 
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, made};
-use crate::request_body::{team_from, team_player_from};
-use crate::requested_at::RequestedAt;
+use crate::requests::body::{team_from, team_player_from};
+use crate::requests::requested_at::RequestedAt;
 
 /// A team added, as whoever the request is for adds one, and answered with its id.
 ///

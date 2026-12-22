@@ -16,8 +16,8 @@ use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::asked_to_create;
 use crate::errors::Failed;
-use crate::request_body::tournament_from;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::tournament_from;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
 
 /// A tournament created on the website the request came to, managed by whoever the request is

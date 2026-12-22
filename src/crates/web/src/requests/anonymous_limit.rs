@@ -27,7 +27,7 @@ use croquetscores_application::failure::Failure;
 use crate::assets::Counts;
 use crate::errors::{Failed, WithStatus};
 use crate::help::search::{QUESTIONS_A_MINUTE, asks_a_question};
-use crate::trusted_proxy::{Believed, counted_by, forwarded_for};
+use crate::requests::trusted_proxy::{Believed, counted_by, forwarded_for};
 
 /// Which requests an allowance counts, and how many of them one address may make in a minute.
 struct Allowance {
@@ -68,7 +68,7 @@ fn asks_the_help(request: &Request) -> bool {
 /// its first.
 ///
 /// The address is the one `trusted_proxies` say a request is to be read as coming from
-/// (`trusted_proxy.rs`), so that behind a load balancer it is the reader's and not the
+/// (`requests/trusted_proxy.rs`), so that behind a load balancer it is the reader's and not the
 /// balancer's. Laid beneath what knows the reader (reader.rs), which has decided by the time a
 /// request reaches it.
 ///

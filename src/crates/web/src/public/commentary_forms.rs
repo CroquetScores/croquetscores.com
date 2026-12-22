@@ -50,8 +50,8 @@ use crate::public::profile::{account_forgotten, to_sign_in};
 use crate::public::terms_of_use::{agreed, agreeing_to, not_agreed};
 use crate::public::tournament_pages::{is_a_year, refused_as};
 use crate::reader::{has_password, reader_known, reader_of};
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -121,7 +121,7 @@ fn show(
             secondary: None,
             stylesheet: None,
             current_path: None,
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

@@ -51,7 +51,7 @@ Feature: Carrying out the website's features in one program
   Rule: A run carries out the features it is told
 
     Scenario: Only the feature named by --input is carried out
-      Given the run is told --input "specs/web-units/address_to_log.feature"
+      Given the run is told --input "specs/web-units/requests/address_to_log.feature"
       When the runner is run
       Then the run passes
       And the run carries out the feature "The address a request is logged with"
@@ -61,11 +61,11 @@ Feature: Carrying out the website's features in one program
   Rule: A run that fails says how to carry out its features again with the website's runner
 
     Scenario: A steps file whose features fail is carried out again by the website's runner
-      Given steps "failing.steps.rs" for "specs/web-units/address_to_log.feature"
+      Given steps "failing.steps.rs" for "specs/web-units/requests/address_to_log.feature"
       And their features fail
       When the runner carries them out
       Then the run fails
       And the run says to run "failing.steps.rs" again with:
         """
-        cargo test --locked --test web_units -- --input 'specs/web-units/address_to_log.feature'
+        cargo test --locked --test web_units -- --input 'specs/web-units/requests/address_to_log.feature'
         """

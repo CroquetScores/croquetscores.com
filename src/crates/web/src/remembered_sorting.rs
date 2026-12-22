@@ -10,7 +10,7 @@
 //! address that can be linked to, and going back goes to the page before.
 //!
 //! A link from another site can set this cookie, since pressing a heading asks for a page and the
-//! cross-site check is for requests that change something (`cross_site.rs`). What it changes is the
+//! cross-site check is for requests that change something (`requests/cross_site.rs`). What it changes is the
 //! order a reader is shown lists of public tournaments in, which they put back with one press, so
 //! it is not refused.
 

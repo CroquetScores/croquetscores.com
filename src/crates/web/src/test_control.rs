@@ -140,7 +140,7 @@ use self::reader_check::StandInReaderCheck;
 use self::world_ranking_countries::ListedCountries;
 use crate::admin_page::AdminBuild;
 use crate::errors::Failed;
-use crate::requested_at::{Clock, moment_of};
+use crate::requests::requested_at::{Clock, moment_of};
 
 /// The header a call to the test control carries its token in.
 pub const TEST_CONTROL_HEADER: &str = "x-test-control";
