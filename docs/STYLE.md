@@ -9,7 +9,7 @@ One vocabulary for how this site looks, shared by the server-rendered public pag
 ## 1. Decisions
 
 - **No CSS framework and no preprocessor**: Grid, flexbox, custom properties and `clamp()` cover a site of this shape. A framework would have to be learnt, updated and worked around
-- **One stylesheet, `assets/site.css`**: Both halves of the site load the same file, so they cannot drift apart. One file also means no build step and no second request
+- **One stylesheet, `src/assets/site.css`**: Both halves of the site load the same file, so they cannot drift apart. One file also means no build step and no second request
 - **Tokens are custom properties with semantic names**: `--ink` and `--surface` survive a change of palette. `--grey-700` does not
 - **A theme follows the machine, until a reader says otherwise**: `color-scheme: light dark` with `light-dark()` values, so the choice is one property rather than a second palette. The reader's choice is a cookie the server reads, because the public side has no JavaScript to keep it
 - **Fluid type through `clamp()`**: A type scale that interpolates needs no breakpoint of its own, and no size is ever unreadable between two of them
@@ -21,7 +21,7 @@ One vocabulary for how this site looks, shared by the server-rendered public pag
 
 ## 2. One stylesheet, two consumers
 
-`assets/site.css` is the whole foundation. The public pages link it under the hashed name the asset manifest gives them (`docs/SETUP.md` §7.8). The admin SPA imports it from `main.tsx`, so Vite bundles and hashes it the same way it does everything else. Neither side has a stylesheet of its own at this stage; when the SPA grows screens that need styles nobody else does, those go in files beside their components and are still written in the vocabulary below.
+`src/assets/site.css` is the whole foundation. The public pages link it under the hashed name the asset manifest gives them (`docs/SETUP.md` §7.8). The admin SPA imports it from `main.tsx`, so Vite bundles and hashes it the same way it does everything else. Neither side has a stylesheet of its own at this stage; when the SPA grows screens that need styles nobody else does, those go in files beside their components and are still written in the vocabulary below.
 
 The file is in sections, in this order, because CSS cascades and the order is the argument: **tokens → reset → base elements → layout primitives → components → utilities**. A rule that has to come later than it reads has been put in the wrong section.
 
@@ -147,7 +147,7 @@ These hold everywhere and are not a matter of taste:
 
 ## 7. Done when
 
-- `assets/site.css` holds the tokens, the base, the primitives and the header, in that order, and nothing hard-codes a value the scale already names.
+- `src/assets/site.css` holds the tokens, the base, the primitives and the header, in that order, and nothing hard-codes a value the scale already names.
 - The public pages render a header, a main region and a footer, and reach their stylesheet through the asset manifest.
 - The navigation opens and closes with JavaScript switched off, and is inline from `40rem` while the window is wider than it is tall.
 - The admin SPA imports the same stylesheet and renders in the same vocabulary.

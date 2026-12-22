@@ -1,22 +1,24 @@
 Feature: The flags there are
 
   A tournament flies a flag, and the flags it can fly are the images of them
-  kept under assets/images: famfamfam's, one for each country, and the Isle
-  of Man's and Jersey's beside them. The paths of those images are written
-  down once, in the code, and the flags there are are made from that list.
+  kept under src/assets/images: famfamfam's, one for each country, and the
+  Isle of Man's and Jersey's beside them. The paths of those images are
+  written down once, in the code, and the flags there are are made from that
+  list.
 
   Each image is one flag. Its name is the image's file name less its
   extension, and its relative path is where the image is under
-  assets/images, so "famfamfam/flags/au.png" is the flag "au". A file that
-  is not a PNG is not an image of a flag, and is passed over.
+  src/assets/images, so "famfamfam/flags/au.png" is the flag "au". A file
+  that is not a PNG is not an image of a flag, and is passed over.
 
   The list is written down rather than read from the folder, because the
   domain reads no files, and a list in the code is there without anything
   having to read it first. What a list written down can do is fall out of
   step with the images, so the last rule holds the two to each other: every
-  image under assets/images is a flag there is, and every flag there is has
-  its image there. An image added without its flag, or a flag left behind
-  when its image is taken away, is found before a page tries to show it.
+  image under src/assets/images is a flag there is, and every flag there is
+  has its image there. An image added without its flag, or a flag left
+  behind when its image is taken away, is found before a page tries to show
+  it.
 
   An image that cannot be a flag is refused rather than passed over. A flag
   that silently went missing would be found only by the tournament that
@@ -39,7 +41,7 @@ Feature: The flags there are
       When the flags are made
       Then there is a flag "au"
 
-    Scenario: A flag's relative path is where its image is under assets/images
+    Scenario: A flag's relative path is where its image is under src/assets/images
       Given the file "famfamfam/flags/au.png"
       When the flags are made
       And the flag "au" is found
@@ -98,15 +100,15 @@ Feature: The flags there are
       And the third flag is "nz"
       And there are no more flags
 
-  Rule: The flags there are are the images under assets/images
+  Rule: The flags there are are the images under src/assets/images
 
-    Scenario: Every image under assets/images is a flag there is
+    Scenario: Every image under src/assets/images is a flag there is
       Given the flags there are
-      Then every image under assets/images is one of them
+      Then every image under src/assets/images is one of them
 
-    Scenario: Every flag there is has its image under assets/images
+    Scenario: Every flag there is has its image under src/assets/images
       Given the flags there are
-      Then every one of them has its image under assets/images
+      Then every one of them has its image under src/assets/images
 
     Scenario Outline: A flag there is is found with its image
       Given the flags there are

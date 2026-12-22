@@ -94,7 +94,7 @@ impl Flags {
         Ok(Self { by_name, in_order })
     }
 
-    /// The flags there are: one for each image under assets/images.
+    /// The flags there are: one for each image under src/assets/images.
     ///
     /// # Panics
     ///

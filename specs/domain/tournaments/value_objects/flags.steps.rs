@@ -39,10 +39,10 @@ impl FlagSets {
 /// The folder of images, found from here rather than from wherever the run was started, so
 /// that the scenarios read the same folder however they are run.
 fn images() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../assets/images")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/images")
 }
 
-/// Every file under `assets/images`, by its path there, written with forward slashes as a
+/// Every file under `src/assets/images`, by its path there, written with forward slashes as a
 /// flag's relative path is on every system.
 ///
 /// # Panics
@@ -64,7 +64,7 @@ fn files_under(folder: &Path, from: &Path, found: &mut BTreeSet<String>) {
     }
 }
 
-/// Every file under `assets/images`, by its path there.
+/// Every file under `src/assets/images`, by its path there.
 ///
 /// # Panics
 ///
@@ -230,7 +230,7 @@ fn there_are_no_more_flags(world: &mut FlagSets) {
     assert_eq!(world.flags().all().len(), world.checked);
 }
 
-/// Checks that every image under `assets/images` is a flag's.
+/// Checks that every image under `src/assets/images` is a flag's.
 ///
 /// # Panics
 ///
@@ -241,7 +241,7 @@ fn there_are_no_more_flags(world: &mut FlagSets) {
     reason = "the domain makes flags only of files ending `.png` in lower case, so an image is one \
               ending that way"
 )]
-#[then("every image under assets/images is one of them")]
+#[then("every image under src/assets/images is one of them")]
 fn every_image_under_assets_images_is_one_of_them(world: &mut FlagSets) {
     let flags = world.flags();
     let missing: Vec<String> = files_under_images()
@@ -255,13 +255,13 @@ fn every_image_under_assets_images_is_one_of_them(world: &mut FlagSets) {
     );
 }
 
-/// Checks that every flag has its image under `assets/images`.
+/// Checks that every flag has its image under `src/assets/images`.
 ///
 /// # Panics
 ///
 /// Where a flag has no image there, or the folder of images cannot be read, as `files_under_images`
 /// says, or, as `flags` says, no flags were made or they were refused.
-#[then("every one of them has its image under assets/images")]
+#[then("every one of them has its image under src/assets/images")]
 fn every_one_of_them_has_its_image(world: &mut FlagSets) {
     let files = files_under_images();
     let missing: Vec<&str> = world

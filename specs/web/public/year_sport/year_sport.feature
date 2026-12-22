@@ -275,7 +275,7 @@ Feature: A sport's page in a year lists its months, and a month the tournaments 
     which does not make a table row the box it reaches over, and no test of
     which browser it is has stayed right. So with scripting a press anywhere
     on the row that is not on a link follows the name's link, the same in every
-    browser, and without it only the name leads there (`assets/site.css`).
+    browser, and without it only the name leads there (`src/assets/site.css`).
 
     Background:
       Given "organiser@example.com" has created the tournament "Spring Open"

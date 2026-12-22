@@ -190,7 +190,7 @@ const IMPORTED_SALT_FOR_SCENARIOS: &str = "the imported passwords' site-wide sal
 /// The site's own files, read once for every scenario, since they are the same for each and are
 /// only read.
 static ASSETS: LazyLock<Arc<Assets>> = LazyLock::new(|| {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets");
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
     Arc::new(read_assets(&folder).expect("the site's files read"))
 });
 

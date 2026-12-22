@@ -470,7 +470,7 @@ pub fn example_site() -> Router {
         .expect("the example form's handler registered");
     let mediator = Arc::new(mediator);
     let assets = Arc::new(
-        read_assets(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets"))
+        read_assets(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets"))
             .expect("the site's files read"),
     );
 

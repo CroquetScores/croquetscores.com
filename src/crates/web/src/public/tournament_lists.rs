@@ -518,7 +518,7 @@ pub struct Listing<'a> {
     /// Whether each row's dates say their year, for a list over more than one.
     pub with_year: bool,
     /// This year, where a list whose dates say their year marks the ones that are it, which a phone
-    /// leaves out to give the names the room (assets/site.css); nothing where none is marked.
+    /// leaves out to give the names the room (src/assets/site.css); nothing where none is marked.
     pub this_year: Option<&'a str>,
     /// Whether the list is in the order it was given and is not one to sort, as the tournaments a
     /// reader visited are, latest first. It has no column headings to press and no way back to a
@@ -537,7 +537,7 @@ pub struct Listing<'a> {
 // ends, and nowhere else, so that each end stays whole and the second line begins with the hyphen
 // that says it is the other end. The dates of one month, "19-21 Nov", have no space before their
 // hyphen and are left whole, which is how the column comes to be as wide as they are and no wider
-// (assets/site.css).
+// (src/assets/site.css).
 fn dates_broken(written: &str) -> String {
     match written.find('-') {
         Some(hyphen) if written[..hyphen].contains(' ') => format!(
@@ -566,7 +566,7 @@ fn dates_of(listing: &Listing<'_>, tournament: &TournamentOfWebsite, language: &
 /// lists of tournaments of any year write them, already escaped: each year marked where it is
 /// `this_year`, so that a phone can leave out the year a reader is in and put any other on a line
 /// of its own, and dates that run into another month broken before their hyphen
-/// (assets/site.css). The tournaments a reader visited, those a search finds and a player's are
+/// (src/assets/site.css). The tournaments a reader visited, those a search finds and a player's are
 /// all of any year, and are written by this alone so that they cannot come to differ.
 #[must_use]
 pub fn dates_of_any_year(starts: &str, finishes: &str, language: &str, this_year: &str) -> String {

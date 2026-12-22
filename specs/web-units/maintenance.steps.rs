@@ -83,7 +83,7 @@ const SIGNED_IN_AS: &str = "spec-signed-in-as";
 
 /// The site's own files, read from where the repository keeps them, which nothing here writes to.
 static ASSETS: LazyLock<Arc<Assets>> = LazyLock::new(|| {
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../assets");
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
     Arc::new(read_assets(std::path::Path::new(folder)).expect("the site's files read"))
 });
 

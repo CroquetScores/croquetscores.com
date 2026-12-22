@@ -9,7 +9,7 @@ import { createRoot } from "react-dom/client";
 // win a tie: behind it, a field's label at rest (.field-box .field-label) beat
 // the label lifted onto the border (.field-box-lifted .field-label), and every
 // drop-down list's label lay over the choice it showed.
-import "../../../assets/site.css";
+import "../../assets/site.css";
 import { App } from "./App.js";
 import { NewerBuild, watchForANewerBuild } from "./newerBuild.js";
 
