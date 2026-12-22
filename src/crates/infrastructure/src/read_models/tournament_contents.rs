@@ -44,9 +44,9 @@ use croquetscores_domain::tournaments::value_objects::competition_name::Competit
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
 use sqlx::PgConnection;
 
-use crate::batching_connection::Value;
+use crate::database::batching_connection::Value;
+use crate::database::unit_of_work::UnitOfWork;
 use crate::read_models::competition_standings::{StandingsToMake, stand_competition};
-use crate::unit_of_work::UnitOfWork;
 use crate::world_rankings::ids::{Known, ids_among, known_by_name, look_for_ids_again};
 
 /// The read model.

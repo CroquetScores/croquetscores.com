@@ -16,7 +16,7 @@ use croquetscores_domain::accounts::value_objects::api_key_limits::ApiKeyLimits;
 use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::tournament::TournamentId;
-use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
+use croquetscores_infrastructure::keys::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::read_models::accounts_by_api_key::AccountsByApiKey;
 use cucumber::{given, then, when};
 

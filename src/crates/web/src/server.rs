@@ -99,23 +99,30 @@ use croquetscores_domain::tournaments::manager_note::{
     ManagerNote, ManagerNoteId, ManagerNoteState,
 };
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
-use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
-use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::config::{Config, RecaptchaKeys};
-use croquetscores_infrastructure::event_registry::EventRegistry;
-use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
-use croquetscores_infrastructure::file_database_access::{
+use croquetscores_infrastructure::database::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
-use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::database::pool::{PoolSettings, create_pool};
+use croquetscores_infrastructure::database::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::database::transaction_behaviour::TransactionBehaviour;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::events::event_registry::EventRegistry;
+use croquetscores_infrastructure::events::event_store_with_refusable_reads::EventStoreWithRefusableReads;
+use croquetscores_infrastructure::events::player_event_anonymising::PlayerEventAnonymising;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
+use croquetscores_infrastructure::keys::account_event_sealing::AccountEventSealing;
+use croquetscores_infrastructure::keys::account_keys::AccountKeys;
+use croquetscores_infrastructure::keys::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::outside::recaptcha_reader_check::{
+    self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
+};
 use croquetscores_infrastructure::passwords::argon2id::Argon2id;
 use croquetscores_infrastructure::passwords::have_i_been_pwned::{
     self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
 };
 use croquetscores_infrastructure::passwords::imported_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::passwords::sha1_hasher::Sha1PasswordHasher;
-use croquetscores_infrastructure::player_event_anonymising::PlayerEventAnonymising;
-use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
 use croquetscores_infrastructure::postgres::email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres::event_store::{InTurn, PostgresEventStore};
 use croquetscores_infrastructure::read_models::account_names::AccountNames;
@@ -134,13 +141,6 @@ use croquetscores_infrastructure::read_models::tournaments::Tournaments;
 use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
-use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
-use croquetscores_infrastructure::recaptcha_reader_check::{
-    self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
-};
-use croquetscores_infrastructure::site_events::SiteEvents;
-use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sha2::Sha256;
 use sqlx::PgPool;
 

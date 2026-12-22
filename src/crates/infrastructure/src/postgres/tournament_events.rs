@@ -26,7 +26,7 @@ use croquetscores_application::operations::tournaments::events_of_tournament::{
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use serde_json::Value;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// The events of each tournament, as they were kept.
 pub struct PostgresTournamentEvents {

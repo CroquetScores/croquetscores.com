@@ -8,7 +8,7 @@ use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::world_ranking_players::TournamentsTiedTo;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// The read models of the tournaments' players, on the connection of the request being served.
 #[derive(Debug)]

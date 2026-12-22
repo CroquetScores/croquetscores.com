@@ -3,8 +3,8 @@
 //! application's (`specs/application/support/counting_askings.rs`).
 use std::sync::Arc;
 
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::postgres::password_reset_askings::PostgresPasswordResetAskings;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::given;
 
 use crate::counting_askings::Asking;

@@ -22,7 +22,7 @@ use croquetscores_application::ports::world_ranking_players::{
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use sqlx::AssertSqlSafe;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 // Statements here are built with `AssertSqlSafe`, since a table's name cannot be a bound value.
 // Every name in one is written out below and chosen by the sport's enum, so nothing a caller or a

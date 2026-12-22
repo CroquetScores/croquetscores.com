@@ -24,9 +24,9 @@ use croquetscores_domain::tournaments::competition::CompetitionPlayerId;
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 use croquetscores_domain::tournaments::orders::ORDER_STEP;
 
+use crate::database::unit_of_work::UnitOfWork;
 use crate::read_models::competition_standings::{StandingsToMake, stand_competition};
 use crate::read_models::tournaments::last_played_worked_out_for_competition;
-use crate::unit_of_work::UnitOfWork;
 
 /// The read model.
 pub struct CompetitionGames {

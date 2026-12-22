@@ -13,7 +13,7 @@ use croquetscores_application::ports::handled_requests::HandledRequests;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// How long a claim is remembered, in milliseconds. Long enough to outlast the longest gap between a
 /// request being sent and sent again, a button pressed twice in seconds, a page gone back to in

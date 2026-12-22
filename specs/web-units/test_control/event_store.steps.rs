@@ -1,6 +1,6 @@
 //! The steps of `test_control/event_store.feature`, carried out against
 //! `src/crates/web/src/test_control/event_store.rs` and the store it tells
-//! (`src/crates/infrastructure/src/event_store_with_refusable_reads.rs`). Not a harness of
+//! (`src/crates/infrastructure/src/events/event_store_with_refusable_reads.rs`). Not a harness of
 //! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
 //!
@@ -21,7 +21,7 @@ use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::event_store::EventStore;
-use croquetscores_infrastructure::event_store_with_refusable_reads::{
+use croquetscores_infrastructure::events::event_store_with_refusable_reads::{
     EventStoreWithRefusableReads, EventsReadByMarkedWork,
 };
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;

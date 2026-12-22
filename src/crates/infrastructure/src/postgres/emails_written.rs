@@ -7,7 +7,7 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 // Whom, as the table names them: an account by its id, and an address with no account by the keyed
 // hash of it, never the address itself.

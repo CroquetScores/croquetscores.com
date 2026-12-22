@@ -30,9 +30,9 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::build_version::read_built_version;
 use croquetscores_infrastructure::config::{Config, load_config};
-use croquetscores_infrastructure::file_email_sender::FileEmailSender;
-use croquetscores_infrastructure::log_lines::{Clock as LogClock, LogLines};
-use croquetscores_infrastructure::smtp_email_sender::SmtpEmailSender;
+use croquetscores_infrastructure::email::file_email_sender::FileEmailSender;
+use croquetscores_infrastructure::email::smtp_email_sender::SmtpEmailSender;
+use croquetscores_infrastructure::logs::log_lines::{Clock as LogClock, LogLines};
 use croquetscores_web::admin_page::{
     AdminBuild, AdminPage, name_the_build, read_admin, register_admin,
 };

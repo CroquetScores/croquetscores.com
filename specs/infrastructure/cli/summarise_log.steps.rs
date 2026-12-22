@@ -18,7 +18,7 @@ use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::summarise_log::{
     MOST_ENTRIES, SummaryWorld, run_summarise_log,
 };
-use croquetscores_infrastructure::journal_server_log::JournalServerLog;
+use croquetscores_infrastructure::logs::journal_server_log::JournalServerLog;
 use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 use serde_json::{Value, json};

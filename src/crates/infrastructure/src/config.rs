@@ -29,9 +29,9 @@ use croquetscores_domain::text::trim;
 use percent_encoding::percent_decode_str;
 use url::Url;
 
-use crate::google_open_id_connect::{GoogleCredentials, GoogleEndpoints};
-use crate::pool::DEFAULT_CONNECTION_LIMIT;
-use crate::smtp_email_sender::SmtpSettings;
+use crate::database::pool::DEFAULT_CONNECTION_LIMIT;
+use crate::email::smtp_email_sender::SmtpSettings;
+use crate::outside::google_open_id_connect::{GoogleCredentials, GoogleEndpoints};
 use crate::world_rankings::website::{DEFAULT_WAIT, world_ranking_address};
 
 /// What the specs name every database they make, so that a site can tell one from a real one by

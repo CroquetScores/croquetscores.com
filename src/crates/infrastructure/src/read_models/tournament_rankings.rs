@@ -9,7 +9,7 @@ use croquetscores_application::operations::tournaments::tournament_rankings::{
     CompetitionToRank, TournamentRankings as Asked, TournamentToRank,
 };
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// The read model.
 pub struct TournamentRankings {

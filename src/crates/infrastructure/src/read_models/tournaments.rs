@@ -33,7 +33,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// A tournament as the morning email of those added tells of it (`cli/tournaments_added.feature`).
 #[derive(Debug, Clone, PartialEq, Eq)]

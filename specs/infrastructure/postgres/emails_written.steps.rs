@@ -12,8 +12,8 @@ use std::time::Duration;
 use croquetscores_application::ports::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::postgres::emails_written::PostgresEmailsWritten;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use tokio::sync::Notify;
 

@@ -30,16 +30,16 @@ use croquetscores_domain::tournaments::competition::{
 };
 use croquetscores_domain::tournaments::manager_note::{ManagerNoteId, ManagerNoteState};
 use croquetscores_domain::tournaments::tournament::{TournamentId, TournamentState};
-use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
-use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::events::event_store_with_refusable_reads::EventStoreWithRefusableReads;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
+use croquetscores_infrastructure::keys::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::passwords::imported_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::postgres::email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres::emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres::sessions::{PostgresSessions, hash_of};
 use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::read_models::manager_notes_by_tournament::ManagerNotesByTournament;
-use croquetscores_infrastructure::site_events::SiteEvents;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use sqlx::PgPool;
 
 use super::{

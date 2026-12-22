@@ -10,11 +10,11 @@ use croquetscores_application::mediator::failure::Failure;
 use sqlx::{AssertSqlSafe, Connection, PgConnection};
 use url::Url;
 
+use crate::database::migrate::migrate;
+use crate::database::pg_restore::pg_restore_program_for;
+use crate::database::pool::{PoolSettings, connected_to, create_pool};
+use crate::database::without_address::without_address;
 use crate::maintenance::Exit;
-use crate::migrate::migrate;
-use crate::pg_restore::pg_restore_program_for;
-use crate::pool::{PoolSettings, connected_to, create_pool};
-use crate::without_address::without_address;
 
 /// What the script is told, as its settings give it. Written out for debugging without the
 /// database's address, since the address holds the database's password.

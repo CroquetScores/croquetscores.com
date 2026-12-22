@@ -107,8 +107,11 @@ use croquetscores_domain::tournaments::manager_note::{
     ManagerNote, ManagerNoteId, ManagerNoteState,
 };
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
-use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
-use croquetscores_infrastructure::journal_server_log::JournalServerLog;
+use croquetscores_infrastructure::database::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
+use croquetscores_infrastructure::database::transaction_behaviour::TransactionBehaviour;
+use croquetscores_infrastructure::keys::crypto_api_keys::CryptoApiKeys;
+use croquetscores_infrastructure::keys::signed_links::SignedLinks;
+use croquetscores_infrastructure::logs::journal_server_log::JournalServerLog;
 use croquetscores_infrastructure::passwords::argon2_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::passwords::argon2id::Argon2id;
 use croquetscores_infrastructure::passwords::imported_hasher::{IMPORTED, ImportedPasswordHasher};
@@ -116,9 +119,6 @@ use croquetscores_infrastructure::passwords::sha1_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::postgres::emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::postgres::handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
-use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
-use croquetscores_infrastructure::signed_links::SignedLinks;
-use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use cucumber::given;
 use serde_json::Value;
 

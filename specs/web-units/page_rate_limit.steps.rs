@@ -33,7 +33,7 @@ use axum::http::{HeaderMap, HeaderValue, Request, StatusCode};
 use axum::response::Html;
 use axum::routing::get;
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
-use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
 use croquetscores_web::reader::know_the_reader;
 use croquetscores_web::requests::page_limit::limit_pages;

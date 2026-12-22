@@ -25,8 +25,8 @@ use serde_json::{Value, json};
 use sqlx::Row;
 use sqlx::postgres::PgRow;
 
-use crate::account_keys::AccountKeys;
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
+use crate::keys::account_keys::AccountKeys;
 
 const MOST_TRIES: i32 = 6;
 const A_MINUTE: i64 = 60_000;

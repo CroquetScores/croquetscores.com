@@ -11,7 +11,7 @@ use axum::http::header::HOST;
 use axum::routing::get;
 use croquetscores_application::ports::server_log::Severity;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_infrastructure::logs::log_lines::LogLines;
 use croquetscores_web::requests::log::{RequestId, log_requests};
 use cucumber::{World, given, then, when};
 use serde_json::Value;

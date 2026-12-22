@@ -11,8 +11,8 @@ use croquetscores_application::ports::server_log::{
     LogEntry, LogFilter, ServerLog, Severity, Starting,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::journal_server_log::JournalServerLog;
-use croquetscores_infrastructure::log_lines::LogLines;
+use croquetscores_infrastructure::logs::journal_server_log::JournalServerLog;
+use croquetscores_infrastructure::logs::log_lines::LogLines;
 use cucumber::{World, given, then, when};
 use serde_json::{Value, json};
 use tracing_subscriber::layer::SubscriberExt;

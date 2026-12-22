@@ -12,9 +12,9 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_infrastructure::cli::restore::{
     RestoreAsked, RestoreSettings, RestoreWorld, make_tables_by_migrating, run_restore,
 };
-use croquetscores_infrastructure::migrate::migrations_directory;
-use croquetscores_infrastructure::pg_dump::ProgramOfTheComputer;
-use croquetscores_infrastructure::pg_restore::{PgRestoreRequest, run_pg_restore};
+use croquetscores_infrastructure::database::migrate::migrations_directory;
+use croquetscores_infrastructure::database::pg_dump::ProgramOfTheComputer;
+use croquetscores_infrastructure::database::pg_restore::{PgRestoreRequest, run_pg_restore};
 
 #[path = "support/mod.rs"]
 mod support;

@@ -4,7 +4,7 @@
 use std::sync::Mutex;
 
 use async_trait::async_trait;
-use croquetscores_infrastructure::pg_dump::{Ended, Program, RunProgram};
+use croquetscores_infrastructure::database::pg_dump::{Ended, Program, RunProgram};
 
 /// How the program a scenario stands in for ends.
 #[derive(Debug, Clone)]

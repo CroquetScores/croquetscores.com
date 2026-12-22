@@ -277,7 +277,7 @@ mod world_rankings;
 
 // Every steps file the runner carries out, as a module of its own.
 
-#[path = "account_keys.steps.rs"]
+#[path = "keys/account_keys.steps.rs"]
 mod account_keys;
 #[path = "read_models/account_names.steps.rs"]
 mod account_names;
@@ -295,7 +295,7 @@ mod accounts_changed_at;
 mod argon2_password_hasher;
 #[path = "cli/backup.steps.rs"]
 mod backup_cli;
-#[path = "batching_connection.steps.rs"]
+#[path = "database/batching_connection.steps.rs"]
 mod batching_connection;
 #[path = "build_version.steps.rs"]
 mod build_version;
@@ -309,7 +309,7 @@ mod competition_standings;
 mod config;
 #[path = "read_models/confirmed_accounts.steps.rs"]
 mod confirmed_accounts;
-#[path = "crypto_api_keys.steps.rs"]
+#[path = "keys/crypto_api_keys.steps.rs"]
 mod crypto_api_keys;
 #[path = "cli/database_access.steps.rs"]
 mod database_access_cli;
@@ -317,13 +317,13 @@ mod database_access_cli;
 mod deploy_cli;
 #[path = "cli/export_tournaments.steps.rs"]
 mod export_tournaments_cli;
-#[path = "file_database_access.steps.rs"]
+#[path = "database/file_database_access.steps.rs"]
 mod file_database_access;
-#[path = "file_email_sender.steps.rs"]
+#[path = "email/file_email_sender.steps.rs"]
 mod file_email_sender;
 #[path = "world_rankings/file_countries.steps.rs"]
 mod file_world_ranking_countries;
-#[path = "google_open_id_connect.steps.rs"]
+#[path = "outside/google_open_id_connect.steps.rs"]
 mod google_open_id_connect;
 #[path = "passwords/have_i_been_pwned.steps.rs"]
 mod have_i_been_pwned_passwords;
@@ -331,19 +331,19 @@ mod have_i_been_pwned_passwords;
 mod imported_password_hasher;
 #[path = "infrastructure.steps.rs"]
 mod infrastructure_steps;
-#[path = "journal_server_log.steps.rs"]
+#[path = "logs/journal_server_log.steps.rs"]
 mod journal_server_log;
 #[path = "read_models/manager_notes_by_tournament.steps.rs"]
 mod manager_notes_by_tournament;
-#[path = "migrate.steps.rs"]
+#[path = "database/migrate.steps.rs"]
 mod migrate;
-#[path = "pg_dump.steps.rs"]
+#[path = "database/pg_dump.steps.rs"]
 mod pg_dump;
-#[path = "pg_restore.steps.rs"]
+#[path = "database/pg_restore.steps.rs"]
 mod pg_restore;
-#[path = "player_event_anonymising.steps.rs"]
+#[path = "events/player_event_anonymising.steps.rs"]
 mod player_event_anonymising;
-#[path = "pool.steps.rs"]
+#[path = "database/pool.steps.rs"]
 mod pool;
 #[path = "cli/postgres_container.steps.rs"]
 mod postgres_container_cli;
@@ -359,13 +359,13 @@ mod postgres_handled_requests;
 mod postgres_help_search_index;
 #[path = "postgres/world_ranking_players.steps.rs"]
 mod postgres_world_ranking_players;
-#[path = "read_only_transaction_behaviour.steps.rs"]
+#[path = "database/read_only_transaction_behaviour.steps.rs"]
 mod read_only_transaction_behaviour;
 #[path = "read_models/rebuild.steps.rs"]
 mod rebuild_read_models;
 #[path = "cli/rebuild_read_models.steps.rs"]
 mod rebuild_read_models_cli;
-#[path = "recaptcha_reader_check.steps.rs"]
+#[path = "outside/recaptcha_reader_check.steps.rs"]
 mod recaptcha_reader_check;
 #[path = "cli/restore.steps.rs"]
 mod restore_cli;
@@ -373,7 +373,7 @@ mod restore_cli;
 mod search_by_website;
 #[path = "passwords/sha1_hasher.steps.rs"]
 mod sha1_password_hasher;
-#[path = "smtp_email_sender.steps.rs"]
+#[path = "email/smtp_email_sender.steps.rs"]
 mod smtp_email_sender;
 #[path = "cli/ssh.steps.rs"]
 mod ssh_cli;
@@ -395,7 +395,7 @@ mod tournaments_by_address;
 mod tournaments_by_website;
 #[path = "read_models/tournaments.steps.rs"]
 mod tournaments_steps;
-#[path = "transaction_behaviour.steps.rs"]
+#[path = "database/transaction_behaviour.steps.rs"]
 mod transaction_behaviour;
 #[path = "world_rankings/website.steps.rs"]
 mod world_ranking_website;

@@ -3,8 +3,8 @@
 //! (`specs/application/support/counting_sign_ins.rs`).
 use std::sync::Arc;
 
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::postgres::failed_sign_ins::PostgresFailedSignIns;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::given;
 
 use crate::counting_sign_ins::Counting;

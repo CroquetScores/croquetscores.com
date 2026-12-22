@@ -26,7 +26,7 @@ use application::{Built, start_over};
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{ACCEPT_LANGUAGE, CONTENT_LENGTH, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
-use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
 use croquetscores_web::escape::escape;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use cucumber::{World, given, then, when};

@@ -67,7 +67,10 @@ One trait is implemented by `web` instead: writing an email's words. The email q
                            mediator it is asked through (src/mediator), and
                            what it asks of the infrastructure (src/ports)
     /infrastructure        Postgres, the event store, read models, identity,
-                           email, and the administrator's programs (src/bin)
+                           email, and the administrator's programs (src/bin),
+                           grouped by what each supplies: the database, the
+                           events, the keys, email, the services outside,
+                           the logs, passwords and the world rankings
       /migrations          numbered SQL files, applied in order
     /web                   axum: the site, the API, the public pages, the
                            languages, and the site's programs (src/bin)

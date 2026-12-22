@@ -2,7 +2,7 @@
 //! of account event, and which of them hold nothing personal.
 
 use croquetscores_domain::events::Kind;
-use croquetscores_infrastructure::account_event_sealing::PERSONAL;
+use croquetscores_infrastructure::keys::account_event_sealing::PERSONAL;
 use cucumber::{given, then, when};
 
 use super::KeepingAccounts;

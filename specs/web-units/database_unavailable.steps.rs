@@ -1,7 +1,7 @@
 //! The steps of `database_unavailable.feature`, carried out against the site the composition root
 //! serves (`src/crates/web/src/server.rs`), with the site's own events, over Postgres, and asked
-//! in process: what the unit of work (`src/crates/infrastructure/src/unit_of_work.rs`) refuses
-//! with when the database is gone or every connection is busy, and what the error mapping
+//! in process: what the unit of work (`src/crates/infrastructure/src/database/unit_of_work.rs`)
+//! refuses with when the database is gone or every connection is busy, and what the error mapping
 //! (`src/crates/web/src/errors.rs`) answers each with. Not a harness of cargo's: cucumber reads
 //! the feature and calls these, and there are no tests besides (AI.md section 1).
 //!
@@ -30,9 +30,9 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::email_sender::OutgoingEmail;
 use croquetscores_application::ports::server_log::Severity;
-use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
-use croquetscores_infrastructure::site_events::SiteEvents;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::database::pool::{PoolSettings, create_pool};
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
 use croquetscores_web::errors::Failed;
 use cucumber::{World, given, then, when};
 use example_requests::ExampleRange;

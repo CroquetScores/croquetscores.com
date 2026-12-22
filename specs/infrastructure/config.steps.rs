@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
-use croquetscores_infrastructure::smtp_email_sender::SmtpSettings;
+use croquetscores_infrastructure::email::smtp_email_sender::SmtpSettings;
 use cucumber::{World, given, then, when};
 
 /// The scenario's world: the settings the site is told, and what loading made of them.

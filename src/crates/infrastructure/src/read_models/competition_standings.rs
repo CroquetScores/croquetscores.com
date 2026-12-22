@@ -25,7 +25,7 @@ use croquetscores_application::operations::tournaments::standings_of_swiss::stan
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 // One player's line as the table keeps it. A Swiss keeps no games won and no net games, and a
 // player with no place keeps none.

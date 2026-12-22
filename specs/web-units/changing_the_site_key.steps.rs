@@ -22,8 +22,8 @@ use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::account_keys::AccountKeys;
-use croquetscores_infrastructure::site_events::SiteEvents;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
+use croquetscores_infrastructure::keys::account_keys::AccountKeys;
 use croquetscores_web::server::ApplicationEventStore;
 use cucumber::{World, given, then, when};
 

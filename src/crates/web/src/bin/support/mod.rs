@@ -16,9 +16,9 @@ use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail}
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::config::{Config, load_config};
-use croquetscores_infrastructure::file_email_sender::FileEmailSender;
+use croquetscores_infrastructure::email::file_email_sender::FileEmailSender;
+use croquetscores_infrastructure::email::smtp_email_sender::SmtpEmailSender;
 use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::smtp_email_sender::SmtpEmailSender;
 use croquetscores_web::server::repository_root;
 
 /// The settings the site would be started with, read from the environment alone, as the site

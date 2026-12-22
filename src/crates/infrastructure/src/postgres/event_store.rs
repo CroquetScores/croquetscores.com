@@ -15,9 +15,9 @@ use croquetscores_application::ports::event_store::EventStore;
 use croquetscores_domain::refused::Refused;
 use sqlx::Row;
 
-use crate::batching_connection::without_null_characters;
-use crate::event_registry::{EventRegistry, KeptEvent};
-use crate::unit_of_work::UnitOfWork;
+use crate::database::batching_connection::without_null_characters;
+use crate::database::unit_of_work::UnitOfWork;
+use crate::events::event_registry::{EventRegistry, KeptEvent};
 
 /// An event store over the events table, writing events down and reading them back by `registry`.
 pub struct PostgresEventStore<R: EventRegistry> {
