@@ -52,7 +52,7 @@ change.
 ## In Case of Emergency
 
 If Tim Murphy, who runs the website, cannot, and somebody has to take it over,
-read [docs/website/in-case-of-emergency.md](docs/website/in-case-of-emergency.md).
+read [docs/operations/in-case-of-emergency.md](docs/operations/in-case-of-emergency.md).
 
 ## Licence
 

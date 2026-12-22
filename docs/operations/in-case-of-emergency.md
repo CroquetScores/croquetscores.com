@@ -26,7 +26,7 @@ What the note holds: the server's root password, the website's settings file wit
 
 A website for keeping the scores of croquet and gateball tournaments, so that people can enter results and everybody else can watch them. It answers to four names: croquetscores.com, gateballscores.com, and a `try` version of each. It is one program on one rented server in London, with its own database on the same server. People other than Tim use it to run real tournaments, and have accounts with their names and email addresses on it.
 
-It is built to look after itself, so there is no hurry in the first days. The rest of this is about what it cannot do alone. The documents beside this one, in `docs/website/`, were written for somebody who has never seen the repository: start with [README.md](README.md). The code is at https://github.com/CroquetScores/croquetscores.com.
+It is built to look after itself, so there is no hurry in the first days. The rest of this is about what it cannot do alone. The documents beside this one, in `docs/operations/`, were written for somebody who has never seen the repository: start with [README.md](README.md). The code is at https://github.com/CroquetScores/croquetscores.com.
 
 ## 3. What happens if nobody does anything
 

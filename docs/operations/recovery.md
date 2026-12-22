@@ -13,7 +13,7 @@ Go through this list once, now, and make each item true:
 - **The backup files** in `DATABASE_BACKUP_FOLDER`. This is the copy of the website's events on a machine other than the server (backup-and-restore.md). **If the folder is only on this computer's disk, the website has one copy fewer than it seems to**: when the computer goes, what is left is the server's own copy and Kamatera's daily backup of it, both under the one host.
 - **`.env`** on this computer, for the backup (`WEBSITE_DATABASE_URL`, the backup folder, the path to `pg_dump`) and for development.
 - **The schedule** that runs the backup (Task Scheduler on Windows), and the tunnel that lets it reach the database (backup-and-restore.md §3).
-- **Anything unpushed.** Work in the repository that has not been pushed to GitHub, including the documents in `docs/website/` until they are committed.
+- **Anything unpushed.** Work in the repository that has not been pushed to GitHub, including the documents in `docs/operations/` until they are committed.
 
 What is **not** only here: the code (GitHub), the website's data (the server, Kamatera's daily backup, and the backup files if §2 is done), and every account's password (the password manager).
 

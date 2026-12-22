@@ -135,8 +135,8 @@ jobs:
     steps:
       # By curl, which the runner has, rather than by a third party's action, which would be
       # handed the password. The secrets are named as the site's settings are, and have the same
-      # values (docs/website/configuration.md). One that is missing fails the run, since an email
-      # that is quietly not sent looks the same as a scan that did not run.
+      # values (docs/operations/configuration.md). One that is missing fails the run, since an
+      # email that is quietly not sent looks the same as a scan that did not run.
       - env:
           RESULT: ${{ needs.zap.result }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
