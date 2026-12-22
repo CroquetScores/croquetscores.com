@@ -10,10 +10,10 @@ use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_of_website::TournamentsByWebsite;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The years the website being read has a tournament starting in, of the sport whose code is
 /// `sport` where one is given, the newest first, each once. For anybody, so it names nobody.

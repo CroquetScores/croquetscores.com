@@ -2,7 +2,7 @@
 //! public site shows it, which is its `uri`. Held here so that a list and the thing it lists say
 //! the same of it.
 
-use croquetscores_application::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
 
 /// Where the public site shows a thing, as the path a link to it is made from: the address the
 /// application keeps, which has no slash before it, with one.

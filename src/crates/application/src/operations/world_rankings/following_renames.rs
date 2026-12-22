@@ -14,10 +14,12 @@ use croquetscores_domain::tournaments::tournament::{
 use serde_json::json;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::error_log::ErrorLog;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::world_ranking_players::{RenamedWorldRankingPlayer, RenamesFollowed, TournamentsTiedTo};
+use crate::mediator::failure::Failure;
+use crate::ports::error_log::ErrorLog;
+use crate::ports::event_store::EventStore;
+use crate::ports::world_ranking_players::{
+    RenamedWorldRankingPlayer, RenamesFollowed, TournamentsTiedTo,
+};
 
 /// The tournaments, found by the read models of their players and changed through their events.
 pub struct FollowingRenames<E: EventStore<Event = Event>> {

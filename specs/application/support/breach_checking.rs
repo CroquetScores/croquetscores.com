@@ -6,8 +6,8 @@
 //! check and these steps may name none. Included by the steps of both features.
 use std::sync::Arc;
 
-use croquetscores_application::breached_passwords::BreachedPasswords;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::breached_passwords::BreachedPasswords;
 use croquetscores_domain::refused::Refused;
 use cucumber::{World, given, then, when};
 use unicode_normalization::UnicodeNormalization;

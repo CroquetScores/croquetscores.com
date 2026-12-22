@@ -7,12 +7,12 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournament_contents::{
     TournamentContents, TournamentForAppsRead,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The tournament `tournament`, by its id as it is written, of the website being read, for an
 /// app. For anybody, so it names nobody.

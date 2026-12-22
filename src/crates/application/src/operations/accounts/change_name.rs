@@ -16,12 +16,12 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::Failure;
+use crate::ports::event_store::EventStore;
 
 /// Calling `account` `name`.
 #[derive(Debug)]

@@ -8,9 +8,9 @@ use axum::Router;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{Extensions, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableService;
+use croquetscores_application::ports::links::Links;
 use uuid::Uuid;
 
 use crate::assets::Assets;

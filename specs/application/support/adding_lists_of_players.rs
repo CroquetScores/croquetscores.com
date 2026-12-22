@@ -37,7 +37,7 @@ impl Accounts {
     /// # Panics
     ///
     /// Where no rule has been named yet.
-    fn rule_looked_at(&self) -> &croquetscores_application::broken_rule::BrokenRule {
+    fn rule_looked_at(&self) -> &croquetscores_application::mediator::broken_rule::BrokenRule {
         assert!(self.rules_checked > 0, "No rule has been named yet.");
         &self.broken[self.rules_checked - 1]
     }

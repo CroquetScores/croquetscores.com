@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use async_trait::async_trait;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// Where what each account is called is found.
 #[async_trait]

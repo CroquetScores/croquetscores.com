@@ -10,13 +10,13 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::identify_api_key::{IdentifyApiKey, IdentifyApiKeyHandler};
 use crate::operations::tournaments::tournaments_of_account::{
     PartInTournament, TournamentsByAccount,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// What `key` may do in the tournament `tournament`. Its `Debug` leaves the key out,
 /// since it is a way in.

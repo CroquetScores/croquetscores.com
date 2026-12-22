@@ -8,12 +8,12 @@ use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite, filter_for,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 // The years a tournament's address holds, four digits with the first not a nought, which are the
 // only years a tournament can start in. Asked here as well as by the year's page, which takes no

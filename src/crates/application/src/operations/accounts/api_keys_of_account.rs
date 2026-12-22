@@ -10,10 +10,10 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::refused::Refused;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
 
 /// The keys of `account`.
 #[derive(Debug)]

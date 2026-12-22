@@ -7,7 +7,7 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
+use croquetscores_application::ports::password_hasher::{PasswordCheck, PasswordHasher};
 use cucumber::{World, given, then, when};
 use unicode_normalization::UnicodeNormalization;
 

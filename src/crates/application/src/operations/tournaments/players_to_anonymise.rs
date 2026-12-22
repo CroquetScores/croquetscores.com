@@ -12,12 +12,12 @@ use croquetscores_domain::tournaments::anonymised_player::PairSide;
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::role_operations::administrator_asking;
 use crate::operations::tournaments::searching::{Limited, MOST_FOUND, words_of_search};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
 
 /// The players of every tournament whose world ranking names the words of `text` are found in, as
 /// the account `account` asks for them to choose whom to anonymise.

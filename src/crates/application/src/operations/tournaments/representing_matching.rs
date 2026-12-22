@@ -6,10 +6,10 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::text::trim;
 
-use crate::failure::Failure;
-use crate::players_representing::PlayersRepresenting;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
+use crate::ports::players_representing::PlayersRepresenting;
 
 /// One letter begins too many to choose from, so nothing is found for less than two, as the world
 /// ranking players are not.

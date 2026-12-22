@@ -10,7 +10,7 @@ use std::hash::BuildHasher;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use super::competition_games::{GameKept, GamesKept};
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// Whoever a game names, as the tournament knows them.
 #[derive(Debug, Clone, PartialEq, Eq)]

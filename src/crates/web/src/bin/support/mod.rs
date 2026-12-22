@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::config::{Config, load_config};

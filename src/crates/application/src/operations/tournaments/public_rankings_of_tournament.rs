@@ -13,7 +13,9 @@ use croquetscores_domain::tournaments::value_objects::time_zones::{
     day_in_time_zone, time_zone_of,
 };
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::competition_games::{CompetitionGames, GameKept, GamesKept};
 use crate::operations::tournaments::knockout_play_of_kept::matches_of_kept;
 use crate::operations::tournaments::standings_of_block::stand_block;
@@ -21,8 +23,6 @@ use crate::operations::tournaments::tournament_of_page::{format_of_page, tournam
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::tournament_pages::TournamentPages;
 use crate::operations::tournaments::tournament_rankings::{CompetitionToRank, TournamentRankings};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The rankings of the tournament of the website being read found at `address`, now or before:
 /// its results where it counts towards the world rankings, and why it does not where it does not,

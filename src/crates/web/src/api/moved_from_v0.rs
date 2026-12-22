@@ -16,8 +16,8 @@ use axum::http::header::LOCATION;
 use axum::http::{HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, on};
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::failure::Failure;
 
 use crate::errors::{Failed, not_there};
 use crate::requests::body::said_in;

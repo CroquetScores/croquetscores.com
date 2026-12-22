@@ -3,10 +3,10 @@
 //! It uses the switch and nothing else: no database, so that it works whether the database is there
 //! or not.
 
-use croquetscores_application::database_access::{
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::database_access::{
     DatabaseAccess, DatabaseAccessCode, DatabaseAccessRefused, MOST_MINUTES_OFF, MOST_WORDS,
 };
-use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::trim;
 

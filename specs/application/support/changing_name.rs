@@ -3,8 +3,8 @@
 //! of changing a name.
 use std::str::FromStr;
 
+use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::operations::accounts::change_name::ChangeName;
-use croquetscores_application::validation_behaviour::broken_by;
 use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{given, then, when};
 

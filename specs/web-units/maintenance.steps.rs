@@ -33,16 +33,16 @@ use axum::http::{HeaderMap, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::command::Stamp;
-use croquetscores_application::command_handler::CommandHandler;
-use croquetscores_application::database_access::{DatabaseAccess, DatabaseAccessState};
-use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::failure::Failure;
-use croquetscores_application::handled_requests::HandledRequests;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::command::Stamp;
+use croquetscores_application::mediator::command_handler::CommandHandler;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::accounts::signed_in_account::{
     SignedInAccount, SignedInAccountHandler,
 };
+use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};
+use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::ports::handled_requests::HandledRequests;
 use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
@@ -236,7 +236,7 @@ impl CommandHandler for ClaimsTheRequest {
     type Command = ExampleCommand;
 
     async fn handle(&self, command: &ExampleCommand) -> Result<String, Failure> {
-        use croquetscores_application::command::Command;
+        use croquetscores_application::mediator::command::Command;
         let at = command.stamp().requested_at();
         PostgresHandledRequests::new(Arc::clone(&self.0))
             .claim("an example request", at)

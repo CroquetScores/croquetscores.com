@@ -11,8 +11,8 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use croquetscores_application::breached_passwords::BreachedPasswords;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::breached_passwords::BreachedPasswords;
 use croquetscores_domain::refused::Refused;
 use sha1::{Digest, Sha1};
 use unicode_normalization::UnicodeNormalization;

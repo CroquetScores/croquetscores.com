@@ -9,10 +9,10 @@ use std::collections::VecDeque;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use croquetscores_application::database_access::{
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::database_access::{
     DatabaseAccess, DatabaseAccessCode, DatabaseAccessRefused, MOST_MINUTES_OFF,
 };
-use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::cli::database_access::{flags_of, minutes_of, refusal_said};

@@ -2,8 +2,8 @@
 //! own, over what they are stood up over.
 use std::sync::Arc;
 
-use croquetscores_application::games::Games;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::validation_behaviour::ValidationBehaviour;
 use croquetscores_application::operations::commentaries::add_comment::{
     AddCommentHandler, AddCommentValidator,
 };
@@ -209,8 +209,8 @@ use croquetscores_application::operations::tournaments::update_test::{
     UpdateTestHandler, UpdateTestValidator,
 };
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournamentValidator;
+use croquetscores_application::ports::games::Games;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
-use croquetscores_application::validation_behaviour::ValidationBehaviour;
 use croquetscores_infrastructure::player_event_anonymising::WritingAnonymising;
 use croquetscores_infrastructure::postgres::anonymisings::PostgresAnonymisings;
 use croquetscores_infrastructure::postgres::tournament_events::PostgresTournamentEvents;

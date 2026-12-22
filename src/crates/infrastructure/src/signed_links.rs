@@ -7,8 +7,8 @@ use std::str::FromStr;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::links::{LinkCarried, LinkPurpose, Links};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::links::{LinkCarried, LinkPurpose, Links};
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::Website;

@@ -26,14 +26,14 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, VARY};
 use axum::http::request::Parts;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use croquetscores_application::broken_rule::BrokenRule;
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::broken_rule::BrokenRule;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::operations::tournaments::change_commentary_title::ChangeCommentaryTitle;
 use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::PublicCommentariesOfTournament;
 use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
 use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
-use croquetscores_application::validation_behaviour::broken_by;
 use croquetscores_domain::refused::Refused;
 
 use crate::dialog::{Dialog, Field, Kind, render_dialog};

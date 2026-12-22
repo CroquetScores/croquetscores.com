@@ -25,7 +25,7 @@ use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 use axum::extract::ConnectInfo;
 use axum::http::HeaderMap;
 use axum::http::request::Parts;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 
 /// The proxies whose word for where a request came from is followed back, or none where the
 /// site was told of none.

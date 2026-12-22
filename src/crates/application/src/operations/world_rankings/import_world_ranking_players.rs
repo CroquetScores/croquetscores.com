@@ -12,15 +12,15 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::Failure;
 use crate::operations::accounts::role_operations::administrator_asking;
 use crate::operations::world_rankings::importing_world_ranking_players::{
     Asked, ImportParts, Report, import_world_ranking_players,
 };
-use crate::world_ranking_lists::WorldRankingSport;
+use crate::ports::event_store::EventStore;
+use crate::ports::world_ranking_lists::WorldRankingSport;
 
 /// Importing the players, as the account `account` asks.
 pub struct ImportWorldRankingPlayers {

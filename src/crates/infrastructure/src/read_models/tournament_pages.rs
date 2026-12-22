@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
     CompetitionOfTournament, GroupOfTest, TeamsOfTest,
 };

@@ -18,7 +18,7 @@ use croquetscores_application::operations::tournaments::competition_games::Games
 use croquetscores_application::operations::tournaments::competition_standings::StandingsKept;
 use croquetscores_application::operations::tournaments::games_to_tell::WhoPlayed;
 
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::tournament_contents::{
     CompetitionOfApps, TournamentForAppsRead,
 };
@@ -31,7 +31,7 @@ use croquetscores_application::operations::tournaments::tournaments_of_account::
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite as _, filter_for,
 };
-use croquetscores_application::projection::Projection;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;

@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use sqlx::{AssertSqlSafe, Connection, PgConnection};
 use url::Url;
 

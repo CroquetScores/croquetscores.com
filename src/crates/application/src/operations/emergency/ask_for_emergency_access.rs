@@ -16,13 +16,13 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::email_queue::{EmailQueue, EmailToQueue};
-use crate::emails_written::{EmailsWritten, WrittenTo};
-use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::Failure;
 use crate::moments::{A_DAY, AN_HOUR, shifted_by};
+use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::event_store::EventStore;
 
 /// Asking for emergency access, with `message`.
 #[derive(Debug)]

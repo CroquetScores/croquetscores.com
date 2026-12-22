@@ -6,8 +6,10 @@
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
-use croquetscores_application::failure::Failure;
-use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog, Severity, Starting};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::server_log::{
+    LogEntry, LogFilter, ServerLog, Severity, Starting,
+};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::journal_server_log::JournalServerLog;
 use croquetscores_infrastructure::log_lines::LogLines;

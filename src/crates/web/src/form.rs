@@ -22,9 +22,9 @@ use std::fmt;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::broken_rule::BrokenRule;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::validation_behaviour::broken_by;
+use croquetscores_application::mediator::broken_rule::BrokenRule;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::validation_behaviour::broken_by;
 use serde_json::Value;
 
 use crate::dialog::{Dialog, Kind, Problems};

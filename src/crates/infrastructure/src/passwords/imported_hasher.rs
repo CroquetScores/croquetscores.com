@@ -18,8 +18,8 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_domain::refused::Refused;
 
 use crate::passwords::argon2_hasher::Argon2PasswordHasher;

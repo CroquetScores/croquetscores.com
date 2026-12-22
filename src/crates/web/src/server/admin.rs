@@ -4,9 +4,6 @@
 use std::sync::Arc;
 
 use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::email_sender::EmailSender;
-use croquetscores_application::email_writer::EmailWriter;
-use croquetscores_application::games::{Games, GamesKeptByCompetitions};
 use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRoleHandler;
 use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
@@ -90,7 +87,10 @@ use croquetscores_application::operations::tournaments::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
-use croquetscores_application::world_ranking_countries::WorldRankingCountries;
+use croquetscores_application::ports::email_sender::EmailSender;
+use croquetscores_application::ports::email_writer::EmailWriter;
+use croquetscores_application::ports::games::{Games, GamesKeptByCompetitions};
+use croquetscores_application::ports::world_ranking_countries::WorldRankingCountries;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::anonymisings::anonymising::{
     Anonymising, AnonymisingId, AnonymisingState,

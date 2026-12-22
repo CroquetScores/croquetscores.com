@@ -7,7 +7,9 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::competition_games::CompetitionGames;
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::public_swiss_of_tournament::PlayerInGame;
@@ -19,8 +21,6 @@ use crate::operations::tournaments::tournament_of_page::{
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::tournament_pages::{PeopleOfTournament, TournamentPages};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The games of the tournament of the website being read found at `address`, now or before, as
 /// its page lists them. For anybody, so it names nobody.

@@ -15,8 +15,8 @@ use axum::http::request::Parts;
 use axum::http::{Extensions, HeaderMap, HeaderValue};
 use axum::response::Response;
 use axum::routing::get;
-use croquetscores_application::database_unreachable::DATABASE_UNREACHABLE;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::database_unreachable::DATABASE_UNREACHABLE;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 use croquetscores_web::reader::{

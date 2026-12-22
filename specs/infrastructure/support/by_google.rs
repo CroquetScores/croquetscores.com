@@ -5,9 +5,9 @@
 //! read model's feature.
 use std::sync::Arc;
 
-use croquetscores_application::event_store::EventStore;
 use croquetscores_application::operations::accounts::sign_in_with_google::AccountsByGoogleAccount as _;
-use croquetscores_application::projection::Projection;
+use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::{Event, GoogleAccountLinked};
 use croquetscores_infrastructure::read_models::accounts_by_google_account::AccountsByGoogleAccount;

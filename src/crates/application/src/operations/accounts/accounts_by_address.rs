@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// Reserves an email address for an account.
 #[async_trait]

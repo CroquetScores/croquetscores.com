@@ -6,7 +6,7 @@
 //! GitHub or the server.
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 
 use crate::maintenance::Exit;
 

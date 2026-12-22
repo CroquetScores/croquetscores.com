@@ -9,10 +9,10 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::tournament::{TournamentId, TournamentState};
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
 
 /// What the tournaments `tournaments` are called, each by its id, for the list of a reader's keys
 /// to say which tournament a key is limited to. A tournament there is not, or an id that is none,

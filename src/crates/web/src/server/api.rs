@@ -2,10 +2,6 @@
 
 use std::sync::Arc;
 
-use croquetscores_application::email_sender::EmailSender;
-use croquetscores_application::email_writer::EmailWriter;
-use croquetscores_application::error_log::ErrorLog;
-use croquetscores_application::games::{Games, GamesKeptByCompetitions};
 use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 use croquetscores_application::operations::accounts::change_api_key_limits::{
     ChangeApiKeyLimitsHandler, ChangeApiKeyLimitsValidator,
@@ -111,6 +107,10 @@ use croquetscores_application::operations::world_rankings::refresh_world_ranking
 use croquetscores_application::operations::world_rankings::world_ranking_player_games_for_apps::WorldRankingPlayerGamesForAppsHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::WorldRankingPlayersMatchingHandler;
+use croquetscores_application::ports::email_sender::EmailSender;
+use croquetscores_application::ports::email_writer::EmailWriter;
+use croquetscores_application::ports::error_log::ErrorLog;
+use croquetscores_application::ports::games::{Games, GamesKeptByCompetitions};
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;

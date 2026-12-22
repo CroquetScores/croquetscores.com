@@ -8,7 +8,7 @@ use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::tournament_for_readers::{
     CommentaryChanged, CompetitionOfTournament, ManagerNoteChanged, TournamentCommentaries,

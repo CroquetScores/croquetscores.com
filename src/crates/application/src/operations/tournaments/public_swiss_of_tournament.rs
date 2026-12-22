@@ -9,7 +9,9 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::competition_games::{CompetitionGames, GameKept};
 use crate::operations::tournaments::games_that_count::points_of;
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
@@ -22,8 +24,6 @@ use crate::operations::tournaments::tournament_of_page::{
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::tournament_pages::{PlayerOfPage, TournamentPages};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The Swiss found by `slug` in the tournament of the website being read found at `address`, now
 /// or before, as its pages show it. For anybody, so it names nobody.

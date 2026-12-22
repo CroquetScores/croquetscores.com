@@ -6,8 +6,8 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::projection::Projection;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::event_registry::{EventRegistry, KeptEvent};
 use croquetscores_infrastructure::postgres::event_store::PostgresEventStore;

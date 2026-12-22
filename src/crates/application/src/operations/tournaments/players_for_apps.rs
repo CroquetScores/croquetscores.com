@@ -10,14 +10,14 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::tournaments::competition::CompetitionPlayerId;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::competition_games::CompetitionGames;
 use crate::operations::tournaments::tournament_contents::{
     CompetitionHead, CompetitionOfApps, TournamentContents,
 };
 use crate::operations::tournaments::tournament_pages::TournamentPages;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The players of the competition `competition` of the tournament `tournament`, both by their ids
 /// as they are written, of the website being read. For anybody, so it names nobody.

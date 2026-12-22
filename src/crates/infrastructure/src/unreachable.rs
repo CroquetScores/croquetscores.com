@@ -8,7 +8,7 @@
 use std::error::Error;
 use std::io;
 
-use croquetscores_application::database_unreachable::DATABASE_UNREACHABLE;
+use croquetscores_application::ports::database_unreachable::DATABASE_UNREACHABLE;
 use croquetscores_domain::refused::Refused;
 
 // What Postgres says when it is there and will not take the connection, or ended the one it had:

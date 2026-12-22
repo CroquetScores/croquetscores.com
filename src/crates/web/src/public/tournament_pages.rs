@@ -13,7 +13,7 @@ use axum::http::header::LOCATION;
 use axum::http::request::Parts;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PlayerInGame;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
     CompetitionOfTournament, GroupOfTest,

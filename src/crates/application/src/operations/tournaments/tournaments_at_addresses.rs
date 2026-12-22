@@ -7,12 +7,12 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_of_website::{
     TournamentOfWebsite, TournamentsByWebsite,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The tournaments of the website being read that are found at `addresses`, each written as
 /// `2026/ac/spring-open`, in the order the addresses were given. An address no tournament is found

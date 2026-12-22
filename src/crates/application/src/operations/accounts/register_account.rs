@@ -21,23 +21,23 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::email_address_hasher::EmailAddressHasher;
-use crate::email_queue::{EmailQueue, EmailToQueue};
-use crate::emails_written::{EmailsWritten, WrittenTo};
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
-use crate::handled_requests::HandledRequests;
-use crate::links::{LinkPurpose, Links};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::accounts::accounts_by_address::ReservesAddress;
 use crate::operations::accounts::confirmation_links::{
     CONFIRM_ADDRESS_AGAIN, CONFIRMATION_LINK_WORKS_FOR_HOURS,
 };
 use crate::operations::accounts::emails_an_hour::inbox_is_full;
+use crate::ports::email_address_hasher::EmailAddressHasher;
+use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::event_store::EventStore;
+use crate::ports::handled_requests::HandledRequests;
+use crate::ports::links::{LinkPurpose, Links};
 
 /// Asking for an account: an email address, and the language and website to write to it from.
 #[derive(Debug)]

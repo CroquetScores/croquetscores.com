@@ -29,8 +29,9 @@ use axum::http::request::Parts;
 use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use croquetscores_application::broken_rule::BrokenRule;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::broken_rule::BrokenRule;
+use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::operations::accounts::api_keys_of_account::{
     ApiKeyShown, ApiKeysOfAccount,
 };
@@ -44,7 +45,6 @@ use croquetscores_application::operations::tournaments::tournaments_named::{
 use croquetscores_application::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite,
 };
-use croquetscores_application::validation_behaviour::broken_by;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;

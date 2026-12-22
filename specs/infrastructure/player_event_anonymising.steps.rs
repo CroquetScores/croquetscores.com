@@ -10,8 +10,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::event_store::EventStore;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::event_store::EventStore;
 use croquetscores_domain::events::{Event, Kind};
 use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::refused::Refused;

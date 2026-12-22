@@ -5,7 +5,7 @@
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// One game of a competition, as it is kept, archived or not.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -18,7 +18,7 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use sha2::{Digest, Sha256};
 
 use crate::errors::{Failed, not_there};

@@ -6,7 +6,7 @@
 //! Included by the steps of every feature about a tournament's public pages.
 use std::any::Any;
 
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
 use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
 use cucumber::then;

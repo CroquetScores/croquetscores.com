@@ -13,8 +13,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::help_search_index::{HelpPageToSearch, HelpPagesToSearch};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::help_search_index::{HelpPageToSearch, HelpPagesToSearch};
 use serde_json::Value;
 
 use crate::help::search_configurations::help_search_rules_of;

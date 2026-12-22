@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use application::Built;
 use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;

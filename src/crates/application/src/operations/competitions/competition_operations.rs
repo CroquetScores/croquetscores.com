@@ -25,11 +25,11 @@ use croquetscores_domain::tournaments::tournament::{
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{
     asked_by, refuse_unless_it_may_be_changed, refuse_unless_managed_or_scored_by, tournament_for,
 };
+use crate::ports::event_store::EventStore;
 
 /// The competition `id`, rebuilt from its stream, or one with no players where nothing has been
 /// done to it: a competition's stream begins with the first thing done to it, not when the

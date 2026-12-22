@@ -116,7 +116,7 @@ Where something changed under `src/crates/` with no feature file changed beside 
 ```bash
 cargo test --locked --test web -- --input specs/web/common/language/language.feature    # in src/
 cargo test --locked --test application -- --input specs/application/mediator.feature    # in src/
-cargo test --locked --test application_over_postgres -- --input specs/application/sessions.feature    # in src/
+cargo test --locked --test application_over_postgres -- --input specs/application/ports/sessions.feature    # in src/
 cargo test --locked --test infrastructure -- --input specs/infrastructure/config.feature    # in src/
 cargo test --locked --test web_units -- --input specs/web-units/theme.feature    # in src/
 ```

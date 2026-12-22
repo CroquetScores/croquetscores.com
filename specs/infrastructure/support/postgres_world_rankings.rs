@@ -12,17 +12,17 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use world_ranking_tables::{identifier_of, table_of};
 
 use async_trait::async_trait;
-use croquetscores_application::email_queue::{EmailQueue, EmailToQueue};
-use croquetscores_application::error_log::ErrorLog;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::world_rankings::following_renames::FollowingRenames;
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayersHandler;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportParts;
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::WorldRankingPlayersMatchingHandler;
-use croquetscores_application::transactions::Transactions;
-use croquetscores_application::world_ranking_lists::{
+use croquetscores_application::ports::email_queue::{EmailQueue, EmailToQueue};
+use croquetscores_application::ports::error_log::ErrorLog;
+use croquetscores_application::ports::transactions::Transactions;
+use croquetscores_application::ports::world_ranking_lists::{
     ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
 use croquetscores_infrastructure::postgres::world_ranking_players::PostgresWorldRankingPlayers;

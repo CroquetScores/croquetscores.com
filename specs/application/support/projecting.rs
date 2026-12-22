@@ -8,11 +8,11 @@ use std::fmt;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use croquetscores_application::event_store::EventStore;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::transactions::Transactions;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
-use croquetscores_application::projection::Projection;
-use croquetscores_application::transactions::Transactions;
 use croquetscores_domain::accounts::account::{AccountId, AccountKind};
 use croquetscores_domain::id::Id;
 use croquetscores_domain::refused::Refused;

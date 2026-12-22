@@ -12,20 +12,20 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use croquetscores_application::breached_passwords::BreachedPasswords;
-use croquetscores_application::emails_written::WrittenTo;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::links::Links;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::validation_behaviour::ValidationBehaviour;
 use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentFingerprint;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::ImportReport;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentInUnlistedCountry;
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsPage;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::PlayersMatching;
-use croquetscores_application::password_hasher::PasswordHasher;
-use croquetscores_application::validation_behaviour::ValidationBehaviour;
-use croquetscores_application::world_ranking_countries::WorldRankingCountries;
-use croquetscores_application::world_ranking_lists::{
+use croquetscores_application::ports::breached_passwords::BreachedPasswords;
+use croquetscores_application::ports::emails_written::WrittenTo;
+use croquetscores_application::ports::links::Links;
+use croquetscores_application::ports::password_hasher::PasswordHasher;
+use croquetscores_application::ports::world_ranking_countries::WorldRankingCountries;
+use croquetscores_application::ports::world_ranking_lists::{
     ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
 use croquetscores_domain::accounts::account::{Account, AccountId};
@@ -828,7 +828,7 @@ pub struct Tournaments {
     // request of its own; the competition, the team and the game the scenario last added or looked
     // at, a team added through the application among them; what the next test is to be; and what
     // the last asking answered.
-    pub games: Option<Opaque<Arc<dyn croquetscores_application::games::Games>>>,
+    pub games: Option<Opaque<Arc<dyn croquetscores_application::ports::games::Games>>>,
     pub competition_looking: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
     pub team_looking: Option<croquetscores_domain::tournaments::team::TeamId>,
     pub last_game: Option<croquetscores_domain::tournaments::competition::GameId>,
@@ -1312,7 +1312,7 @@ pub struct Accounts {
     pub mediator: Option<Mediator>,
     pub registrations: Vec<(String, String)>,
     pub outcomes: Vec<Option<String>>,
-    pub broken: Vec<croquetscores_application::broken_rule::BrokenRule>,
+    pub broken: Vec<croquetscores_application::mediator::broken_rule::BrokenRule>,
     pub rules_checked: usize,
     pub refusing: Arc<AtomicBool>,
     // What the parts of the application stood up share: the site's links, which one makes and
@@ -1670,7 +1670,7 @@ impl Accounts {
             }
             Err(failure) => {
                 if let Some(broken) =
-                    croquetscores_application::validation_behaviour::broken_by(&failure)
+                    croquetscores_application::mediator::validation_behaviour::broken_by(&failure)
                 {
                     self.broken = broken.to_vec();
                 }

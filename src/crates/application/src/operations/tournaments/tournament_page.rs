@@ -12,13 +12,13 @@ use croquetscores_domain::tournaments::tournament::{
 };
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournament_operations::{
     TournamentAddresses, reader_as, tournament_at_address, unless_archived,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
 
 /// The tournament found at `address`, now or before, as its page in the admin shows it to the
 /// account the reader is signed in to. It names that account and never one the reader chose.

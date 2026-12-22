@@ -4,12 +4,12 @@
 //! hash of a key. Included by the steps of the read model's feature.
 use std::sync::Arc;
 
-use croquetscores_application::api_keys::ApiKeys;
-use croquetscores_application::event_store::EventStore;
 use croquetscores_application::operations::accounts::api_key_operations::{
     ApiKeyFound, FindsApiKeys as _,
 };
-use croquetscores_application::projection::Projection;
+use croquetscores_application::ports::api_keys::ApiKeys;
+use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::accounts::account::{AccountId, ApiKeyId};
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
 use croquetscores_domain::accounts::value_objects::api_key_limits::ApiKeyLimits;

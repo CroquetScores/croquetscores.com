@@ -10,10 +10,10 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::email_address_hasher::EmailAddressHasher;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::failure::as_refusal;
-use croquetscores_application::projection::Projection;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::failure::as_refusal;
+use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;

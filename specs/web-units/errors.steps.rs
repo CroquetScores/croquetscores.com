@@ -18,7 +18,7 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{HeaderMap, Method, Request, StatusCode};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::server_log::Severity;
+use croquetscores_application::ports::server_log::Severity;
 use croquetscores_web::errors::{Failed, WithStatus};
 use cucumber::{World, given, then, when};
 use example_requests::{

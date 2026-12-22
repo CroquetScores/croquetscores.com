@@ -10,8 +10,8 @@
 //! enough to be cut is always cut at the same place.
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::server_log::{LogEntry, LogFilter, Severity, Starting};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::server_log::{LogEntry, LogFilter, Severity, Starting};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{is_whitespace, trim};
 use serde_json::{Value, json};

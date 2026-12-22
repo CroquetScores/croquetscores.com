@@ -4,7 +4,7 @@
 //! as confirming reads one. Included by the steps of forgetting and of asking.
 use std::str::FromStr;
 
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
 use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
 use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorth;

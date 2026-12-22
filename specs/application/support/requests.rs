@@ -7,10 +7,10 @@ use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::behaviour::{About, Behaviour, Next, Outcome, Request};
-use croquetscores_application::broken_rule::BrokenRule;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::validation_behaviour::{ValidationBehaviour, broken_by};
+use croquetscores_application::mediator::behaviour::{About, Behaviour, Next, Outcome, Request};
+use croquetscores_application::mediator::broken_rule::BrokenRule;
+use croquetscores_application::mediator::validation_behaviour::{ValidationBehaviour, broken_by};
 use cucumber::{World, given, then, when};
 use futures::FutureExt;
 
@@ -19,7 +19,7 @@ use crate::examples::{
     ExampleRange, OtherCommand, OtherQuery, PanickingCommandValidator, PlantedFailure, SharedTrace,
     code_of,
 };
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::refused::Refused;
 
 /// A behaviour that records passing a request in, the answer back out, and a failure back out.

@@ -12,12 +12,11 @@ use croquetscores_domain::tournaments::competition::{Competition, CompetitionSta
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::competitions::advantage_scores::{
     ScoresAsked, Typed, given, names_hoops_or_targets, read_typed, scores_of_request,
 };
@@ -25,6 +24,7 @@ use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_or_scored_by, game_player_written,
     keep_losers_knockouts_in_step,
 };
+use crate::ports::event_store::EventStore;
 
 /// What a game says as it was chosen and typed: one to be added, or what a correction is to leave
 /// one as, where a player not given is the game's own.

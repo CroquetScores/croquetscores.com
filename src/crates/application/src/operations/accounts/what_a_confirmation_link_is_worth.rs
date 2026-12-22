@@ -14,14 +14,14 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::links::Links;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::confirmation_links::{
     ConfirmationLinkWorth, worth_of_confirmation_link,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
+use crate::ports::links::Links;
 
 /// What `link` is worth, followed at `followed_at`.
 ///

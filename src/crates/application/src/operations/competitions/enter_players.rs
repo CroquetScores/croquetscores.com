@@ -18,16 +18,16 @@ use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::validation_behaviour::request_invalid;
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_by, enter_tournament_player,
 };
-use crate::validation_behaviour::request_invalid;
+use crate::ports::event_store::EventStore;
 
 /// The most players one list may hold. The list is entered in one save, and each player is asked
 /// about against every one already in the competition, so a list with no end would make the work

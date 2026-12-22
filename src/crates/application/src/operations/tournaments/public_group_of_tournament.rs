@@ -7,7 +7,9 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::competition_games::CompetitionGames;
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::public_team_summary_of_tournament::TeamSummaryToRead;
@@ -20,8 +22,6 @@ use crate::operations::tournaments::tournament_of_page::{
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::tournament_pages::TournamentPages;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// How the teams of the group found by `group`, its slug, of the tournament of the website being
 /// read found at `address`, now or before, stand. For anybody, so it names nobody.

@@ -32,10 +32,10 @@ use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use croquetscores_application::database_busy::{DATABASE_BUSY, PoolStanding};
-use croquetscores_application::database_unreachable::DATABASE_UNREACHABLE;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::transactions::{Transactions, Work};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::database_busy::{DATABASE_BUSY, PoolStanding};
+use croquetscores_application::ports::database_unreachable::DATABASE_UNREACHABLE;
+use croquetscores_application::ports::transactions::{Transactions, Work};
 use croquetscores_domain::refused::Refused;
 use sqlx::{
     AssertSqlSafe, ConnectOptions, Connection as _, PgConnection, PgPool, Postgres, Transaction,

@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::smtp_email_sender::{SmtpEmailSender, SmtpSettings};
 use cucumber::{World, given, then, when};

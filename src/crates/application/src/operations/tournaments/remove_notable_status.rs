@@ -11,15 +11,15 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::{TournamentDetails, TournamentState};
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::email_queue::{EmailQueue, EmailToQueue};
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::role_operations::administrator_asking;
 use crate::operations::tournaments::tournament_operations::{
     TournamentAddresses, asked_by, taken_for, tournament_for,
 };
+use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::event_store::EventStore;
 
 /// Taking away a tournament's national or international status. It names the account the reader is
 /// signed in to, and the tournament by its id. Only an administrator can ask: anybody else is

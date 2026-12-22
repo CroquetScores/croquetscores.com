@@ -13,11 +13,11 @@ use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use world_ranking_tables::{identifier_of, table_of};
 
-use croquetscores_application::failure::Failure;
-use croquetscores_application::world_ranking_lists::{
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::world_ranking_lists::{
     ListRefused, ListedPlayer, Refusal, WorldRankingSport,
 };
-use croquetscores_application::world_ranking_players::{
+use croquetscores_application::ports::world_ranking_players::{
     RenamedWorldRankingPlayer, WorldRankingPlayers,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

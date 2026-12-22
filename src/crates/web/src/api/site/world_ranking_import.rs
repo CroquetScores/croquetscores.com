@@ -15,8 +15,8 @@ use axum::http::StatusCode;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::world_rankings::import_world_ranking_players::ImportWorldRankingPlayers;
 use croquetscores_application::operations::world_rankings::importing_world_ranking_players::{
     ImportReport, Report,

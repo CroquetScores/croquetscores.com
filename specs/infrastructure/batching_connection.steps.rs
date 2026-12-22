@@ -16,7 +16,7 @@ use crate::database;
 
 use std::str::FromStr;
 
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::batching_connection::Value;

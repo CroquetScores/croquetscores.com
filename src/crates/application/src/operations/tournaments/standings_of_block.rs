@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 use crate::operations::tournaments::competition_games::{Counted, EntryKept, GameKept};
 use crate::operations::tournaments::games_that_count::{counting_games, margin_of};
 use crate::operations::tournaments::placings_of_block::{

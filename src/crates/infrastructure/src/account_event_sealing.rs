@@ -11,7 +11,7 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::forgotten_account::{
     forgotten_api_key_label_of, forgotten_email_address_of, forgotten_google_subject_of,

@@ -3,12 +3,12 @@
 //! setting's validator, are put in the mediator asking for a way back in, or asking to set a
 //! password, is stood up in. Included by the steps of setting a new password, of asking to set one,
 //! and of asking what a link to set one is worth.
-use croquetscores_application::failure::Failure;
-use croquetscores_application::links::LinkPurpose;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::moments::{AN_HOUR, shifted_by};
 use croquetscores_application::operations::accounts::set_new_password::SetNewPassword;
 use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
-use croquetscores_application::validation_behaviour::broken_by;
+use croquetscores_application::ports::links::LinkPurpose;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use cucumber::{given, then, when};
 

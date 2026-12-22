@@ -16,15 +16,15 @@ use croquetscores_domain::tournaments::value_objects::pair_name::pair_name;
 use croquetscores_domain::tournaments::value_objects::pair_representing::pair_representing;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{
     asked_by, refuse_unless_it_may_be_changed, tournament_for,
 };
+use crate::ports::event_store::EventStore;
 
 /// The pair that was made: its id, which is a player's, and its name, so that whoever asked can
 /// say which pair was made without making the name again.

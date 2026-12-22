@@ -4,7 +4,7 @@
 use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountId;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// A key that works, as it is found by its hash: whose it is, what it may do, and what it may ask.
 #[derive(Debug, Clone, PartialEq, Eq)]

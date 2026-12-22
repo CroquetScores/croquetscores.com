@@ -9,7 +9,7 @@ use std::collections::HashMap;
 
 use async_trait::async_trait;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// A competition in use, as the rankings take it.
 #[derive(Debug, Clone, PartialEq, Eq)]

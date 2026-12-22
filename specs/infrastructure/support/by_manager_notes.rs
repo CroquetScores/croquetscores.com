@@ -8,7 +8,7 @@ use std::sync::Arc;
 use croquetscores_application::operations::tournaments::manager_note_operations::{
     ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes as _,
 };
-use croquetscores_application::projection::Projection;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;

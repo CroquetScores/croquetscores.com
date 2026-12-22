@@ -15,10 +15,10 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
 
 /// The part an account has in one tournament.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

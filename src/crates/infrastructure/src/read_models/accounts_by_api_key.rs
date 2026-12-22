@@ -8,12 +8,12 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::failure::as_refusal;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::failure::as_refusal;
 use croquetscores_application::operations::accounts::api_key_operations::{
     ApiKeyFound, FindsApiKeys,
 };
-use croquetscores_application::projection::Projection;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::events::{Event, Number};

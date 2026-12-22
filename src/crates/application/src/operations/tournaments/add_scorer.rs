@@ -10,17 +10,17 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
 use crate::operations::tournaments::tournament_operations::{
     account_that_can_be_given, asked_by, broken_by_email_address, refuse_unless_it_may_be_changed,
     tournament_for,
 };
+use crate::ports::event_store::EventStore;
 
 /// Making somebody a scorer of a tournament.
 #[derive(Debug)]

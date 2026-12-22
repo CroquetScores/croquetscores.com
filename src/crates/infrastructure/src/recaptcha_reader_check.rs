@@ -10,7 +10,7 @@
 
 use std::time::Duration;
 
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::refused::Refused;
 use serde_json::Value;
 

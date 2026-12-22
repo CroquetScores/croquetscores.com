@@ -11,12 +11,12 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_for_apps::{
     MOST_IN_A_PAGE, TournamentsForAppsPage, is_whole, refused,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The tournaments of the website being read that are archived, and were archived after
 /// `archived_since` where that is given, page `page` of pages of `page_size`. For anybody, so it

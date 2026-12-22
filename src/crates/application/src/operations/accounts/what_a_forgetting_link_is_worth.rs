@@ -14,15 +14,15 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::links::Links;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::forgetting_links::{
     ForgettingLinkJudged, worth_of_forgetting_link,
 };
 use crate::operations::accounts::role_operations::AccountsByRole;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
+use crate::ports::links::Links;
 
 /// What `link` is worth to the reader signed in to `reader`, followed at `followed_at`, which it
 /// carries for the reason asking what a confirmation link is worth does: whether it still works is

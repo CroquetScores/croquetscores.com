@@ -15,15 +15,15 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::links::Links;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::Failure;
 use crate::operations::accounts::forgetting_links::{
     ForgettingLinkJudged, worth_of_forgetting_link,
 };
 use crate::operations::accounts::role_operations::AccountsByRole;
+use crate::ports::event_store::EventStore;
+use crate::ports::links::Links;
 
 /// Forgetting the account the reader is signed in to, with `link`.
 ///

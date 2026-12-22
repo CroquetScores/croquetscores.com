@@ -38,11 +38,11 @@ mod requests;
 
 #[path = "application.steps.rs"]
 mod application_steps;
-#[path = "command.steps.rs"]
+#[path = "mediator/command.steps.rs"]
 mod command;
-#[path = "command_handler.steps.rs"]
+#[path = "mediator/command_handler.steps.rs"]
 mod command_handler;
-#[path = "command_validator.steps.rs"]
+#[path = "mediator/command_validator.steps.rs"]
 mod command_validator;
 #[path = "layers.steps.rs"]
 mod layers;
@@ -50,13 +50,13 @@ mod layers;
 mod mediator;
 #[path = "operations/tournaments/placings_of_block.steps.rs"]
 mod placings_of_block;
-#[path = "query_handler.steps.rs"]
+#[path = "mediator/query_handler.steps.rs"]
 mod query_handler;
-#[path = "query_validator.steps.rs"]
+#[path = "mediator/query_validator.steps.rs"]
 mod query_validator;
 #[path = "operations/help/search_help.steps.rs"]
 mod search_help;
-#[path = "validation_behaviour.steps.rs"]
+#[path = "mediator/validation_behaviour.steps.rs"]
 mod validation_behaviour;
 #[path = "operations/world_rankings/world_ranking_player_games_for_apps.steps.rs"]
 mod world_ranking_player_games_for_apps;
@@ -74,17 +74,17 @@ macro_rules! every {
 
 every! {
     "application.steps.rs" => application_steps,
-    "command.steps.rs" => command,
-    "command_handler.steps.rs" => command_handler,
-    "command_validator.steps.rs" => command_validator,
+    "mediator/command.steps.rs" => command,
+    "mediator/command_handler.steps.rs" => command_handler,
+    "mediator/command_validator.steps.rs" => command_validator,
     "layers.steps.rs" => layers,
     "mediator.steps.rs" => mediator,
     "operations/help/search_help.steps.rs" => search_help,
     "operations/tournaments/placings_of_block.steps.rs" => placings_of_block,
     "operations/world_rankings/world_ranking_player_games_for_apps.steps.rs" => world_ranking_player_games_for_apps,
-    "query_handler.steps.rs" => query_handler,
-    "query_validator.steps.rs" => query_validator,
-    "validation_behaviour.steps.rs" => validation_behaviour,
+    "mediator/query_handler.steps.rs" => query_handler,
+    "mediator/query_validator.steps.rs" => query_validator,
+    "mediator/validation_behaviour.steps.rs" => validation_behaviour,
 }
 
 /// The steps files of specs/application that the runner of its features over Postgres carries out,

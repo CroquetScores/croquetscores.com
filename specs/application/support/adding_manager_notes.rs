@@ -1,7 +1,7 @@
 //! The steps of adding a manager note, over the world of the application's features about manager
 //! notes: addings sent through the mediator the application's tournaments are stood up in, alone or
 //! two at once. Included by the steps of adding a manager note.
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then, when};
 use futures::FutureExt as _;

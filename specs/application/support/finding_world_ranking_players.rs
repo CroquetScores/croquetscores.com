@@ -6,7 +6,7 @@
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::{
     PlayersMatching, WorldRankingPlayersMatching,
 };
-use croquetscores_application::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
