@@ -13,7 +13,7 @@ Feature: Adding a manager's note
   any page of the tournament was, where it need only be read by a reader
   reading that note. What every page says of the notes, their titles and
   when each last changed, is kept for it by a read model
-  (`manager_notes_by_tournament.feature`).
+  (`read_models/manager_notes_by_tournament.feature`).
 
   Who may write a note is the tournament's to say, since it knows its
   managers and whether it is archived (`write_manager_notes.feature`), and
@@ -29,7 +29,7 @@ Feature: Adding a manager's note
   id's own characters. A deleted note's slug stays taken, so that a link
   kept to it never leads to another note. The note is told which slugs its
   tournament's other notes have by whatever adds it, which has them from the
-  read model of the tournament's notes (`manager_notes_by_tournament.feature`).
+  read model of the tournament's notes (`read_models/manager_notes_by_tournament.feature`).
 
   The note's id is given it by whatever adds it, and names its stream.
   Adding it is its first event.

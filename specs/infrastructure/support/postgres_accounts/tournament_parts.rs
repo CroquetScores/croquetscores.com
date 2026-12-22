@@ -211,15 +211,15 @@ use croquetscores_application::operations::tournaments::update_test::{
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournamentValidator;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_application::validation_behaviour::ValidationBehaviour;
-use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
-use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::player_event_anonymising::WritingAnonymising;
-use croquetscores_infrastructure::postgres_anonymisings::PostgresAnonymisings;
-use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
-use croquetscores_infrastructure::tournament_pages::TournamentPages;
-use croquetscores_infrastructure::tournament_rankings::TournamentRankings;
-use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
-use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
+use croquetscores_infrastructure::postgres::anonymisings::PostgresAnonymisings;
+use croquetscores_infrastructure::postgres::tournament_events::PostgresTournamentEvents;
+use croquetscores_infrastructure::read_models::archived_tournaments::ArchivedTournaments;
+use croquetscores_infrastructure::read_models::competition_standings::CompetitionStandings;
+use croquetscores_infrastructure::read_models::tournament_pages::TournamentPages;
+use croquetscores_infrastructure::read_models::tournament_rankings::TournamentRankings;
+use croquetscores_infrastructure::read_models::tournament_year_changes::TournamentYearChanges;
+use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
 
 use crate::kept_accounts::Store;
 

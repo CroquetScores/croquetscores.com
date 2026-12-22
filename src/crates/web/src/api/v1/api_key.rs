@@ -13,7 +13,7 @@ use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
 use crate::api::v1::read_as_node_does;
-use crate::help_search::is_javascript_space;
+use crate::help::search::is_javascript_space;
 
 /// The key `headers` carry, or nothing where they carry none: `Bearer`, in any case, one space or
 /// more, the key, and nothing after it but space.

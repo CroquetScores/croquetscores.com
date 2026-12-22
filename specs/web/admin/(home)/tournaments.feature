@@ -39,7 +39,7 @@ Feature: The admin lists the reader's tournaments
   the reader has a tournament in on this website, newest first. Finding them
   from each tournament's events would mean reading every tournament there is,
   so they are kept by a projection as tournaments are created and changed,
-  along with the list itself (`tournaments_by_account.feature`).
+  along with the list itself (`read_models/tournaments_by_account.feature`).
 
   Every word the list says is in the reader's language, as the rest of the
   admin's is (`admin.feature`), and so are the dates, whose months the browser

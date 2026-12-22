@@ -28,7 +28,7 @@ Feature: Telling the reader's browser how to treat what it is sent
   These scenarios ask the running site for its home page, a page that is not
   there and one of its files, and say nothing about what a page holds, which is
   each page's own. An answer that keeps a policy of its own is in
-  `specs/web-units/security_headers.feature`, which can mount a route that sets one.
+  `specs/web-units/requests/security_headers.feature`, which can mount a route that sets one.
 
   Rule: A browser is told to keep to the site over secure connections
 

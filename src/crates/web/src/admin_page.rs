@@ -35,7 +35,7 @@ use crate::account_menu::AccountMenu;
 use crate::assets::content_type_of;
 use crate::errors::{Failed, WithStatus, not_there};
 use crate::escape::escape;
-use crate::help_library::HelpLibrary;
+use crate::help::library::HelpLibrary;
 use crate::language::{Speaking, direction_attribute, speaking_of};
 use crate::layout::{SiteBar, SiteFooter, site_bar, site_footer, try_website_banner};
 use crate::public::profile::to_sign_in;
@@ -672,7 +672,7 @@ pub fn admin_page(
         site_name,
         search_text: None,
         with_search: false,
-        this_year: crate::requested_at::this_year_of(extensions),
+        this_year: crate::requests::requested_at::this_year_of(extensions),
     });
     let body = format!(
         "{}{banner}{bar}{}{}{}",

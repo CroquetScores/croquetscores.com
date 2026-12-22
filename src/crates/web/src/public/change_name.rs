@@ -26,8 +26,8 @@ use crate::layout::{Frame, Shell, render};
 use crate::public::PublicPages;
 use crate::public::profile::{PROFILE_PATH, account_forgotten, to_sign_in};
 use crate::reader::{has_password, reader_known, reader_of};
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -82,7 +82,7 @@ fn show(
             secondary: None,
             stylesheet: None,
             current_path: Some(CHANGE_NAME_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

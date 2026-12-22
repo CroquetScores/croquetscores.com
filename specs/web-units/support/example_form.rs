@@ -53,8 +53,8 @@ use croquetscores_web::layout::{Frame, Shell, render};
 use croquetscores_web::reader::{
     has_password, know_the_reader, reader_known, reader_of, signed_in,
 };
-use croquetscores_web::requested_at::{RequestedAt, machine_clock, stamp_requests};
-use croquetscores_web::security_headers::register_security_headers;
+use croquetscores_web::requests::requested_at::{RequestedAt, machine_clock, stamp_requests};
+use croquetscores_web::requests::security_headers::register_security_headers;
 use croquetscores_web::site::{place_requests, site_name_of, website_of};
 use croquetscores_web::theme::{read_themes, theme_of};
 use cucumber::{given, when};
@@ -364,7 +364,7 @@ fn page_of(assets: &Assets, parts: &Parts, shown: &Dialog) -> String {
             secondary: None,
             stylesheet: None,
             current_path: Some(EXAMPLE_FORM_PATH),
-            this_year: croquetscores_web::requested_at::this_year_of(&parts.extensions),
+            this_year: croquetscores_web::requests::requested_at::this_year_of(&parts.extensions),
             theme: theme_of(&parts.extensions),
             page_name: None,
             search_text: None,

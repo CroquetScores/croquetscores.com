@@ -1,5 +1,5 @@
 //! Which countries the world rankings' lists of events name, for each sport that has one
-//! (`file_world_ranking_countries.feature`). A country is named by the list of a sport and by none
+//! (`world_rankings/file_countries.feature`). A country is named by the list of a sport and by none
 //! of the others: a tournament played in a country only another sport's list names is one this
 //! sport's list does not know.
 

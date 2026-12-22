@@ -1,5 +1,5 @@
 //! What accounts are called, as a page that names who wrote something asks it. The application
-//! names what it asks; the infrastructure keeps the answer (`account_names.feature`).
+//! names what it asks; the infrastructure keeps the answer (`read_models/account_names.feature`).
 
 use std::collections::HashMap;
 

@@ -34,8 +34,8 @@ use crate::api::v1::with_headers;
 use crate::api::v1::writer::{asked_to_change, asked_to_read, changed, read_for};
 use crate::assets::Assets;
 use crate::errors::Failed;
-use crate::request_body::{team_from, team_player_from, test_from};
-use crate::requested_at::RequestedAt;
+use crate::requests::body::{team_from, team_player_from, test_from};
+use crate::requests::requested_at::RequestedAt;
 
 /// A tournament's teams, as its manager lists them, in the tournament's order, the archived among
 /// them, each with the flag it flies as the reader sees it, last and only where it flies one.

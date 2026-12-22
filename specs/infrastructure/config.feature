@@ -8,7 +8,7 @@ Feature: The settings the site is started with
 
   The administrator is who the site's emails are sent from, and who is told
   when something the site needs cannot be reached or a backup has run
-  (`backup_cli.feature`). They are one setting,
+  (`cli/backup.feature`). They are one setting,
   `ADMINISTRATOR_EMAIL_ADDRESS`, because they are one person's address: an
   email that comes from the administrator and tells the administrator
   something is the site talking to the person who runs it.
@@ -716,7 +716,7 @@ Feature: The settings the site is started with
   Rule: The website's database for the backup is read where it is set, and there is none where it is not
 
     The backup reads the website's database by an address of its own, which may
-    be a user that can only read (backup_cli.feature). The site itself does not
+    be a user that can only read (cli/backup.feature). The site itself does not
     use it, so it is not needed to start, and the backup says so when it is
     missing.
 

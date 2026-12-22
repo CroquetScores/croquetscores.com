@@ -1,5 +1,5 @@
 //! An event store that can be told to refuse reads for the work that has been marked, and no
-//! other work (`test_control_event_store.feature`, in the web tier's specs). It is what lets a
+//! other work (`test_control/event_store.feature`, in the web tier's specs). It is what lets a
 //! scenario hold the public API to the read models: the API's requests are marked as they
 //! arrive, and a read of the events inside one fails that request instead of quietly working.
 //!

@@ -20,8 +20,8 @@ use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressH
 use croquetscores_infrastructure::player_event_anonymising::{
     PlayerEventAnonymising, REWRITTEN, WRITING_REWRITTEN,
 };
-use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
-use croquetscores_infrastructure::rebuild_read_models::{
+use croquetscores_infrastructure::postgres::event_store::PostgresEventStore;
+use croquetscores_infrastructure::read_models::rebuild::{
     ReadModelsRebuild, RebuildProgress, Rebuilding, StreamsAndEvents,
 };
 use croquetscores_infrastructure::site_events::SiteEvents;

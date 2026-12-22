@@ -26,14 +26,14 @@ path = "src/bin/check_routes.rs"
 
 # The build of the help (npm run build:help). Here and not in the infrastructure,
 # since what it builds is the site's: its pages are written as the site shows them, beneath the
-# tags of the site's languages (help_build.rs).
+# tags of the site's languages (help/build.rs).
 [[bin]]
 name = "croquetscores-build-help"
 path = "src/bin/build_help.rs"
 
 # The programs the administrator runs that need the site's settings or its application, each run
 # by an npm script of its own. Each only hands one of the infrastructure's
-# scripts (backup_cli.rs and the rest) the computer it runs on and the application it asks, so what
+# scripts (cli/backup.rs and the rest) the computer it runs on and the application it asks, so what
 # it does is specified by that script's feature. The programs that need neither are the
 # infrastructure crate's.
 [[bin]]
@@ -72,11 +72,11 @@ harness = false
 workspace = true
 
 # The layers beneath are each added when something here first needs them. The domain is, for
-# the website a request is addressed to (cross_site.rs), and the steps of country_order.feature
+# the website a request is addressed to (requests/cross_site.rs), and the steps of country_order.feature
 # take from it the order a language puts names in, which they hand to the groups as a page
 # will, and the English catalogue takes from it what the sports, the formats and the countries
 # are called. The application is, for what the web tier hands it: the pages of the built help,
-# which the index of the help is made from (help_pages_to_search.rs). The infrastructure is
+# which the index of the help is made from (help/pages_to_search.rs). The infrastructure is
 # named by the one place that puts the site together (server.rs), and by nothing else here. The
 # steps of trusted_proxy.feature, advantage_golf_croquet.feature and search_engines.feature read
 # their settings by its loader, since a setting is refused there.
@@ -85,7 +85,7 @@ workspace = true
 # the built help are listed.
 async-trait = "0.1"
 # The web framework, confined to this crate (SETUP.md section 1). What happens to every request
-# and answer is a layer over the router (security_headers.rs). The router and its middleware,
+# and answer is a layer over the router (requests/security_headers.rs). The router and its middleware,
 # and the server that listens on a socket over HTTP/1.1, which the site as a command is served
 # by (src/bin/site.rs); the extractors of forms and queries and the rest come with the items
 # that use them. Its tokio feature is for the address a connection came in on, which the limit
@@ -112,7 +112,7 @@ hmac = "0.13"
 # its data compiled in, and the language read as the domain reads it.
 icu_decimal = "2.4"
 icu_locale = "2.4.0"
-# What the server's clock answers with (requested_at.rs): the moment it is now, in the zone the
+# What the server's clock answers with (requests/requested_at.rs): the moment it is now, in the zone the
 # server is in, as the domain's days are worked out with. With the machine's zone read from the
 # machine, which is what the machine's clock is read in, and the zone database bundled, as the
 # domain has it.
@@ -121,14 +121,14 @@ jiff = { version = "1.1", default-features = false, features = ["std", "tz-syste
 # request for the route the site would have chosen (route_check.rs). Already in the workspace, by
 # way of axum, at the version axum uses, so that it chooses as the site does.
 matchit = "0.9.2"
-# The reader of Markdown, which the help is written in (help_pages.rs). It hands a page over as
+# The reader of Markdown, which the help is written in (help/pages.rs). It hands a page over as
 # the run of things written in it, a heading opening, a link, some words, a picture, so that a
 # link, a picture and a heading's bookmark can each be changed before the page is written out,
 # and the words can be taken from what was written and not from the HTML made of it, which is
 # what help_pages.feature asks. It reads CommonMark, is the reader rustdoc itself stands on,
 # and brings three small crates and no more. It was chosen over the port of markdown-it to
 # Rust, which reads as markdown-it does to the letter and has had no release since 2024, and over comrak and markdown, which build a whole tree where a run is enough. Where it
-# reads differently from markdown-it as the site sets it, help_pages.rs makes it read the same:
+# reads differently from markdown-it as the site sets it, help/pages.rs makes it read the same:
 # it has no setting that shows a tag as written, no refusal of an address that would run a
 # script, and it strikes through between single tildes. Every page of docs/help was converted
 # by both and came out the same. Differences are left only in what no page is written with,
@@ -153,12 +153,12 @@ pulldown-cmark-escape = "0.11"
 # The reader of JSON, which the build of the help writes each page as, and its writer, which a
 # program is told the site is down for maintenance in (maintenance.rs).
 serde_json = "1"
-# What a question to the help is composed into before it is cut into words (help_synonyms.rs), so
+# What a question to the help is composed into before it is cut into words (help/synonyms.rs), so
 # that a letter typed with its mark beside it is the letter a page has. Rust has no composing of
 # its own, and this is the crate the domain and the infrastructure compose with already.
 unicode-normalization = "0.1"
 # Which of letters, marks and digits a character is, which is what a word of a question to the
-# help is made of (help_synonyms.rs). Rust's own tests of a character count only some marks as
+# help is made of (help/synonyms.rs). Rust's own tests of a character count only some marks as
 # letters, and a script whose vowels are marks would be cut in pieces by them. Already in the
 # workspace, by way of what the infrastructure signs in to Postgres with (stringprep).
 unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }

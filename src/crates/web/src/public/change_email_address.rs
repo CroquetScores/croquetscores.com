@@ -55,11 +55,11 @@ use crate::public::profile::{PROFILE_PATH, to_sign_in};
 use crate::public::sign_in::{MOST_AN_HOUR, counted_as};
 use crate::public::{PublicPages, carried_in, link_followed};
 use crate::reader::{has_password, reader_known, reader_of};
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
+use crate::requests::trusted_proxy::address_of;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
-use crate::trusted_proxy::address_of;
 
 /// Where the page is.
 pub const CHANGE_EMAIL_ADDRESS_PATH: &str = "/account/change-email-address";
@@ -172,7 +172,7 @@ fn page(
             secondary: None,
             stylesheet: None,
             current_path: Some(CHANGE_EMAIL_ADDRESS_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

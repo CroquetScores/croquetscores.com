@@ -21,7 +21,7 @@
 //!
 //! What judges whoever is registering, and says whether a password has been breached, is chosen
 //! here too: the services themselves on a site given no token, and the test control's stand-in on a
-//! site given one (`test_control_reader_check.rs`), so that a site with the control never asks
+//! site given one (`test_control/reader_check.rs`), so that a site with the control never asks
 //! Google or Have I Been Pwned. The register page asks the first.
 //!
 //! The errors are applied (errors.rs), and with them what an error page is drawn from: the website
@@ -45,7 +45,7 @@
 //! `into_make_service_with_connect_info::<SocketAddr>()`. The site as a command (src/bin/site.rs)
 //! applies them, among the routes this is handed, and serves it that way.
 //!
-//! The limit on pages (`page_limit.rs`) counts by the address of the connection too, so it is laid
+//! The limit on pages (`requests/page_limit.rs`) counts by the address of the connection too, so it is laid
 //! here only where whatever serves the site says how many pages an address is allowed
 //! ([`Serving::page_requests_a_minute`]), as the site as a command does; a router sent requests in
 //! process has no address to count by. It is laid over the routes and their fallback, so that an
@@ -389,112 +389,112 @@ use croquetscores_domain::tournaments::manager_note::{
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId, TournamentState};
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
-use croquetscores_infrastructure::account_names::AccountNames;
-use croquetscores_infrastructure::accounts_by_api_key::AccountsByApiKey;
-use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
-use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
-use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
-use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
-use croquetscores_infrastructure::argon2id::Argon2id;
-use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
-use croquetscores_infrastructure::competition_games::CompetitionGames;
-use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::config::{Config, RecaptchaKeys};
-use croquetscores_infrastructure::confirmed_accounts::ConfirmedAccounts;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::event_registry::EventRegistry;
 use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
-use croquetscores_infrastructure::file_world_ranking_countries::{
-    FileWorldRankingCountries, WorldRankingCountryFiles,
-};
 use croquetscores_infrastructure::google_open_id_connect::{
     Asking as GoogleAsking, GoogleOpenIdConnect, Returned as GoogleReturned,
 };
-use croquetscores_infrastructure::have_i_been_pwned_passwords::{
-    self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
-};
-use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::journal_server_log::{JOURNALCTL, JournalServerLog};
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
-use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::passwords::argon2id::Argon2id;
+use croquetscores_infrastructure::passwords::have_i_been_pwned::{
+    self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
+};
+use croquetscores_infrastructure::passwords::imported_hasher::ImportedPasswordHasher;
+use croquetscores_infrastructure::passwords::sha1_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::player_event_anonymising::{
     PlayerEventAnonymising, WritingAnonymising,
 };
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
-use croquetscores_infrastructure::postgres_anonymisings::PostgresAnonymisings;
-use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
-use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
-use croquetscores_infrastructure::postgres_event_store::{InTurn, PostgresEventStore};
-use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIns;
-use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
-use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
-use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
-use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
-use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
-use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
-use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
-use croquetscores_infrastructure::rebuild_read_models::{
+use croquetscores_infrastructure::postgres::anonymisings::PostgresAnonymisings;
+use croquetscores_infrastructure::postgres::email_queue::PostgresEmailQueue;
+use croquetscores_infrastructure::postgres::emails_written::PostgresEmailsWritten;
+use croquetscores_infrastructure::postgres::event_store::{InTurn, PostgresEventStore};
+use croquetscores_infrastructure::postgres::failed_sign_ins::PostgresFailedSignIns;
+use croquetscores_infrastructure::postgres::handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::postgres::help_search_index::PostgresHelpSearchIndex;
+use croquetscores_infrastructure::postgres::password_reset_askings::PostgresPasswordResetAskings;
+use croquetscores_infrastructure::postgres::sessions::{PostgresSessions, hash_of};
+use croquetscores_infrastructure::postgres::tournament_events::PostgresTournamentEvents;
+use croquetscores_infrastructure::postgres::world_ranking_players::PostgresWorldRankingPlayers;
+use croquetscores_infrastructure::read_models::account_names::AccountNames;
+use croquetscores_infrastructure::read_models::accounts_by_api_key::AccountsByApiKey;
+use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::read_models::accounts_by_google_account::AccountsByGoogleAccount;
+use croquetscores_infrastructure::read_models::accounts_by_role::AccountsByRole;
+use croquetscores_infrastructure::read_models::archived_tournaments::ArchivedTournaments;
+use croquetscores_infrastructure::read_models::commentaries_by_tournament::CommentariesByTournament;
+use croquetscores_infrastructure::read_models::competition_games::CompetitionGames;
+use croquetscores_infrastructure::read_models::competition_standings::CompetitionStandings;
+use croquetscores_infrastructure::read_models::confirmed_accounts::ConfirmedAccounts;
+use croquetscores_infrastructure::read_models::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::read_models::rebuild::{
     ReadModelsRebuild, RebuildProgress, Rebuilding,
 };
+use croquetscores_infrastructure::read_models::search_by_website::SearchByWebsite;
+use croquetscores_infrastructure::read_models::tournament_contents::TournamentContents;
+use croquetscores_infrastructure::read_models::tournament_pages::TournamentPages as TournamentPagesKept;
+use croquetscores_infrastructure::read_models::tournament_rankings::TournamentRankings as TournamentRankingsKept;
+use croquetscores_infrastructure::read_models::tournament_year_changes::TournamentYearChanges;
+use croquetscores_infrastructure::read_models::tournaments::Tournaments;
+use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
+use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
+use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
+use croquetscores_infrastructure::read_models::tournaments_tied_to::PostgresTournamentsTiedTo;
+use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
-use croquetscores_infrastructure::search_by_website::SearchByWebsite;
-use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
-use croquetscores_infrastructure::tournament_contents::TournamentContents;
-use croquetscores_infrastructure::tournament_pages::TournamentPages as TournamentPagesKept;
-use croquetscores_infrastructure::tournament_rankings::TournamentRankings as TournamentRankingsKept;
-use croquetscores_infrastructure::tournament_year_changes::TournamentYearChanges;
-use croquetscores_infrastructure::tournaments::Tournaments;
-use croquetscores_infrastructure::tournaments_by_account::TournamentsByAccount;
-use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
-use croquetscores_infrastructure::tournaments_by_website::TournamentsByWebsite;
-use croquetscores_infrastructure::tournaments_tied_to::PostgresTournamentsTiedTo;
 use croquetscores_infrastructure::transaction_behaviour::TransactionBehaviour;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
-use croquetscores_infrastructure::world_ranking_player_games::WorldRankingPlayerGames;
-use croquetscores_infrastructure::world_ranking_website::WorldRankingWebsite;
+use croquetscores_infrastructure::world_rankings::file_countries::{
+    FileWorldRankingCountries, WorldRankingCountryFiles,
+};
+use croquetscores_infrastructure::world_rankings::player_games::WorldRankingPlayerGames;
+use croquetscores_infrastructure::world_rankings::website::WorldRankingWebsite;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 
 use crate::admin_page::AdminBuild;
-use crate::answered_to_the_end::answer_to_the_end;
 use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
-use crate::cross_site::refuse_cross_site;
 use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::email_queue_sending::QueueToSend;
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
-use crate::help_pages_to_search::help_pages_to_search_in;
+use crate::help::pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
-use crate::page_limit::limit_pages;
 use crate::page_preview::preview_pages;
 use crate::public::sign_in::SigningIn;
 use crate::reader::{Reader, know_the_reader};
 use crate::reader_check::{Judgement, ReaderCheck};
-use crate::request_log::log_requests;
-use crate::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
+use crate::requests::answered_to_the_end::answer_to_the_end;
+use crate::requests::cross_site::refuse_cross_site;
+use crate::requests::log::log_requests;
+use crate::requests::page_limit::limit_pages;
+use crate::requests::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
+use crate::requests::security_headers::register_security_headers;
+use crate::requests::trusted_proxy::Believed;
 use crate::search_engines::{ask_search_engines, register_robots_file};
-use crate::security_headers::register_security_headers;
 use crate::security_txt::register_security_file;
 use crate::site::place_requests;
+use crate::test_control::event_store::{ReadsRefusable, Work};
+use crate::test_control::kept::{plain_competition, plain_note, plain_tournament};
+use crate::test_control::reader_check::StandInReaderCheck;
+use crate::test_control::world_ranking_countries::ListedCountries;
 use crate::test_control::{
     AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, SettableClock, TestControl,
     TournamentsToControl, register_test_control,
 };
-use crate::test_control_event_store::{ReadsRefusable, Work};
-use crate::test_control_kept::{plain_competition, plain_note, plain_tournament};
-use crate::test_control_reader_check::StandInReaderCheck;
-use crate::test_control_world_ranking_countries::ListedCountries;
 use crate::theme::read_themes;
-use crate::trusted_proxy::Believed;
 use crate::web_app_manifest::link_the_manifest;
 
 /// Where every event is kept, with every projection given each as it is appended.
@@ -779,7 +779,7 @@ pub fn build_application_with<R: EventRegistry>(
                 judging_readers(config.recaptcha.as_ref())?,
                 Arc::new(HaveIBeenPwnedPasswords::new(
                     PWNED_PASSWORDS_RANGE,
-                    have_i_been_pwned_passwords::DEFAULT_WAIT,
+                    have_i_been_pwned::DEFAULT_WAIT,
                 )?) as Arc<dyn BreachedPasswords>,
             ),
         };
@@ -1755,7 +1755,7 @@ pub fn give_the_site_its_operations(application: &mut Application) -> Result<(),
 
 /// What the export of the tournaments asks besides what the site does: the marks of each
 /// tournament of a website, which say which tournaments have changed since the last run
-/// (`export_tournaments_cli.feature`). No page asks for them, so the site is not given them.
+/// (`cli/export_tournaments.feature`). No page asks for them, so the site is not given them.
 ///
 /// # Errors
 ///
@@ -3605,7 +3605,7 @@ fn put_together(unit_of_work: &Arc<UnitOfWork>) -> (Mediator, ValidationBehaviou
 }
 
 // Every read model, each given every event as it is appended. The same list the rebuild makes
-// again (rebuild_read_models.rs), written out twice because the rebuild's is of what it can make
+// again (read_models/rebuild.rs), written out twice because the rebuild's is of what it can make
 // again and this is of what is projected, and the two traits are not one; nothing holds them
 // together yet, so a read model added to either is added to both. The rebuild through the site
 // (`Application::rebuild_read_models`, rebuilding_read_models.feature) empties every table a
@@ -3721,7 +3721,7 @@ pub struct Serving {
     pub languages: Vec<Language>,
     /// Who the reader of a request is.
     pub reader: Arc<dyn Reader>,
-    /// The proxies whose word is taken for the host a request was sent to (`trusted_proxy.rs`).
+    /// The proxies whose word is taken for the host a request was sent to (`requests/trusted_proxy.rs`).
     pub trusted_proxies: Vec<String>,
     /// What a failure is drawn with and told of.
     pub errors: ErrorMapping,
@@ -3734,7 +3734,7 @@ pub struct Serving {
     /// for a site put together without it, such as one a feature of the web tier's own lays it
     /// over itself.
     pub maintenance: Option<Maintenance>,
-    /// How many pages an address may ask for in a minute (`page_limit.rs`), and nothing for a site
+    /// How many pages an address may ask for in a minute (`requests/page_limit.rs`), and nothing for a site
     /// that is not served from a socket, which has no address to count a request by, or one a
     /// feature of the web tier's own lays the limit over itself.
     pub page_requests_a_minute: Option<u32>,
@@ -3761,19 +3761,19 @@ pub fn give_the_control_the_build(application: &mut Application, build: Arc<Admi
 /// The site as it is served: `routes`, each able to reach the mediator as the state of the router
 /// it is on, and nothing else of the application, with an address nothing answers answered as not
 /// there. Every request is stamped with the moment the clock read as it arrived
-/// (`requested_at.rs`), placed on the website it was sent to (site.rs), spoken to in its language
+/// (`requests/requested_at.rs`), placed on the website it was sent to (site.rs), spoken to in its language
 /// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
 /// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
 /// reader (reader.rs), counted against the pages its address may ask for in a minute where
-/// `serving` gives an allowance (`page_limit.rs`), and refused where it would change something and
-/// came from another site (`cross_site.rs`); every page a reader is sent to is given its canonical
+/// `serving` gives an allowance (`requests/page_limit.rs`), and refused where it would change something and
+/// came from another site (`requests/cross_site.rs`); every page a reader is sent to is given its canonical
 /// link and its preview as it leaves all of those (`page_preview.rs`); every failure is answered as
 /// errors.rs says, over all of those, since an error page is drawn with them; every page, an error
 /// page included, is given the links to the manifest and to the website's pictures
 /// (`web_app_manifest.rs`); every answer, an error page included, tells search engines what they
 /// are asked (`search_engines.rs`); the security headers are laid over the whole of it
-/// (`security_headers.rs`); and every request is logged as it arrives and once it is answered, over
-/// all of that (`request_log.rs`). The robots file is added to the routes here, since every site
+/// (`requests/security_headers.rs`); and every request is logged as it arrives and once it is answered, over
+/// all of that (`requests/log.rs`). The robots file is added to the routes here, since every site
 /// served this way has one, as it has the header, and an address holding a null character is
 /// answered as not there before any route is asked (errors.rs).
 ///
@@ -3830,7 +3830,7 @@ pub fn router(serving: Serving, routes: Router<Arc<Mediator>>) -> Router {
 }
 
 // The store whose reads the test control can refuse, as the web tier asks it of one
-// (test_control_event_store.rs). Here, since this is the one place outside the infrastructure that
+// (test_control/event_store.rs). Here, since this is the one place outside the infrastructure that
 // names the store.
 impl<S: Send + Sync + 'static> ReadsRefusable for EventStoreWithRefusableReads<S> {
     fn refuse(&self, refused: bool) {

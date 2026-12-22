@@ -263,7 +263,7 @@ Feature: Writes made while batching are sent together
     Postgres keeps a null character neither in text nor in something with
     parts, and refuses the write instead, which fails the work and everything
     it wrote with it. It is left out, as the event store leaves it out of what
-    it keeps (`postgres_event_store.feature`), so that what the site let in
+    it keeps (`postgres/event_store.feature`), so that what the site let in
     is kept without it rather than lost. Everything else is written as it was
     given.
 

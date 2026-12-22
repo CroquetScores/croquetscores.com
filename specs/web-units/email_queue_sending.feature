@@ -1,7 +1,7 @@
 Feature: The server sends what is queued while it is up
 
   An email is queued in the transaction of the command it is about, and sent
-  by something outside any request (`postgres_email_queue.feature`). That
+  by something outside any request (`postgres/email_queue.feature`). That
   something is the web server itself: every 10 seconds while it is up, it
   sends what is due by the moment its clock reads. A second process would be a
   second thing to deploy, watch and restart, and a scheduler outside the server
@@ -40,7 +40,7 @@ Feature: The server sends what is queued while it is up
   the server that decides. What it was sending is cut off where it stands, as a
   host ending it would cut it off. The email being sent at that moment may be
   sent again when the server is next up, and sending twice is the lesser harm
-  (`postgres_email_queue.feature`).
+  (`postgres/email_queue.feature`).
 
   These scenarios use the server's clock and a queue that records what it was
   asked to send and when, rather than Postgres and a mail provider.

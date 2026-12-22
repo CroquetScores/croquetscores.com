@@ -22,7 +22,7 @@ use croquetscores_application::failure::Failure;
 use sha2::{Digest, Sha256};
 
 use crate::errors::{Failed, not_there};
-use crate::trusted_proxy::{Believed, counted_by, forwarded_for};
+use crate::requests::trusted_proxy::{Believed, counted_by, forwarded_for};
 
 /// Where the site's own files are served from. Named here, where the addresses are made, rather
 /// than spelled again wherever something has to know whether a request is for one.
@@ -34,7 +34,7 @@ pub const ASSETS_PATH: &str = "/assets/";
 const CODE_BYTES: usize = 4;
 
 /// What a file is, by the end of its name, as a browser is told it. Anything else is served as
-/// bytes of no kind in particular, which a browser told not to guess (`security_headers.rs`)
+/// bytes of no kind in particular, which a browser told not to guess (`requests/security_headers.rs`)
 /// will not run or show as a page.
 const CONTENT_TYPES: [(&str, &str); 18] = [
     (".css", "text/css; charset=utf-8"),
@@ -319,7 +319,7 @@ const ADDRESSES_COUNTED: usize = 100_000;
 ///
 /// A name with no file is counted as a file is, since asking for names at random is how a
 /// program would find which there are. The count is by the address `trusted_proxies` say a
-/// request is to be read as coming from (`trusted_proxy.rs`), so that behind a load balancer it
+/// request is to be read as coming from (`requests/trusted_proxy.rs`), so that behind a load balancer it
 /// is the reader's and not the balancer's.
 ///
 /// The count is kept in this process. A second one would count for itself, and a reader could
@@ -443,7 +443,7 @@ fn told_to_wait(wait: Duration) -> Response {
 
 /// Each address's count, which begins with the address's first request and is forgotten a minute
 /// after, or after the window it was made with. Shared with the limit on questions to the help
-/// (`help_search.rs`), which counts by the machine's clock as this does, and with the allowances of
+/// (`help/search.rs`), which counts by the machine's clock as this does, and with the allowances of
 /// the public API (`api/v1/rate_limit.rs`), which count a day as well as a minute and by a key as
 /// well as by an address.
 pub(crate) struct Counts {

@@ -9,7 +9,9 @@ use std::time::Duration;
 use crate::breach_checking::{Checking, Service};
 use crate::fake_have_i_been_pwned::{Answering, FakeHaveIBeenPwned};
 use crate::opaque::Opaque;
-use croquetscores_infrastructure::have_i_been_pwned_passwords::{HaveIBeenPwnedPasswords, sha1_of};
+use croquetscores_infrastructure::passwords::have_i_been_pwned::{
+    HaveIBeenPwnedPasswords, sha1_of,
+};
 use cucumber::{given, then};
 use sha1::{Digest, Sha1};
 

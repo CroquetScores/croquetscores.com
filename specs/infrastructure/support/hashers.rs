@@ -13,10 +13,10 @@ use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::argon2_password_hasher::Argon2PasswordHasher;
-use croquetscores_infrastructure::argon2id::Argon2id;
-use croquetscores_infrastructure::imported_password_hasher::{IMPORTED, ImportedPasswordHasher};
-use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
+use croquetscores_infrastructure::passwords::argon2_hasher::Argon2PasswordHasher;
+use croquetscores_infrastructure::passwords::argon2id::Argon2id;
+use croquetscores_infrastructure::passwords::imported_hasher::{IMPORTED, ImportedPasswordHasher};
+use croquetscores_infrastructure::passwords::sha1_hasher::Sha1PasswordHasher;
 use cucumber::{given, then, when};
 use unicode_normalization::UnicodeNormalization;
 

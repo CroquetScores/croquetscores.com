@@ -10,7 +10,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::projection::Projection;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::event_registry::{EventRegistry, KeptEvent};
-use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::postgres::event_store::PostgresEventStore;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::given;
 use serde_json::json;

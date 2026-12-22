@@ -31,7 +31,7 @@ use crate::reader::{has_password, reader_known, signed_in};
 use crate::remembered_sorting::{
     FORGET, KEEP, Sortable, remembered_of, set_in, settle_what_was_pressed, written_as_a_query,
 };
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -321,7 +321,7 @@ async fn search_page(
             secondary: None,
             stylesheet: None,
             current_path: None,
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: Some(PageName {
                 name: &label,

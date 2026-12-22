@@ -1,6 +1,6 @@
 //! `npm run db:restore -- <database name> <dump file>`: makes a database of that name on the
 //! Postgres `DATABASE_URL` names, makes the website's tables in it, and puts into them the data of
-//! a file the backup wrote (`restore_cli.feature`). Refuses a name that is already a database.
+//! a file the backup wrote (`cli/restore.feature`). Refuses a name that is already a database.
 //!
 //! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.
@@ -9,12 +9,12 @@ use std::process::ExitCode;
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
+use croquetscores_infrastructure::cli::restore::{
+    RestoreAsked, RestoreSettings, RestoreWorld, make_tables_by_migrating, run_restore,
+};
 use croquetscores_infrastructure::migrate::migrations_directory;
 use croquetscores_infrastructure::pg_dump::ProgramOfTheComputer;
 use croquetscores_infrastructure::pg_restore::{PgRestoreRequest, run_pg_restore};
-use croquetscores_infrastructure::restore_cli::{
-    RestoreAsked, RestoreSettings, RestoreWorld, make_tables_by_migrating, run_restore,
-};
 
 #[path = "support/mod.rs"]
 mod support;

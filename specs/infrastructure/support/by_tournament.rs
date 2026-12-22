@@ -17,9 +17,9 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{CommentId, CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
-use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
-use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
+use croquetscores_infrastructure::read_models::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::json;
@@ -515,7 +515,7 @@ async fn rebuilt(world: &mut Commentaries) {
         .unit_of_work
         .in_transaction(|| {
             // Its writes kept back and sent together, as a rebuild of the read models keeps
-            // them (`rebuild_read_models.feature`).
+            // them (`read_models/rebuild.feature`).
             standing.unit_of_work.batching_writes(|| async {
                 read_model.clear().await?;
                 for (id, events) in &streams {

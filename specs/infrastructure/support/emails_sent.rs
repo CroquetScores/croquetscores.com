@@ -1,9 +1,9 @@
 //! The emails a script of the scenario's own has sent, as the features about the backup and the
-//! export read them. Included by the steps of `backup_cli.feature` and
-//! `export_tournaments_cli.feature`.
+//! export read them. Included by the steps of `cli/backup.feature` and
+//! `cli/export_tournaments.feature`.
 use std::sync::Mutex;
 
-use croquetscores_infrastructure::backup_cli::EmailToSend;
+use croquetscores_infrastructure::cli::backup::EmailToSend;
 
 /// The email sent last, of those `emails` holds.
 ///

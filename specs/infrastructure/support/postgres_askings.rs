@@ -3,7 +3,7 @@
 //! application's (`specs/application/support/counting_askings.rs`).
 use std::sync::Arc;
 
-use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
+use croquetscores_infrastructure::postgres::password_reset_askings::PostgresPasswordResetAskings;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::given;
 

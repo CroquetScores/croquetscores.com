@@ -1101,7 +1101,7 @@ pub struct WorldRankings {
 
 /// The countries each sport's list of events names, which is nothing until a scenario says
 /// otherwise. The reading of the files they come from is the infrastructure's
-/// (`file_world_ranking_countries.feature`).
+/// (`world_rankings/file_countries.feature`).
 #[derive(Debug, Default)]
 pub struct ListedCountries {
     /// The countries named, by sport.

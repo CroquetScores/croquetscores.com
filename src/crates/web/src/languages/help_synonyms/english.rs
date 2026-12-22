@@ -4,7 +4,7 @@
 //! here a ranking is the world ranking a tournament is entered in, which has nothing to do with a
 //! handicap, and a reader asking about one would be sent to the other.
 
-use crate::help_synonyms::HelpSynonyms;
+use crate::help::synonyms::HelpSynonyms;
 
 /// What readers of English ask with, each paired with what the help says.
 pub const ENGLISH: &HelpSynonyms = &[

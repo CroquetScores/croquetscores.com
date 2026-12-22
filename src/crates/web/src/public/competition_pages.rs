@@ -75,7 +75,7 @@ use crate::public::tournament_pages::{
     tournament_page_drawn,
 };
 use crate::remembered_sorting::{kept_for_a_year, settle_what_was_pressed};
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
 
 // A competition's own address, by the tournament's year, sport and name, what the tournament keeps
@@ -485,7 +485,7 @@ fn chosen_by(request: &Parts, offered: &[CompetitionView]) -> CompetitionView {
 const PRINTER_PATH: &str = "M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3Zm-3 11H8v-5h8v5Zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM18 3H6v4h12V3Z";
 
 // What shows the printer and prints the page when it is pressed. A constant, so that the policy for
-// what a page may run can name it by its hash (security_headers.rs).
+// what a page may run can name it by its hash (requests/security_headers.rs).
 pub(crate) const PRINT_BUTTON_SCRIPT: &str = r#"
               (function () {
                 var button = document.currentScript.parentElement.querySelector(".print-button");

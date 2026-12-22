@@ -1,5 +1,5 @@
 //! `npm run deploy`, which may be given `--skip-database-update`: has GitHub's Deploy workflow put
-//! main's head up on the server, from the administrator's own computer (`deploy_cli.feature`). The
+//! main's head up on the server, from the administrator's own computer (`cli/deploy.feature`). The
 //! workflow builds the site's programs for main's head and hands both to the server's own script
 //! (deploying.md sections 8 and 9); this finds main's head on GitHub, starts the workflow with
 //! GitHub's command line, signed in as the administrator, and follows the run to its end. A branch
@@ -15,7 +15,7 @@ use std::process::{Command, ExitCode};
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
-use croquetscores_infrastructure::deploy_cli::{
+use croquetscores_infrastructure::cli::deploy::{
     DeployOptions, DeployWorld, GitHubCli, RunEnd, WorkflowRun, run_deploy,
 };
 

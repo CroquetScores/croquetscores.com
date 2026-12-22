@@ -11,7 +11,7 @@ Feature: The site's own files are given as often as a page needs them, and no of
   people at once, does not come near. An address that asks more is told to wait
   and is let through again when the minute is out. The count is by the address
   the request came from as the site is told to read it, which is
-  `trusted_proxy.rs`'s, so that behind a load balancer it is the reader's and
+  `requests/trusted_proxy.rs`'s, so that behind a load balancer it is the reader's and
   not the balancer's.
 
   The limit is on the files and on nothing else, and a name that has no file is
@@ -103,7 +103,7 @@ Feature: The site's own files are given as often as a page needs them, and no of
     is still an IPv4 address, and counted as one.
 
     Every limit that counts by address counts this way, since each asks
-    `trusted_proxy.rs` what to count by. The log still says the whole address.
+    `requests/trusted_proxy.rs` what to count by. The log still says the whole address.
 
     Scenario: A reader at another address in the same network is told to wait
       Given a reader at "2001:db8:1:2::1" has asked for a file 3 times

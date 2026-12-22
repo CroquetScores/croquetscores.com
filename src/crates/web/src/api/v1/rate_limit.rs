@@ -53,7 +53,7 @@ use crate::api::v1::api_key::key_of;
 use crate::assets::Counts;
 use crate::errors::{Failed, WithStatus};
 use crate::reader::reader_of;
-use crate::trusted_proxy::{Believed, address_of};
+use crate::requests::trusted_proxy::{Believed, address_of};
 
 /// What a caller with no key may ask for in a minute.
 pub const REQUESTS_A_MINUTE_WITH_NO_KEY: u32 = 10;
@@ -130,7 +130,7 @@ impl fmt::Debug for Allowances {
 
 impl Allowances {
     /// Allowances for callers counted by the address `trusted_proxies` say a request is to be read
-    /// as coming from (`trusted_proxy.rs`), with `a_day_with_no_key` a day for one with no key.
+    /// as coming from (`requests/trusted_proxy.rs`), with `a_day_with_no_key` a day for one with no key.
     ///
     /// # Panics
     ///

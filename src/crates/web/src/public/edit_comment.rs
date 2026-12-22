@@ -45,8 +45,8 @@ use crate::public::commentary::{
 use crate::public::profile::{account_forgotten, to_sign_in};
 use crate::public::tournament_pages::{TournamentPage, tournament_page_drawn};
 use crate::reader::reader_of;
-use crate::request_body::said_in_up_to;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in_up_to;
+use crate::requests::requested_at::RequestedAt;
 
 type CommentAsked = (String, String, String, String, String);
 

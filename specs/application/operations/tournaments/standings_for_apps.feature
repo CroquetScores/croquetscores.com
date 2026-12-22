@@ -3,7 +3,7 @@ Feature: The standings of a competition, for the apps
 
   An app shows a block's or a Swiss's standings as the competition's page
   does, so the application answers them from the same standings the page is
-  made from (`competition_standings.feature`), and the two cannot say
+  made from (`read_models/competition_standings.feature`), and the two cannot say
   different things of one competition. How the players are placed is said
   where it is worked out (`placings_of_block.feature`,
   `public_swiss_of_tournament.feature`); this says what the app is told of it.

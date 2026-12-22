@@ -124,7 +124,7 @@ Feature: A reader whose account has no password can have a link sent to set one
     whoever looks after the site, none of whom need the link to do that. So the
     address is logged with the link taken out, and with the rest of it as it
     was. Here for the link to set a password, as one the site sends;
-    `address_to_log.feature` says the same of every address.
+    `requests/address_to_log.feature` says the same of every address.
 
     Scenario: The log does not hold the link that was followed
       Given a viewport 1200 pixels wide

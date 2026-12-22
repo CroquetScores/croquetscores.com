@@ -14,7 +14,7 @@ use std::sync::Arc;
 use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::backup_cli::EmailToSend;
+use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::config::{Config, load_config};
 use croquetscores_infrastructure::file_email_sender::FileEmailSender;
 use croquetscores_infrastructure::maintenance::Exit;

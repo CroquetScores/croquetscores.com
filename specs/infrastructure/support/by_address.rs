@@ -12,7 +12,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
-use croquetscores_infrastructure::tournaments_by_address::TournamentsByAddress;
+use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::json;
@@ -403,7 +403,7 @@ async fn made_again(world: &mut Addresses) {
         .unit_of_work
         .in_transaction(|| {
             // Its writes kept back and sent together, as a rebuild of the read models keeps
-            // them (`rebuild_read_models.feature`).
+            // them (`read_models/rebuild.feature`).
             standing.unit_of_work.batching_writes(|| async {
                 read_model.clear().await?;
                 for (stream, events) in &made {

@@ -5,7 +5,7 @@ Feature: Moving an account to another email address
   recorded as an event that holds the new address, kept as the address it was
   registered at is kept, and the new address's hash, carried in the event as
   registering carries it, so that whatever finds an account by its address
-  can follow it without the account's key (`accounts_by_email_address.feature`).
+  can follow it without the account's key (`read_models/accounts_by_email_address.feature`).
   The hash is made by whoever moves the account and handed in, as it is when
   an account is registered: the account does not hold the key it is made
   with.

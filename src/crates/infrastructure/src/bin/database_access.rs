@@ -1,6 +1,6 @@
 //! `npm run db:access -- off --minutes 30`, `-- change --from-now 45` and `-- on`: turns the site's
 //! database access off for maintenance, moves when it is expected back, and turns it on again
-//! (`database_access_cli.feature`).
+//! (`cli/database_access.feature`).
 //!
 //! It writes the switch the running site reads, and nothing else: it does not stop the site and
 //! does not touch the database, so it works whether the database is there or not.
@@ -11,8 +11,8 @@
 use std::process::ExitCode;
 use std::sync::Arc;
 
+use croquetscores_infrastructure::cli::database_access::run_database_access;
 use croquetscores_infrastructure::config::DEFAULT_DATABASE_ACCESS_FILE;
-use croquetscores_infrastructure::database_access_cli::run_database_access;
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };

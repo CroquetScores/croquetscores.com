@@ -29,7 +29,7 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use tokio::runtime::Handle;
 use tokio::sync::watch;
 
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::Placed;
 
 const A_MINUTE_IN_MILLISECONDS: u64 = 60 * 1000;

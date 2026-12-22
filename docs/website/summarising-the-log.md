@@ -1,6 +1,6 @@
 # summarising-the-log.md — The last day's log, summarised and emailed each Australian morning
 
-At four in the morning in Sydney a script reads the last 24 hours of the site's log, has Claude write a summary of what went wrong, and emails it to `ADMINISTRATOR_EMAIL_ADDRESS`. It replaces reading the journal by hand each day (operations.md §2). The reasons, and every rule it keeps, are in `specs/infrastructure/summarise_log_cli.feature`; this is how to set it up and look after it.
+At four in the morning in Sydney a script reads the last 24 hours of the site's log, has Claude write a summary of what went wrong, and emails it to `ADMINISTRATOR_EMAIL_ADDRESS`. It replaces reading the journal by hand each day (operations.md §2). The reasons, and every rule it keeps, are in `specs/infrastructure/cli/summarise_log.feature`; this is how to set it up and look after it.
 
 It runs **on the Kamatera server**, as `deploy`, from cron, and needs the same settings the site has (the mail server), which `withsettings` gives it, and one more: an API key for Claude. It reads the site's journal, the namespace `croquetscores`, which `deploy` is let read (server-setup.md §7).
 

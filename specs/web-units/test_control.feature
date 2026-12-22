@@ -929,7 +929,7 @@ Feature: A site over a database the specs made can be controlled by a token
 
   Rule: A site with the control can be told the API may not read the events
 
-    What that does is said by `test_control_event_store.feature`.
+    What that does is said by `test_control/event_store.feature`.
 
     Scenario: The API can be told it may not read the events
       Given a site given the token "open sesame"

@@ -7,7 +7,7 @@ Feature: Searching the help
   for the pages of that language with any of those words, and to answer with
   what it finds, as it found it. Which pages those are, how they are ranked,
   and how many come back is the index's own business
-  (`postgres_help_search_index.feature`), so the index is stood in for here
+  (`postgres/help_search_index.feature`), so the index is stood in for here
   by one that keeps what it was asked and answers with the pages it was
   given.
 

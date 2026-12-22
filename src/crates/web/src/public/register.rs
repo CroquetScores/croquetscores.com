@@ -62,8 +62,8 @@ use crate::public::{
 };
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::reader_check::Judgement;
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -225,7 +225,7 @@ fn script(site_key: Option<&str>) -> String {
 }
 
 // What asks Google for a token as the form is sent. The same on every page, so that the policy for
-// what a page may run can name it by its hash (security_headers.rs): the field and the key are
+// what a page may run can name it by its hash (requests/security_headers.rs): the field and the key are
 // given beside it, on its element.
 pub(crate) const RECAPTCHA_SCRIPT: &str = r#"
       (function () {
@@ -270,7 +270,7 @@ fn google_script(offered: bool) -> String {
 }
 
 // What carries the box onto the offer to register with Google. The same on every page, so that the
-// policy for what a page may run can name it by its hash (security_headers.rs): the names are given
+// policy for what a page may run can name it by its hash (requests/security_headers.rs): the names are given
 // beside it, on its element.
 pub(crate) const GOOGLE_TERMS_SCRIPT: &str = r#"
       (function () {
@@ -317,7 +317,7 @@ fn show(
             secondary: None,
             stylesheet: None,
             current_path: Some(REGISTER_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

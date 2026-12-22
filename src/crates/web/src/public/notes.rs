@@ -27,7 +27,7 @@ use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{
     TournamentPage, ago, is_a_year, moved_on, refused_as, tournament_page_drawn,
 };
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
 
 // The page, by the tournament's year, sport and name. The year is not held to being one by the

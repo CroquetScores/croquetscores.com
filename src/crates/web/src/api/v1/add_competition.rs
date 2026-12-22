@@ -29,8 +29,8 @@ use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, made};
 use crate::api::v1::{refusal, with_headers};
 use crate::errors::Failed;
-use crate::request_body::{number_of, numbers_of, optional_text_of, rules_of, text_of};
-use crate::requested_at::RequestedAt;
+use crate::requests::body::{number_of, numbers_of, optional_text_of, rules_of, text_of};
+use crate::requests::requested_at::RequestedAt;
 
 /// A competition added, of the kind the body names, a block where it names none of the others, as
 /// whoever the request is for adds one, and answered with its id.

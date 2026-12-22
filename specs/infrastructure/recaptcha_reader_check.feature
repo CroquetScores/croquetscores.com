@@ -10,7 +10,7 @@ Feature: Judging whether whoever is registering is a person, with reCAPTCHA
   reader is reCAPTCHA's, here, and there is no second way of doing it to hold
   to the same scenarios. This is deliberately unlike the pair beside it, where
   `breached_passwords.feature` says what the application wants of a check and
-  `have_i_been_pwned_passwords.feature` is one service held to it — worth
+  `passwords/have_i_been_pwned.feature` is one service held to it — worth
   saying, so that the difference reads as a decision rather than as something
   left undone. If a second way of judging a reader is ever wanted, that pair is
   what to make of this one, and the code takes the interface's name then.

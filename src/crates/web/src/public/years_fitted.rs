@@ -1,7 +1,7 @@
 //! The rules that fit the years to the window, served as a stylesheet of the site's
 //! (`years_fitted.feature`). They depend on how many years there are, so they cannot be in the
 //! site's stylesheet, and the page's policy allows no style written into a page
-//! (`security_headers.rs`), so a page with years links the rules for its number of them instead.
+//! (`requests/security_headers.rs`), so a page with years links the rules for its number of them instead.
 //!
 //! Its address carries a code made from the rules, as the site's own files carry one made from
 //! what they hold (`assets.rs`), and for the same reason: by its current code it can never come to

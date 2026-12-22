@@ -71,7 +71,7 @@ async fn world_ranking_players(
         .await?;
     // The country is named here, in the reader's language, as a flag is, rather than in the
     // admin: the names of the countries are in the site's languages and nowhere else. A country
-    // the site has no code for is kept as the rankings wrote it (`world_ranking_website.rs`), and
+    // the site has no code for is kept as the rankings wrote it (`world_rankings/website.rs`), and
     // has no name in any language, so it is answered as it was written rather than not at all:
     // it still tells two players of one name apart.
     let speaking = speaking_of(request.extensions());

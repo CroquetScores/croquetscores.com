@@ -16,7 +16,7 @@ Feature: The tournaments with recent results
   nothing, as it does everywhere games are counted, and nor do the games of
   an archived competition. A game restored or corrected counts from then, since
   that is when it last changed. An archived tournament is not listed, whatever
-  was played in it (`tournaments_by_website.feature`).
+  was played in it (`read_models/tournaments_by_website.feature`).
 
   The list is of the website asked about, and can be narrowed to a country, a
   region of it and a sport (`tournament_filter.feature`). A country is named by

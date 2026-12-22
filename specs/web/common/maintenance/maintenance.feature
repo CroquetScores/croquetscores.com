@@ -18,12 +18,12 @@ Feature: The site says so when its database access is turned off for maintenance
   one exception is the page where an administrator turns access on again, and
   what it asks of the site, where the session is looked up so that only an
   administrator is let through (`database_status.feature`). It is turned off by
-  a script (`database_access_cli.feature`), which keeps the
+  a script (`cli/database_access.feature`), which keeps the
   switch where the site can read it without the database
   (`file_database_access.feature`), and is turned on by the same script.
 
   The administrator may also give words for readers
-  (`database_access_cli.feature`), and the page says them in place of its usual
+  (`cli/database_access.feature`), and the page says them in place of its usual
   sentence that the site is down for maintenance. They are put on the page as
   text, whatever is in them.
 
@@ -199,7 +199,7 @@ Feature: The site says so when its database access is turned off for maintenance
   Rule: Moving the expected return changes what is said, counting from then
 
     The minutes are counted from the moment they are given, whether access is
-    being turned off or the return moved (`database_access_cli.feature`), so a
+    being turned off or the return moved (`cli/database_access.feature`), so a
     reader is told what the administrator last said.
 
     Scenario: The page says the minutes from now

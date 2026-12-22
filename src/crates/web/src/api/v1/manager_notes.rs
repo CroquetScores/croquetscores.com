@@ -26,8 +26,8 @@ use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{
     asked_to_change, asked_to_change_up_to, asked_to_read, changed, made, read_for,
 };
-use crate::request_body::{NOTE_BODY_LIMIT, text_of};
-use crate::requested_at::RequestedAt;
+use crate::requests::body::{NOTE_BODY_LIMIT, text_of};
+use crate::requests::requested_at::RequestedAt;
 
 /// A note added, its title and its description as the note dialog sends them, and answered with
 /// its id. Its body may be as large as a note's (`NOTE_BODY_LIMIT`), since a description may be far

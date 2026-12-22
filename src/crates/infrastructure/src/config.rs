@@ -6,7 +6,7 @@
 //! `search_engines.feature`), whether Advantage Golf Croquet is offered (its
 //! `advantage_golf_croquet.feature`) and how many pages an address may ask for in a minute (its
 //! `page_rate_limit.feature`), reCAPTCHA's keys, which say what judges a reader (its
-//! `test_control_reader_check.feature`), and the salt of the imported passwords, which the test
+//! `test_control/reader_check.feature`), and the salt of the imported passwords, which the test
 //! control brings an account over as the import did with (its `test_control.feature`): any other
 //! setting whose checking is specified where it is used, the mail server among them, comes with
 //! the feature that holds it.
@@ -32,7 +32,7 @@ use url::Url;
 use crate::google_open_id_connect::{GoogleCredentials, GoogleEndpoints};
 use crate::pool::DEFAULT_CONNECTION_LIMIT;
 use crate::smtp_email_sender::SmtpSettings;
-use crate::world_ranking_website::{DEFAULT_WAIT, world_ranking_address};
+use crate::world_rankings::website::{DEFAULT_WAIT, world_ranking_address};
 
 /// What the specs name every database they make, so that a site can tell one from a real one by
 /// its name alone. It is their prefix and not the one the crates' own scenarios name theirs by,
@@ -170,9 +170,9 @@ pub struct Config {
     /// (`smtp_email_sender.feature`).
     pub smtp: Option<SmtpSettings>,
     /// The website's database as the backup reads it, which may be as a user that can only read
-    /// (`backup_cli.feature`). The site does not use it.
+    /// (`cli/backup.feature`). The site does not use it.
     pub website_database_url: Option<String>,
-    /// The folder the backups are kept in (`backup_cli.feature`).
+    /// The folder the backups are kept in (`cli/backup.feature`).
     pub database_backup_folder: Option<String>,
     /// Where `pg_dump` is, and so `pg_restore` beside it, where it is not the computer's own
     /// (`pg_dump.feature`).

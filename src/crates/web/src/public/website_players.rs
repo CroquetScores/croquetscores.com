@@ -136,7 +136,7 @@ async fn website_players_page(
             secondary: None,
             stylesheet: None,
             current_path: Some(PLAYERS_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: Some(PageName {
                 name: &heading,

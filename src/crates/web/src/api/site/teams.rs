@@ -19,8 +19,8 @@ use croquetscores_application::operations::tournaments::change_team_player_world
 
 use super::{done, said_by};
 use crate::errors::{Failed, not_there};
-use crate::request_body::{text_of, world_ranking_player_id_of};
-use crate::requested_at::RequestedAt;
+use crate::requests::body::{text_of, world_ranking_player_id_of};
+use crate::requests::requested_at::RequestedAt;
 
 /// The router given, with the route that changes the name the world rankings know a team's player
 /// by on it.

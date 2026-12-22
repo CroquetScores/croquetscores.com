@@ -2,9 +2,9 @@ Feature: The tournaments played in countries the world rankings do not list
 
   The world rankings keep a list of the events they have ranked for Association
   Croquet and another for Golf Croquet, and each names the countries it has
-  (`specs/infrastructure/file_world_ranking_countries.feature`). The import
+  (`specs/infrastructure/world_rankings/file_countries.feature`). The import
   takes a tournament's country from them where it can
-  (`file_world_ranking_countries.feature`), so a tournament played in a country
+  (`world_rankings/file_countries.feature`), so a tournament played in a country
   the list of its own sport does not name is one whose country is worth an
   administrator's checking (`countries.feature`). The application answers them.
 

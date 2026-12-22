@@ -11,7 +11,7 @@
 //! administrator turned it off. What answers the database not being reachable when access is on is
 //! the answer to a failure's (`errors.rs`), and not this.
 //!
-//! It is a layer over the router, which, like `security_headers.rs`, covers only the routes
+//! It is a layer over the router, which, like `requests/security_headers.rs`, covers only the routes
 //! already on the router when it is laid, so it is laid once the pages are on it, and outside
 //! what knows the reader (reader.rs), which would otherwise ask the database before this could
 //! refuse.
@@ -34,7 +34,7 @@ use crate::escape::escape;
 use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::Reader;
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -280,7 +280,7 @@ fn said_to_a_reader(
             secondary: None,
             stylesheet: None,
             current_path: None,
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

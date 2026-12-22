@@ -19,7 +19,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::api::v1::read_as_node_does;
-use crate::help_search::trimmed_as_javascript_does;
+use crate::help::search::trimmed_as_javascript_does;
 
 /// An object of JSON written with `fields` in the order given, each value already JSON.
 #[must_use]

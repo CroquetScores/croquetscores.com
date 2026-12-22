@@ -37,7 +37,6 @@ use croquetscores_web::admin_page::{
     AdminBuild, AdminPage, name_the_build, read_admin, register_admin,
 };
 use croquetscores_web::advantage_golf_croquet::AdvantageOffered;
-use croquetscores_web::anonymous_limit::limit_anonymous_requests;
 use croquetscores_web::api::moved_from_v0::register_moved_from_v0;
 use croquetscores_web::api::site::register_api_site;
 use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_KEY_USUALLY};
@@ -47,7 +46,7 @@ use croquetscores_web::auth::google::{GoogleRoutes, register_google_routes};
 use croquetscores_web::email_queue_sending::{QueueToSend, start_sending};
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
-use croquetscores_web::help_library::HelpLibrary;
+use croquetscores_web::help::library::HelpLibrary;
 use croquetscores_web::language::Language;
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
 use croquetscores_web::languages::czech::CZECH;
@@ -63,7 +62,8 @@ use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
-use croquetscores_web::requested_at::Clock;
+use croquetscores_web::requests::anonymous_limit::limit_anonymous_requests;
+use croquetscores_web::requests::requested_at::Clock;
 use croquetscores_web::route_check::{LIST_ROUTES, routes_of};
 use croquetscores_web::server::{
     Application, Serving, build_application, give_the_accounts_their_operations,
@@ -314,7 +314,7 @@ async fn serve(site: Router, port: u16, closing: Closing) -> ExitCode {
         .queue
         .map(|(queue, clock)| start_sending(queue, clock));
     // Served with the address each connection came from, which the limits on the site's files
-    // and on pages count by (assets.rs, `page_limit.rs`).
+    // and on pages count by (assets.rs, `requests/page_limit.rs`).
     let served = axum::serve(
         listener,
         site.into_make_service_with_connect_info::<SocketAddr>(),

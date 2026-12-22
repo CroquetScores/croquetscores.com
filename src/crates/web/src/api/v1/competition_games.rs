@@ -22,9 +22,9 @@ use serde_json::Value;
 
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed, made};
-use crate::help_search::trimmed_as_javascript_does;
-use crate::request_body::text_of;
-use crate::requested_at::RequestedAt;
+use crate::help::search::trimmed_as_javascript_does;
+use crate::requests::body::text_of;
+use crate::requests::requested_at::RequestedAt;
 
 /// A game's score added, as the score dialog sends it, its players by the part of their ids after
 /// `competition-player/`, or a test's by their whole ids, and answered with the game's id. What was

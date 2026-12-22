@@ -1,6 +1,6 @@
 # emailing-tournaments-added.md — The tournaments added in the last day, emailed each Australian morning
 
-At four in the morning in Sydney a script reads the tournaments of croquetscores.com and gateballscores.com created in the last 24 hours, and emails the list to `ADMINISTRATOR_EMAIL_ADDRESS`, so that what is new on the site is seen without going looking for it. The reasons, and every rule it keeps, are in `specs/infrastructure/tournaments_added_cli.feature`; this is how to set it up and look after it.
+At four in the morning in Sydney a script reads the tournaments of croquetscores.com and gateballscores.com created in the last 24 hours, and emails the list to `ADMINISTRATOR_EMAIL_ADDRESS`, so that what is new on the site is seen without going looking for it. The reasons, and every rule it keeps, are in `specs/infrastructure/cli/tournaments_added.feature`; this is how to set it up and look after it.
 
 It runs **on the Kamatera server**, as `deploy`, from cron, beside the summary of the log (summarising-the-log.md), and needs the same settings the site has (the database and the mail server), which `withsettings` gives it. It needs nothing else.
 

@@ -1,6 +1,6 @@
 //! `npm run summarise:log`: reads the last day of the server's log at Warn and more severe, has
 //! Claude write a summary of it, and emails the summary to `ADMINISTRATOR_EMAIL_ADDRESS`
-//! (`summarise_log_cli.feature`). Cron runs it each Australian morning.
+//! (`cli/summarise_log.feature`). Cron runs it each Australian morning.
 //!
 //! `ANTHROPIC_API_KEY` is read here and not in the site's settings: the site never speaks to
 //! Claude, so a setting it had to be given or refuse to start would be one more way for a site to
@@ -19,9 +19,9 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::trim;
-use croquetscores_infrastructure::backup_cli::EmailToSend;
+use croquetscores_infrastructure::cli::backup::EmailToSend;
+use croquetscores_infrastructure::cli::summarise_log::{SummaryWorld, run_summarise_log};
 use croquetscores_infrastructure::journal_server_log::{JOURNALCTL, JournalServerLog};
-use croquetscores_infrastructure::summarise_log_cli::{SummaryWorld, run_summarise_log};
 use croquetscores_web::server::build_application;
 use serde_json::Value;
 

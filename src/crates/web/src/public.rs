@@ -14,12 +14,12 @@ use croquetscores_application::operations::accounts::report_unreachable_service:
 use uuid::Uuid;
 
 use crate::assets::Assets;
-use crate::help_library::HelpLibrary;
+use crate::help::library::HelpLibrary;
 use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::{has_password, reader_known, signed_in};
 use crate::reader_check::ReaderCheck;
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 use crate::session::register_sign_out;
 use crate::site::{served_as_of, site_name_of, website_of};
 use crate::theme::theme_of;
@@ -207,7 +207,7 @@ fn words_in_the_shell(
             secondary: None,
             stylesheet: None,
             current_path: None,
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

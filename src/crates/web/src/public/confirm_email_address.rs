@@ -49,8 +49,8 @@ use crate::public::{
     PublicPages, carried_in, link_followed, minted_request_id, report_unreachable, request_id_from,
 };
 use crate::reader::{has_password, reader_known, signed_in};
-use crate::request_body::said_in;
-use crate::requested_at::RequestedAt;
+use crate::requests::body::said_in;
+use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
 use crate::theme::theme_of;
 
@@ -138,7 +138,7 @@ fn page_of(
             secondary: None,
             stylesheet: None,
             current_path: Some(CONFIRM_EMAIL_ADDRESS_PATH),
-            this_year: crate::requested_at::this_year_of(extensions),
+            this_year: crate::requests::requested_at::this_year_of(extensions),
             theme: theme_of(extensions),
             page_name: None,
             search_text: None,

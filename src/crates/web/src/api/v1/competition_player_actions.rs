@@ -30,7 +30,7 @@ use croquetscores_application::operations::competitions::withdraw_player::Withdr
 use crate::api::v1::places::{invalid, named_in, place_of};
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed};
-use crate::requested_at::RequestedAt;
+use crate::requests::requested_at::RequestedAt;
 
 /// What is done to a competition's player, by the last segment of its address.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -3,7 +3,7 @@
 //! both.
 use base64::Engine as _;
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
+use croquetscores_infrastructure::passwords::sha1_hasher::Sha1PasswordHasher;
 
 /// The site-wide salt the scenarios' old hashes were made with: made up for them, so that the real
 /// one stays out of the repository.
