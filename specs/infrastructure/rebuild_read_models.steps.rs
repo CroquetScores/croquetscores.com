@@ -17,7 +17,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
-use croquetscores_infrastructure::postgres_event_store::PostgresEventStore;
+use croquetscores_infrastructure::postgres::event_store::PostgresEventStore;
 use croquetscores_infrastructure::rebuild_read_models::{
     ReadModelsRebuild, RebuildProgress, Rebuilding, StreamsAndEvents, tables_made_again,
 };

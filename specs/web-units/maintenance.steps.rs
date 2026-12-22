@@ -50,7 +50,7 @@ use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::confirmed_accounts::ConfirmedAccounts;
-use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::postgres::handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use croquetscores_web::assets::{Assets, read_assets};

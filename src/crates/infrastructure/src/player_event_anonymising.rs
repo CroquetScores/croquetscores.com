@@ -35,7 +35,7 @@ use serde_json::Value;
 use sqlx::Row;
 
 use crate::event_registry::KeptEvent;
-use crate::postgres_event_store::KeptEventSealing;
+use crate::postgres::event_store::KeptEventSealing;
 use crate::unit_of_work::UnitOfWork;
 
 /// The kinds of tournament event that hold a player's name, and the fields that hold it. A new

@@ -1,4 +1,4 @@
-//! The help as it is searched, kept in Postgres (`postgres_help_search_index.feature`).
+//! The help as it is searched, kept in Postgres (`postgres/help_search_index.feature`).
 //!
 //! It is kept in a table, so that the help is not made again where it has been made already.
 

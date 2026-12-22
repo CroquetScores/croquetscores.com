@@ -11,7 +11,7 @@ Feature: Telling the administrator a service the site needs cannot be reached
   They are told at most once an hour for each service, so that an outage does
   not bury them in email, and each email says which service it was and when.
   What is counted is what the site has written to the administrator about that
-  service, the same way every other email is counted (`postgres_emails_written.feature`).
+  service, the same way every other email is counted (`postgres/emails_written.feature`).
 
   It is asked for in a transaction of its own, by whatever found the service
   down, because the work that found it was refused and recorded nothing: the

@@ -1,6 +1,6 @@
 //! The id the site gave the world ranking player of a tournament's player, looked for by the name
 //! the rankings know them by in the table of the tournament's sport, and again when the rankings'
-//! players are kept (`postgres_world_ranking_players.feature`).
+//! players are kept (`postgres/world_ranking_players.feature`).
 
 use std::collections::HashMap;
 

@@ -1,4 +1,4 @@
-//! The steps of `postgres_email_queue.feature`, carried out against the Postgres event store
+//! The steps of `postgres/email_queue.feature`, carried out against the Postgres event store
 //! sealing account events, the account keys, the email queue and the accounts found by their
 //! address. They are the steps of all of those features, so they are together in
 //! `infrastructure/support/keeping_accounts.rs`, where each is defined once, over what keeps the
@@ -9,11 +9,11 @@ use crate::keeping_accounts;
 use cucumber::World;
 use keeping_accounts::KeepingAccounts;
 
-/// What the runner carries out of these steps: `postgres_email_queue.feature`, on the runner's
+/// What the runner carries out of these steps: `postgres/email_queue.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/postgres_email_queue.feature",
+        "specs/infrastructure/postgres/email_queue.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

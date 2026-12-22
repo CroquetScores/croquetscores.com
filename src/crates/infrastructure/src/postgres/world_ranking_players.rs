@@ -1,5 +1,5 @@
 //! The players the world rankings know, in a table for each sport
-//! (`postgres_world_ranking_players.feature`): each kept by the number the rankings give them, and
+//! (`postgres/world_ranking_players.feature`): each kept by the number the rankings give them, and
 //! brought up to date with the rankings' list.
 
 use std::sync::Arc;
@@ -169,7 +169,7 @@ impl PostgresWorldRankingPlayers {
     // of tournaments kept with their id, which the tournaments' players are kept with under the
     // same name as the rankings' table keeps it: read now, since keeping the list looks for every
     // tournament player's id again by the name they are known by, and the old name then finds
-    // nobody (`postgres_world_ranking_players.feature`).
+    // nobody (`postgres/world_ranking_players.feature`).
     async fn renamed_by(
         &self,
         sport: WorldRankingSport,

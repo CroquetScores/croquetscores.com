@@ -347,17 +347,17 @@ mod player_event_anonymising;
 mod pool;
 #[path = "postgres_container_cli.steps.rs"]
 mod postgres_container_cli;
-#[path = "postgres_email_queue.steps.rs"]
+#[path = "postgres/email_queue.steps.rs"]
 mod postgres_email_queue;
-#[path = "postgres_emails_written.steps.rs"]
+#[path = "postgres/emails_written.steps.rs"]
 mod postgres_emails_written;
-#[path = "postgres_event_store.steps.rs"]
+#[path = "postgres/event_store.steps.rs"]
 mod postgres_event_store;
-#[path = "postgres_handled_requests.steps.rs"]
+#[path = "postgres/handled_requests.steps.rs"]
 mod postgres_handled_requests;
-#[path = "postgres_help_search_index.steps.rs"]
+#[path = "postgres/help_search_index.steps.rs"]
 mod postgres_help_search_index;
-#[path = "postgres_world_ranking_players.steps.rs"]
+#[path = "postgres/world_ranking_players.steps.rs"]
 mod postgres_world_ranking_players;
 #[path = "read_only_transaction_behaviour.steps.rs"]
 mod read_only_transaction_behaviour;
@@ -464,12 +464,12 @@ every! {
     "player_event_anonymising.steps.rs" => player_event_anonymising,
     "pool.steps.rs" => pool,
     "postgres_container_cli.steps.rs" => postgres_container_cli,
-    "postgres_email_queue.steps.rs" => postgres_email_queue,
-    "postgres_emails_written.steps.rs" => postgres_emails_written,
-    "postgres_event_store.steps.rs" => postgres_event_store,
-    "postgres_handled_requests.steps.rs" => postgres_handled_requests,
-    "postgres_help_search_index.steps.rs" => postgres_help_search_index,
-    "postgres_world_ranking_players.steps.rs" => postgres_world_ranking_players,
+    "postgres/email_queue.steps.rs" => postgres_email_queue,
+    "postgres/emails_written.steps.rs" => postgres_emails_written,
+    "postgres/event_store.steps.rs" => postgres_event_store,
+    "postgres/handled_requests.steps.rs" => postgres_handled_requests,
+    "postgres/help_search_index.steps.rs" => postgres_help_search_index,
+    "postgres/world_ranking_players.steps.rs" => postgres_world_ranking_players,
     "read_only_transaction_behaviour.steps.rs" => read_only_transaction_behaviour,
     "rebuild_read_models.steps.rs" => rebuild_read_models,
     "rebuild_read_models_cli.steps.rs" => rebuild_read_models_cli,

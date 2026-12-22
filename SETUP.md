@@ -241,7 +241,7 @@ The site is in production and holds real data, so `0001-initial.sql` is never re
 
 Each step is finished when its `.feature` files pass. Write the feature first, have it accepted, then the steps, then the code under `src/crates/`.
 
-This is the order the site was built in. A type is named as Rust names it, and its file is the type's name in snake case in its crate: `AggregateRoot` is `aggregate_root.rs` in the domain's crate, `Mediator` is `mediator.rs` in the application's, and `PostgresEventStore` is `postgres_event_store.rs` in the infrastructure's. The public API's tokens (§7.7) are not built.
+This is the order the site was built in. A type is named as Rust names it, and its file is the type's name in snake case in its crate: `AggregateRoot` is `aggregate_root.rs` in the domain's crate, `Mediator` is `mediator.rs` in the application's, and `PostgresEventStore` is `postgres/event_store.rs` in the infrastructure's. The public API's tokens (§7.7) are not built.
 
 ### 7.1 Domain foundations
 
@@ -328,7 +328,7 @@ Every command carries `requestedAt`: the moment the request was made, decided on
 
 `EventStore` is a trait of the application's crate (`event_store.rs`), saying what the application wants of the place events are kept: append to a stream, and read one back. It cannot read across streams, because no command or query has any business doing so. `PostgresEventStore` in the infrastructure's crate implements it.
 
-What the store must do is specified in `specs/application/event_store.feature`, and both the trait and every implementation are held to those scenarios. So those scenarios run against Postgres, and need a database, because that is the store the application keeps its events in. What keeping them in Postgres adds is specified beside the store, in `specs/infrastructure/postgres_event_store.feature`. Nothing about either — the shape of a call, what is refused and when, or what any of it looks like in a table — is written down here, because a second description is a second thing to keep true and this one cannot go red when it stops being.
+What the store must do is specified in `specs/application/event_store.feature`, and both the trait and every implementation are held to those scenarios. So those scenarios run against Postgres, and need a database, because that is the store the application keeps its events in. What keeping them in Postgres adds is specified beside the store, in `specs/infrastructure/postgres/event_store.feature`. Nothing about either — the shape of a call, what is refused and when, or what any of it looks like in a table — is written down here, because a second description is a second thing to keep true and this one cannot go red when it stops being.
 
 Projections are not checkpointed and do not chase the log. A projection runs **in the same transaction as the append that produced the events**, so a command either records what happened and updates every read model it touches, or does neither. That trades throughput for two things worth more here: a read model is never stale, and there is no half-applied middle state to reason about, no catch-up worker to supervise, and no checkpoint to drift.
 

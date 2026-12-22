@@ -21,7 +21,7 @@ use croquetscores_application::world_ranking_players::{
     RenamedWorldRankingPlayer, WorldRankingPlayers,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
+use croquetscores_infrastructure::postgres::world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use sqlx::Row;

@@ -23,7 +23,7 @@ use crate::commentaries_by_tournament::CommentariesByTournament;
 use crate::competition_games::CompetitionGames;
 use crate::confirmed_accounts::ConfirmedAccounts;
 use crate::manager_notes_by_tournament::ManagerNotesByTournament;
-use crate::postgres_event_store::PostgresEventStore;
+use crate::postgres::event_store::PostgresEventStore;
 use crate::search_by_website::SearchByWebsite;
 use crate::site_events::SiteEvents;
 use crate::tournament_contents::TournamentContents;

@@ -51,7 +51,7 @@ Feature: Which pages of the built help are searched
     An index made from nothing would replace a good one with an empty one, and
     a site started from a checkout that was never built would lose its search.
     It cannot be read, and what is kept is left as it was
-    (postgres_help_search_index.feature).
+    (postgres/help_search_index.feature).
 
     Scenario: The built help is not there
       Given the built help is not there

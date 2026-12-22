@@ -38,7 +38,7 @@ use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::player_event_anonymising::WRITING_REWRITTEN;
-use crate::postgres_world_ranking_players::literally;
+use crate::postgres::world_ranking_players::literally;
 use crate::unit_of_work::UnitOfWork;
 
 /// The read model.

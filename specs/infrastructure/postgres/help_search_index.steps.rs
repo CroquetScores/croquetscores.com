@@ -1,4 +1,4 @@
-//! The steps of `postgres_help_search_index.feature`, carried out against the index kept in the
+//! The steps of `postgres/help_search_index.feature`, carried out against the index kept in the
 //! scenario's own database, made by the application's making of it from pages the scenario writes.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (AI.md section 1).
@@ -14,7 +14,7 @@ use croquetscores_application::help_search_index::{
 };
 use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
+use croquetscores_infrastructure::postgres::help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
@@ -550,11 +550,11 @@ fn the_score_is_more_than(world: &mut Help, least: i32) {
     assert!(world.result(0).score > f64::from(least));
 }
 
-/// What the runner carries out of these steps: `postgres_help_search_index.feature`, on the
+/// What the runner carries out of these steps: `postgres/help_search_index.feature`, on the
 /// runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/postgres_help_search_index.feature",
+        "specs/infrastructure/postgres/help_search_index.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

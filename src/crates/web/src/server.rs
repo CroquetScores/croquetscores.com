@@ -424,17 +424,17 @@ use croquetscores_infrastructure::player_event_anonymising::{
     PlayerEventAnonymising, WritingAnonymising,
 };
 use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
-use croquetscores_infrastructure::postgres_anonymisings::PostgresAnonymisings;
-use croquetscores_infrastructure::postgres_email_queue::PostgresEmailQueue;
-use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
-use croquetscores_infrastructure::postgres_event_store::{InTurn, PostgresEventStore};
-use croquetscores_infrastructure::postgres_failed_sign_ins::PostgresFailedSignIns;
-use croquetscores_infrastructure::postgres_handled_requests::PostgresHandledRequests;
-use croquetscores_infrastructure::postgres_help_search_index::PostgresHelpSearchIndex;
-use croquetscores_infrastructure::postgres_password_reset_askings::PostgresPasswordResetAskings;
-use croquetscores_infrastructure::postgres_sessions::{PostgresSessions, hash_of};
-use croquetscores_infrastructure::postgres_tournament_events::PostgresTournamentEvents;
-use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
+use croquetscores_infrastructure::postgres::anonymisings::PostgresAnonymisings;
+use croquetscores_infrastructure::postgres::email_queue::PostgresEmailQueue;
+use croquetscores_infrastructure::postgres::emails_written::PostgresEmailsWritten;
+use croquetscores_infrastructure::postgres::event_store::{InTurn, PostgresEventStore};
+use croquetscores_infrastructure::postgres::failed_sign_ins::PostgresFailedSignIns;
+use croquetscores_infrastructure::postgres::handled_requests::PostgresHandledRequests;
+use croquetscores_infrastructure::postgres::help_search_index::PostgresHelpSearchIndex;
+use croquetscores_infrastructure::postgres::password_reset_askings::PostgresPasswordResetAskings;
+use croquetscores_infrastructure::postgres::sessions::{PostgresSessions, hash_of};
+use croquetscores_infrastructure::postgres::tournament_events::PostgresTournamentEvents;
+use croquetscores_infrastructure::postgres::world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::rebuild_read_models::{
     ReadModelsRebuild, RebuildProgress, Rebuilding,

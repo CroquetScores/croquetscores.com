@@ -811,7 +811,7 @@ Feature: What is in a tournament, kept for the API and the pages
   Rule: A player is kept with the id of the world ranking player of their name
 
     The world rankings' players are kept in a table for each sport
-    (`postgres_world_ranking_players.feature`), and a player is looked for, by
+    (`postgres/world_ranking_players.feature`), and a player is looked for, by
     the name the rankings know them by, in the table of their tournament's
     sport. One found is kept with the id the site gave them, as the player of
     that sport; one not found is kept with none, as is any player of a sport

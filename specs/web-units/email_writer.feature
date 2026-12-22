@@ -1,7 +1,7 @@
 Feature: The site's emails are written in their reader's language
 
   The email queue knows what an email is and when it goes, and holds no words
-  (`postgres_email_queue.feature`). The words are written here, when an email is
+  (`postgres/email_queue.feature`). The words are written here, when an email is
   sent: given the email's kind, the language it is to be written in and
   whatever fills it in, this hands back a subject and a body.
 

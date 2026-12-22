@@ -6,7 +6,7 @@ Feature: A question put to the help is answered with the pages that answer it
   panel's form, and both answer it here, so that the two cannot differ.
 
   The pages are found by the index of the help, which is held to finding them
-  in its own feature (postgres_help_search_index.feature). What is held here is
+  in its own feature (postgres/help_search_index.feature). What is held here is
   what is asked of the index and what is made of what it finds: which question
   is one, which language is asked, and how a page found is shown. The index
   here is one the scenario says the findings of.

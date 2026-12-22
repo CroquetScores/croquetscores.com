@@ -5,7 +5,7 @@ Feature: The site, as it is deployed, sends its email and limits its pages
   sends the email queue every 10 seconds while it is listening, and it
   refuses an address that asks for more pages in a minute than the settings
   allow. Each is specified on its own (`email_queue_sending.feature`,
-  `postgres_email_queue.feature`, `page_rate_limit.feature`), against parts
+  `postgres/email_queue.feature`, `page_rate_limit.feature`), against parts
   put together by the scenarios themselves. Nothing yet says that the site program
   puts them together: each was taken out of the site and every scenario of
   `specs/web` and of `specs/web` still passed.

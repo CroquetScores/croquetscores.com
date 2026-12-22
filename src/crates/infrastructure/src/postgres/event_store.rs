@@ -280,7 +280,7 @@ impl<R: EventRegistry> PostgresEventStore<R> {
         written: Vec<KeptEvent>,
     ) -> Result<(), Appending> {
         // What an event says is kept without a null character, which Postgres keeps in no text
-        // and refuses the append for, failing the command with it (`postgres_event_store.feature`).
+        // and refuses the append for, failing the command with it (`postgres/event_store.feature`).
         // The site leaves them out of what it is sent; this is for one that came in another way.
         // Left out before sealing, since a personal field is kept encrypted, where it cannot be
         // seen, and would come back holding the character when it is read.

@@ -1,4 +1,4 @@
-//! The steps of `postgres_event_store.feature`, carried out against the Postgres event store: the
+//! The steps of `postgres/event_store.feature`, carried out against the Postgres event store: the
 //! event store's, in `application/support/event_stores.rs`, and those keeping events in Postgres
 //! adds, in `infrastructure/support/postgres_event_stores.rs`. Not a harness of cargo's: cucumber
 //! reads the feature and calls them, and there are no tests besides (AI.md section 1).
@@ -8,11 +8,11 @@ use crate::postgres_event_stores;
 use cucumber::World;
 use event_stores::Stores;
 
-/// What the runner carries out of these steps: `postgres_event_store.feature`, on the runner's
+/// What the runner carries out of these steps: `postgres/event_store.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/postgres_event_store.feature",
+        "specs/infrastructure/postgres/event_store.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

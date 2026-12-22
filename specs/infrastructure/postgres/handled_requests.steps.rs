@@ -1,4 +1,4 @@
-//! The steps of `postgres_handled_requests.feature`, carried out against the handled requests kept
+//! The steps of `postgres/handled_requests.feature`, carried out against the handled requests kept
 //! in Postgres: the handled requests', in `application/support/claiming.rs`, and those keeping them
 //! in Postgres adds, in `infrastructure/support/postgres_claiming.rs`. Not a harness of cargo's:
 //! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
@@ -8,11 +8,11 @@ use crate::postgres_claiming;
 use claiming::Claiming;
 use cucumber::World;
 
-/// What the runner carries out of these steps: `postgres_handled_requests.feature`, on the runner's
+/// What the runner carries out of these steps: `postgres/handled_requests.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/postgres_handled_requests.feature",
+        "specs/infrastructure/postgres/handled_requests.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

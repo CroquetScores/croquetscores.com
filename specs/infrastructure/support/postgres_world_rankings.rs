@@ -25,7 +25,7 @@ use croquetscores_application::transactions::Transactions;
 use croquetscores_application::world_ranking_lists::{
     ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
-use croquetscores_infrastructure::postgres_world_ranking_players::PostgresWorldRankingPlayers;
+use croquetscores_infrastructure::postgres::world_ranking_players::PostgresWorldRankingPlayers;
 use croquetscores_infrastructure::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::tournaments_tied_to::PostgresTournamentsTiedTo;
 use cucumber::given;

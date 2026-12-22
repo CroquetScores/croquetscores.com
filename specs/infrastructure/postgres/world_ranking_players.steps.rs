@@ -1,4 +1,4 @@
-//! The steps of `postgres_world_ranking_players.feature`, carried out against the players kept in
+//! The steps of `postgres/world_ranking_players.feature`, carried out against the players kept in
 //! Postgres, with a world of its own, in `infrastructure/support/world_ranking_players.rs`. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (AI.md section 1).
@@ -7,11 +7,11 @@ use crate::world_ranking_players;
 use cucumber::World;
 use world_ranking_players::Players;
 
-/// What the runner carries out of these steps: `postgres_world_ranking_players.feature`, on the
+/// What the runner carries out of these steps: `postgres/world_ranking_players.feature`, on the
 /// runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/postgres_world_ranking_players.feature",
+        "specs/infrastructure/postgres/world_ranking_players.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

@@ -1,4 +1,4 @@
-//! The steps of `postgres_emails_written.feature`, carried out against the record of emails written
+//! The steps of `postgres/emails_written.feature`, carried out against the record of emails written
 //! kept in Postgres. Not a harness of cargo's: cucumber reads the feature and calls these, and
 //! there are no tests besides (AI.md section 1).
 use crate::database;
@@ -12,7 +12,7 @@ use std::time::Duration;
 use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::postgres_emails_written::PostgresEmailsWritten;
+use croquetscores_infrastructure::postgres::emails_written::PostgresEmailsWritten;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use tokio::sync::Notify;
@@ -243,11 +243,11 @@ fn the_second_counted(world: &mut Written, count: u64) {
     assert_eq!(world.counted, Some(count));
 }
 
-/// What the runner carries out of these steps: `postgres_emails_written.feature`, on the runner's
+/// What the runner carries out of these steps: `postgres/emails_written.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/postgres_emails_written.feature",
+        "specs/infrastructure/postgres/emails_written.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

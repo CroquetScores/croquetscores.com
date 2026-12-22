@@ -41,7 +41,7 @@ use croquetscores_infrastructure::account_event_sealing::PERSONAL;
 use croquetscores_infrastructure::account_keys::AccountKeys;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
-use croquetscores_infrastructure::postgres_email_queue::QueuedEmail;
+use croquetscores_infrastructure::postgres::email_queue::QueuedEmail;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::Value;
