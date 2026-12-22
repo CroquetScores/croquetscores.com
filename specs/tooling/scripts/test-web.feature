@@ -1,9 +1,9 @@
 Feature: Running the features of specs/web in shards side by side
 
-  `npm run test:web` runs `scripts/test-web.mjs`, which runs every feature of
-  specs/web, and `npm test` runs it for them. The runner of specs/web runs one
-  scenario at a time, since its scenarios share one site, and a run of all of
-  them took the best part of an hour on one core while the others waited. So
+  `npm run test:web` runs `scripts/test/test-web.mjs`, which runs every feature
+  of specs/web, and `npm test` runs it for them. The runner of specs/web runs
+  one scenario at a time, since its scenarios share one site, and a run of all
+  of them took the best part of an hour on one core while the others waited. So
   it is started several times side by side, each told one share of the
   features with `--shard`, as CI's shards are, and each with a site, a
   database and a browser of its own.

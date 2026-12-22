@@ -1,8 +1,9 @@
 // Runs the scenarios of the repository's own tooling with Cucumber for
 // JavaScript, which are the only ones it carries out: every other feature under
-// specs/ is the site's, and cargo carries it out (scripts/toolingSpecs.mjs).
+// specs/ is the site's, and cargo carries it out
+// (scripts/test/toolingSpecs.mjs).
 //
-//   node scripts/run-cucumber.mjs default --parallel 2
+//   node scripts/test/run-cucumber.mjs default --parallel 2
 //
 // The first word is the kind of run: default, every feature of the tooling, or
 // changed, which is given feature files to run and runs those and no others.
@@ -15,8 +16,8 @@ import { fileURLToPath } from "node:url";
 import { startMinutes, stallMinutes } from "./stallLimit.mjs";
 import { howToRunSiteFeatures, isToolingFeature } from "./toolingSpecs.mjs";
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)));
-// Where the reports go, as scripts/cucumber.mjs says.
+const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+// Where the reports go, as scripts/test/cucumber.mjs says.
 const reports = resolve(root, process.env.CUCUMBER_REPORTS_FOLDER ?? "reports");
 const require = createRequire(import.meta.url);
 
@@ -38,7 +39,7 @@ try {
 }
 
 // Node is spawned against tsx's own entry point, for the reason in
-// scripts/test-changed.mjs.
+// scripts/test/test-changed.mjs.
 const tsx = require.resolve("tsx/cli");
 const cucumberPackage = require.resolve("@cucumber/cucumber/package.json");
 const cucumber = join(
@@ -93,12 +94,13 @@ const run = changed
   ? { profile: "changed", arguments: [...options, ...features] }
   : { profile: kind, arguments: given };
 
-// Cucumber registers the loader in scripts/cucumber.mjs with module.register(),
-// which Node deprecates (DEP0205), and it does so in the main thread and again in
-// every worker, so each run printed the warning seven times over. Cucumber is at
-// its latest release and has no other way to hand a worker tsx, so that warning,
-// and only that one, is turned off, in NODE_OPTIONS so that the workers have it
-// too. Remove this when Cucumber moves to module.registerHooks().
+// Cucumber registers the loader in scripts/test/cucumber.mjs with
+// module.register(), which Node deprecates (DEP0205), and it does so in the
+// main thread and again in every worker, so each run printed the warning seven
+// times over. Cucumber is at its latest release and has no other way to hand a
+// worker tsx, so that warning, and only that one, is turned off, in
+// NODE_OPTIONS so that the workers have it too. Remove this when Cucumber moves
+// to module.registerHooks().
 const quietedEnvironment = {
   ...process.env,
   NODE_OPTIONS:
@@ -114,7 +116,7 @@ const taken = (milliseconds) => {
 };
 
 // Where a profile writes its HTML report, read from the profile itself so that
-// the name is said once, in scripts/cucumber.mjs.
+// the name is said once, in scripts/test/cucumber.mjs.
 const profiles = await import("./cucumber.mjs");
 const reportOf = (profile) =>
   (profiles[profile] ?? profiles.default).format
@@ -129,7 +131,7 @@ const { status, error } = spawnSync(
     tsx,
     cucumber,
     "--config",
-    "scripts/cucumber.mjs",
+    "scripts/test/cucumber.mjs",
     "--profile",
     run.profile,
     ...run.arguments,

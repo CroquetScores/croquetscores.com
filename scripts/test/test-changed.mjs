@@ -9,7 +9,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { howToRunSiteFeatures, isToolingFeature } from "./toolingSpecs.mjs";
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
 const git = (...args) =>
   execFileSync("git", args, { cwd: root, encoding: "utf8" })
@@ -177,7 +177,7 @@ const changed = new Set([
 // which has no steps for them and would fail on every scenario. They are left
 // out of what is sent on, and said so, with the one command that does run them:
 // this script does not start cargo, so each kind of run stays one tool's. Every
-// feature is the site's but the tooling's (scripts/toolingSpecs.mjs).
+// feature is the site's but the tooling's (scripts/test/toolingSpecs.mjs).
 const isSites = (feature) => !isToolingFeature(fromRoot(feature));
 const siteFeatures = [...changed].filter(isSites);
 for (const feature of siteFeatures) changed.delete(feature);
@@ -222,8 +222,8 @@ const toolingCode = changedIn("specs/*.ts");
 const code = new Set([...siteCode, ...toolingCode]);
 
 // A change under a spec's support reaches further than its own feature, as
-// AI.md says: scripts/cucumber.mjs imports every support folder on every run,
-// so there is no one feature to name, and every feature of the tooling is
+// AI.md says: scripts/test/cucumber.mjs imports every support folder on every
+// run, so there is no one feature to name, and every feature of the tooling is
 // named instead. Only the TypeScript support is counted, specs/tooling/support, since only the
 // tooling's scenarios are run here, and every one of them loads it.
 const reaching = [...code].filter((file) =>
@@ -300,7 +300,7 @@ console.log("");
 
 const { status, error } = spawnSync(
   process.execPath,
-  [join(root, "scripts", "run-cucumber.mjs"), "changed", ...features],
+  [join(root, "scripts", "test", "run-cucumber.mjs"), "changed", ...features],
   { cwd: root, stdio: "inherit" },
 );
 

@@ -28,7 +28,7 @@ const ask = (world: SpecWorld, kind: string, ...named: string[]): void => {
   const result = spawnSync(
     process.execPath,
     [
-      "scripts/run-cucumber.mjs",
+      "scripts/test/run-cucumber.mjs",
       kind,
       ...(reports === undefined ? [] : ["--dry-run", "--parallel", "0"]),
       ...named,

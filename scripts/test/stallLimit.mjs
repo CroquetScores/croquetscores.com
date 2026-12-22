@@ -5,9 +5,9 @@
 // "10m" is NaN and "" is 0, and either makes the first check after the first
 // scenario call the run stalled with nothing said about why, and Infinity never
 // calls it so. It is refused instead, naming the setting. It is a module of its
-// own so that scripts/run-cucumber.mjs can ask before it starts a run, where the
-// refusal is the whole of what is printed, and not only when Cucumber loads the
-// formatter, where it comes wrapped in the loader's own trace.
+// own so that scripts/test/run-cucumber.mjs can ask before it starts a run,
+// where the refusal is the whole of what is printed, and not only when Cucumber
+// loads the formatter, where it comes wrapped in the loader's own trace.
 // Read from the settings each time it is asked, and not once when this module
 // is loaded, so that a limit changed between runs is the one that is used.
 const minutesFrom = (setting, fallback) => {

@@ -9,7 +9,7 @@
 // is started once to each share instead, told it with --shard as CI's shards
 // are, each with a site, a database and a browser of its own: half as many
 // shards as cores, since each is three processes and not one, and no more
-// than four (scripts/shards.mjs).
+// than four (scripts/test/shards.mjs).
 //
 // Each shard writes what it says and its reports to a folder of its own, so
 // that none writes over another's web-failed.txt, and what they say is not

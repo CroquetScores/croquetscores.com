@@ -1,7 +1,7 @@
 // Cucumber's settings, one profile to each kind of run. Cucumber finds a
 // configuration file in the project's root unless it is told otherwise, so
-// every script that runs it says --config scripts/cucumber.mjs. The paths and
-// the loader below are still from the root, where it is run.
+// every script that runs it says --config scripts/test/cucumber.mjs. The paths
+// and the loader below are still from the root, where it is run.
 //
 // JavaScript rather than JSON so that what every profile shares is written
 // once. A support folder added to one copy of the import list and missed in
@@ -9,8 +9,8 @@
 // would fail in one script for a reason nowhere in the code.
 //
 // The specs Cucumber for JavaScript carries out are those of the repository's
-// own tooling (scripts/toolingSpecs.mjs says where). Every other feature under
-// specs/ is the site's, and cargo carries it out.
+// own tooling (scripts/test/toolingSpecs.mjs says where). Every other feature
+// under specs/ is the site's, and cargo carries it out.
 import { toolingFolders } from "./toolingSpecs.mjs";
 
 const tooling = {
@@ -19,8 +19,9 @@ const tooling = {
     "specs/tooling/support/**/*.ts",
   ],
   // Registered in each worker thread, which does not inherit the tsx the main
-  // thread was started with. scripts/cucumber-loader.mjs says why it is needed.
-  loader: ["./scripts/cucumber-loader.mjs"],
+  // thread was started with. scripts/test/cucumber-loader.mjs says why it is
+  // needed.
+  loader: ["./scripts/test/cucumber-loader.mjs"],
   // Six is the cores of the machine this is worked on, and CI asks for its own
   // number on the command line, which overrides this one.
   parallel: 6,
@@ -44,7 +45,7 @@ const reports = (name) => [
   // Fails a run that has stopped, naming what it stopped on. Sent to a file
   // because it writes nothing, and a formatter given standard output has it to
   // itself, which left the progress bar with none.
-  `./scripts/stallWatch.mjs:"${folder}/stall-watch.txt"`,
+  `./scripts/test/stallWatch.mjs:"${folder}/stall-watch.txt"`,
 ];
 
 // Every feature of the tooling, for npm run test:tooling.
@@ -54,7 +55,7 @@ export default {
   format: reports("cucumber"),
 };
 
-// No paths: scripts/test-changed.mjs names the features to run.
+// No paths: scripts/test/test-changed.mjs names the features to run.
 export const changed = {
   ...tooling,
   format: reports("cucumber-changed"),

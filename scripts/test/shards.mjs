@@ -1,16 +1,18 @@
-// What scripts/test-web.mjs and scripts/test-without-web.mjs share in running a
-// suite in shards side by side: how many shards, the folder each writes to,
-// and a program run with what it says written to a file, since several said
-// at once would be read as none (test-web.feature, test-without-web.feature).
+// What scripts/test/test-web.mjs and scripts/test/test-without-web.mjs share in
+// running a suite in shards side by side: how many shards, the folder each
+// writes to, and a program run with what it says written to a file, since
+// several said at once would be read as none (test-web.feature,
+// test-without-web.feature).
 import { spawn } from "node:child_process";
 import { closeSync, mkdirSync, openSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const root = dirname(dirname(fileURLToPath(import.meta.url)));
+export const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
-// Where the reports go, as scripts/cucumber.mjs and the runner of specs/web say.
+// Where the reports go, as scripts/test/cucumber.mjs and the runner of
+// specs/web say.
 export const reports = resolve(
   root,
   process.env.CUCUMBER_REPORTS_FOLDER ?? "reports",
