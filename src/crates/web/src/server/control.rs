@@ -50,7 +50,8 @@ use crate::admin_page::AdminBuild;
 use crate::test_control::event_store::{ReadsRefusable, Work};
 use crate::test_control::kept::{plain_competition, plain_note, plain_tournament};
 use crate::test_control::{
-    AccountAsKept, AccountsToControl, EmailAsQueued, RoleChange, TournamentsToControl,
+    accounts::AccountAsKept, accounts::AccountsToControl, accounts::EmailAsQueued,
+    accounts::RoleChange, tournaments::TournamentsToControl,
 };
 
 /// Gives the test control of a site given a token what it makes accounts with, over the

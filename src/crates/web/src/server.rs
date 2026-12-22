@@ -174,7 +174,7 @@ use crate::search_engines::{ask_search_engines, register_robots_file};
 use crate::security_txt::register_security_file;
 use crate::site::place_requests;
 use crate::test_control::reader_check::StandInReaderCheck;
-use crate::test_control::{SettableClock, TestControl, register_test_control};
+use crate::test_control::{TestControl, clock::SettableClock, register_test_control};
 use crate::theme::read_themes;
 use crate::web_app_manifest::link_the_manifest;
 
