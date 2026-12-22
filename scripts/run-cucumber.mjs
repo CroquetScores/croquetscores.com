@@ -54,7 +54,7 @@ const changed = kind === "changed";
 // reason.
 const namesAFeature = (argument) => /\.feature(:\d+)*$/.test(argument);
 // Said from the root of the repository whatever way it was given, and without
-// a line, since a path written "./specs/infrastructure/..." or in full is the
+// a line, since a path written "./specs/tooling/..." or in full is the
 // same feature, and must be told to be the tooling's or the site's alike.
 const fromRoot = (feature) =>
   relative(root, resolve(root, feature.replace(/(:\d+)+$/, ""))).replaceAll(

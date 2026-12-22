@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { SpecWorld } from "../../support/world.js";
+import type { SpecWorld } from "../support/world.js";
 
 // The real script, run from the root of the repository as npm runs it, with
 // what it was given as npm hands it on. Its PATH is an empty folder, and it is

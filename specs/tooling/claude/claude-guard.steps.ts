@@ -2,7 +2,7 @@ import { Given, Then, When } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
 
-import type { SpecWorld } from "../../support/world.js";
+import type { SpecWorld } from "../support/world.js";
 
 Given("the tool is {string}", function (this: SpecWorld, tool: string) {
   this.claudeGuardRequest.tool = tool;

@@ -2,7 +2,7 @@ import { Given, Then, When } from "@cucumber/cucumber";
 import { strict as assert } from "node:assert";
 
 import { judge, type Ignored } from "../../../scripts/npm-audit.mjs";
-import type { SpecWorld } from "../../support/world.js";
+import type { SpecWorld } from "../support/world.js";
 
 // What npm audit --json would have said, built up by the steps in its own
 // shape, and the entries of the ignore list. Kept here and not in the shared

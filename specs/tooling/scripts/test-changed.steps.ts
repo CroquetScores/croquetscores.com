@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import type { SpecWorld } from "../../support/world.js";
+import type { SpecWorld } from "../support/world.js";
 
 // The script is run over a repository of the scenario's own, made with git and
 // holding a copy of the script, and of what it imports, because it finds the repository it is in from

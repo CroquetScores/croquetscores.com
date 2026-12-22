@@ -98,7 +98,7 @@ Feature: Running the scenarios of the feature files a branch has changed
 
     Scenario: A file of the tooling's steps changed, and test:changed is named
       Given a repository with a main branch
-      And the branch has a source file "specs/infrastructure/scripts/thing.steps.ts"
+      And the branch has a source file "specs/tooling/scripts/thing.steps.ts"
       When the changed scenarios are asked for
       Then test:changed fails
       And test:changed says "npm run test:changed --"

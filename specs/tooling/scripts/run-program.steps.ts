@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { runProgram, type Spawned } from "../../../scripts/run-program.mjs";
-import type { SpecWorld } from "../../support/world.js";
+import type { SpecWorld } from "../support/world.js";
 
 // What the scenario says the computer is like, and what the script did on it.
 // The script is run over a folder of the scenario's own, made when it is run

@@ -16,7 +16,7 @@ import { toolingFolders } from "./toolingSpecs.mjs";
 const tooling = {
   import: [
     ...toolingFolders.map((folder) => `${folder}**/*.steps.ts`),
-    "specs/support/**/*.ts",
+    "specs/tooling/support/**/*.ts",
   ],
   // Registered in each worker thread, which does not inherit the tsx the main
   // thread was started with. scripts/cucumber-loader.mjs says why it is needed.
