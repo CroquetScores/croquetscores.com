@@ -24,7 +24,7 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::commentary::{CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddress;
-use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
+use croquetscores_infrastructure::passwords::imported_hasher::ImportedPasswordHasher;
 
 use crate::accounts::{GoogleFinding, Pairing, WhileChecking, done_meanwhile, wait_for_the_other};
 use crate::kept_accounts::Store;

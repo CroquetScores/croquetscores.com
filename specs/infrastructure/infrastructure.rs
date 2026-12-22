@@ -291,7 +291,7 @@ mod accounts_by_google_account;
 mod accounts_by_role;
 #[path = "accounts_changed_at.steps.rs"]
 mod accounts_changed_at;
-#[path = "argon2_password_hasher.steps.rs"]
+#[path = "passwords/argon2_hasher.steps.rs"]
 mod argon2_password_hasher;
 #[path = "cli/backup.steps.rs"]
 mod backup_cli;
@@ -325,9 +325,9 @@ mod file_email_sender;
 mod file_world_ranking_countries;
 #[path = "google_open_id_connect.steps.rs"]
 mod google_open_id_connect;
-#[path = "have_i_been_pwned_passwords.steps.rs"]
+#[path = "passwords/have_i_been_pwned.steps.rs"]
 mod have_i_been_pwned_passwords;
-#[path = "imported_password_hasher.steps.rs"]
+#[path = "passwords/imported_hasher.steps.rs"]
 mod imported_password_hasher;
 #[path = "infrastructure.steps.rs"]
 mod infrastructure_steps;
@@ -371,7 +371,7 @@ mod recaptcha_reader_check;
 mod restore_cli;
 #[path = "search_by_website.steps.rs"]
 mod search_by_website;
-#[path = "sha1_password_hasher.steps.rs"]
+#[path = "passwords/sha1_hasher.steps.rs"]
 mod sha1_password_hasher;
 #[path = "smtp_email_sender.steps.rs"]
 mod smtp_email_sender;
@@ -436,7 +436,7 @@ every! {
     "accounts_by_google_account.steps.rs" => accounts_by_google_account,
     "accounts_by_role.steps.rs" => accounts_by_role,
     "accounts_changed_at.steps.rs" => accounts_changed_at,
-    "argon2_password_hasher.steps.rs" => argon2_password_hasher,
+    "passwords/argon2_hasher.steps.rs" => argon2_password_hasher,
     "cli/backup.steps.rs" => backup_cli,
     "batching_connection.steps.rs" => batching_connection,
     "build_version.steps.rs" => build_version,
@@ -453,8 +453,8 @@ every! {
     "file_email_sender.steps.rs" => file_email_sender,
     "file_world_ranking_countries.steps.rs" => file_world_ranking_countries,
     "google_open_id_connect.steps.rs" => google_open_id_connect,
-    "have_i_been_pwned_passwords.steps.rs" => have_i_been_pwned_passwords,
-    "imported_password_hasher.steps.rs" => imported_password_hasher,
+    "passwords/have_i_been_pwned.steps.rs" => have_i_been_pwned_passwords,
+    "passwords/imported_hasher.steps.rs" => imported_password_hasher,
     "infrastructure.steps.rs" => infrastructure_steps,
     "journal_server_log.steps.rs" => journal_server_log,
     "manager_notes_by_tournament.steps.rs" => manager_notes_by_tournament,
@@ -476,7 +476,7 @@ every! {
     "recaptcha_reader_check.steps.rs" => recaptcha_reader_check,
     "cli/restore.steps.rs" => restore_cli,
     "search_by_website.steps.rs" => search_by_website,
-    "sha1_password_hasher.steps.rs" => sha1_password_hasher,
+    "passwords/sha1_hasher.steps.rs" => sha1_password_hasher,
     "smtp_email_sender.steps.rs" => smtp_email_sender,
     "cli/ssh.steps.rs" => ssh_cli,
     "cli/summarise_log.steps.rs" => summarise_log_cli,

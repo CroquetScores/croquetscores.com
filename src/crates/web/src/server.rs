@@ -395,7 +395,6 @@ use croquetscores_infrastructure::accounts_by_email_address::AccountsByEmailAddr
 use croquetscores_infrastructure::accounts_by_google_account::AccountsByGoogleAccount;
 use croquetscores_infrastructure::accounts_by_role::AccountsByRole;
 use croquetscores_infrastructure::archived_tournaments::ArchivedTournaments;
-use croquetscores_infrastructure::argon2id::Argon2id;
 use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTournament;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::competition_standings::CompetitionStandings;
@@ -413,13 +412,15 @@ use croquetscores_infrastructure::file_world_ranking_countries::{
 use croquetscores_infrastructure::google_open_id_connect::{
     Asking as GoogleAsking, GoogleOpenIdConnect, Returned as GoogleReturned,
 };
-use croquetscores_infrastructure::have_i_been_pwned_passwords::{
-    self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
-};
-use croquetscores_infrastructure::imported_password_hasher::ImportedPasswordHasher;
 use croquetscores_infrastructure::journal_server_log::{JOURNALCTL, JournalServerLog};
 use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::manager_notes_by_tournament::ManagerNotesByTournament;
+use croquetscores_infrastructure::passwords::argon2id::Argon2id;
+use croquetscores_infrastructure::passwords::have_i_been_pwned::{
+    self, HaveIBeenPwnedPasswords, PWNED_PASSWORDS_RANGE,
+};
+use croquetscores_infrastructure::passwords::imported_hasher::ImportedPasswordHasher;
+use croquetscores_infrastructure::passwords::sha1_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::player_event_anonymising::{
     PlayerEventAnonymising, WritingAnonymising,
 };
@@ -443,7 +444,6 @@ use croquetscores_infrastructure::recaptcha_reader_check::{
     self, RECAPTCHA_SITE_VERIFY, RecaptchaReaderCheck,
 };
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
-use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::signed_links::SignedLinks;
 use croquetscores_infrastructure::site_events::SiteEvents;
@@ -779,7 +779,7 @@ pub fn build_application_with<R: EventRegistry>(
                 judging_readers(config.recaptcha.as_ref())?,
                 Arc::new(HaveIBeenPwnedPasswords::new(
                     PWNED_PASSWORDS_RANGE,
-                    have_i_been_pwned_passwords::DEFAULT_WAIT,
+                    have_i_been_pwned::DEFAULT_WAIT,
                 )?) as Arc<dyn BreachedPasswords>,
             ),
         };

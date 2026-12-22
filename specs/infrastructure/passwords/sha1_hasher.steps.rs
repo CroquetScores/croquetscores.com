@@ -1,8 +1,8 @@
-//! The steps of `sha1_password_hasher.feature`, carried out against the SHA-1 hasher. Not
+//! The steps of `passwords/sha1_hasher.feature`, carried out against the SHA-1 hasher. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (AI.md section 1).
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::sha1_password_hasher::Sha1PasswordHasher;
+use croquetscores_infrastructure::passwords::sha1_hasher::Sha1PasswordHasher;
 use cucumber::{World, given, then, when};
 use unicode_normalization::UnicodeNormalization;
 
@@ -165,10 +165,10 @@ fn it_is_refused_with(world: &mut Sha1Hashing, code: String) {
     assert_eq!(refusal.code(), code);
 }
 
-/// What the runner carries out of these steps: `sha1_password_hasher.feature`, by a world that
+/// What the runner carries out of these steps: `passwords/sha1_hasher.feature`, by a world that
 /// needs no runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Sha1Hashing>("specs/infrastructure/sha1_password_hasher.feature")
+    crate::runner::Carried::of::<Sha1Hashing>("specs/infrastructure/passwords/sha1_hasher.feature")
 }

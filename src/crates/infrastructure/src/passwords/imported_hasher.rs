@@ -22,9 +22,9 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_domain::refused::Refused;
 
-use crate::argon2_password_hasher::Argon2PasswordHasher;
-use crate::argon2id::Argon2id;
-use crate::sha1_password_hasher::{OldHash, Sha1PasswordHasher, is_old_salt};
+use crate::passwords::argon2_hasher::Argon2PasswordHasher;
+use crate::passwords::argon2id::Argon2id;
+use crate::passwords::sha1_hasher::{OldHash, Sha1PasswordHasher, is_old_salt};
 
 /// How an imported hash begins: then the account's salt, then the argon2id hash of the old hash,
 /// which begins with a `$` of its own. Nothing made today begins this way.

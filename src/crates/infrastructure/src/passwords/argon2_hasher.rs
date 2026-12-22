@@ -11,7 +11,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
 use unicode_normalization::UnicodeNormalization;
 
-use crate::argon2id::{Argon2id, below_today};
+use crate::passwords::argon2id::{Argon2id, below_today};
 
 fn as_meant(password: &str) -> String {
     password.nfc().collect()
