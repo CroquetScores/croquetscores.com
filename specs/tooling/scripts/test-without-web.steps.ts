@@ -13,7 +13,7 @@ import {
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { SpecWorld } from "../../support/world.js";
+import type { SpecWorld } from "../support/world.js";
 
 // The real script, run from the root of the repository, given a list of the
 // scenario's own targets in place of building them. Each target is a stand-in

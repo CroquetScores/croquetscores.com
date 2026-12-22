@@ -1,7 +1,7 @@
 // Runs npm audit over package-lock.json and says whether the run may go on:
 // it fails on an advisory of high or critical severity that is not written
 // down in npm-audit-ignore.json as not reaching the site.
-// specs/infrastructure/scripts/npm-audit.feature says why the whole lock file
+// specs/tooling/scripts/npm-audit.feature says why the whole lock file
 // is checked, and why at that severity.
 //
 // npm audit has no list of its own of what to leave out (its configuration

@@ -13,10 +13,10 @@ Feature: Carrying out the infrastructure's features in one program
   own features with its own world, one steps file after another, those that
   need a runtime on one, so that the template is made once for the run.
 
-  The features of the repository's own tooling, in
-  specs/infrastructure/claude/ and specs/infrastructure/scripts/, are
-  Cucumber.js's and not the runner's: each has steps of Cucumber.js's beside
-  it, a `.steps.ts` file named as it is.
+  The features of the repository's own tooling are in specs/tooling/, and
+  are Cucumber.js's and not the runner's. A feature with steps of
+  Cucumber.js's beside it, a `.steps.ts` file named as it is, is left out
+  wherever it is, so that one put here is not taken for the runner's.
 
   Rule: Every feature of specs/infrastructure is the runner's but the tooling's
 

@@ -4,7 +4,7 @@ import { EventEmitter } from "node:events";
 import { mock } from "node:test";
 
 import { stallMinutes, startMinutes } from "../../../scripts/stallLimit.mjs";
-import type { SpecWorld } from "../../support/world.js";
+import type { SpecWorld } from "../support/world.js";
 
 // The real formatter and the real limits, with the clock and the timers made
 // to move when a step says so, since a scenario that waited ten minutes for a

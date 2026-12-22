@@ -1,8 +1,7 @@
 Feature: Handing the feature files named to Cucumber, all but the site's
 
   `scripts/run-cucumber.mjs` runs Cucumber for JavaScript over the specs of the
-  repository's own tooling, in specs/infrastructure/claude and
-  specs/infrastructure/scripts, and `npm run test:tooling` and `npm run test:changed` go
+  repository's own tooling, in specs/tooling, and `npm run test:tooling` and `npm run test:changed` go
   through it. Every other feature file under specs/ is the site's, carried
   out by cargo, and Cucumber for JavaScript has no steps
   for them, so they are left out and said so.
@@ -58,15 +57,15 @@ Feature: Handing the feature files named to Cucumber, all but the site's
       And the runner ran 1 scenario
 
       Examples:
-        | feature                                            |
-        | specs/infrastructure/scripts/stallWatch.feature    |
-        | ./specs/infrastructure/scripts/stallWatch.feature  |
-        | specs/infrastructure/claude/claude-guard.feature   |
+        | feature                                    |
+        | specs/tooling/scripts/stallWatch.feature   |
+        | ./specs/tooling/scripts/stallWatch.feature |
+        | specs/tooling/claude/claude-guard.feature  |
 
     Scenario: A feature file named with the lines of two scenarios
       Given the runner only tries the scenarios
       And a changed run
-      When the runner is asked for the first two scenarios of "specs/infrastructure/scripts/stallWatch.feature"
+      When the runner is asked for the first two scenarios of "specs/tooling/scripts/stallWatch.feature"
       Then the runner passes
       And the runner ran 2 scenarios
 
@@ -75,6 +74,6 @@ Feature: Handing the feature files named to Cucumber, all but the site's
     Scenario: A feature file named whole
       Given the runner only tries the scenarios
       And a changed run
-      When the runner is asked for the whole of "specs/infrastructure/scripts/stallWatch.feature"
+      When the runner is asked for the whole of "specs/tooling/scripts/stallWatch.feature"
       Then the runner passes
       And the runner ran more than 2 scenarios

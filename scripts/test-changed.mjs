@@ -223,7 +223,7 @@ const code = new Set([...siteCode, ...toolingCode]);
 // A change under a spec's support reaches further than its own feature, as
 // AI.md says: scripts/cucumber.mjs imports every support folder on every run,
 // so there is no one feature to name, and every feature of the tooling is
-// named instead. Only the TypeScript support is counted, specs/support, since only the
+// named instead. Only the TypeScript support is counted, specs/tooling/support, since only the
 // tooling's scenarios are run here, and every one of them loads it.
 const reaching = [...code].filter((file) =>
   /^specs\/(.*\/)?support\//.test(file),

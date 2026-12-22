@@ -1,19 +1,15 @@
 // Where the specs Cucumber for JavaScript carries out are: those of the
 // repository's own tooling, the scripts that run the scenarios and the guard
-// Claude Code runs before an edit. Every other feature under specs/ is the
-// site's and is carried out by cargo. They are named by folder rather than
-// told apart by what their steps are written in, because specs/infrastructure
-// holds both, the tooling's beside those of the site's infrastructure, and a
-// folder is what Cucumber's settings, the runner and test:changed can all be
-// given alike.
+// Claude Code runs before an edit, all of them in specs/tooling. Every other
+// feature under specs/ is the site's and is carried out by cargo. They are
+// named by folder rather than told apart by what their steps are written in,
+// because a folder is what Cucumber's settings, the runner and test:changed can
+// all be given alike.
 //
 // Said once, here, so that the three never disagree about which feature is
 // whose: one that thought a feature of the site's was Cucumber's would hand it
 // to a run that has no steps for it.
-export const toolingFolders = [
-  "specs/infrastructure/claude/",
-  "specs/infrastructure/scripts/",
-];
+export const toolingFolders = ["specs/tooling/"];
 
 // Given a path from the root of the repository, with forward slashes.
 export const isToolingFeature = (fromRoot) =>

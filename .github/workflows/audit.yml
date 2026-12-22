@@ -66,7 +66,7 @@ jobs:
         working-directory: src
 
   # The admin's build, the help's and the tooling's. package-lock.json is all npm audit reads, so
-  # nothing is installed. scripts/npm-audit.mjs, and its feature in specs/infrastructure/scripts,
+  # nothing is installed. scripts/npm-audit.mjs, and its feature in specs/tooling/scripts,
   # say what fails the run and how an advisory is ignored.
   npm:
     runs-on: ubuntu-24.04
