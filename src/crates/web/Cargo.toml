@@ -130,7 +130,7 @@ matchit = "0.9.2"
 # Rust, which reads as markdown-it does to the letter and has had no release since 2024, and over comrak and markdown, which build a whole tree where a run is enough. Where it
 # reads differently from markdown-it as the site sets it, help/pages.rs makes it read the same:
 # it has no setting that shows a tag as written, no refusal of an address that would run a
-# script, and it strikes through between single tildes. Every page of docs/help was converted
+# script, and it strikes through between single tildes. Every page of src/help was converted
 # by both and came out the same. Differences are left only in what no page is written with,
 # such as words struck through being written as `del` where markdown-it writes `s`, which a
 # browser shows alike, or a picture's description being searched by its words without the

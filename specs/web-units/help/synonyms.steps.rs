@@ -1,6 +1,6 @@
 //! The steps of `help/synonyms.feature`, carried out against
 //! `src/crates/web/src/help/synonyms.rs`, the lists kept for each language in
-//! `src/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `docs/help`. Not
+//! `src/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `src/help`. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
 use crate::help_folders;
@@ -166,7 +166,7 @@ fn the_question_is_accepted(world: &mut SynonymsAsked) {
 ///
 /// # Panics
 ///
-/// Where `docs/help`, or an entry in it, cannot be read, or a folder is not named in Unicode, as
+/// Where `src/help`, or an entry in it, cannot be read, or a folder is not named in Unicode, as
 /// `help_folders` says.
 #[given(expr = "the folders of the help")]
 fn the_folders_of_the_help(world: &mut SynonymsAsked) {

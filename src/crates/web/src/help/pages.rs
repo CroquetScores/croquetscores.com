@@ -1,4 +1,4 @@
-//! How a page of the help, written in Markdown among the files of docs/help, becomes a page of
+//! How a page of the help, written in Markdown among the files of src/help, becomes a page of
 //! the site (`help/pages.feature`).
 //!
 //! The pages name each other by the file they are written in and show their pictures by where

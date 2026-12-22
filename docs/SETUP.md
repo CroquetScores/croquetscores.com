@@ -77,6 +77,8 @@ One trait is implemented by `web` instead: writing an email's words. The email q
   /spa/admin               the React SPA, its own tsconfig, built by Vite
     /shared                what its pages share: the tie-breaks, the validation,
                            and what it says as the site's own pages say it
+  /help                    the help, in Markdown, one folder for each language,
+                           built by croquetscores-build-help into dist/help
 /data/world-rankings       the world rankings' lists of events, which the site
                            reads
 /specs
@@ -92,7 +94,8 @@ One trait is implemented by `web` instead: writing an email's words. The email q
 /scripts                   the repository's own tooling: running the scenarios
                            and the site's programs, and deploying
 /assets                    css and images served as static files
-/docs/help                 the help, in Markdown, one folder for each language
+/docs                      these documents, and how the website is run
+                           (website/)
 ```
 
 The infrastructure's crate finds its migrations in its own folder (`migrate.rs`), and the site finds the lists in `data/` from the root of the repository (`server.rs`), which a crate finds three folders above its own (`src/crates/<crate>`). Vite builds the admin from `src/spa/admin/` (`vite.config.ts`).
@@ -449,11 +452,11 @@ A `@browser` scenario gets a browser context of its own and a page in it, and **
 
 The admin a `@browser` scenario drives is the one built into `dist/admin/`, not its source, which is why it is built before they are run (§8).
 
-The help is built the same way and for the same reason: `npm run build:help` runs `croquetscores-build-help`, which turns `docs/help` into `dist/help/` (a JSON file of title and HTML for each page of each language, and each language's pictures), and fails where a page links to a page or shows a picture that is not there. The site reads a page or a picture from `dist/help/` when it is asked for, in the reader's language and in English where that language has none, so a page edited while `npm run dev` runs needs only `npm run build:help` and a reload.
+The help is built the same way and for the same reason: `npm run build:help` runs `croquetscores-build-help`, which turns `src/help` into `dist/help/` (a JSON file of title and HTML for each page of each language, and each language's pictures), and fails where a page links to a page or shows a picture that is not there. The site reads a page or a picture from `dist/help/` when it is asked for, in the reader's language and in English where that language has none, so a page edited while `npm run dev` runs needs only `npm run build:help` and a reload.
 
 The help is searched from Postgres (`help_search_pages`), which holds a copy of each page's title, headings and words, with the rules of the page's language that cut them into words. The site makes it as it starts, from `dist/help`, and again only when what the build wrote differs from what the copy was made from; the fingerprint of that is kept in `help_search_state`. So a page edited while `npm run dev` runs is read at once but searched only after a restart. A failure to make the copy is logged and the site carries on, with the search finding what was there before.
 
-The pictures are made by `npm run help:screenshots -- <language folder>…` (`croquetscores-help-screenshots`), which is run by hand and not by any of the scripts above. It walks the guide in a browser against the site, creating the example tournaments through the admin's own forms and dialogs, and photographing each screen as the guide describes it, in the language asked for. It needs Postgres up (`npm run db:up`) and a font for each script it draws: Arabic and Greek draw as empty boxes without `fonts-noto-core`. Each language's pictures sit in `docs/help/<language>/…/images/`, beside the pages that show them.
+The pictures are made by `npm run help:screenshots -- <language folder>…` (`croquetscores-help-screenshots`), which is run by hand and not by any of the scripts above. It walks the guide in a browser against the site, creating the example tournaments through the admin's own forms and dialogs, and photographing each screen as the guide describes it, in the language asked for. It needs Postgres up (`npm run db:up`) and a font for each script it draws: Arabic and Greek draw as empty boxes without `fonts-noto-core`. Each language's pictures sit in `src/help/<language>/…/images/`, beside the pages that show them.
 
 The `@browser` scenarios drive Chromium, and only Chromium, since a second engine is a second download on every run and wants a reason, with [playwright-rs](https://github.com/padamson/playwright-rust) (`playwright-rs` 0.22, a dev-dependency of `src/crates/web` and a dependency of `src/crates/web-specs`, with its default features off and `ring` on, since the default brings OpenSSL by way of native-tls). It runs Playwright's own driver, so a step is written with Playwright's own locators and waiting; the support the browser features share is `specs/web-units/support/browser.rs` and `specs/web/support/browser.rs`, and a site the first opens is served on a socket of its own there, on a port the machine chooses. What it costs: it is before 1.0 and a community project rather than Playwright's own, and it brings Playwright's Node driver and a browser of its own. Its build script fetches the driver, Node and `playwright-core`, into `~/.cache/playwright-rust/<version>/`, and its version rides `Cargo.lock`: 0.22.0 wants driver 1.65.2, which wants Chromium revision 1255, and nothing else pairs. The support refuses to launch a browser unless the driver it finds says it is the version the crate was built for, since behind it in the order the crate looks in is any Playwright installed globally by npm, which would drive a browser of another revision.
 

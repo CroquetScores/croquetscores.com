@@ -27,7 +27,7 @@ struct Building {
 impl Building {
     fn new() -> Self {
         let folder = an_empty_folder_of_its_own("help-build");
-        fs::create_dir_all(folder.join("docs").join("help")).expect("the help's folder");
+        fs::create_dir_all(folder.join("src").join("help")).expect("the help's folder");
         Self {
             folder,
             outcome: None,
@@ -36,7 +36,7 @@ impl Building {
 
     /// Where the help is written, a folder to each language.
     fn source(&self) -> PathBuf {
-        self.folder.join("docs").join("help")
+        self.folder.join("src").join("help")
     }
 
     /// Where the help is built.

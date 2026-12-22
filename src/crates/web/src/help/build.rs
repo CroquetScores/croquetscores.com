@@ -1,4 +1,4 @@
-//! The build of the help: the Markdown of docs/help turned into what the site reads
+//! The build of the help: the Markdown of src/help turned into what the site reads
 //! (`help/build.feature`). For each language folder, a JSON file of every page beneath the
 //! language's tag, and each language's pictures beneath images/, in a folder for that tag, laid
 //! out as `help/library.rs` reads them.
@@ -203,7 +203,7 @@ fn write_help(source: &Path, built: &Path) -> Result<usize, HelpNotBuilt> {
 
     for folder in &folders {
         let Some(language) = language_named(folder) else {
-            problems.push(format!("docs/help/{folder} has no language of that name."));
+            problems.push(format!("src/help/{folder} has no language of that name."));
             continue;
         };
         for file in files_below(&source.join(folder))? {

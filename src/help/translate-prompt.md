@@ -1,12 +1,12 @@
 # Translate the help
 
-Translate every page under `docs/help/english` into every language the site speaks, so that a reader who uses the site in their own language can read its help in that language too.
+Translate every page under `src/help/english` into every language the site speaks, so that a reader who uses the site in their own language can read its help in that language too.
 
 ## Which languages
 
 The languages are the files in `src/crates/web/src/languages`, one per language, named by the language's English name: `swedish.rs`, `welsh.rs`, `egyptian.rs` and so on. `english.rs` is the one the help is already written in. Every other file named for a language is a language to translate into; `help_synonyms.rs` and `written_in_english_only.rs` beside them are not languages.
 
-Each translation goes in a folder beside `docs/help/english`, named as its file is named: `docs/help/swedish`, `docs/help/welsh`, `docs/help/egyptian`. Inside, the folders and files have the same names as the English ones, so that `docs/help/swedish/tournament-managers/standard-tournament/players.md` is the Swedish `players.md`. File names stay in English because the pages link to each other by them, and a translated name would break every link into it.
+Each translation goes in a folder beside `src/help/english`, named as its file is named: `src/help/swedish`, `src/help/welsh`, `src/help/egyptian`. Inside, the folders and files have the same names as the English ones, so that `src/help/swedish/tournament-managers/standard-tournament/players.md` is the Swedish `players.md`. File names stay in English because the pages link to each other by them, and a translated name would break every link into it.
 
 ## Use the catalogue's words
 
@@ -32,7 +32,7 @@ Translate meaning, not words. The English is plain and direct, in short sentence
 
 ## Done when
 
-- Every `.md` under `docs/help/english` has a counterpart at the same path under every other language's folder.
-- Every link in every translated page resolves to a file that exists, and every image path names a screenshot under `docs/help/english`.
+- Every `.md` under `src/help/english` has a counterpart at the same path under every other language's folder.
+- Every link in every translated page resolves to a file that exists, and every image path names a screenshot under `src/help/english`.
 - Every bolded word on a translated page is the word the language's catalogue shows for it, or English where the catalogue has none.
 - No English prose is left on a translated page other than the examples, the quoted words the site checks, and the names the catalogue keeps in English.

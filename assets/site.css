@@ -467,7 +467,7 @@ a:hover {
 
 /* The first page of the help: the popular questions as a list of links, and the
    subjects as cards. Both are lists written in Markdown, found here by the
-   bookmarks of the headings they follow (docs/help/<language>/index.md), so the
+   bookmarks of the headings they follow (src/help/<language>/index.md), so the
    page needs no markup of its own and a translator writes only the words. */
 /* The popular questions are a card, drawn in two parts because the heading and
    the list are two elements of the page: the heading is the top of it and the

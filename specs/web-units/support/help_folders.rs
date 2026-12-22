@@ -22,14 +22,14 @@ pub fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-/// The folders of `docs/help` as they are on disk, a language to each.
+/// The folders of `src/help` as they are on disk, a language to each.
 ///
 /// # Panics
 ///
-/// Where `docs/help`, or an entry in it, cannot be read, or where a folder in it is not named in
+/// Where `src/help`, or an entry in it, cannot be read, or where a folder in it is not named in
 /// Unicode.
 pub fn help_folders() -> Vec<String> {
-    let help = root().join("docs/help");
+    let help = root().join("src/help");
     fs::read_dir(&help)
         .unwrap_or_else(|error| panic!("{} could not be read: {error}", help.display()))
         .map(|entry| entry.expect("An entry of the help could be read."))

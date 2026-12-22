@@ -1,6 +1,6 @@
 //! The steps of `help_screenshots.feature`: the program `croquetscores-help-screenshots` run as a
 //! person runs it, from a folder of its own that stands in for the root of the repository, so that
-//! the pictures it writes into "the help" are written into a copy of `docs/help` and never into the
+//! the pictures it writes into "the help" are written into a copy of `src/help` and never into the
 //! repository's. The copy holds every language folder, with the pictures of the guide for
 //! tournament managers each already has, so that one left as it was can be told from one written.
 //!
@@ -84,17 +84,17 @@ fn copy_folder(from: &Path, to: &Path) {
     }
 }
 
-// A folder standing in for the root of the repository: every language folder of docs/help, each
+// A folder standing in for the root of the repository: every language folder of src/help, each
 // with the pictures of the guide for tournament managers it has.
 fn a_repository() -> PathBuf {
     let folder = a_folder("root");
-    let help = root().join("docs").join("help");
-    for entry in std::fs::read_dir(&help).expect("docs/help") {
-        let entry = entry.expect("a folder of docs/help");
+    let help = root().join("src").join("help");
+    for entry in std::fs::read_dir(&help).expect("src/help") {
+        let entry = entry.expect("a folder of src/help");
         if !entry.path().is_dir() {
             continue;
         }
-        let language = folder.join("docs").join("help").join(entry.file_name());
+        let language = folder.join("src").join("help").join(entry.file_name());
         std::fs::create_dir_all(&language).expect("a language folder");
         let guide = entry.path().join("tournament-managers");
         for kind in ["standard-tournament", "teams-tournament"] {
@@ -321,7 +321,7 @@ fn help_of(world: &mut WebWorld, folder: &str) -> PathBuf {
         .folder
         .as_ref()
         .expect("the program, run by an earlier step")
-        .join("docs")
+        .join("src")
         .join("help")
         .join(folder)
 }
@@ -372,7 +372,7 @@ async fn the_words_have_none_for(world: &mut WebWorld, folder: String, key: Stri
 async fn the_label_is_looked_for(world: &mut WebWorld, key: String, folder: String) {
     let language = asked(
         std::slice::from_ref(&folder),
-        &root().join("docs").join("help"),
+        &root().join("src").join("help"),
     )
     .unwrap_or_else(|refused| panic!("{refused}"))
     .languages
