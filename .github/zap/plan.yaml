@@ -42,7 +42,7 @@ jobs:
         newRisk: False Positive
       # "Sub Resource Integrity Attribute Missing", and "Cross-Domain JavaScript Source File
       # Inclusion" for the same script: Cloudflare's Web Analytics beacon
-      # (src/crates/web/src/layout.rs), which Cloudflare changes without notice, so a hash of it
+      # (src/crates/web/src/page/layout.rs), which Cloudflare changes without notice, so a hash of it
       # would stop it working the day it did. The policy names Cloudflare as one of the few
       # places a script may come from (security_headers.rs).
       - ruleId: 90003

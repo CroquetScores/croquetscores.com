@@ -28,7 +28,7 @@ Feature: A sitemap lists every page a search engine should find
 
   These scenarios ask the running site for its sitemap, and say nothing of what
   is on a page, which is each page's own. How a sitemap is split once it holds
-  more than a search engine reads is in `specs/web-units/sitemap.feature`, since
+  more than a search engine reads is in `specs/web-units/discovery/sitemap.feature`, since
   it needs more tournaments than a scenario can keep.
 
   Rule: Told they are welcome, a website readers know has a sitemap

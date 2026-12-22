@@ -23,19 +23,19 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::reset_password::ResetPassword;
 
-use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
-use crate::escape::escape;
-use crate::form::{Form, Submitted, Typed, submit_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
+use crate::page::form::{Form, Submitted, Typed, submit_form, typed_in};
+use crate::page::layout::{Frame, Shell, encoded_component, render};
+use crate::page::theme::theme_of;
 use crate::public::{PublicPages, minted_request_id, request_id_from};
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::requests::trusted_proxy::address_of;
 use crate::site::{served_as_of, site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const FORGOT_PASSWORD_PATH: &str = "/account/forgot-password";

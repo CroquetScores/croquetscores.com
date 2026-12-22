@@ -45,18 +45,18 @@ use croquetscores_domain::validation::{
     Code, Field as RuleField, FieldRule, SpanningRule, Validator,
 };
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
-use croquetscores_web::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use croquetscores_web::errors::{Failed, map_errors};
-use croquetscores_web::form::{Form, Submitted, submit_form, typed_from};
 use croquetscores_web::language::{speak_to_requests, speaking_of};
-use croquetscores_web::layout::{Frame, Shell, render};
-use croquetscores_web::reader::{
+use croquetscores_web::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
+use croquetscores_web::page::form::{Form, Submitted, submit_form, typed_from};
+use croquetscores_web::page::layout::{Frame, Shell, render};
+use croquetscores_web::page::theme::{read_themes, theme_of};
+use croquetscores_web::readers::reader::{
     has_password, know_the_reader, reader_known, reader_of, signed_in,
 };
 use croquetscores_web::requests::requested_at::{RequestedAt, machine_clock, stamp_requests};
 use croquetscores_web::requests::security_headers::register_security_headers;
 use croquetscores_web::site::{place_requests, site_name_of, website_of};
-use croquetscores_web::theme::{read_themes, theme_of};
 use cucumber::{given, when};
 
 use crate::browser::Browsing;

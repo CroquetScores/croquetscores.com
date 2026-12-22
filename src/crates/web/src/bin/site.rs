@@ -43,8 +43,9 @@ use croquetscores_web::api::v1::rate_limit::{Allowances, REQUESTS_A_DAY_WITH_NO_
 use croquetscores_web::api::v1::register_api_v1;
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
 use croquetscores_web::auth::google::{GoogleRoutes, register_google_routes};
-use croquetscores_web::email_queue_sending::{QueueToSend, start_sending};
-use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
+use croquetscores_web::discovery::sitemap::register_sitemap;
+use croquetscores_web::email::email_queue_sending::{QueueToSend, start_sending};
+use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
 use croquetscores_web::help::library::HelpLibrary;
 use croquetscores_web::language::Language;
@@ -62,6 +63,7 @@ use croquetscores_web::languages::swedish::SWEDISH;
 use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
+use croquetscores_web::readers::session::ReaderFromSessions;
 use croquetscores_web::requests::anonymous_limit::limit_anonymous_requests;
 use croquetscores_web::requests::requested_at::Clock;
 use croquetscores_web::route_check::{LIST_ROUTES, routes_of};
@@ -74,8 +76,6 @@ use croquetscores_web::server::{
     pages::make_the_help_searchable, report_failures, repository_root, router, tell_of_outages,
     the_email_queue_to_send,
 };
-use croquetscores_web::session::ReaderFromSessions;
-use croquetscores_web::sitemap::register_sitemap;
 use croquetscores_web::test_locale::offered_with;
 use sqlx::PgPool;
 use tokio::net::TcpListener;

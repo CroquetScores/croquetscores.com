@@ -27,7 +27,7 @@ Feature: Search engines are kept away until the site is told they are welcome
   and say nothing about what a page holds, which is each page's own. A
   scenario that names no website is asked of croquetscores.com, the one the
   setting is about. That a setting that is neither yes nor no stops the site
-  starting is in `specs/web-units/search_engines.feature`, where the settings
+  starting is in `specs/web-units/discovery/search_engines.feature`, where the settings
   are read.
 
   Rule: Told nothing, the site asks every search engine to keep away

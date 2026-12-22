@@ -39,16 +39,16 @@ use croquetscores_domain::refused::Refused;
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
+use crate::alerts::database_outage::{DatabaseOutage, Log};
 use crate::assets::Assets;
-use crate::database_outage::{DatabaseOutage, Log};
-use crate::escape::escape;
 use crate::language::speaking_of;
-use crate::layout::{Frame, Shell, render};
-use crate::reader::{ReaderNotFound, has_password, reader_known, signed_in};
+use crate::page::layout::{Frame, Shell, render};
+use crate::page::theme::theme_of;
+use crate::readers::reader::{ReaderNotFound, has_password, reader_known, signed_in};
 use crate::requests::log::{RequestId, request_name};
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{Placed, site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// The body of an error of the public API, in its one shape: the code, which is the contract, the
 /// message, for whoever reads it, and the field of the request that was wrong, where one was.

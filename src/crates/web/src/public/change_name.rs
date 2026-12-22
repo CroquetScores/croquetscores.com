@@ -18,18 +18,18 @@ use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::operations::accounts::account_profile::AccountProfile;
 use croquetscores_application::operations::accounts::change_name::ChangeName;
 
-use crate::dialog::{Dialog, Field, Kind, render_dialog};
 use crate::errors::Failed;
-use crate::form::{Typed, refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, render};
+use crate::page::dialog::{Dialog, Field, Kind, render_dialog};
+use crate::page::form::{Typed, refused_form, typed_in};
+use crate::page::layout::{Frame, Shell, render};
+use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::profile::{PROFILE_PATH, account_forgotten, to_sign_in};
-use crate::reader::{has_password, reader_known, reader_of};
+use crate::readers::reader::{has_password, reader_known, reader_of};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
 
 /// Where the page is.
 pub const CHANGE_NAME_PATH: &str = "/account/change-name";

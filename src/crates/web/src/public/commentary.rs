@@ -33,11 +33,9 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::{Failed, not_there};
-use crate::escape::{encode_uri, escape};
-use crate::form::typed_in;
 use crate::language::{Speaking, speaking_of};
-use crate::layout::encoded_component;
-use crate::markdown::comment_drawn;
+use crate::page::form::typed_in;
+use crate::page::layout::encoded_component;
 use crate::public::PublicPages;
 use crate::public::profile::account_forgotten;
 use crate::public::read::{Reads, reads_of, with_read_kept};
@@ -46,10 +44,12 @@ use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{
     TournamentPage, ago, is_a_year, refused_as, tournament_page_drawn_at,
 };
-use crate::reader::reader_of;
+use crate::readers::reader::reader_of;
 use crate::requests::body::{NOTE_BODY_LIMIT, said_in_up_to};
 use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
+use crate::writing::escape::{encode_uri, escape};
+use crate::writing::markdown::comment_drawn;
 
 /// The commentary's page, by the tournament's year, sport and name, and the commentary's slug.
 pub(crate) const COMMENTARY_PATH: &str = "/{year}/{sport}/{slug}/commentaries/{commentary}";

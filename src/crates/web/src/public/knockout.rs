@@ -30,9 +30,9 @@ use croquetscores_application::operations::tournaments::public_knockout_of_tourn
 };
 
 use crate::assets::Assets;
-use crate::escape::escape;
 use crate::language::Speaking;
 use crate::public::tournament_pages::{Marking, player_shown};
+use crate::writing::escape::escape;
 
 /// The name of the round at `at`, the first being 0, of a knockout of `rounds` rounds: counted
 /// back from the last, the Final, the Semi Finals and the Quarter Finals, and any before those

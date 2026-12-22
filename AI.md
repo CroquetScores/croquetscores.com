@@ -118,7 +118,7 @@ cargo test --locked --test web -- --input specs/web/common/language/language.fea
 cargo test --locked --test application -- --input specs/application/mediator.feature    # in src/
 cargo test --locked --test application_over_postgres -- --input specs/application/ports/sessions.feature    # in src/
 cargo test --locked --test infrastructure -- --input specs/infrastructure/config.feature    # in src/
-cargo test --locked --test web_units -- --input specs/web-units/theme.feature    # in src/
+cargo test --locked --test web_units -- --input specs/web-units/page/theme.feature    # in src/
 ```
 
 Where a database is not available, say which scenarios were not run rather than leaving it to be assumed. Say too when only the changed features were run, because "tests pass" means something narrower than it used to.

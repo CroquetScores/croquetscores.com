@@ -14,16 +14,16 @@ use croquetscores_application::ports::links::Links;
 use uuid::Uuid;
 
 use crate::assets::Assets;
+use crate::discovery::web_app_manifest::register_web_app_manifest;
 use crate::help::library::HelpLibrary;
 use crate::language::speaking_of;
-use crate::layout::{Frame, Shell, render};
-use crate::reader::{has_password, reader_known, signed_in};
-use crate::reader_check::ReaderCheck;
+use crate::page::layout::{Frame, Shell, render};
+use crate::page::theme::theme_of;
+use crate::readers::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader_check::ReaderCheck;
+use crate::readers::session::register_sign_out;
 use crate::requests::requested_at::RequestedAt;
-use crate::session::register_sign_out;
 use crate::site::{served_as_of, site_name_of, website_of};
-use crate::theme::theme_of;
-use crate::web_app_manifest::register_web_app_manifest;
 
 pub mod api_keys;
 pub mod block;

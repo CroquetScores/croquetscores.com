@@ -8,7 +8,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use crate::dialog::{Agreeing, Alternative};
+use crate::page::dialog::{Agreeing, Alternative};
 
 /// Where a reader is sent to Google from.
 pub const GOOGLE_PATH: &str = "/auth/google";

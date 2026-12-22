@@ -4,7 +4,7 @@ How to open the site you are running on this machine on a phone, to see it at a 
 
 ## Why it needs https
 
-The site's cookies — the session, the theme and the language — are marked secure (`src/crates/web/src/session.rs`), so a browser keeps them only over https. The one exception browsers make is `localhost`, and a phone cannot reach this machine as `localhost`. So over plain http from a phone the public pages open, but signing in does not stick, and the admin cannot be used.
+The site's cookies — the session, the theme and the language — are marked secure (`src/crates/web/src/readers/session.rs`), so a browser keeps them only over https. The one exception browsers make is `localhost`, and a phone cannot reach this machine as `localhost`. So over plain http from a phone the public pages open, but signing in does not stick, and the admin cannot be used.
 
 The way to a phone is therefore an https address that leads to the site. A tunnel gives one.
 

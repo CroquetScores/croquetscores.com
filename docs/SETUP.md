@@ -73,7 +73,10 @@ One trait is implemented by `web` instead: writing an email's words. The email q
                            the logs, passwords and the world rankings
       /migrations          numbered SQL files, applied in order
     /web                   axum: the site, the API, the public pages, the
-                           languages, and the site's programs (src/bin)
+                           languages, and the site's programs (src/bin),
+                           with what every page shares in page/, how things
+                           are written for a reader in writing/, and what is
+                           kept of a reader in readers/
     /web-specs             the runner of specs/web, and the help's
                            screenshots, taken of the site
   /target                  what cargo builds, not kept
@@ -127,7 +130,7 @@ The npm packages are those the TypeScript needs:
 
 The browser the site's `@browser` scenarios drive is not an npm package: it is playwright-rs's (§8.2).
 
-- `markdown-it` is set with HTML turned off, so that it draws Markdown and nothing else, as the site's own Markdown does (`src/crates/web/src/markdown.rs`).
+- `markdown-it` is set with HTML turned off, so that it draws Markdown and nothing else, as the site's own Markdown does (`src/crates/web/src/writing/markdown.rs`).
 
 ---
 
@@ -425,7 +428,7 @@ cargo test --locked --test infrastructure -- --input specs/infrastructure/config
 The features of `specs/web-units` are carried out by one runner as well, `specs/web-units/web_units.rs`, a test target of the web crate, run by `cargo test --locked --test web_units` in `src/` and told features, scenarios and a share as the infrastructure's is. A program to each steps file was linked with the whole site and all it stands on. It loads what the steps files share once, and runs on one runtime every world that needs one and brings none of its own, so that the template the scenarios' databases are made from is made once for the run, and the browser is started once, and the example site the browser features open served once, for all of them (`support/browser.rs`). A steps file that brings a runtime of its own, as those whose time stands still do, still does. Its checks are the infrastructure's, made of `specs/web-units`: no steps file or feature is left out, no step is defined twice for one world, which the browser features, each of whose steps files says steps for `Browsing`, would meet first, and no two worlds have one name (`web_units.feature`).
 
 ```bash
-cargo test --locked --test web_units -- --input specs/web-units/theme.feature
+cargo test --locked --test web_units -- --input specs/web-units/page/theme.feature
 ```
 
 `scripts/test/cucumber.mjs` holds a profile for each kind of run of Cucumber.js. It is in `scripts/test/` and not in the root, where Cucumber looks for its configuration unless it is told otherwise, so every script that runs Cucumber says `--config scripts/test/cucumber.mjs`, and a person running it by hand, or an editor's Cucumber extension, has to as well. The paths and the loader in it are still read from the root, which is where it is run from. What they share is written once and spread into each; what tells them apart is which features they run and where they report:

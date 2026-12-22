@@ -38,22 +38,22 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
-use crate::dialog::{Dialog, Elsewhere, Field, Kind, Problems, render_dialog};
 use crate::errors::{Failed, not_there};
-use crate::form::{refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, render};
+use crate::page::dialog::{Dialog, Elsewhere, Field, Kind, Problems, render_dialog};
+use crate::page::form::{refused_form, typed_in};
+use crate::page::layout::{Frame, Shell, render};
+use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::forgot_password::FORGOT_PASSWORD_PATH;
 use crate::public::profile::{PROFILE_PATH, to_sign_in};
 use crate::public::sign_in::{MOST_AN_HOUR, SigningIn, counted_as};
-use crate::reader::{has_password, reader_known, reader_of};
+use crate::readers::reader::{has_password, reader_known, reader_of};
+use crate::readers::session::start_session;
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::requests::trusted_proxy::address_of;
-use crate::session::start_session;
 use crate::site::{served_as_of, site_name_of, website_of};
-use crate::theme::theme_of;
 
 /// Where the page is.
 pub const CHANGE_PASSWORD_PATH: &str = "/account/change-password";

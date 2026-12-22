@@ -12,10 +12,10 @@ use axum::Router;
 use axum::extract::Request;
 use axum::routing::get;
 
-use crate::escape::escape;
 use crate::language::speaking_of;
 use crate::public::{PublicPages, words_in_the_shell};
 use crate::site::site_name_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const REGISTRATIONS_SUSPENDED_PATH: &str = "/account/registrations-suspended";

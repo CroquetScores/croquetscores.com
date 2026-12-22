@@ -16,15 +16,15 @@ use croquetscores_application::operations::tournaments::search_players_of_websit
 use croquetscores_application::operations::tournaments::searching::PlayersFound;
 
 use crate::errors::Failed;
-use crate::escape::escape;
 use crate::language::speaking_of;
-use crate::layout::{Frame, PageName, Shell, render};
+use crate::page::layout::{Frame, PageName, Shell, render};
+use crate::page::theme::theme_of;
 use crate::public::search::{more, named, typed_in};
 use crate::public::tournament_lists::sent_page;
 use crate::public::{PublicPages, fields_of};
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const PLAYERS_PATH: &str = "/players";

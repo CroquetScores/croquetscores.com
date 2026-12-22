@@ -155,28 +155,28 @@ use self::pages::{
     give_the_notes_and_commentaries_their_operations, give_the_search_its_operations,
     give_the_sitemap_its_operations, give_the_tournament_pages_their_operations,
 };
-use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
-use crate::email_queue_sending::QueueToSend;
-use crate::error_report::{EmailedErrorReport, TellingOfFailures};
+use crate::alerts::database_outage::{DatabaseOutage, TellingTheAdministrator};
+use crate::alerts::error_report::{EmailedErrorReport, TellingOfFailures};
+use crate::discovery::search_engines::{ask_search_engines, register_robots_file};
+use crate::discovery::security_txt::register_security_file;
+use crate::discovery::web_app_manifest::link_the_manifest;
+use crate::email::email_queue_sending::QueueToSend;
 use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
 use crate::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
-use crate::page_preview::preview_pages;
-use crate::reader::{Reader, know_the_reader};
-use crate::reader_check::{Judgement, ReaderCheck};
+use crate::page::page_preview::preview_pages;
+use crate::page::theme::read_themes;
+use crate::readers::reader::{Reader, know_the_reader};
+use crate::readers::reader_check::{Judgement, ReaderCheck};
 use crate::requests::answered_to_the_end::answer_to_the_end;
 use crate::requests::cross_site::refuse_cross_site;
 use crate::requests::log::log_requests;
 use crate::requests::page_limit::limit_pages;
 use crate::requests::requested_at::{Clock, machine_clock, moment_of, stamp_requests};
 use crate::requests::security_headers::register_security_headers;
-use crate::search_engines::{ask_search_engines, register_robots_file};
-use crate::security_txt::register_security_file;
 use crate::site::place_requests;
 use crate::test_control::reader_check::StandInReaderCheck;
 use crate::test_control::{TestControl, clock::SettableClock, register_test_control};
-use crate::theme::read_themes;
-use crate::web_app_manifest::link_the_manifest;
 
 /// Where every event is kept, with every projection given each as it is appended.
 pub type ApplicationEventStore<R> = SiteEventStore<ProjectingEventStore<PostgresEventStore<R>>>;

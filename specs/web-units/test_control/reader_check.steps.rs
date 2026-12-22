@@ -20,7 +20,7 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::breached_passwords::BreachedPasswords;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::events::site_events::SiteEvents;
-use croquetscores_web::reader_check::{Judgement, ReaderCheck};
+use croquetscores_web::readers::reader_check::{Judgement, ReaderCheck};
 use croquetscores_web::server::Application;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use croquetscores_web::test_control::reader_check::{

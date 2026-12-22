@@ -18,12 +18,12 @@ use croquetscores_application::operations::tournaments::public_test_of_tournamen
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;
-use crate::escape::escape;
 use crate::language::Speaking;
 use crate::public::fields_of;
 use crate::public::games_sorting::{Column, LIST, Order, sorted_games, sorting_of};
 use crate::public::tournament_pages::{GameShown, game_shown};
-use crate::remembered_sorting::{FORGET, KEEP};
+use crate::readers::remembered_sorting::{FORGET, KEEP};
+use crate::writing::escape::escape;
 
 // The page's own address, ending in the order of play even where the page was opened at the
 // competition's own address, so that a heading pressed leads to the view it sorts. A path starting

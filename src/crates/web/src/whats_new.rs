@@ -16,12 +16,12 @@ use std::str::FromStr;
 
 use axum::http::HeaderMap;
 
-use crate::cookies::decoded_cookie_of;
-use crate::escape::escape;
 use crate::help::library::HelpLibrary;
 use crate::language::Speaking;
 use crate::public::help::help_address_of;
 use crate::public::theme::{A_YEAR, KEPT_BY_THE_SERVER};
+use crate::readers::cookies::decoded_cookie_of;
+use crate::writing::escape::escape;
 
 /// Where the alert's two choices are posted.
 pub const WHATS_NEW_CHOICE_PATH: &str = "/whats-new";

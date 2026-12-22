@@ -24,16 +24,16 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 
 use crate::assets::Assets;
-use crate::dates::dated_with_year;
-use crate::escape::{encode_uri, escape};
-use crate::handicap_shown::handicap_shown;
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Section, Shell, Tournament, render};
+use crate::page::layout::{Frame, Section, Shell, Tournament, render};
+use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::read::{Reads, reads_of};
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::dates::dated_with_year;
+use crate::writing::escape::{encode_uri, escape};
+use crate::writing::handicap_shown::handicap_shown;
 
 /// The tournament's sections, by the address it is found at now: Recent, which is its page, then
 /// Players, Notes and Commentary, then each of its competitions in use. A tournament played by

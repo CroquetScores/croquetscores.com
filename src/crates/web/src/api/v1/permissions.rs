@@ -22,7 +22,7 @@ use crate::api::v1::conditional::{object, text};
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted};
 use crate::api::v1::{admitted, refusal, with_headers};
 use crate::errors::Failed;
-use crate::reader::reader_of;
+use crate::readers::reader::reader_of;
 
 /// What the key sent may do in the tournament named by the part of its id after `tournament/`,
 /// or, where none is sent, the reader signed in to the website. A key sent is judged alone, even

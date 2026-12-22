@@ -52,15 +52,16 @@ use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::events::event_registry::{EventRegistry, KeptEvent};
 use croquetscores_infrastructure::events::site_events::SiteEvents;
+use croquetscores_web::alerts::database_outage::DatabaseOutage;
+use croquetscores_web::alerts::error_report::EmailedErrorReport;
 use croquetscores_web::assets::{Assets, read_assets};
-use croquetscores_web::database_outage::DatabaseOutage;
-use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
-use croquetscores_web::error_report::EmailedErrorReport;
+use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, Logger};
 use croquetscores_web::help::library::HelpLibrary;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
-use croquetscores_web::reader::{NobodySignedIn, Reader};
+use croquetscores_web::readers::reader::{NobodySignedIn, Reader};
+use croquetscores_web::readers::session::ReaderFromSessions;
 use croquetscores_web::server::{
     Application, Serving, accounts::give_the_accounts_their_operations,
     accounts::give_the_api_keys_their_operations, accounts::signed_links, accounts::signing_in,
@@ -75,7 +76,6 @@ use croquetscores_web::server::{
     pages::give_the_sitemap_its_operations, pages::give_the_tournament_pages_their_operations,
     report_failures, repository_root, router, tell_of_outages,
 };
-use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::test_locale::offered_with;
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, Connection, PgConnection};

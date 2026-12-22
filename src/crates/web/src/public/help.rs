@@ -39,7 +39,6 @@ use croquetscores_application::operations::help::search_help::SearchHelp;
 use sha2::{Digest, Sha256};
 
 use crate::errors::{Failed, not_there};
-use crate::escape::escape;
 use crate::help::pages::{HELP_IMAGES_PATH, HELP_PATH};
 use crate::help::search::{
     answer_help_question, help_address, is_javascript_space, question_asked,
@@ -49,6 +48,7 @@ use crate::public::help_search_panel::{HelpSearched, help_search_panel};
 use crate::public::{PublicPages, words_in_the_shell};
 use crate::site::site_name_of;
 use crate::whats_new::{alert_kind_of_page, release_of, remembering_read};
+use crate::writing::escape::escape;
 
 /// Where the privacy statement is, linked to from every page.
 pub const PRIVACY_PATH: &str = "/privacy";

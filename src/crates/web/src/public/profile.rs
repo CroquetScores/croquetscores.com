@@ -28,16 +28,16 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::accounts::account_profile::AccountProfile;
 use croquetscores_domain::refused::Refused;
 
-use crate::account_menu::{OfferedTo, offered_to};
 use crate::errors::Failed;
-use crate::escape::escape;
 use crate::language::speaking_of;
-use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::page::account_menu::{OfferedTo, offered_to};
+use crate::page::layout::{Frame, Shell, encoded_component, render};
+use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::sign_in::SIGN_IN_PATH;
-use crate::reader::{has_password, reader_known, reader_of};
+use crate::readers::reader::{has_password, reader_known, reader_of};
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const PROFILE_PATH: &str = "/account/profile";

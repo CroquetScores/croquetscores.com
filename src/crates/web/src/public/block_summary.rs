@@ -11,10 +11,10 @@ use croquetscores_application::operations::tournaments::public_block_of_tourname
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_sides;
 
 use crate::assets::Assets;
-use crate::escape::escape;
 use crate::language::Speaking;
 use crate::public::block::{a_word_to_a_line, place_shown, tie_break_said};
 use crate::public::tournament_pages::{Marking, PlayerShown, player_shown};
+use crate::writing::escape::escape;
 
 // Ahead and behind each carry their sign, so that they read as such down the column, and none
 // carries none.

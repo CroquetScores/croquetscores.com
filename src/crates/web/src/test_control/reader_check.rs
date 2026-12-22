@@ -22,7 +22,7 @@ use croquetscores_application::ports::breached_passwords::BreachedPasswords;
 use croquetscores_domain::refused::Refused;
 use serde_json::Value;
 
-use crate::reader_check::{Judgement, ReaderCheck};
+use crate::readers::reader_check::{Judgement, ReaderCheck};
 use crate::test_control::{body_of, refused};
 
 /// A key of the scenarios' own, so that a page asks for Google's script as it would with

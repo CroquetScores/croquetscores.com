@@ -33,10 +33,8 @@ use croquetscores_application::operations::tournaments::public_commentary_of_tou
 };
 
 use crate::errors::{Failed, not_there};
-use crate::escape::{encode_uri, escape};
-use crate::form::typed_in;
 use crate::language::speaking_of;
-use crate::markdown::comment_drawn;
+use crate::page::form::typed_in;
 use crate::public::PublicPages;
 use crate::public::commentary::{
     COMMENT_BODY_LIMIT, COMMENT_SCRIPT, COMMENTARY_PATH, CommentBox, comment_box, comment_path,
@@ -44,9 +42,11 @@ use crate::public::commentary::{
 };
 use crate::public::profile::{account_forgotten, to_sign_in};
 use crate::public::tournament_pages::{TournamentPage, tournament_page_drawn};
-use crate::reader::reader_of;
+use crate::readers::reader::reader_of;
 use crate::requests::body::said_in_up_to;
 use crate::requests::requested_at::RequestedAt;
+use crate::writing::escape::{encode_uri, escape};
+use crate::writing::markdown::comment_drawn;
 
 type CommentAsked = (String, String, String, String, String);
 

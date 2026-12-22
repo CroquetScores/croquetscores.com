@@ -19,21 +19,21 @@ use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
 use crate::errors::Failed;
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, PageName, Shell, render};
+use crate::page::layout::{Frame, PageName, Shell, render};
+use crate::page::theme::theme_of;
 use crate::public::tournament_lists::{
     Column, Order, Sorting, dates_of_any_year, pressed, sent_page, sorted_by, sorting_read,
     sorting_written,
 };
 use crate::public::{PublicPages, fields_of};
-use crate::reader::{has_password, reader_known, signed_in};
-use crate::remembered_sorting::{
+use crate::readers::reader::{has_password, reader_known, signed_in};
+use crate::readers::remembered_sorting::{
     FORGET, KEEP, Sortable, remembered_of, set_in, settle_what_was_pressed, written_as_a_query,
 };
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const SEARCH_PATH: &str = "/search";

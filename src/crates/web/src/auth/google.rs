@@ -39,16 +39,16 @@ use hmac::{Hmac, KeyInit, Mac};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::cookies::cookie_of;
 use crate::errors::{Failed, WithStatus};
-use crate::layout::encoded_component;
+use crate::page::layout::encoded_component;
 use crate::public::google_offer::{GOOGLE_PATH, SentFrom};
 use crate::public::register::REGISTER_PATH;
 use crate::public::sign_in::{SIGN_IN_PATH, go_back_to};
 use crate::public::terms_of_use::{NOT_AGREED, TERMS_OF_USE_FIELD};
 use crate::public::{given_at_all, given_once};
+use crate::readers::cookies::cookie_of;
+use crate::readers::session::start_session;
 use crate::requests::requested_at::RequestedAt;
-use crate::session::start_session;
 use crate::site::served_as_of;
 
 /// Where Google sends the reader back to.

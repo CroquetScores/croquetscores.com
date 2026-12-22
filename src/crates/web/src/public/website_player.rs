@@ -24,18 +24,20 @@ use croquetscores_domain::text::{by_name, folded_for_search};
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::errors::{Failed, encode_uri_component, not_there};
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, render};
+use crate::page::layout::{Frame, Shell, render};
+use crate::page::theme::theme_of;
 use crate::public::search::typed_in;
 use crate::public::tournament_lists::{dates_of_any_year, sent_page};
 use crate::public::website_players::PLAYERS_PATH;
 use crate::public::{PublicPages, fields_of};
-use crate::reader::{has_password, reader_known, signed_in};
-use crate::remembered_sorting::{FORGET, KEEP, Sortable, remembered_of, settle_what_was_pressed};
+use crate::readers::reader::{has_password, reader_known, signed_in};
+use crate::readers::remembered_sorting::{
+    FORGET, KEEP, Sortable, remembered_of, settle_what_was_pressed,
+};
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is, the player's slug last.
 pub const PLAYER_PATH: &str = "/players/{slug}";

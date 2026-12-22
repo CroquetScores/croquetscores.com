@@ -9,9 +9,9 @@ use std::collections::HashMap;
 
 use croquetscores_application::mediator::broken_rule::BrokenRule;
 
-use crate::dialog::{Field, Kind, Link};
-use crate::form::Typed;
 use crate::language::Speaking;
+use crate::page::dialog::{Field, Kind, Link};
+use crate::page::form::Typed;
 
 /// The terms for those who write: tournament managers, scorers and commentators. Beneath the
 /// admin, where most of that writing is done.

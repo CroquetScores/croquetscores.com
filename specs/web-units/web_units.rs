@@ -5,7 +5,7 @@
 //! building the specs the larger part of running them.
 //!
 //! Run with `cargo test --locked --test web_units` in `src/`. A feature, or several, is named by a
-//! glob from the root of the repository, as `-- --input specs/web-units/theme.feature`, and a
+//! glob from the root of the repository, as `-- --input specs/web-units/page/theme.feature`, and a
 //! scenario by its name, as `-- --name 'its name'`; told neither, every feature is carried out.
 //! Told `-- --shard 2/8`, it carries out the second of eight shares of its steps files.
 
@@ -98,35 +98,35 @@ mod asset_names;
 mod assets;
 #[path = "changing_the_site_key.steps.rs"]
 mod changing_the_site_key;
-#[path = "country_order.steps.rs"]
+#[path = "writing/country_order.steps.rs"]
 mod country_order;
 #[path = "requests/cross_site.steps.rs"]
 mod cross_site;
 #[path = "languages/czech.steps.rs"]
 mod czech;
-#[path = "database_outage.steps.rs"]
+#[path = "alerts/database_outage.steps.rs"]
 mod database_outage;
 #[path = "database_unavailable.steps.rs"]
 mod database_unavailable;
-#[path = "dialog.steps.rs"]
+#[path = "page/dialog.steps.rs"]
 mod dialog;
 #[path = "languages/egyptian.steps.rs"]
 mod egyptian;
-#[path = "email_queue_sending.steps.rs"]
+#[path = "email/email_queue_sending.steps.rs"]
 mod email_queue_sending;
-#[path = "email_writer.steps.rs"]
+#[path = "email/email_writer.steps.rs"]
 mod email_writer;
-#[path = "error_report.steps.rs"]
+#[path = "alerts/error_report.steps.rs"]
 mod error_report;
 #[path = "errors.steps.rs"]
 mod errors;
-#[path = "form.steps.rs"]
+#[path = "page/form.steps.rs"]
 mod form;
 #[path = "languages/german.steps.rs"]
 mod german;
 #[path = "languages/greek.steps.rs"]
 mod greek;
-#[path = "handicap_shown.steps.rs"]
+#[path = "writing/handicap_shown.steps.rs"]
 mod handicap_shown;
 #[path = "help/build.steps.rs"]
 mod help_build;
@@ -150,11 +150,11 @@ mod language_and_theme;
 mod languages;
 #[path = "languages/latvian.steps.rs"]
 mod latvian;
-#[path = "layout.steps.rs"]
+#[path = "page/layout.steps.rs"]
 mod layout;
 #[path = "maintenance.steps.rs"]
 mod maintenance;
-#[path = "markdown.steps.rs"]
+#[path = "writing/markdown.steps.rs"]
 mod markdown;
 #[path = "languages/norwegian.steps.rs"]
 mod norwegian;
@@ -162,7 +162,7 @@ mod norwegian;
 mod page_rate_limit;
 #[path = "languages/portuguese.steps.rs"]
 mod portuguese;
-#[path = "reader.steps.rs"]
+#[path = "readers/reader.steps.rs"]
 mod reader;
 #[path = "rebuilding_read_models.steps.rs"]
 mod rebuilding_read_models;
@@ -172,7 +172,7 @@ mod request_log;
 mod requested_at;
 #[path = "route_check.steps.rs"]
 mod route_check;
-#[path = "search_engines.steps.rs"]
+#[path = "discovery/search_engines.steps.rs"]
 mod search_engines;
 #[path = "requests/security_headers.steps.rs"]
 mod security_headers;
@@ -180,7 +180,7 @@ mod security_headers;
 mod server;
 #[path = "site.steps.rs"]
 mod site;
-#[path = "sitemap.steps.rs"]
+#[path = "discovery/sitemap.steps.rs"]
 mod sitemap;
 #[path = "languages/spanish.steps.rs"]
 mod spanish;
@@ -194,7 +194,7 @@ mod test_control_event_store;
 mod test_control_reader_check;
 #[path = "test_locale.steps.rs"]
 mod test_locale;
-#[path = "theme.steps.rs"]
+#[path = "page/theme.steps.rs"]
 mod theme;
 #[path = "requests/trusted_proxy.steps.rs"]
 mod trusted_proxy;

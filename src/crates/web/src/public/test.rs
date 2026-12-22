@@ -11,9 +11,9 @@ use croquetscores_application::operations::tournaments::public_test_of_tournamen
     GameOfTestMatch, MatchOfTest, TeamOfTest, TestToRead,
 };
 
-use crate::escape::escape;
 use crate::language::Speaking;
-use crate::numbers::number_in;
+use crate::writing::escape::escape;
+use crate::writing::numbers::number_in;
 
 // One side's score in a game, marked as won by more than its colour where it won: a word said
 // aloud, and a weight.

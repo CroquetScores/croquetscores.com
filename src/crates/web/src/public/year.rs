@@ -31,9 +31,7 @@ use croquetscores_application::operations::tournaments::tournament_years::Tourna
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYear;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 
-use crate::dates::month_named;
 use crate::errors::{Failed, not_there};
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::fields_of;
@@ -43,6 +41,8 @@ use crate::public::tournament_lists::{
     settled_when_pressed, shown_on_year_page, sorting_read, table, years_of,
 };
 use crate::site::website_of;
+use crate::writing::dates::month_named;
+use crate::writing::escape::escape;
 
 // The page, by its year, and a month's tournaments under it, by the month. Neither is held to
 // being a year or a month by the route, so each says so itself.

@@ -16,7 +16,7 @@ use croquetscores_web::languages::{
     greek::GREEK, latvian::LATVIAN, norwegian::NORWEGIAN, portuguese::PORTUGUESE, spanish::SPANISH,
     swedish::SWEDISH, welsh::WELSH,
 };
-use croquetscores_web::theme::{THEME_COOKIE, read_themes, theme_of};
+use croquetscores_web::page::theme::{THEME_COOKIE, read_themes, theme_of};
 use cucumber::{World, given, then, when};
 use tower::ServiceExt;
 

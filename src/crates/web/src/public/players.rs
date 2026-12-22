@@ -22,7 +22,6 @@ use croquetscores_application::operations::tournaments::public_players_of_tourna
 };
 
 use crate::errors::{Failed, not_there};
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::tournament_lists::sent_page;
@@ -31,6 +30,7 @@ use crate::public::tournament_pages::{
     tournament_page_drawn,
 };
 use crate::site::website_of;
+use crate::writing::escape::escape;
 
 // The page, by the tournament's year, sport and name. The year is not held to being one by the
 // route, so the page says so itself.

@@ -33,22 +33,22 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use sha2::{Digest, Sha256};
 
 use crate::assets::Assets;
-use crate::country_order::{CountryToChoose, in_country_groups};
-use crate::dates::{dated, dated_with_year, day_written};
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, render};
+use crate::page::layout::{Frame, Shell, render};
+use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::years_fitted::years_fitted_address;
-use crate::reader::{has_password, reader_known, signed_in};
-use crate::remembered_filter::{
+use crate::readers::reader::{has_password, reader_known, signed_in};
+use crate::readers::remembered_filter::{
     FILTER_LIST, Filter, asks_to_remember_filter, region_of, remember_filter, remembered_filter_of,
 };
-use crate::remembered_sorting::{
+use crate::readers::remembered_sorting::{
     FORGET, KEEP, Sortable, remembered_of, set_in, settle_what_was_pressed, written_as_a_query,
 };
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::country_order::{CountryToChoose, in_country_groups};
+use crate::writing::dates::{dated, dated_with_year, day_written};
+use crate::writing::escape::escape;
 
 // Sorting ------------------------------------------------------------------------------------
 
