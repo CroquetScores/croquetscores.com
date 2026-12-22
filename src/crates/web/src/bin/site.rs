@@ -436,7 +436,7 @@ async fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
 
-    let assets = match read_assets(&root.join("assets")) {
+    let assets = match read_assets(&root.join("src").join("assets")) {
         Ok(assets) => Arc::new(assets),
         Err(failure) => {
             eprintln!("The site's files could not be read: {failure}");

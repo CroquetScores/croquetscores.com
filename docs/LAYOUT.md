@@ -96,7 +96,7 @@ As the window narrows, the bars stay and their contents wrap. The current site w
 
 ## 5. What changes in the style foundation
 
-`docs/STYLE.md` and `assets/site.css` were written before this brief. Three things in them change, each named here so it is a decision rather than a drift.
+`docs/STYLE.md` and `src/assets/site.css` were written before this brief. Three things in them change, each named here so it is a decision rather than a drift.
 
 **The centred column gives way to full-width bars.** The foundation holds everything to `--page-max`. The bars now run edge to edge, and `.page` keeps its job of holding the _contents_ of a bar off the window edge. Prose stays held to `--measure`, because a line of text spanning a desktop window is tiring to read whatever the bars do.
 

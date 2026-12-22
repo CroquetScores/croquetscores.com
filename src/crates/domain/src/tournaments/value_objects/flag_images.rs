@@ -1,4 +1,4 @@
-//! The images of the flags there are, by where each is under assets/images.
+//! The images of the flags there are, by where each is under src/assets/images.
 //!
 //! Written down once from that folder rather than read from it, since the domain reads no
 //! files. `flags.feature` holds this list and the folder to each other, so an image added or

@@ -22,7 +22,7 @@ pub const MISSING_WORDS: &str = "EmailWriter.MissingWords";
 pub const MISSING_FILL: &str = "EmailWriter.MissingFill";
 
 // What a button in an email is painted with: the site's darker green, and the white read on it,
-// `--action` and `--action-ink` in `assets/site.css`, at their light values.
+// `--action` and `--action-ink` in `src/assets/site.css`, at their light values.
 //
 // Written out here rather than named, because a mail program reads neither a custom property
 // nor `light-dark()`, and a button whose colours did not arrive would be a line of text where the
