@@ -1,5 +1,5 @@
 //! The help as the site reads it: the pages of every language that the build of the help wrote,
-//! read from disk when one is asked for (`help_library.feature`). The help is rarely read and
+//! read from disk when one is asked for (`help/library.feature`). The help is rarely read and
 //! there are a few hundred pages, so keeping them in memory would cost every site time to start
 //! and room to run for the sake of a few milliseconds on a page few readers open.
 //!

@@ -1,5 +1,5 @@
-//! The steps of `help_pages_to_search.feature`, carried out against
-//! `src/crates/web/src/help_pages_to_search.rs`, over a folder of each scenario's own laid out as
+//! The steps of `help/pages_to_search.feature`, carried out against
+//! `src/crates/web/src/help/pages_to_search.rs`, over a folder of each scenario's own laid out as
 //! the build of the help lays out `dist/help`. Not a harness of cargo's: cucumber reads the feature
 //! and calls these, and there are no tests besides (`AI.md` section 1).
 use crate::help_folders;
@@ -10,7 +10,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use croquetscores_application::help_search_index::{HelpPageToSearch, HelpPagesToSearch};
-use croquetscores_web::help_pages_to_search::help_pages_to_search_in;
+use croquetscores_web::help::pages_to_search::help_pages_to_search_in;
 use cucumber::{World, given, then, when};
 use scenario_folders::a_folder_of_its_own;
 use serde_json::{Value, json};
@@ -325,10 +325,10 @@ fn the_page_is_listed_with_no_text(world: &mut Built, name: String) {
     assert_eq!(world.listed_as(&name).text, "");
 }
 
-/// What the runner carries out of these steps: `help_pages_to_search.feature`, by a world that
+/// What the runner carries out of these steps: `help/pages_to_search.feature`, by a world that
 /// needs no runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Built>("specs/web-units/help_pages_to_search.feature")
+    crate::runner::Carried::of::<Built>("specs/web-units/help/pages_to_search.feature")
 }

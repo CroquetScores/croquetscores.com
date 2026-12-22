@@ -35,7 +35,7 @@ use crate::account_menu::AccountMenu;
 use crate::assets::content_type_of;
 use crate::errors::{Failed, WithStatus, not_there};
 use crate::escape::escape;
-use crate::help_library::HelpLibrary;
+use crate::help::library::HelpLibrary;
 use crate::language::{Speaking, direction_attribute, speaking_of};
 use crate::layout::{SiteBar, SiteFooter, site_bar, site_footer, try_website_banner};
 use crate::public::profile::to_sign_in;

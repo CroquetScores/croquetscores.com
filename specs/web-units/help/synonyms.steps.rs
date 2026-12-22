@@ -1,5 +1,5 @@
-//! The steps of `help_synonyms.feature`, carried out against
-//! `src/crates/web/src/help_synonyms.rs`, the lists kept for each language in
+//! The steps of `help/synonyms.feature`, carried out against
+//! `src/crates/web/src/help/synonyms.rs`, the lists kept for each language in
 //! `src/crates/web/src/languages/help_synonyms`, and the help as it is on disk in `docs/help`. Not
 //! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
@@ -7,7 +7,7 @@ use crate::help_folders;
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
-use croquetscores_web::help_synonyms::{ExpandedQuestion, expand_question, help_synonyms_of};
+use croquetscores_web::help::synonyms::{ExpandedQuestion, expand_question, help_synonyms_of};
 use cucumber::{World, given, then, when};
 use regex::Regex;
 
@@ -201,10 +201,10 @@ fn every_folder_has_a_list_of_synonyms(world: &mut SynonymsAsked) {
     }
 }
 
-/// What the runner carries out of these steps: `help_synonyms.feature`, by a world that needs no
+/// What the runner carries out of these steps: `help/synonyms.feature`, by a world that needs no
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<SynonymsAsked>("specs/web-units/help_synonyms.feature")
+    crate::runner::Carried::of::<SynonymsAsked>("specs/web-units/help/synonyms.feature")
 }

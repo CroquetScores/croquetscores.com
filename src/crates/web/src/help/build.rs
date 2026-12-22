@@ -1,7 +1,7 @@
 //! The build of the help: the Markdown of docs/help turned into what the site reads
-//! (`help_build.feature`). For each language folder, a JSON file of every page beneath the
+//! (`help/build.feature`). For each language folder, a JSON file of every page beneath the
 //! language's tag, and each language's pictures beneath images/, in a folder for that tag, laid
-//! out as `help_library.rs` reads them.
+//! out as `help/library.rs` reads them.
 //!
 //! Each folder is named for its language's file in `languages/`, and the tag is read from that
 //! language rather than written down a second time, so that the help is built under the tag the
@@ -20,7 +20,7 @@ use std::time::Duration;
 
 use serde_json::{Map, Value};
 
-use crate::help_pages::{convert_help_page, help_image_name, help_page_name};
+use crate::help::pages::{convert_help_page, help_image_name, help_page_name};
 use crate::language::Language;
 use crate::languages::{
     afrikaans::AFRIKAANS, czech::CZECH, egyptian::EGYPTIAN, english::ENGLISH, german::GERMAN,
@@ -266,7 +266,7 @@ fn write_help(source: &Path, built: &Path) -> Result<usize, HelpNotBuilt> {
             if let Some(released) = page.released {
                 written.insert("released".to_owned(), Value::from(released));
             }
-            // For the search of the help to index (`help_pages_to_search.rs`), which reads this
+            // For the search of the help to index (`help/pages_to_search.rs`), which reads this
             // file and not the Markdown a second time.
             written.insert("headings".to_owned(), Value::from(page.headings));
             written.insert("text".to_owned(), Value::from(page.text));

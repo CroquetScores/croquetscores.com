@@ -4,7 +4,7 @@ Feature: The help is built from its markdown into what the site reads
   named for the language in English. The build turns each page into a file of
   what the site reads, beneath a folder named by the language's tag, and puts
   each language's pictures beneath images, in a folder for that language. The
-  site reads what it wrote (`help_library.feature`).
+  site reads what it wrote (`help/library.feature`).
 
   The build is the program croquetscores-build-help. It fails, rather than
   writes what it can, where the help is wrong in a way a reader would only

@@ -1,4 +1,4 @@
-//! The steps of `help_search.feature`, carried out against `src/crates/web/src/help_search.rs`,
+//! The steps of `help/search.feature`, carried out against `src/crates/web/src/help/search.rs`,
 //! with an index whose findings each scenario says, and which notes what it was asked, and against
 //! what the form sends and which requests are counted. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use axum::http::Method;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::help_search_index::{HelpSearchResult, SNIPPET_END, SNIPPET_START};
-use croquetscores_web::help_search::{
+use croquetscores_web::help::search::{
     HelpAnswer, HelpQuestionRefused, answer_help_question, asks_a_question, question_asked,
 };
 use croquetscores_web::public::help::help_address_of;
@@ -457,9 +457,9 @@ fn the_request_asks_no_question(world: &mut HelpAsked) {
     assert!(!asks(world));
 }
 
-/// What the runner carries out of these steps: `help_search.feature`, on a runtime of its own.
+/// What the runner carries out of these steps: `help/search.feature`, on a runtime of its own.
 pub fn carried_out() -> crate::runner::Carried {
-    crate::runner::Carried::with("specs/web-units/help_search.feature", |features, filter| {
+    crate::runner::Carried::with("specs/web-units/help/search.feature", |features, filter| {
         // On a runtime of tokio's, as the site answers a question. Run to the end and say what
         // happened, and fail when a step has no definition, since a scenario that quietly did
         // nothing would read as one that passed.

@@ -1,5 +1,5 @@
-//! The words readers use that the help does not, a file to each language (`help_synonyms.rs` in
-//! the crate's root says what is made of them). Kept with the language, because what is a synonym
+//! The words readers use that the help does not, a file to each language (`help/synonyms.rs`
+//! says what is made of them). Kept with the language, because what is a synonym
 //! in one is not in another and nobody should have to translate a list to read it. They are not
 //! part of the catalogues beside them: a catalogue is what the site says, and these are what
 //! readers say.

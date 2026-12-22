@@ -1,5 +1,5 @@
 //! How a page of the help, written in Markdown among the files of docs/help, becomes a page of
-//! the site (`help_pages.feature`).
+//! the site (`help/pages.feature`).
 //!
 //! The pages name each other by the file they are written in and show their pictures by where
 //! they sit among the files, because that is how they read where they are written, in an editor
@@ -7,7 +7,7 @@
 //! the picture is found.
 //!
 //! A page also says which pages it links to, which pictures it shows, and when a page of what's
-//! new was released, for the build of the help (`help_build.rs`) to check and to write beside it.
+//! new was released, for the build of the help (`help/build.rs`) to check and to write beside it.
 
 use pulldown_cmark::{CowStr, Event, HeadingLevel, LinkType, Tag, TagEnd};
 

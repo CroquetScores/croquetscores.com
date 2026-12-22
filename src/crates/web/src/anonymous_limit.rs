@@ -26,7 +26,7 @@ use croquetscores_application::failure::Failure;
 
 use crate::assets::Counts;
 use crate::errors::{Failed, WithStatus};
-use crate::help_search::{QUESTIONS_A_MINUTE, asks_a_question};
+use crate::help::search::{QUESTIONS_A_MINUTE, asks_a_question};
 use crate::trusted_proxy::{Believed, counted_by, forwarded_for};
 
 /// Which requests an allowance counts, and how many of them one address may make in a minute.

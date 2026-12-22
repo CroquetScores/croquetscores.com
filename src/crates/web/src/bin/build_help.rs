@@ -1,5 +1,5 @@
 //! `croquetscores-build-help`: turns the Markdown of docs/help into what the site reads, in
-//! dist/help (`help_build.feature`). Says what is wrong with the help, every problem a line, and
+//! dist/help (`help/build.feature`). Says what is wrong with the help, every problem a line, and
 //! ends in failure where anything is.
 //!
 //! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run
@@ -7,7 +7,7 @@
 
 use std::process::ExitCode;
 
-use croquetscores_web::help_build::build_help;
+use croquetscores_web::help::build::build_help;
 use croquetscores_web::server::repository_root;
 
 fn main() -> ExitCode {

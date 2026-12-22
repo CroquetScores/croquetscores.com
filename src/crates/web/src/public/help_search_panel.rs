@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 
 use crate::escape::escape;
-use crate::help_search::{HELP_SEARCH_FIELD, HelpAnswer, LONGEST_QUESTION};
+use crate::help::search::{HELP_SEARCH_FIELD, HelpAnswer, LONGEST_QUESTION};
 use crate::language::Speaking;
 
 /// What the page shows beneath the field.

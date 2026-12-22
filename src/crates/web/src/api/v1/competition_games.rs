@@ -22,7 +22,7 @@ use serde_json::Value;
 
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed, made};
-use crate::help_search::trimmed_as_javascript_does;
+use crate::help::search::trimmed_as_javascript_does;
 use crate::request_body::text_of;
 use crate::requested_at::RequestedAt;
 

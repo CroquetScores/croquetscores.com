@@ -1,4 +1,4 @@
-//! The built help, listed for the index to be made from (`help_pages_to_search.feature`): every
+//! The built help, listed for the index to be made from (`help/pages_to_search.feature`): every
 //! page of every language that the build of the help wrote, as a file of JSON for each, under a
 //! folder for each language named for its tag.
 //!
@@ -17,7 +17,7 @@ use croquetscores_application::failure::Failure;
 use croquetscores_application::help_search_index::{HelpPageToSearch, HelpPagesToSearch};
 use serde_json::Value;
 
-use crate::help_search_configurations::help_search_rules_of;
+use crate::help::search_configurations::help_search_rules_of;
 use crate::whats_new::alert_kind_of_page;
 
 /// The pages of the languages `tags` names, as `directory` holds them. `tags` is asked each time

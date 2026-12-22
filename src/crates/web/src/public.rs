@@ -14,7 +14,7 @@ use croquetscores_application::operations::accounts::report_unreachable_service:
 use uuid::Uuid;
 
 use crate::assets::Assets;
-use crate::help_library::HelpLibrary;
+use crate::help::library::HelpLibrary;
 use crate::language::speaking_of;
 use crate::layout::{Frame, Shell, render};
 use crate::reader::{has_password, reader_known, signed_in};

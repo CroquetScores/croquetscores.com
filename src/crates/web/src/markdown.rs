@@ -2,7 +2,7 @@
 //! as it was, and draws what its writers write in it: a tournament's subtitle (layout.rs), a
 //! manager's note (note.rs) and a commentary's comments (commentary.rs, markdown.feature).
 //!
-//! The help is read by the same reader (`help_pages.rs`), and both are made to read as markdown-it
+//! The help is read by the same reader (`help/pages.rs`), and both are made to read as markdown-it
 //! does in the same ways, which is why that reading is here and shared rather than in either.
 
 use std::ops::Range;

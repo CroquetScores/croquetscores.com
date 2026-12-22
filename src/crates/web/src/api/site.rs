@@ -69,7 +69,7 @@ use crate::api::v1::conditional::{object, text};
 use crate::api::v1::flags::flag_as_seen;
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
-use crate::help_search::{HELP_SEARCH_API_PATH, answer_help_question};
+use crate::help::search::{HELP_SEARCH_API_PATH, answer_help_question};
 use crate::language::speaking_of;
 use crate::public::help::help_address_of;
 use crate::reader::reader_of;

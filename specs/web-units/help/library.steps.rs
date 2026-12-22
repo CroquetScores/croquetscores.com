@@ -1,5 +1,5 @@
-//! The steps of `help_library.feature`, carried out against
-//! `src/crates/web/src/help_library.rs`, over a folder of pages and pictures written for each
+//! The steps of `help/library.feature`, carried out against
+//! `src/crates/web/src/help/library.rs`, over a folder of pages and pictures written for each
 //! scenario as the build writes them. Not a harness of cargo's: cucumber reads the feature and
 //! calls these, and there are no tests besides (`AI.md` section 1).
 use crate::scenario_folders;
@@ -8,7 +8,7 @@ use crate::scenario_lookup;
 use std::fs;
 use std::path::PathBuf;
 
-use croquetscores_web::help_library::{HelpLibrary, HelpPage};
+use croquetscores_web::help::library::{HelpLibrary, HelpPage};
 use cucumber::{World, given, then, when};
 use scenario_folders::a_folder_of_its_own;
 use scenario_lookup::Lookup;
@@ -270,10 +270,10 @@ fn no_picture_is_read(built: &mut Library) {
     assert_eq!(picture_read(built), None);
 }
 
-/// What the runner carries out of these steps: `help_library.feature`, on a runtime of its own.
+/// What the runner carries out of these steps: `help/library.feature`, on a runtime of its own.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/web-units/help_library.feature",
+        "specs/web-units/help/library.feature",
         |features, filter| {
             // On a runtime of tokio's, which what reads a page is. Run to the end and say what
             // happened, and fail when a step has no definition, since a scenario that quietly did

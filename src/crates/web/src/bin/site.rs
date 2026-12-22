@@ -47,7 +47,7 @@ use croquetscores_web::auth::google::{GoogleRoutes, register_google_routes};
 use croquetscores_web::email_queue_sending::{QueueToSend, start_sending};
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
-use croquetscores_web::help_library::HelpLibrary;
+use croquetscores_web::help::library::HelpLibrary;
 use croquetscores_web::language::Language;
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
 use croquetscores_web::languages::czech::CZECH;

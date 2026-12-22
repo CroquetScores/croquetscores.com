@@ -40,8 +40,10 @@ use sha2::{Digest, Sha256};
 
 use crate::errors::{Failed, not_there};
 use crate::escape::escape;
-use crate::help_pages::{HELP_IMAGES_PATH, HELP_PATH};
-use crate::help_search::{answer_help_question, help_address, is_javascript_space, question_asked};
+use crate::help::pages::{HELP_IMAGES_PATH, HELP_PATH};
+use crate::help::search::{
+    answer_help_question, help_address, is_javascript_space, question_asked,
+};
 use crate::language::{direction_attribute, speaking_of};
 use crate::public::help_search_panel::{HelpSearched, help_search_panel};
 use crate::public::{PublicPages, words_in_the_shell};
@@ -197,7 +199,7 @@ where
 // not here as well, since it is linked to by that one.
 //
 // A name with a step that is empty, or is a dot or two, is a page at a second address: the
-// library takes the dots out as it reads (help_library.rs), so "readers/../privacy" would be the
+// library takes the dots out as it reads (help/library.rs), so "readers/../privacy" would be the
 // privacy statement beneath /help, and "../en/readers" an English page said to be in the reader's
 // language. No page is named so, and axum has decoded a slash or a dot written in percents by
 // here, so such a name is refused here, where it is still the name the reader asked for. No

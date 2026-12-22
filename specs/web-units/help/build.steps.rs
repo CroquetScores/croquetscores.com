@@ -1,6 +1,6 @@
-//! The steps of `help_build.feature`, carried out against `src/crates/web/src/help_build.rs`, over
+//! The steps of `help/build.feature`, carried out against `src/crates/web/src/help/build.rs`, over
 //! a folder of each scenario's own that holds the help as it is written, beside where it is built.
-//! What was built is read as the site reads it, by `help_library.rs` and `help_pages_to_search.rs`,
+//! What was built is read as the site reads it, by `help/library.rs` and `help/pages_to_search.rs`,
 //! so that a page written where the site does not look fails here. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use crate::scenario_folders;
@@ -9,9 +9,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use croquetscores_application::help_search_index::HelpPagesToSearch;
-use croquetscores_web::help_build::{HelpNotBuilt, build_help};
-use croquetscores_web::help_library::{HelpLibrary, HelpPage};
-use croquetscores_web::help_pages_to_search::help_pages_to_search_in;
+use croquetscores_web::help::build::{HelpNotBuilt, build_help};
+use croquetscores_web::help::library::{HelpLibrary, HelpPage};
+use croquetscores_web::help::pages_to_search::help_pages_to_search_in;
 use cucumber::{World, given, then, when};
 use scenario_folders::an_empty_folder_of_its_own;
 
@@ -382,9 +382,9 @@ fn tidy(folder: &Path) {
     let _ = fs::remove_dir_all(folder);
 }
 
-/// What the runner carries out of these steps: `help_build.feature`, on a runtime of its own.
+/// What the runner carries out of these steps: `help/build.feature`, on a runtime of its own.
 pub fn carried_out() -> crate::runner::Carried {
-    crate::runner::Carried::with("specs/web-units/help_build.feature", |features, filter| {
+    crate::runner::Carried::with("specs/web-units/help/build.feature", |features, filter| {
         // On a runtime of tokio's, which what reads the built help is. Run to the end and say what
         // happened, and fail when a step has no definition, since a scenario that quietly did
         // nothing would read as one that passed. Each scenario's folder is taken away once it has

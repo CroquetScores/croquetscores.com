@@ -2,7 +2,7 @@
 //! what the help calls something else are known in this language, which they are only by being
 //! asked for and not found.
 
-use crate::help_synonyms::HelpSynonyms;
+use crate::help::synonyms::HelpSynonyms;
 
 /// What readers of Czech ask with, each paired with what the help says.
 pub const CZECH: &HelpSynonyms = &[];

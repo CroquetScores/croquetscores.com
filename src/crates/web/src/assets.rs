@@ -443,7 +443,7 @@ fn told_to_wait(wait: Duration) -> Response {
 
 /// Each address's count, which begins with the address's first request and is forgotten a minute
 /// after, or after the window it was made with. Shared with the limit on questions to the help
-/// (`help_search.rs`), which counts by the machine's clock as this does, and with the allowances of
+/// (`help/search.rs`), which counts by the machine's clock as this does, and with the allowances of
 /// the public API (`api/v1/rate_limit.rs`), which count a day as well as a minute and by a key as
 /// well as by an address.
 pub(crate) struct Counts {

@@ -57,7 +57,7 @@ use croquetscores_web::database_outage::DatabaseOutage;
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::error_report::EmailedErrorReport;
 use croquetscores_web::errors::{ErrorMapping, Logger};
-use croquetscores_web::help_library::HelpLibrary;
+use croquetscores_web::help::library::HelpLibrary;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::reader::{NobodySignedIn, Reader};

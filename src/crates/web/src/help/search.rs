@@ -1,4 +1,4 @@
-//! A question put to the help, and the pages that answer it (`help_search.feature`, and
+//! A question put to the help, and the pages that answer it (`help/search.feature`, and
 //! `help_search.feature` against the running site).
 //!
 //! Asked by the API, for the panel's script, and by the first page of the help, for its form, and
@@ -13,9 +13,9 @@ use croquetscores_application::help_search_index::{HelpSearchResult, SNIPPET_END
 use url::form_urlencoded;
 
 use crate::escape::escape;
-use crate::help_pages::HELP_PATH;
-use crate::help_search_configurations::help_search_rules_of;
-use crate::help_synonyms::{expand_question, help_synonyms_of};
+use crate::help::pages::HELP_PATH;
+use crate::help::search_configurations::help_search_rules_of;
+use crate::help::synonyms::{expand_question, help_synonyms_of};
 use crate::layout::encoded_component;
 
 /// The longest a question may be, in characters a reader sees. A question is a sentence; one

@@ -128,19 +128,19 @@ mod german;
 mod greek;
 #[path = "handicap_shown.steps.rs"]
 mod handicap_shown;
-#[path = "help_build.steps.rs"]
+#[path = "help/build.steps.rs"]
 mod help_build;
-#[path = "help_library.steps.rs"]
+#[path = "help/library.steps.rs"]
 mod help_library;
-#[path = "help_pages.steps.rs"]
+#[path = "help/pages.steps.rs"]
 mod help_pages;
-#[path = "help_pages_to_search.steps.rs"]
+#[path = "help/pages_to_search.steps.rs"]
 mod help_pages_to_search;
-#[path = "help_search.steps.rs"]
+#[path = "help/search.steps.rs"]
 mod help_search;
-#[path = "help_search_configurations.steps.rs"]
+#[path = "help/search_configurations.steps.rs"]
 mod help_search_configurations;
-#[path = "help_synonyms.steps.rs"]
+#[path = "help/synonyms.steps.rs"]
 mod help_synonyms;
 #[path = "language.steps.rs"]
 mod language;
@@ -256,13 +256,13 @@ every! {
     "errors.steps.rs" => errors,
     "form.steps.rs" => form,
     "handicap_shown.steps.rs" => handicap_shown,
-    "help_build.steps.rs" => help_build,
-    "help_library.steps.rs" => help_library,
-    "help_pages.steps.rs" => help_pages,
-    "help_pages_to_search.steps.rs" => help_pages_to_search,
-    "help_search.steps.rs" => help_search,
-    "help_search_configurations.steps.rs" => help_search_configurations,
-    "help_synonyms.steps.rs" => help_synonyms,
+    "help/build.steps.rs" => help_build,
+    "help/library.steps.rs" => help_library,
+    "help/pages.steps.rs" => help_pages,
+    "help/pages_to_search.steps.rs" => help_pages_to_search,
+    "help/search.steps.rs" => help_search,
+    "help/search_configurations.steps.rs" => help_search_configurations,
+    "help/synonyms.steps.rs" => help_synonyms,
     "language.steps.rs" => language,
     "language_and_theme.steps.rs" => language_and_theme,
     "languages.steps.rs" => languages,

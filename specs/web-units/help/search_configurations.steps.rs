@@ -1,5 +1,5 @@
-//! The steps of `help_search_configurations.feature`, carried out against
-//! `src/crates/web/src/help_search_configurations.rs`, and the help as it is on disk in
+//! The steps of `help/search_configurations.feature`, carried out against
+//! `src/crates/web/src/help/search_configurations.rs`, and the help as it is on disk in
 //! `docs/help`. Not a harness of cargo's: cucumber reads the feature and calls these, and there
 //! are no tests besides (`AI.md` section 1).
 use crate::help_folders;
@@ -7,7 +7,7 @@ use crate::scenario_lookup;
 
 use std::collections::BTreeMap;
 
-use croquetscores_web::help_search_configurations::{HelpSearchRules, help_search_rules_of};
+use croquetscores_web::help::search_configurations::{HelpSearchRules, help_search_rules_of};
 use cucumber::{World, given, then, when};
 
 use help_folders::{help_folders, tag_of};
@@ -119,10 +119,10 @@ fn every_folder_has_a_way_to_be_searched(world: &mut Searching) {
     }
 }
 
-/// What the runner carries out of these steps: `help_search_configurations.feature`, by a world
+/// What the runner carries out of these steps: `help/search_configurations.feature`, by a world
 /// that needs no runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Searching>("specs/web-units/help_search_configurations.feature")
+    crate::runner::Carried::of::<Searching>("specs/web-units/help/search_configurations.feature")
 }

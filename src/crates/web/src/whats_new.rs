@@ -8,7 +8,7 @@
 //! each of the two alerts, so that having read one says nothing about the other.
 //!
 //! Which pages of the help are the pages of what's new is also what the search of the help needs
-//! to leave them out (`help_pages_to_search.rs`).
+//! to leave them out (`help/pages_to_search.rs`).
 
 use std::collections::HashMap;
 use std::fmt;
@@ -18,7 +18,7 @@ use axum::http::HeaderMap;
 
 use crate::cookies::decoded_cookie_of;
 use crate::escape::escape;
-use crate::help_library::HelpLibrary;
+use crate::help::library::HelpLibrary;
 use crate::language::Speaking;
 use crate::public::help::help_address_of;
 use crate::public::theme::{A_YEAR, KEPT_BY_THE_SERVER};

@@ -13,7 +13,7 @@ Feature: Help written in markdown becomes pages of the site
 
   These scenarios ask the running site for the help as the build wrote it, in each
   language, and hold each to being written in that language. How markdown is
-  turned into a page is in `specs/web-units/help_pages.feature`.
+  turned into a page is in `specs/web-units/help/pages.feature`.
 
   Rule: Every section a dialog's help icon leads to has its bookmark in every language
 

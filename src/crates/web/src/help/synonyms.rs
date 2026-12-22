@@ -1,5 +1,5 @@
 //! The words readers ask with that the help does not use, and what a question is made into before
-//! it is searched for (`help_synonyms.feature`).
+//! it is searched for (`help/synonyms.feature`).
 //!
 //! A question is cut into words, each word is put beside the words that mean the same in the help,
 //! and the lot is searched for as alternatives and ranked by how many of them a page has.
@@ -35,7 +35,7 @@ pub struct ExpandedQuestion {
 
 /// The synonyms kept for the language with `tag`; none at all if it is not one. By the tag the
 /// site knows each language by, as the rules a language is searched by are
-/// (`help_search_configurations.rs`).
+/// (`help/search_configurations.rs`).
 #[must_use]
 pub fn help_synonyms_of(tag: &str) -> Option<&'static HelpSynonyms> {
     match tag {

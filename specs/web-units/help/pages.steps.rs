@@ -1,7 +1,7 @@
-//! The steps of `help_pages.feature`, carried out against `src/crates/web/src/help_pages.rs`.
+//! The steps of `help/pages.feature`, carried out against `src/crates/web/src/help/pages.rs`.
 //! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
 //! besides (`AI.md` section 1).
-use croquetscores_web::help_pages::{ConvertedHelpPage, convert_help_page};
+use croquetscores_web::help::pages::{ConvertedHelpPage, convert_help_page};
 use cucumber::{World, given, then, when};
 
 /// The help page a scenario wrote, and what it was converted to.
@@ -383,10 +383,10 @@ fn the_text_of_the_page_does_not_say(world: &mut Help, words: String) {
     assert!(!text.contains(&words), "{text}");
 }
 
-/// What the runner carries out of these steps: `help_pages.feature`, by a world that needs no
+/// What the runner carries out of these steps: `help/pages.feature`, by a world that needs no
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Help>("specs/web-units/help_pages.feature")
+    crate::runner::Carried::of::<Help>("specs/web-units/help/pages.feature")
 }

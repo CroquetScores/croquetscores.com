@@ -1,5 +1,5 @@
 //! Which of Postgres's rules for a language the help in that language is searched by
-//! (`help_search_configurations.feature`): what counts as a word, what is only its ending, and
+//! (`help/search_configurations.feature`): what counts as a word, what is only its ending, and
 //! which words are too common to be worth finding by.
 //!
 //! Each language of the site is named, including those that have none of their own, rather than

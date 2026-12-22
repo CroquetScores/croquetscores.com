@@ -471,7 +471,7 @@ use crate::database_outage::{DatabaseOutage, TellingTheAdministrator};
 use crate::email_queue_sending::QueueToSend;
 use crate::error_report::{EmailedErrorReport, TellingOfFailures};
 use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
-use crate::help_pages_to_search::help_pages_to_search_in;
+use crate::help::pages_to_search::help_pages_to_search_in;
 use crate::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
 use crate::page_limit::limit_pages;
