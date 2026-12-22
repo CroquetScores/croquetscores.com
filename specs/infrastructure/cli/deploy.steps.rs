@@ -1,4 +1,4 @@
-//! The steps of `deploy_cli.feature`: the script's function with git and GitHub stood in for.
+//! The steps of `cli/deploy.feature`: the script's function with git and GitHub stood in for.
 //! What is under test is which commit is chosen, when the script refuses, what the workflow is
 //! told and how the script ends, and not git or GitHub's command line: nothing here reaches GitHub
 //! or a server, and nothing is deployed. Not a harness of cargo's: cucumber reads the feature and
@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
-use croquetscores_infrastructure::deploy_cli::{
+use croquetscores_infrastructure::cli::deploy::{
     DeployOptions, DeployWorld, GitHubCli, RunEnd, WorkflowRun, run_deploy,
 };
 use croquetscores_infrastructure::maintenance::Exit;
@@ -562,10 +562,10 @@ fn ends_by_saying_the_address_of_the_run(world: &mut Deploying) {
     assert!(last.contains(RUN_ADDRESS), "It ended: {last}");
 }
 
-/// What the runner carries out of these steps: `deploy_cli.feature`, by a world that needs no
+/// What the runner carries out of these steps: `cli/deploy.feature`, by a world that needs no
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Deploying>("specs/infrastructure/deploy_cli.feature")
+    crate::runner::Carried::of::<Deploying>("specs/infrastructure/cli/deploy.feature")
 }

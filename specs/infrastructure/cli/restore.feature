@@ -1,7 +1,7 @@
 Feature: Restoring what a backup file holds into a database made new
 
   A restore is a database made new, the website's tables made in it, and the
-  data of the file put into them. A file of the backup (`backup_cli.feature`)
+  data of the file put into them. A file of the backup (`cli/backup.feature`)
   holds four tables: `events`, `account_keys`, and the world ranking players
   of each sport, `ac_world_ranking_players` and `gc_world_ranking_players`.
 

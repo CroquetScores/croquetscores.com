@@ -48,7 +48,7 @@ Feature: Backing up the website's events, accounts' keys and world ranking playe
   good, and a file written before then still has it. The account stays readable in every file
   made before it was forgotten, for as long as the file is kept.
 
-  The website is not turned off for it (`database_access_cli.feature`). pg_dump
+  The website is not turned off for it (`cli/database_access.feature`). pg_dump
   reads the tables as they were at one moment, so a copy is a true copy of
   them at that moment whether or not they were being written to as the copy
   was made.

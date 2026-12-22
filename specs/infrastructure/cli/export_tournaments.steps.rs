@@ -1,4 +1,4 @@
-//! The steps of `export_tournaments_cli.feature`: the export script, run as its own function over a
+//! The steps of `cli/export_tournaments.feature`: the export script, run as its own function over a
 //! folder of the scenario's own, which is a Git repository with a remote that is a repository on
 //! the same machine. Git is the computer's own, run for real, since what the script asks of it is
 //! what the scenarios are about; the screen is the scenario's, so that what was said is read. The
@@ -24,8 +24,8 @@ use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
-use croquetscores_infrastructure::backup_cli::EmailToSend;
-use croquetscores_infrastructure::export_tournaments_cli::{
+use croquetscores_infrastructure::cli::backup::EmailToSend;
+use croquetscores_infrastructure::cli::export_tournaments::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
 };
 use croquetscores_infrastructure::maintenance::Exit;
@@ -3196,11 +3196,11 @@ fn says_no_flag(world: &mut Accounts) {
     assert!(!has_flag(read), "The file says a flag: {read}");
 }
 
-/// What the runner carries out of these steps: `export_tournaments_cli.feature`, on the runner's
+/// What the runner carries out of these steps: `cli/export_tournaments.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/export_tournaments_cli.feature",
+        "specs/infrastructure/cli/export_tournaments.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

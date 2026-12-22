@@ -2,7 +2,7 @@
 
 How the website's data is copied to another machine, how to know it is working, and how to rebuild the website from the copy. The backup is run, and its emails are read, by Tim Murphy (croquetscores@gmail.com). If it stops, or a restore is needed, he is the person to tell.
 
-The behaviour is specified in `specs/infrastructure/`, in `backup_cli.feature` and `pg_dump.feature` for the backup and `restore_cli.feature` and `pg_restore.feature` for the restore; this says how to use it.
+The behaviour is specified in `specs/infrastructure/`, in `cli/backup.feature` and `pg_dump.feature` for the backup and `cli/restore.feature` and `pg_restore.feature` for the restore; this says how to use it.
 
 ---
 

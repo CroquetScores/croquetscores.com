@@ -293,7 +293,7 @@ mod accounts_by_role;
 mod accounts_changed_at;
 #[path = "argon2_password_hasher.steps.rs"]
 mod argon2_password_hasher;
-#[path = "backup_cli.steps.rs"]
+#[path = "cli/backup.steps.rs"]
 mod backup_cli;
 #[path = "batching_connection.steps.rs"]
 mod batching_connection;
@@ -311,11 +311,11 @@ mod config;
 mod confirmed_accounts;
 #[path = "crypto_api_keys.steps.rs"]
 mod crypto_api_keys;
-#[path = "database_access_cli.steps.rs"]
+#[path = "cli/database_access.steps.rs"]
 mod database_access_cli;
-#[path = "deploy_cli.steps.rs"]
+#[path = "cli/deploy.steps.rs"]
 mod deploy_cli;
-#[path = "export_tournaments_cli.steps.rs"]
+#[path = "cli/export_tournaments.steps.rs"]
 mod export_tournaments_cli;
 #[path = "file_database_access.steps.rs"]
 mod file_database_access;
@@ -345,7 +345,7 @@ mod pg_restore;
 mod player_event_anonymising;
 #[path = "pool.steps.rs"]
 mod pool;
-#[path = "postgres_container_cli.steps.rs"]
+#[path = "cli/postgres_container.steps.rs"]
 mod postgres_container_cli;
 #[path = "postgres/email_queue.steps.rs"]
 mod postgres_email_queue;
@@ -363,11 +363,11 @@ mod postgres_world_ranking_players;
 mod read_only_transaction_behaviour;
 #[path = "rebuild_read_models.steps.rs"]
 mod rebuild_read_models;
-#[path = "rebuild_read_models_cli.steps.rs"]
+#[path = "cli/rebuild_read_models.steps.rs"]
 mod rebuild_read_models_cli;
 #[path = "recaptcha_reader_check.steps.rs"]
 mod recaptcha_reader_check;
-#[path = "restore_cli.steps.rs"]
+#[path = "cli/restore.steps.rs"]
 mod restore_cli;
 #[path = "search_by_website.steps.rs"]
 mod search_by_website;
@@ -375,9 +375,9 @@ mod search_by_website;
 mod sha1_password_hasher;
 #[path = "smtp_email_sender.steps.rs"]
 mod smtp_email_sender;
-#[path = "ssh_cli.steps.rs"]
+#[path = "cli/ssh.steps.rs"]
 mod ssh_cli;
-#[path = "summarise_log_cli.steps.rs"]
+#[path = "cli/summarise_log.steps.rs"]
 mod summarise_log_cli;
 #[path = "tournament_contents.steps.rs"]
 mod tournament_contents;
@@ -385,7 +385,7 @@ mod tournament_contents;
 mod tournament_pages;
 #[path = "tournament_read_models_changed_at.steps.rs"]
 mod tournament_read_models_changed_at;
-#[path = "tournaments_added_cli.steps.rs"]
+#[path = "cli/tournaments_added.steps.rs"]
 mod tournaments_added_cli;
 #[path = "tournaments_by_account.steps.rs"]
 mod tournaments_by_account;
@@ -437,7 +437,7 @@ every! {
     "accounts_by_role.steps.rs" => accounts_by_role,
     "accounts_changed_at.steps.rs" => accounts_changed_at,
     "argon2_password_hasher.steps.rs" => argon2_password_hasher,
-    "backup_cli.steps.rs" => backup_cli,
+    "cli/backup.steps.rs" => backup_cli,
     "batching_connection.steps.rs" => batching_connection,
     "build_version.steps.rs" => build_version,
     "commentaries_by_tournament.steps.rs" => commentaries_by_tournament,
@@ -446,9 +446,9 @@ every! {
     "config.steps.rs" => config,
     "confirmed_accounts.steps.rs" => confirmed_accounts,
     "crypto_api_keys.steps.rs" => crypto_api_keys,
-    "database_access_cli.steps.rs" => database_access_cli,
-    "deploy_cli.steps.rs" => deploy_cli,
-    "export_tournaments_cli.steps.rs" => export_tournaments_cli,
+    "cli/database_access.steps.rs" => database_access_cli,
+    "cli/deploy.steps.rs" => deploy_cli,
+    "cli/export_tournaments.steps.rs" => export_tournaments_cli,
     "file_database_access.steps.rs" => file_database_access,
     "file_email_sender.steps.rs" => file_email_sender,
     "file_world_ranking_countries.steps.rs" => file_world_ranking_countries,
@@ -463,7 +463,7 @@ every! {
     "pg_restore.steps.rs" => pg_restore,
     "player_event_anonymising.steps.rs" => player_event_anonymising,
     "pool.steps.rs" => pool,
-    "postgres_container_cli.steps.rs" => postgres_container_cli,
+    "cli/postgres_container.steps.rs" => postgres_container_cli,
     "postgres/email_queue.steps.rs" => postgres_email_queue,
     "postgres/emails_written.steps.rs" => postgres_emails_written,
     "postgres/event_store.steps.rs" => postgres_event_store,
@@ -472,19 +472,19 @@ every! {
     "postgres/world_ranking_players.steps.rs" => postgres_world_ranking_players,
     "read_only_transaction_behaviour.steps.rs" => read_only_transaction_behaviour,
     "rebuild_read_models.steps.rs" => rebuild_read_models,
-    "rebuild_read_models_cli.steps.rs" => rebuild_read_models_cli,
+    "cli/rebuild_read_models.steps.rs" => rebuild_read_models_cli,
     "recaptcha_reader_check.steps.rs" => recaptcha_reader_check,
-    "restore_cli.steps.rs" => restore_cli,
+    "cli/restore.steps.rs" => restore_cli,
     "search_by_website.steps.rs" => search_by_website,
     "sha1_password_hasher.steps.rs" => sha1_password_hasher,
     "smtp_email_sender.steps.rs" => smtp_email_sender,
-    "ssh_cli.steps.rs" => ssh_cli,
-    "summarise_log_cli.steps.rs" => summarise_log_cli,
+    "cli/ssh.steps.rs" => ssh_cli,
+    "cli/summarise_log.steps.rs" => summarise_log_cli,
     "tournament_contents.steps.rs" => tournament_contents,
     "tournament_pages.steps.rs" => tournament_pages,
     "tournament_read_models_changed_at.steps.rs" => tournament_read_models_changed_at,
     "tournaments.steps.rs" => tournaments_steps,
-    "tournaments_added_cli.steps.rs" => tournaments_added_cli,
+    "cli/tournaments_added.steps.rs" => tournaments_added_cli,
     "tournaments_by_account.steps.rs" => tournaments_by_account,
     "tournaments_by_address.steps.rs" => tournaments_by_address,
     "tournaments_by_website.steps.rs" => tournaments_by_website,

@@ -1,6 +1,6 @@
 Feature: Asking pg_restore to put a backup file's data into a database
 
-  The restore (`restore_cli.feature`) puts the data of a backup file into a
+  The restore (`cli/restore.feature`) puts the data of a backup file into a
   database whose tables the migrations have made and nothing has been put in.
   pg_restore is the program Postgres comes with that reads what pg_dump wrote
   (`pg_dump.feature`).

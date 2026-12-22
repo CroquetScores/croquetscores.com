@@ -1,4 +1,4 @@
-//! The steps of `restore_cli.feature`: the restore script, run as its own function over the
+//! The steps of `cli/restore.feature`: the restore script, run as its own function over the
 //! scenario's own Postgres. The databases it makes are named by the scenario, after the scenario's
 //! own database, and dropped by it. The tables are made by the website's own migrations, unless the
 //! scenario has them fail. `pg_restore` is the scenario's, so that what it was asked is read and it
@@ -12,11 +12,11 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
-use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::migrate::migrations_directory;
-use croquetscores_infrastructure::restore_cli::{
+use croquetscores_infrastructure::cli::restore::{
     RestoreAsked, RestoreSettings, RestoreWorld, make_tables_by_migrating, run_restore,
 };
+use croquetscores_infrastructure::maintenance::Exit;
+use croquetscores_infrastructure::migrate::migrations_directory;
 use cucumber::{World, given, then, when};
 use database::ScenarioDatabase;
 use sqlx::{AssertSqlSafe, Connection, PgConnection, Row};
@@ -1040,10 +1040,10 @@ fn the_file_was_said_to_be_imported_first(world: &mut Restore) {
     assert!(said.iter().any(|line| line.starts_with("Importing '")));
 }
 
-/// What the runner carries out of these steps: `restore_cli.feature`, on the runner's runtime.
+/// What the runner carries out of these steps: `cli/restore.feature`, on the runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/restore_cli.feature",
+        "specs/infrastructure/cli/restore.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

@@ -122,7 +122,7 @@ Feature: Exporting the tournaments of croquet and gateball to a folder of files
   anything did not.
 
   An error is emailed to the administrator (`ADMINISTRATOR_EMAIL_ADDRESS`), as
-  the backup's is (`backup_cli.feature`), because the script is meant to be run
+  the backup's is (`cli/backup.feature`), because the script is meant to be run
   by a scheduler that nobody is watching, and an export that stopped is
   otherwise only found out when somebody notices the files are old. Every
   failure once the run has begun is emailed: a folder that is not there or is

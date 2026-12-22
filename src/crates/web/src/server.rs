@@ -1755,7 +1755,7 @@ pub fn give_the_site_its_operations(application: &mut Application) -> Result<(),
 
 /// What the export of the tournaments asks besides what the site does: the marks of each
 /// tournament of a website, which say which tournaments have changed since the last run
-/// (`export_tournaments_cli.feature`). No page asks for them, so the site is not given them.
+/// (`cli/export_tournaments.feature`). No page asks for them, so the site is not given them.
 ///
 /// # Errors
 ///

@@ -1,4 +1,4 @@
-//! The steps of `postgres_container_cli.feature`: the script that makes the Postgres container, run
+//! The steps of `cli/postgres_container.feature`: the script that makes the Postgres container, run
 //! as its own function against a Docker that is the scenario's own, which it can read, take the
 //! container's name from, and make unavailable or slow to be ready. No Docker of the computer is
 //! asked anything. Not a harness of cargo's: cucumber reads the feature and calls them, and there
@@ -7,10 +7,10 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use async_trait::async_trait;
-use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::postgres_container_cli::{
+use croquetscores_infrastructure::cli::postgres_container::{
     CreateContainerWorld, Docker, DockerAnswer, DockerUnavailable, run_create_container,
 };
+use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 
 /// What Docker was asked to make a container with.
@@ -687,10 +687,10 @@ fn does_not_say_the_password(world: &mut Containers) {
     assert!(!said.contains("secret"), "It said: {said}");
 }
 
-/// What the runner carries out of these steps: `postgres_container_cli.feature`, by a world that
+/// What the runner carries out of these steps: `cli/postgres_container.feature`, by a world that
 /// needs no runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Containers>("specs/infrastructure/postgres_container_cli.feature")
+    crate::runner::Carried::of::<Containers>("specs/infrastructure/cli/postgres_container.feature")
 }

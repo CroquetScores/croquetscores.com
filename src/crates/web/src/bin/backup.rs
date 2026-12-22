@@ -1,7 +1,7 @@
 //! `npm run db:backup`: has `pg_dump` write the events, the accounts' keys and the world ranking
 //! players of the website's database (`WEBSITE_DATABASE_URL`, which is only read) to a file of
 //! `DATABASE_BACKUP_FOLDER`, named for the moment it began, and emails
-//! `ADMINISTRATOR_EMAIL_ADDRESS` how it went (`backup_cli.feature`). Run from a scheduled task on
+//! `ADMINISTRATOR_EMAIL_ADDRESS` how it went (`cli/backup.feature`). Run from a scheduled task on
 //! the administrator's own computer.
 //!
 //! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run
@@ -14,7 +14,7 @@ use async_trait::async_trait;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::backup_cli::{
+use croquetscores_infrastructure::cli::backup::{
     BackupSettings, BackupWorld, DumpAsked, EmailToSend, run_backup,
 };
 use croquetscores_infrastructure::pg_dump::{PgDumpRequest, ProgramOfTheComputer, run_pg_dump};

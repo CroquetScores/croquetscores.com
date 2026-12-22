@@ -1,5 +1,5 @@
 //! The script that makes the read models again, with database access off while it runs
-//! (`rebuild_read_models_cli.feature`).
+//! (`cli/rebuild_read_models.feature`).
 //!
 //! It is given what it works with, the switch, the rebuild and the world it runs in, rather than
 //! making them, so that a scenario can give it a rebuild that takes as long as it says and a clock
@@ -15,7 +15,7 @@ use croquetscores_application::database_access::{
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::database_access_cli::{flags_of, minutes_of, refusal_said};
+use crate::cli::database_access::{flags_of, minutes_of, refusal_said};
 use crate::maintenance::Exit;
 use crate::rebuild_read_models::{RebuildProgress, Rebuilding, StreamsAndEvents};
 
@@ -260,7 +260,7 @@ async fn turned_on(access: &dyn DatabaseAccess, world: &dyn ScriptWorld) -> bool
 }
 
 /// The script's work, with the arguments as the command line gives them
-/// (`rebuild_read_models_cli.feature`): turns database access off for the minutes the rebuild is
+/// (`cli/rebuild_read_models.feature`): turns database access off for the minutes the rebuild is
 /// expected to take, makes the read models again with `rebuilding`, saying how far it has got,
 /// says how long it took, and turns access on.
 ///

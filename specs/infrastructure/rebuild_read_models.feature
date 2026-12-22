@@ -3,7 +3,7 @@ Feature: Every read model is made again from every event kept
   A read model is what the site answers from, and it is made from the events:
   each is kept up to date as events are appended, and can be made again from
   all of them. Making them all again is what the script that rebuilds them
-  does (`rebuild_read_models_cli.feature`), when a read model has changed what
+  does (`cli/rebuild_read_models.feature`), when a read model has changed what
   it keeps, or has been found to hold something the events do not say.
 
   Each read model is emptied, and then handed every stream there is, whole and

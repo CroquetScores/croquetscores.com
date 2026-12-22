@@ -1,4 +1,4 @@
-//! The steps of `database_access_cli.feature`: the script, run as its own function with the
+//! The steps of `cli/database_access.feature`: the script, run as its own function with the
 //! arguments as the command line would give them, over a file of the scenario's own. A switch that
 //! reads it as the site does and another that the script writes with, so that what is read is what
 //! the script left in the file and not what a switch remembered. Not a harness of cargo's: cucumber
@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use access_clock::{moment, now_of};
 use croquetscores_application::database_access::{DatabaseAccess, DatabaseAccessState};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::database_access_cli::{
+use croquetscores_infrastructure::cli::database_access::{
     DatabaseAccessOutcome, run_database_access,
 };
 use croquetscores_infrastructure::file_database_access::{
@@ -479,11 +479,11 @@ fn readers_are_told_the_usual_sentence(world: &mut AccessScript) {
     assert_eq!(world.off().2, None);
 }
 
-/// What the runner carries out of these steps: `database_access_cli.feature`, on the runner's
+/// What the runner carries out of these steps: `cli/database_access.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/database_access_cli.feature",
+        "specs/infrastructure/cli/database_access.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

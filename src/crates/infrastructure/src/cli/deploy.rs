@@ -1,5 +1,5 @@
 //! The script that has GitHub's Deploy workflow put main's head up on the server, from the
-//! administrator's own computer (`deploy_cli.feature`).
+//! administrator's own computer (`cli/deploy.feature`).
 //!
 //! It finds the commit, says when it will not go on, starts the workflow and ends as the run
 //! did, and nothing more: git and GitHub are the world's it is handed, so nothing here reaches

@@ -1,4 +1,4 @@
-//! The steps of `backup_cli.feature`: the backup script, run as its own function over a folder of
+//! The steps of `cli/backup.feature`: the backup script, run as its own function over a folder of
 //! the scenario's own. `pg_dump` is the scenario's, so that what was asked of it is read and it can
 //! be made to write a file or to fail; the mail sender is the scenario's for the same reason, and
 //! the clock is the moment the scenario gives. Not a harness of cargo's: cucumber reads the feature
@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::backup_cli::{
+use croquetscores_infrastructure::cli::backup::{
     BackupSettings, BackupWorld, DumpAsked, EmailToSend, run_backup,
 };
 use croquetscores_infrastructure::maintenance::Exit;
@@ -945,10 +945,10 @@ fn the_backup_says_how_it_is_run(world: &mut Backup) {
     assert!(world.said().contains("Usage:"));
 }
 
-/// What the runner carries out of these steps: `backup_cli.feature`, by a world that needs no
+/// What the runner carries out of these steps: `cli/backup.feature`, by a world that needs no
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Backup>("specs/infrastructure/backup_cli.feature")
+    crate::runner::Carried::of::<Backup>("specs/infrastructure/cli/backup.feature")
 }

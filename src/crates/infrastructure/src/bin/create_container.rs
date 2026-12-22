@@ -1,5 +1,5 @@
 //! `npm run db:create-container -- --name my-postgres --username sam --password ... --port 5433`:
-//! makes a Postgres container, kept for the long run (`postgres_container_cli.feature`).
+//! makes a Postgres container, kept for the long run (`cli/postgres_container.feature`).
 //!
 //! Run on the administrator's own computer, by the npm script, through cargo
 //! (`scripts/run-program.mjs`).
@@ -9,7 +9,7 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use croquetscores_infrastructure::postgres_container_cli::{
+use croquetscores_infrastructure::cli::postgres_container::{
     CreateContainerWorld, Docker, DockerAnswer, DockerUnavailable, run_create_container,
 };
 

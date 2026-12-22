@@ -20,7 +20,7 @@ doctest = false
 name = "croquetscores-migrate"
 path = "src/bin/migrate.rs"
 
-# The programs the administrator runs, each run by an npm script of its own. Each only hands one of this crate's scripts (restore_cli.rs and the rest) the computer it runs
+# The programs the administrator runs, each run by an npm script of its own. Each only hands one of this crate's scripts (cli/restore.rs and the rest) the computer it runs
 # on, so what it does is specified by that script's feature.
 [[bin]]
 name = "croquetscores-build-version"

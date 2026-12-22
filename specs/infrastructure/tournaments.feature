@@ -204,7 +204,7 @@ Feature: The tournaments and competitions that every read model of tournaments i
   Rule: A tournament is held with the moment it was created
 
     The administrator is emailed each morning the tournaments created in the
-    day before (`tournaments_added_cli.feature`), which asks this when each
+    day before (`cli/tournaments_added.feature`), which asks this when each
     was created. When it last changed cannot stand in for it, since that moves
     with every change, and asking the events would read the whole of them each
     morning. The moment is the one its creation happened at and never moves

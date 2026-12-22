@@ -1,4 +1,4 @@
-//! The steps of `summarise_log_cli.feature`, carried out against the script's own function over a
+//! The steps of `cli/summarise_log.feature`, carried out against the script's own function over a
 //! journal of the scenario's own (`support/stand_in_journal.rs`), read by the same reader as the
 //! site's, with a Claude and a mail sender the scenario can
 //! read and take down. What Claude was asked is what the script would have sent to the Messages
@@ -14,12 +14,12 @@ use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::server_log::{LogEntry, LogFilter, ServerLog};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::backup_cli::EmailToSend;
-use croquetscores_infrastructure::journal_server_log::JournalServerLog;
-use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::summarise_log_cli::{
+use croquetscores_infrastructure::cli::backup::EmailToSend;
+use croquetscores_infrastructure::cli::summarise_log::{
     MOST_ENTRIES, SummaryWorld, run_summarise_log,
 };
+use croquetscores_infrastructure::journal_server_log::JournalServerLog;
+use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 use serde_json::{Value, json};
 
@@ -733,11 +733,11 @@ fn says_the_administrator_could_not_be_told(world: &mut Summary) {
     );
 }
 
-/// What the runner carries out of these steps: `summarise_log_cli.feature`, on the runner's
+/// What the runner carries out of these steps: `cli/summarise_log.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/summarise_log_cli.feature",
+        "specs/infrastructure/cli/summarise_log.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

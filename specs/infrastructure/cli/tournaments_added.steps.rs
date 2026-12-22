@@ -1,4 +1,4 @@
-//! The steps of `tournaments_added_cli.feature`, carried out against the script's own function over
+//! The steps of `cli/tournaments_added.feature`, carried out against the script's own function over
 //! the tournaments read model on a database of the scenario's own, made from events as
 //! `tournaments.feature` makes it (`support/held_tournaments.rs`), with a mail sender the scenario
 //! can read and take down. What the email lists is read from the email itself, a line to each
@@ -14,12 +14,12 @@ use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
-use croquetscores_infrastructure::backup_cli::EmailToSend;
-use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_infrastructure::tournaments::{TournamentAdded, Tournaments};
-use croquetscores_infrastructure::tournaments_added_cli::{
+use croquetscores_infrastructure::cli::backup::EmailToSend;
+use croquetscores_infrastructure::cli::tournaments_added::{
     TournamentsAddedWorld, run_tournaments_added,
 };
+use croquetscores_infrastructure::maintenance::Exit;
+use croquetscores_infrastructure::tournaments::{TournamentAdded, Tournaments};
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use held_tournaments::HeldTournaments;
@@ -588,11 +588,11 @@ fn says_the_administrator_could_not_be_told(world: &mut HeldTournaments) {
     );
 }
 
-/// What the runner carries out of these steps: `tournaments_added_cli.feature`, on the runner's
+/// What the runner carries out of these steps: `cli/tournaments_added.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/tournaments_added_cli.feature",
+        "specs/infrastructure/cli/tournaments_added.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

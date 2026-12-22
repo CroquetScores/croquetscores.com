@@ -1,5 +1,5 @@
 //! The script that backs up the website's events, accounts' keys and world ranking players to a
-//! file (`backup_cli.feature`).
+//! file (`cli/backup.feature`).
 //!
 //! It writes the four tables as `pg_dump` makes them, in a file named for the moment the run
 //! began. So a folder of backups may hold files either made, and either restores them.

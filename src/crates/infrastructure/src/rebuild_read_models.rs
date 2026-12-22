@@ -1,6 +1,6 @@
 //! Every read model the site has, made again from every event kept, in one transaction
 //! (`rebuild_read_models.feature`); and what a rebuild says of how far it has got, which the script
-//! that runs one turns into what it says to an administrator (`rebuild_read_models_cli.feature`).
+//! that runs one turns into what it says to an administrator (`cli/rebuild_read_models.feature`).
 //!
 //! Each read model is emptied once, and then handed each stream, whole, one at a time. Which stream
 //! comes first says nothing, so each has to work whichever it is, which each read model's own

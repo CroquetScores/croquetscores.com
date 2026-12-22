@@ -1,6 +1,6 @@
 Feature: Asking pg_dump for a copy of some tables of a database
 
-  The backup (`backup_cli.feature`) is a file made by pg_dump, the program
+  The backup (`cli/backup.feature`) is a file made by pg_dump, the program
   Postgres comes with, so that what is written is what Postgres itself can
   read back with pg_restore and not something of ours that has to be kept
   readable.

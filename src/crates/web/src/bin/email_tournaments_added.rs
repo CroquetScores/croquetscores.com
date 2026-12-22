@@ -1,6 +1,6 @@
 //! `npm run email:tournaments-added`: reads the tournaments of croquetscores.com and
 //! gateballscores.com created in the last 24 hours, and emails the list to
-//! `ADMINISTRATOR_EMAIL_ADDRESS` (`tournaments_added_cli.feature`). Cron runs it each Australian
+//! `ADMINISTRATOR_EMAIL_ADDRESS` (`cli/tournaments_added.feature`). Cron runs it each Australian
 //! morning, beside the summary of the log.
 //!
 //! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run
@@ -13,11 +13,11 @@ use async_trait::async_trait;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
-use croquetscores_infrastructure::backup_cli::EmailToSend;
-use croquetscores_infrastructure::tournaments::{TournamentAdded, Tournaments};
-use croquetscores_infrastructure::tournaments_added_cli::{
+use croquetscores_infrastructure::cli::backup::EmailToSend;
+use croquetscores_infrastructure::cli::tournaments_added::{
     TournamentsAddedWorld, run_tournaments_added,
 };
+use croquetscores_infrastructure::tournaments::{TournamentAdded, Tournaments};
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use croquetscores_web::server::build_application;
 

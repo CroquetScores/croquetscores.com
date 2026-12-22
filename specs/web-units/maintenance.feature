@@ -19,7 +19,7 @@ Feature: The site says so when its database access is turned off for maintenance
   one exception is the page where an administrator turns access on again, and
   what it asks of the site, where the session is looked up so that only an
   administrator is let through (`database_status.feature`). It is turned off by
-  a script (`database_access_cli.feature`), which keeps the switch where the
+  a script (`cli/database_access.feature`), which keeps the switch where the
   site can read it without the database (`file_database_access.feature`), and
   is turned on by the same script.
 

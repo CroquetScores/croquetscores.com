@@ -58,7 +58,7 @@ pub fn pg_restore_program_for(pg_dump: Option<&str>) -> Option<String> {
 
 /// What `request` is asked of `pg_restore` as: the data of the file and not its tables, since the
 /// migrations have made them and the first of them refuses a database that already has the world
-/// ranking players' (`restore_cli.feature`); no owners, since the user the file was made by is not
+/// ranking players' (`cli/restore.feature`); no owners, since the user the file was made by is not
 /// this database's; and to stop at the first thing that goes wrong, since a restore that goes on
 /// past one has put some of the data in and called it done. The address as its parts, and the
 /// password in the environment and not among the arguments.

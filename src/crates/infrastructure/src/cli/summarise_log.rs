@@ -1,5 +1,5 @@
 //! A summary of the last day's log, emailed to the administrator each morning
-//! (`summarise_log_cli.feature`).
+//! (`cli/summarise_log.feature`).
 //!
 //! The script is told nothing. It reads the entries written in the last 24 hours at Warn or more
 //! severe, has Claude write a summary of them, and emails it to the administrator. It is given the
@@ -16,7 +16,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{is_whitespace, trim};
 use serde_json::{Value, json};
 
-use crate::backup_cli::EmailToSend;
+use crate::cli::backup::EmailToSend;
 use crate::maintenance::Exit;
 
 /// What the script is given of the world it runs in.

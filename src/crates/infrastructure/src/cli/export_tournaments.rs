@@ -1,5 +1,5 @@
 //! The script that exports the tournaments of croquet and of gateball to a folder of files, which
-//! is a Git repository of its own (`export_tournaments_cli.feature`).
+//! is a Git repository of its own (`cli/export_tournaments.feature`).
 //!
 //! It checks what it is told and the folder it is given, and writes a file for each public
 //! tournament of the two websites, at its address, saying what the tournament is, who played in it
@@ -40,7 +40,7 @@ use croquetscores_application::operations::tournaments::tournaments_of_website::
 use croquetscores_domain::refused::Refused;
 use url::Url;
 
-use crate::backup_cli::{EmailToSend, escaped};
+use crate::cli::backup::{EmailToSend, escaped};
 use crate::maintenance::Exit;
 
 /// The websites whose tournaments are exported, and no other: a try website is left out because

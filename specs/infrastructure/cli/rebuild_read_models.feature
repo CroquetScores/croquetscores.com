@@ -12,7 +12,7 @@ Feature: Rebuilding the read models turns database access off while it runs
       --minutes 20
 
   `--minutes` is how long the rebuild is expected to take, said as turning
-  access off says it (`database_access_cli.feature`): a whole number from 1 to
+  access off says it (`cli/database_access.feature`): a whole number from 1 to
   1440, and needed, since a reader who is told the site is down is going to ask
   when it will be back, and the person running the rebuild is the one who
   knows. It is refused without it, and nothing is changed. Given with nothing
@@ -105,7 +105,7 @@ Feature: Rebuilding the read models turns database access off while it runs
   the rebuild goes on, says that access was already off, and leaves the switch
   exactly as it found it: not turned off again, the expected return and the
   words not moved, and not turned on at the end, whether the rebuild did or did
-  not succeed. Turning it on is theirs to do (`database_access_cli.feature`).
+  not succeed. Turning it on is theirs to do (`cli/database_access.feature`).
   The minutes are still needed and still checked, though they are not used.
   Looking and turning off is still one step (`file_database_access.feature`),
   so a rebuild begun at once with another does not turn access off twice, but

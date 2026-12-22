@@ -17,7 +17,7 @@ Feature: The read models are made again from the events
   many streams there are, and how many events, before it begins, and how many
   of each are done as each hundred streams is, which is what lets the script
   say how far it has got
-  (`rebuild_read_models_cli.feature`). It changes no event, and it can be run
+  (`cli/rebuild_read_models.feature`). It changes no event, and it can be run
   twice without harm. Which read models there are, and what each is made
   from, is `rebuild_read_models.feature`'s; what is asked here is the rebuild
   the site's own application runs, with the site's own events, sealed and

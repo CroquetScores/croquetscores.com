@@ -1,5 +1,5 @@
 //! The tournaments added in the last day, emailed to the administrator each morning
-//! (`tournaments_added_cli.feature`).
+//! (`cli/tournaments_added.feature`).
 //!
 //! The script is told nothing. It reads the tournaments created in the 24 hours before it runs and
 //! emails them to the administrator, a section to each of the two websites. It is given the world
@@ -16,7 +16,7 @@ use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::backup_cli::{EmailToSend, escaped};
+use crate::cli::backup::{EmailToSend, escaped};
 use crate::maintenance::Exit;
 use crate::tournaments::TournamentAdded;
 

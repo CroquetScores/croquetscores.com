@@ -1,5 +1,5 @@
 //! `npm run ssh`: signs the administrator in to the server from their own computer, at the address
-//! `DEPLOY_SSH_HOST` sets (`ssh_cli.feature`).
+//! `DEPLOY_SSH_HOST` sets (`cli/ssh.feature`).
 //!
 //! Run on the administrator's own computer, by the npm script, through cargo
 //! (`scripts/run-program.mjs`).
@@ -7,7 +7,7 @@
 use std::process::ExitCode;
 
 use async_trait::async_trait;
-use croquetscores_infrastructure::ssh_cli::{SshWorld, run_ssh};
+use croquetscores_infrastructure::cli::ssh::{SshWorld, run_ssh};
 
 #[path = "support/mod.rs"]
 mod support;

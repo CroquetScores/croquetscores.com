@@ -1,7 +1,7 @@
 //! `npm run export:tournaments -- --folder ../croquet-scores-data`: writes the public tournaments
 //! of croquetscores.com and gateballscores.com to the folder, one JSON file each, and stages,
 //! commits and pushes what it changed, then emails `ADMINISTRATOR_EMAIL_ADDRESS` if anything failed
-//! (`export_tournaments_cli.feature`). Run from cron on the server every hour.
+//! (`cli/export_tournaments.feature`). Run from cron on the server every hour.
 //!
 //! The npm script runs this through cargo (`scripts/run-program.mjs`), and on the server it is run
 //! by its own name from `src/target/release`, where a deploy puts it.
@@ -15,8 +15,8 @@ use async_trait::async_trait;
 use croquetscores_application::email_sender::EmailSender;
 use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_infrastructure::backup_cli::EmailToSend;
-use croquetscores_infrastructure::export_tournaments_cli::{
+use croquetscores_infrastructure::cli::backup::EmailToSend;
+use croquetscores_infrastructure::cli::export_tournaments::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
 };
 use croquetscores_infrastructure::maintenance::Exit;

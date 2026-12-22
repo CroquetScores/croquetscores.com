@@ -44,7 +44,7 @@ use croquetscores_domain::tournaments::tournament::{Tournament, TournamentError,
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
-use croquetscores_infrastructure::backup_cli::EmailToSend;
+use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::maintenance::Exit;
 use croquetscores_infrastructure::search_by_website::SearchByWebsite;
@@ -332,7 +332,7 @@ pub struct OfPages {
 }
 
 /// What the steps of the morning email of the tournaments added said of the world the script runs
-/// in, and what the script did in it, in `tournaments_added_cli.steps.rs`.
+/// in, and what the script did in it, in `cli/tournaments_added.steps.rs`.
 #[derive(Debug, Default)]
 #[allow(dead_code)]
 pub struct AddedEmailed {

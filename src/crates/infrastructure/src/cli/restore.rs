@@ -1,5 +1,5 @@
 //! The script that makes a database, makes the website's tables in it, and puts a backup file's
-//! data into them (`restore_cli.feature`).
+//! data into them (`cli/restore.feature`).
 //!
 //! It reads what a backup wrote, which is `pg_dump`'s own, and is told a name and a file.
 

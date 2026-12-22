@@ -1,4 +1,4 @@
-//! The steps of `rebuild_read_models_cli.feature`: the script that makes the read models again, run
+//! The steps of `cli/rebuild_read_models.feature`: the script that makes the read models again, run
 //! as its own function with the arguments as the command line would give them, a rebuild that takes
 //! as long as the scenario says, evenly over its events, and a clock the scenario moves. The
 //! switch is a file of the scenario's own, with a switch that reads it as the site does and another
@@ -14,6 +14,9 @@ use async_trait::async_trait;
 use croquetscores_application::database_access::{DatabaseAccess, DatabaseAccessState};
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::cli::rebuild_read_models::{
+    ScriptWorld, run_rebuild_read_models,
+};
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
@@ -21,7 +24,6 @@ use croquetscores_infrastructure::maintenance::Exit;
 use croquetscores_infrastructure::rebuild_read_models::{
     RebuildProgress, Rebuilding, StreamsAndEvents,
 };
-use croquetscores_infrastructure::rebuild_read_models_cli::{ScriptWorld, run_rebuild_read_models};
 use cucumber::{World, given, then, when};
 
 /// The moment a scenario starts at, where it names none.
@@ -1033,11 +1035,11 @@ fn first_moved_when(world: &mut RebuildScript, done: u64) {
     assert_eq!(world.record().first_moved_at_done, Some(done));
 }
 
-/// What the runner carries out of these steps: `rebuild_read_models_cli.feature`, on the runner's
+/// What the runner carries out of these steps: `cli/rebuild_read_models.feature`, on the runner's
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/rebuild_read_models_cli.feature",
+        "specs/infrastructure/cli/rebuild_read_models.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

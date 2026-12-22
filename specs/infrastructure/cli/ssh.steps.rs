@@ -1,11 +1,11 @@
-//! The steps of `ssh_cli.feature`: the sign-in script, run as its own function, with the setting
+//! The steps of `cli/ssh.feature`: the sign-in script, run as its own function, with the setting
 //! and the connection to the server the scenario's own. No ssh is run and no server is reached. Not
 //! a harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
 //! (AI.md section 1).
 use std::sync::Mutex;
 
 use async_trait::async_trait;
-use croquetscores_infrastructure::ssh_cli::{SshWorld, run_ssh};
+use croquetscores_infrastructure::cli::ssh::{SshWorld, run_ssh};
 use cucumber::{World, given, then, when};
 
 /// A name kept for writing about servers, which is nobody's.
@@ -198,9 +198,9 @@ fn says(world: &mut SigningIn, words: String) {
     assert!(said.contains(&words), "It said: {said}");
 }
 
-/// What the runner carries out of these steps: `ssh_cli.feature`, by a world that needs no runtime.
+/// What the runner carries out of these steps: `cli/ssh.feature`, by a world that needs no runtime.
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<SigningIn>("specs/infrastructure/ssh_cli.feature")
+    crate::runner::Carried::of::<SigningIn>("specs/infrastructure/cli/ssh.feature")
 }

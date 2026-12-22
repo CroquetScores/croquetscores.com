@@ -4,7 +4,7 @@ Feature: The page where an administrator sees and sets the site's database acces
   The page at /admin/administrator/database-status is one of the
   administrator's pages (`administrator.feature`), under their section bar
   (`administrator_sections.feature`). It does what `npm run db:access` does
-  (`database_access_cli.feature`) from the browser: it says whether the site may
+  (`cli/database_access.feature`) from the browser: it says whether the site may
   use its database, turns that off for maintenance with the words readers are
   to be told and the minutes expected, moves the expected return, and turns it
   on again.

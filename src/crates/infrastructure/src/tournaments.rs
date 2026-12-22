@@ -35,7 +35,7 @@ use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
 use crate::unit_of_work::UnitOfWork;
 
-/// A tournament as the morning email of those added tells of it (`tournaments_added_cli.feature`).
+/// A tournament as the morning email of those added tells of it (`cli/tournaments_added.feature`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TournamentAdded {
     /// The host of the website it was created on.

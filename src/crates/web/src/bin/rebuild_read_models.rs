@@ -1,6 +1,6 @@
 //! `npm run db:rebuild-read-models -- --minutes 20`: makes every read model again from every event
 //! kept, in one transaction, so that a rebuild that fails leaves them as they were
-//! (`rebuild_read_models_cli.feature`). Database access is turned off while it runs, and on again
+//! (`cli/rebuild_read_models.feature`). Database access is turned off while it runs, and on again
 //! when it is done. Whatever `DATABASE_URL` names is rebuilt, and nothing is asked first.
 //!
 //! It goes through the application the site is put together as, rather than putting the read
@@ -16,8 +16,10 @@ use std::time::Duration;
 use async_trait::async_trait;
 use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::cli::rebuild_read_models::{
+    ScriptWorld, run_rebuild_read_models,
+};
 use croquetscores_infrastructure::rebuild_read_models::{RebuildProgress, Rebuilding};
-use croquetscores_infrastructure::rebuild_read_models_cli::{ScriptWorld, run_rebuild_read_models};
 use croquetscores_web::server::{Application, build_application};
 
 #[path = "support/mod.rs"]

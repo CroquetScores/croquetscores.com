@@ -83,7 +83,7 @@ Feature: Rewriting a player's name out of a tournament's events as they are anon
   typed, and who a person meant cannot be told from them. Nor is anything
   written after the anonymising rewritten. Nor is anything outside the events
   table and what people wrote as it is read: a backup written before
-  still has the name (`backup_cli.feature`), and so do the tables whose names
+  still has the name (`cli/backup.feature`), and so do the tables whose names
   begin with "import" (`AI.md` §9).
 
   A tournament's events are not encrypted, as an account's are, since nothing

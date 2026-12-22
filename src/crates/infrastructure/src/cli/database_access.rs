@@ -1,4 +1,4 @@
-//! The script that turns the site's database access on and off (`database_access_cli.feature`).
+//! The script that turns the site's database access on and off (`cli/database_access.feature`).
 //!
 //! It uses the switch and nothing else: no database, so that it works whether the database is there
 //! or not.
@@ -43,7 +43,7 @@ fn failed(said: impl Into<String>) -> DatabaseAccessOutcome {
 }
 
 // What follows the command: the value of its one flag, where it was given one, and the words. Read
-// the same way by the script that rebuilds the read models (rebuild_read_models_cli.rs), which takes
+// the same way by the script that rebuilds the read models (cli/rebuild_read_models.rs), which takes
 // its minutes as this takes them, so that the same words do the same in either.
 pub(crate) struct Flags {
     pub(crate) value: Option<String>,
@@ -137,7 +137,7 @@ pub fn refusal_said(code: DatabaseAccessCode) -> String {
 }
 
 /// The script's work, with the arguments as the command line gives them
-/// (`database_access_cli.feature`).
+/// (`cli/database_access.feature`).
 ///
 /// # Errors
 ///

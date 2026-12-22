@@ -170,9 +170,9 @@ pub struct Config {
     /// (`smtp_email_sender.feature`).
     pub smtp: Option<SmtpSettings>,
     /// The website's database as the backup reads it, which may be as a user that can only read
-    /// (`backup_cli.feature`). The site does not use it.
+    /// (`cli/backup.feature`). The site does not use it.
     pub website_database_url: Option<String>,
-    /// The folder the backups are kept in (`backup_cli.feature`).
+    /// The folder the backups are kept in (`cli/backup.feature`).
     pub database_backup_folder: Option<String>,
     /// Where `pg_dump` is, and so `pg_restore` beside it, where it is not the computer's own
     /// (`pg_dump.feature`).

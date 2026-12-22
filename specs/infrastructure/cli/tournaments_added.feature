@@ -6,7 +6,7 @@ Feature: The tournaments added in the last day, emailed to the administrator eac
   so an ordinary tournament is seen only by going looking for it. This script
   says what is new on the site once a day, so that the administrator learns of
   it from an email and not from a search. Cron runs it on the server at the
-  same time as the summary of the log (`summarise_log_cli.feature`), so that
+  same time as the summary of the log (`cli/summarise_log.feature`), so that
   the two arrive together.
 
   It is told nothing. It reads the tournaments created in the 24 hours before
