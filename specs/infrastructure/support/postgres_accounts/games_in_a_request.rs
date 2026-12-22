@@ -2,8 +2,8 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::games::{Games, GamesKeptByCompetitions};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::games::{Games, GamesKeptByCompetitions};
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_domain::tournaments::competition::CompetitionId;
 use croquetscores_domain::tournaments::team_player::TeamPlayerId;

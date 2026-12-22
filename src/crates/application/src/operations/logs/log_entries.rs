@@ -13,12 +13,12 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::time_zones::moments_in_time_zone;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::role_operations::administrator_asking;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
-use crate::server_log::{LogEntry, LogFilter, ServerLog, Severity, Starting};
+use crate::ports::event_store::EventStore;
+use crate::ports::server_log::{LogEntry, LogFilter, ServerLog, Severity, Starting};
 
 /// The most a page holds (`log_entries.feature`). A busy week of the log is far more than a phone
 /// can show, and a thousand is about what a page packed a line to an entry can be read down before

@@ -16,14 +16,14 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::email_address_hasher::EmailAddressHasher;
-use crate::email_queue::{EmailQueue, EmailToQueue};
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
-use crate::links::Links;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::moving_links::{MovingLinkJudged, worth_of_moving_link};
+use crate::ports::email_address_hasher::EmailAddressHasher;
+use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::event_store::EventStore;
+use crate::ports::links::Links;
 
 // The email the old address is sent once the account has moved, so that an owner who did not move
 // it finds out.

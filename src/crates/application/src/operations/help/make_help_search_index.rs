@@ -9,8 +9,8 @@ use std::fmt;
 use croquetscores_domain::refused::Refused;
 use serde_json::Value;
 
-use crate::failure::Failure;
-use crate::help_search_index::{
+use crate::mediator::failure::Failure;
+use crate::ports::help_search_index::{
     HelpFingerprinter, HelpPageToSearch, HelpPagesToSearch, HelpSearchIndex,
 };
 

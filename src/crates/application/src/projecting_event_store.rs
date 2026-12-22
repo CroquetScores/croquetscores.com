@@ -11,9 +11,9 @@
 
 use async_trait::async_trait;
 
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::projection::Projection;
+use crate::mediator::failure::Failure;
+use crate::ports::event_store::EventStore;
+use crate::ports::projection::Projection;
 
 /// An event store with projections in front of the one that keeps the events.
 pub struct ProjectingEventStore<S: EventStore> {

@@ -34,13 +34,13 @@ use axum::http::request::Parts;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::get;
-use croquetscores_application::broken_rule::{BrokenRule, from_broken};
-use croquetscores_application::command::{Command, Stamp};
-use croquetscores_application::command_handler::CommandHandler;
-use croquetscores_application::command_validator::CommandValidator;
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::validation_behaviour::ValidationBehaviour;
+use croquetscores_application::mediator::broken_rule::{BrokenRule, from_broken};
+use croquetscores_application::mediator::command::{Command, Stamp};
+use croquetscores_application::mediator::command_handler::CommandHandler;
+use croquetscores_application::mediator::command_validator::CommandValidator;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::validation_behaviour::ValidationBehaviour;
 use croquetscores_domain::validation::{
     Code, Field as RuleField, FieldRule, SpanningRule, Validator,
 };

@@ -17,12 +17,12 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::email_address_hasher::EmailAddressHasher;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::accounts_by_address::{HoldsAccount, ReservesAddress};
+use crate::ports::email_address_hasher::EmailAddressHasher;
+use crate::ports::event_store::EventStore;
 
 /// Signing in as the reader Google knows as `subject`.
 #[derive(Debug)]

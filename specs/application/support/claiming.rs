@@ -6,9 +6,9 @@
 //! both features.
 use std::sync::Arc;
 
-use croquetscores_application::failure::Failure;
-use croquetscores_application::handled_requests::HandledRequests;
-use croquetscores_application::transactions::Transactions;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::handled_requests::HandledRequests;
+use croquetscores_application::ports::transactions::Transactions;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{World, given, then, when};
 

@@ -21,8 +21,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use accounts::{Accounts, TournamentSaid};
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::export_tournaments::{

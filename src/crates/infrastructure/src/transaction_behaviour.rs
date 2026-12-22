@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::behaviour::{About, Behaviour, Next, Outcome, Request};
+use croquetscores_application::mediator::behaviour::{About, Behaviour, Next, Outcome, Request};
 
 use crate::unit_of_work::UnitOfWork;
 

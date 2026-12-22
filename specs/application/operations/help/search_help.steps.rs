@@ -8,12 +8,12 @@ use std::fmt;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::help_search_index::{
+use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::operations::help::search_help::{SearchHelp, SearchHelpHandler};
+use croquetscores_application::ports::help_search_index::{
     HelpPageToSearch, HelpSearchIndex, HelpSearchResult,
 };
-use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::help::search_help::{SearchHelp, SearchHelpHandler};
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Clone, PartialEq, Eq)]

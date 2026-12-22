@@ -4,7 +4,7 @@
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use croquetscores_application::api_keys::{ApiKeys, MadeApiKey};
+use croquetscores_application::ports::api_keys::{ApiKeys, MadeApiKey};
 use sha2::{Digest, Sha256};
 
 /// What a key begins with.

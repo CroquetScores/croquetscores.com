@@ -5,8 +5,8 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::help_search_index::{
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::help_search_index::{
     HelpPageToSearch, HelpSearchIndex, HelpSearchResult, MOST_HELP_SEARCH_RESULTS,
 };
 use sqlx::Row;

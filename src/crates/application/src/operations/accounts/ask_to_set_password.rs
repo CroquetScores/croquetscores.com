@@ -20,17 +20,17 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::email_queue::{EmailQueue, EmailToQueue};
-use crate::emails_written::{EmailsWritten, WrittenTo};
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::handled_requests::HandledRequests;
-use crate::links::{LinkPurpose, Links};
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::Failure;
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::accounts::emails_an_hour::inbox_is_full;
 use crate::operations::accounts::set_new_password_links::SET_NEW_PASSWORD_LINK_HOURS;
+use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::event_store::EventStore;
+use crate::ports::handled_requests::HandledRequests;
+use crate::ports::links::{LinkPurpose, Links};
 
 // The email sent: its own, saying the account has no password and that the link sets one, rather
 // than the forgot password email, which says a password was forgotten.

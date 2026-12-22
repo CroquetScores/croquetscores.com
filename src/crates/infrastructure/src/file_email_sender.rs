@@ -6,8 +6,8 @@
 use std::path::PathBuf;
 
 use async_trait::async_trait;
-use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use tokio::io::AsyncWriteExt;
 

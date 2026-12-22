@@ -18,21 +18,21 @@ use croquetscores_domain::text::trim;
 use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::breached_passwords::BreachedPasswords;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
-use crate::handled_requests::HandledRequests;
-use crate::links::{LinkPurpose, Links};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::set_new_password_links::{
     SetNewPasswordLinkJudged, SetNewPasswordLinkRefusal, spent, worth_of_set_new_password_link,
 };
 use crate::operations::accounts::unless_breached::unless_breached;
-use crate::password_hasher::PasswordHasher;
-use crate::transactions::Transactions;
+use crate::ports::breached_passwords::BreachedPasswords;
+use crate::ports::event_store::EventStore;
+use crate::ports::handled_requests::HandledRequests;
+use crate::ports::links::{LinkPurpose, Links};
+use crate::ports::password_hasher::PasswordHasher;
+use crate::ports::transactions::Transactions;
 
 /// Setting a new password with the link that was emailed, and the password typed twice. Its
 /// `Debug` leaves the link and the passwords out, since each is a way in.

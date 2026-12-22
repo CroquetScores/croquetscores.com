@@ -2,23 +2,23 @@
 //! changes, by the commands the site's own pages send, and the build of the admin it serves (SETUP.md
 //! section 8.3). Laid only over a site given a token.
 
-use croquetscores_application::email_address_hasher::EmailAddressHasher;
-use croquetscores_application::emails_written::EmailsWritten;
 use croquetscores_application::operations::tournaments::manager_note_operations::TournamentManagerNotes;
-use croquetscores_application::password_hasher::PasswordHasher;
-use croquetscores_application::sessions::Sessions;
+use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;
+use croquetscores_application::ports::emails_written::EmailsWritten;
+use croquetscores_application::ports::password_hasher::PasswordHasher;
+use croquetscores_application::ports::sessions::Sessions;
 use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
 
 use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::email_sender::EmailSender;
-use croquetscores_application::email_writer::EmailWriter;
-use croquetscores_application::emails_written::WrittenTo;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::failure::as_refusal;
-use croquetscores_application::password_hasher::PasswordCheck;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::failure::as_refusal;
+use croquetscores_application::ports::email_sender::EmailSender;
+use croquetscores_application::ports::email_writer::EmailWriter;
+use croquetscores_application::ports::emails_written::WrittenTo;
+use croquetscores_application::ports::password_hasher::PasswordCheck;
 use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;

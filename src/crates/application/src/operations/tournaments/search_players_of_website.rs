@@ -6,12 +6,12 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::searching::{
     MOST_FOUND, PlayersFound, SearchByWebsite, words_of_search,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The players of the website being read whose names the words of `text` are found in, as the
 /// page of players answers a search. For anybody, so it names nobody.

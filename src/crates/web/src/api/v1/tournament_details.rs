@@ -17,8 +17,8 @@ use axum::extract::{Path, Request, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
 use croquetscores_application::operations::tournaments::tournament_to_change::{
     ChangingTournament, TournamentToChangeById,

@@ -9,14 +9,14 @@ use std::sync::Arc;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use serde_json::{Value, json};
 
-use crate::email_queue::{EmailQueue, EmailToQueue};
-use crate::error_log::ErrorLog;
-use crate::failure::Failure;
-use crate::transactions::Transactions;
-use crate::world_ranking_lists::{
+use crate::mediator::failure::Failure;
+use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::error_log::ErrorLog;
+use crate::ports::transactions::Transactions;
+use crate::ports::world_ranking_lists::{
     ListRefused, ListedPlayer, Refusal, WorldRankingLists, WorldRankingSport,
 };
-use crate::world_ranking_players::{RenamesFollowed, WorldRankingPlayers};
+use crate::ports::world_ranking_players::{RenamesFollowed, WorldRankingPlayers};
 
 /// One thing the import says about how it is going, as it goes.
 #[derive(Debug, Clone, PartialEq, Eq)]

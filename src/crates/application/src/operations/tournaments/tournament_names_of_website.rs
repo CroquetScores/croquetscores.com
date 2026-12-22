@@ -7,10 +7,10 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_of_website::TournamentsByWebsite;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// What the tournaments of the website being read are called now, each name once and in the order
 /// of the names, none archived, since no list of a website's tournaments has one. For anybody who

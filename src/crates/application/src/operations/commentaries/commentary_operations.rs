@@ -11,9 +11,9 @@ use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId, Co
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+use crate::ports::event_store::EventStore;
 
 /// The commentary `commentary` names on the tournament `tournament` names, and who asks, as their
 /// ids are written: refused, in this order, as `Account.Forgotten`, as `no_such_commentary`, the

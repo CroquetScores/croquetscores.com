@@ -7,7 +7,7 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 
-use croquetscores_application::broken_rule::BrokenRule;
+use croquetscores_application::mediator::broken_rule::BrokenRule;
 
 use crate::dialog::{Field, Kind, Link};
 use crate::form::Typed;

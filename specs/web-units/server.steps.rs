@@ -18,12 +18,12 @@ use axum::body::{Body, to_bytes};
 use axum::extract::State;
 use axum::http::{Method, Request, StatusCode};
 use axum::routing::{get, post};
-use croquetscores_application::command_handler::CommandHandler;
-use croquetscores_application::event_store::EventStore;
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::projection::Projection;
-use croquetscores_application::query_handler::QueryHandler;
+use croquetscores_application::mediator::command_handler::CommandHandler;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::query_handler::QueryHandler;
+use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use example_requests::{

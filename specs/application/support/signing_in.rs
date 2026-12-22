@@ -5,7 +5,7 @@
 //! imported ones. Included by the steps of signing in.
 use std::sync::{Arc, Mutex};
 
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::accounts::sign_in::SignIn;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;

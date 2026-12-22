@@ -14,7 +14,7 @@ use async_trait::async_trait;
 use axum::http::header::COOKIE;
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_web::reader::{Reader, SignedInReader};
 

@@ -5,8 +5,8 @@
 //! tests besides (AI.md section 1).
 use std::collections::HashSet;
 
-use croquetscores_application::world_ranking_countries::WorldRankingCountries;
-use croquetscores_application::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_ranking_countries::WorldRankingCountries;
+use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::world_rankings::file_countries::{
     FileWorldRankingCountries, WorldRankingCountryFiles,

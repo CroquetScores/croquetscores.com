@@ -6,10 +6,10 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::failure::as_refusal;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::failure::as_refusal;
 use croquetscores_application::operations::accounts::account_names::AccountNames as Asked;
-use croquetscores_application::projection::Projection;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 

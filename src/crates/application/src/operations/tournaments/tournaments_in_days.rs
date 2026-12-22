@@ -13,12 +13,12 @@ use croquetscores_domain::tournaments::value_objects::tournament_filter::{
 };
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite, filter_for,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// How many tournaments a page holds.
 pub const TOURNAMENTS_TO_A_PAGE: usize = 100;

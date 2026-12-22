@@ -12,14 +12,14 @@ use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::value_objects::comment_text::CommentText;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::commentaries::commentary_operations::commentary_asked_by;
 use crate::operations::tournaments::tournament_operations::broken_by_comment_text;
+use crate::ports::event_store::EventStore;
 
 /// Editing a comment in a commentary.
 #[derive(Debug)]

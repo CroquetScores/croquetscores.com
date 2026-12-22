@@ -11,7 +11,7 @@ use croquetscores_domain::tournaments::value_objects::tournament_filter::{
 };
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
 
 /// A tournament, and the mark that says whether anything was kept of it since the mark was last
 /// read.

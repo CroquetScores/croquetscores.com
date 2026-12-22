@@ -10,7 +10,9 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::competition_games::{Carried, CompetitionGames, EntryKept};
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::placings_of_block::{Placing, TellsApartBy, tells_apart_by_of};
@@ -22,8 +24,6 @@ use crate::operations::tournaments::tournament_of_page::{
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::tournament_pages::{PlayerOfPage, TournamentPages};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The block found by `slug` in the tournament of the website being read found at `address`, now
 /// or before, as its pages show it. For anybody, so it names nobody.

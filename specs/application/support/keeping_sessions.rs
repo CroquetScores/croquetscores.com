@@ -5,9 +5,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use croquetscores_application::failure::Failure;
-use croquetscores_application::sessions::Sessions;
-use croquetscores_application::transactions::Transactions;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::sessions::Sessions;
+use croquetscores_application::ports::transactions::Transactions;
 use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{World, given, then, when};
 

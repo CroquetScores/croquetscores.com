@@ -10,9 +10,9 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::event_store::EventStore;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::transactions::Transactions;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::transactions::Transactions;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::aggregate_root::{AggregateRoot, State};
 use croquetscores_domain::id::{Id, IdKind};

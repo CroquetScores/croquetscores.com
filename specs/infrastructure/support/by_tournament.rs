@@ -12,7 +12,7 @@ use std::sync::Arc;
 use croquetscores_application::operations::tournaments::tournament_for_readers::{
     CommentRead, CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries as _,
 };
-use croquetscores_application::projection::Projection;
+use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{CommentId, CommentariesTaken, CommentaryId};

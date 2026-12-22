@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use access_clock::{moment, now_of};
-use croquetscores_application::database_access::{DatabaseAccess, DatabaseAccessState};
+use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::cli::database_access::{
     DatabaseAccessOutcome, run_database_access,

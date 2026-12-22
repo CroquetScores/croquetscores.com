@@ -7,12 +7,12 @@ use crate::database;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::help_search_index::{
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
+use croquetscores_application::ports::help_search_index::{
     HelpPageToSearch, HelpPagesToSearch, HelpSearchIndex, HelpSearchResult, SNIPPET_END,
     SNIPPET_START,
 };
-use croquetscores_application::operations::help::make_help_search_index::make_help_search_index;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::postgres::help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;

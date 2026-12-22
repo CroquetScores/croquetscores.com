@@ -20,18 +20,18 @@ use croquetscores_domain::tournaments::tournament::{
 use croquetscores_domain::tournaments::value_objects::competition_name::CompetitionName;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
-use crate::games::Games;
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::told_of;
 use crate::operations::tournaments::add_block::{BlockRequest, block_values, broken_by_block};
 use crate::operations::tournaments::add_knockout::{draw_of, name_of};
 use crate::operations::tournaments::add_swiss::{SwissRequest, broken_by_swiss, swiss_values};
 use crate::operations::tournaments::tournament_operations::{asked_by, broken_as, tournament_for};
+use crate::ports::event_store::EventStore;
+use crate::ports::games::Games;
 
 /// What a request says a knockout made of a block or a Swiss is, each as it was sent: what adding
 /// one says, but for the knockouts that take its losers, which a knockout made of another kind has

@@ -14,9 +14,9 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::world_ranking_lists::WorldRankingSport;
-use croquetscores_application::world_ranking_players::{
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_ranking_players::{
     KeptWorldRankingPlayerGame, WorldRankingPlayerGamesKept,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

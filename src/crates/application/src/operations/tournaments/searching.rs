@@ -5,7 +5,7 @@ use async_trait::async_trait;
 use croquetscores_domain::text::folded_for_search;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// How many of each kind a search answers at most, so that a single letter typed is answered with
 /// a page and not with the whole of the website.

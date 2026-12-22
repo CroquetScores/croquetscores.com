@@ -14,7 +14,7 @@ use std::io::ErrorKind;
 use std::process::{Command, ExitCode};
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_infrastructure::cli::deploy::{
     DeployOptions, DeployWorld, GitHubCli, RunEnd, WorkflowRun, run_deploy,
 };

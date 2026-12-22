@@ -24,12 +24,12 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::text::trim;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::accounts_by_address::{FindsAccountByAddress, HoldsAccount};
-use crate::password_hasher::PasswordHasher;
+use crate::ports::event_store::EventStore;
+use crate::ports::password_hasher::PasswordHasher;
 
 /// Signing in as `email_address` with `password`. Its `Debug` leaves the password out, since it
 /// must not be written anywhere a request is, and the email address, which is the person's own.

@@ -14,12 +14,12 @@ use croquetscores_domain::tournaments::tournament::{
 };
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::games::Games;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
+use crate::ports::games::Games;
 
 /// The competitions of the tournament `tournament`, in the tournament's order, as the account the
 /// reader is signed in to lists them: every one, archived ones among them, to a manager, and those

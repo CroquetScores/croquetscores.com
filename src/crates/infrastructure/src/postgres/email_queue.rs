@@ -14,10 +14,10 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::email_queue::{EmailQueue, EmailToQueue};
-use croquetscores_application::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::email_writer::{EmailToWrite, EmailWriter};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::email_queue::{EmailQueue, EmailToQueue};
+use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::ports::email_writer::{EmailToWrite, EmailWriter};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;

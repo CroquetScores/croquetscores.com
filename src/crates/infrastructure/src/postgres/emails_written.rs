@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::emails_written::{EmailsWritten, WrittenTo};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::unit_of_work::UnitOfWork;

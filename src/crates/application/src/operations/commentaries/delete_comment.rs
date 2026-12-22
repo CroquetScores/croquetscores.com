@@ -11,11 +11,11 @@ use croquetscores_domain::tournaments::commentary::{CommentId, CommentaryState};
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::commentaries::commentary_operations::commentary_asked_by;
+use crate::ports::event_store::EventStore;
 
 /// Deleting a comment from a commentary.
 #[derive(Debug)]

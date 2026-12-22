@@ -4,8 +4,8 @@
 //! for any record and these steps may name none.
 use std::sync::Arc;
 
-use croquetscores_application::failed_sign_ins::{FailedSignIns, MostAnHour, SignInAttempt};
-use croquetscores_application::transactions::Transactions;
+use croquetscores_application::ports::failed_sign_ins::{FailedSignIns, MostAnHour, SignInAttempt};
+use croquetscores_application::ports::transactions::Transactions;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{World, given, then, when};
 

@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{CompetitionGames, GameKept};
 use crate::operations::tournaments::outcome_of_match::{GameOfMatch, outcome_of_match};
 use crate::operations::tournaments::tournament_of_page::format_of_page;

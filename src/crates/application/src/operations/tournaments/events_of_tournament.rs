@@ -9,14 +9,14 @@ use croquetscores_domain::tournaments::tournament::{TournamentId, TournamentStat
 use serde_json::Value;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::role_operations::administrator_asking;
 use crate::operations::tournaments::tournament_operations::{
     TournamentAddresses, tournament_of_website_at,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
 
 /// The events of the tournament found at `address`, as the account the reader is signed in to
 /// reads them. Only an administrator can ask: anybody else is refused with

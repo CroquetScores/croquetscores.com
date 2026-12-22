@@ -8,12 +8,12 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::emails_written::{EmailsWritten, WrittenTo};
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::emergency::ask_for_emergency_access::HOURS_BETWEEN_ASKINGS;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::emails_written::{EmailsWritten, WrittenTo};
 
 /// When `account` may ask again, as it stands at `at`.
 ///

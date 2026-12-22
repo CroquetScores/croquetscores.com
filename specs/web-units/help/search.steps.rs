@@ -6,8 +6,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use axum::http::Method;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::help_search_index::{HelpSearchResult, SNIPPET_END, SNIPPET_START};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::help_search_index::{
+    HelpSearchResult, SNIPPET_END, SNIPPET_START,
+};
 use croquetscores_web::help::search::{
     HelpAnswer, HelpQuestionRefused, answer_help_question, asks_a_question, question_asked,
 };

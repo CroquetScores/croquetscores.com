@@ -8,7 +8,7 @@
 use std::process::ExitCode;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_infrastructure::cli::restore::{
     RestoreAsked, RestoreSettings, RestoreWorld, make_tables_by_migrating, run_restore,
 };

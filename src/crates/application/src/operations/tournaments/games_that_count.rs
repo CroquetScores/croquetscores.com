@@ -4,7 +4,7 @@
 
 use croquetscores_domain::tournaments::competition::value_objects::score::Score;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{EntryKept, GameKept};
 
 /// The games among `games` that count: neither archived nor withdrawn, and not one of a player

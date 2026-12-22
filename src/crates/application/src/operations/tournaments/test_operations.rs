@@ -12,7 +12,7 @@ use croquetscores_domain::tournaments::value_objects::expected_matches::Expected
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
 use croquetscores_domain::validation::Code;
 
-use crate::broken_rule::BrokenRule;
+use crate::mediator::broken_rule::BrokenRule;
 use crate::operations::tournaments::tournament_operations::broken_as;
 
 /// What a request says a test is, each as it was chosen and typed.

@@ -17,8 +17,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournament;
 use croquetscores_application::operations::tournaments::public_knockout_of_tournament::PublicKnockoutOfTournament;
 use croquetscores_application::operations::tournaments::public_players_of_tournament::{

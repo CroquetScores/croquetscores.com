@@ -8,8 +8,10 @@ use std::fmt;
 use std::future::Future;
 
 use axum::http::Method;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::help_search_index::{HelpSearchResult, SNIPPET_END, SNIPPET_START};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::help_search_index::{
+    HelpSearchResult, SNIPPET_END, SNIPPET_START,
+};
 use url::form_urlencoded;
 
 use crate::escape::escape;

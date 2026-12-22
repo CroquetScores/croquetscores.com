@@ -7,10 +7,10 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_of_website::TournamentsByWebsite;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// Where each tournament of the website being read is found, as `2026/ac/spring-open`: the
 /// address it has now, once each, none archived, since a reader is not sent to one. For anybody,

@@ -8,12 +8,12 @@ use std::sync::atomic::AtomicUsize;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::links::LinkPurpose;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::moments::{AN_HOUR, shifted_by};
 use croquetscores_application::operations::accounts::confirm_email_address::ConfirmEmailAddress;
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
-use croquetscores_application::validation_behaviour::broken_by;
+use croquetscores_application::ports::links::LinkPurpose;
 use croquetscores_domain::accounts::account::Account;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_domain::tournaments::value_objects::website::Website;

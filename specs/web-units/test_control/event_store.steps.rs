@@ -19,8 +19,8 @@ use axum::extract::Request;
 use axum::http::{Method, StatusCode};
 use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::event_store::EventStore;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::event_store::EventStore;
 use croquetscores_infrastructure::event_store_with_refusable_reads::{
     EventStoreWithRefusableReads, EventsReadByMarkedWork,
 };

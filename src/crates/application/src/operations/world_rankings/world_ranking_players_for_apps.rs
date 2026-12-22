@@ -7,11 +7,11 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
-use crate::failure::Failure;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
-use crate::world_ranking_lists::WorldRankingSport;
-use crate::world_ranking_players::{KeptWorldRankingPlayer, WorldRankingPlayersKept};
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
+use crate::ports::world_ranking_lists::WorldRankingSport;
+use crate::ports::world_ranking_players::{KeptWorldRankingPlayer, WorldRankingPlayersKept};
 
 /// The most players an answer holds, whatever was asked for.
 pub const MOST_IN_A_PAGE: usize = 100;

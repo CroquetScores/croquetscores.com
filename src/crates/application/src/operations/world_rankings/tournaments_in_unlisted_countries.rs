@@ -10,14 +10,14 @@ use croquetscores_domain::text::by_name;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::role_operations::administrator_asking;
 use crate::operations::tournaments::tournaments_of_website::TournamentsByWebsite;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
-use crate::world_ranking_countries::WorldRankingCountries;
-use crate::world_ranking_lists::WorldRankingSport;
+use crate::ports::event_store::EventStore;
+use crate::ports::world_ranking_countries::WorldRankingCountries;
+use crate::ports::world_ranking_lists::WorldRankingSport;
 
 /// The tournaments played in a country the list of their sport does not name, in order of the
 /// country's name, those of one country by the day they started and then by name, as the account

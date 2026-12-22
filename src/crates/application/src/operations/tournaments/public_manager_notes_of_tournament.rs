@@ -7,7 +7,9 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::tournament_for_readers::TournamentCommentaries;
 use crate::operations::tournaments::tournament_of_page::{
@@ -15,8 +17,6 @@ use crate::operations::tournaments::tournament_of_page::{
 };
 use crate::operations::tournaments::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::tournament_pages::TournamentPages;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The notes of the tournament of the website being read found at `address`, now or before, as
 /// its Notes page lists them. For anybody, so it names nobody.

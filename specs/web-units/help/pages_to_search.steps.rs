@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
-use croquetscores_application::help_search_index::{HelpPageToSearch, HelpPagesToSearch};
+use croquetscores_application::ports::help_search_index::{HelpPageToSearch, HelpPagesToSearch};
 use croquetscores_web::help::pages_to_search::help_pages_to_search_in;
 use cucumber::{World, given, then, when};
 use scenario_folders::a_folder_of_its_own;

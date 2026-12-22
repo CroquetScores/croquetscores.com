@@ -22,7 +22,7 @@ use axum::http::header::{CACHE_CONTROL, RETRY_AFTER};
 use axum::http::{HeaderValue, StatusCode};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 
 use crate::assets::Counts;
 use crate::errors::{Failed, WithStatus};

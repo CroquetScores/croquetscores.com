@@ -10,9 +10,9 @@ use async_trait::async_trait;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 
-use crate::failure::Failure;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 
 /// What every page needs to know of `account`.
 #[derive(Debug)]

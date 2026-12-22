@@ -5,12 +5,11 @@ use async_trait::async_trait;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::telling_the_administrator::{
     Change, tell_of_notable_tournament,
 };
@@ -18,6 +17,7 @@ use crate::operations::tournaments::tournament_operations::{
     DetailsGiven, TournamentRequest, TournamentsWith, asked_by, broken_by_tournament, taken_for,
     tournament_for,
 };
+use crate::ports::event_store::EventStore;
 
 /// Changing what a tournament is.
 #[derive(Debug)]

@@ -12,11 +12,11 @@ use croquetscores_domain::tournaments::tournament::TournamentState;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+use crate::ports::event_store::EventStore;
 
 /// Restoring one of a tournament's archived players. It names the account the reader is signed in
 /// to, and the tournament and the player by their ids.

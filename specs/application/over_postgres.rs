@@ -11,7 +11,7 @@
 //!
 //! Run with `cargo test --locked --test application_over_postgres` in `src/`. A feature, or
 //! several, is named by a glob from the root of the repository, as
-//! `-- --input specs/application/sessions.feature`, and a scenario by its name, as
+//! `-- --input specs/application/ports/sessions.feature`, and a scenario by its name, as
 //! `-- --name 'its name'`; told neither, every feature is carried out.
 
 #![expect(
@@ -558,7 +558,7 @@ mod archive_tournament;
 mod ask_for_emergency_access;
 #[path = "operations/accounts/ask_to_set_password.steps.rs"]
 mod ask_to_set_password;
-#[path = "breached_passwords.steps.rs"]
+#[path = "ports/breached_passwords.steps.rs"]
 mod breached_passwords;
 #[path = "operations/accounts/change_api_key_limits.steps.rs"]
 mod change_api_key_limits;
@@ -608,15 +608,15 @@ mod edit_manager_note;
 mod enter_player;
 #[path = "operations/competitions/enter_players.steps.rs"]
 mod enter_players;
-#[path = "event_store.steps.rs"]
+#[path = "ports/event_store.steps.rs"]
 mod event_store;
 #[path = "operations/tournaments/events_of_tournament.steps.rs"]
 mod events_of_tournament;
-#[path = "failed_sign_ins.steps.rs"]
+#[path = "ports/failed_sign_ins.steps.rs"]
 mod failed_sign_ins;
 #[path = "operations/accounts/forget_account.steps.rs"]
 mod forget_account;
-#[path = "games.steps.rs"]
+#[path = "ports/games.steps.rs"]
 mod games;
 #[path = "operations/tournaments/games_for_apps.steps.rs"]
 mod games_for_apps;
@@ -624,7 +624,7 @@ mod games_for_apps;
 mod games_of_competition;
 #[path = "operations/tournaments/games_of_tournament.steps.rs"]
 mod games_of_tournament;
-#[path = "handled_requests.steps.rs"]
+#[path = "ports/handled_requests.steps.rs"]
 mod handled_requests;
 #[path = "operations/accounts/identify_api_key.steps.rs"]
 mod identify_api_key;
@@ -650,9 +650,9 @@ mod move_player;
 mod move_team;
 #[path = "operations/tournaments/move_team_player.steps.rs"]
 mod move_team_player;
-#[path = "password_hasher.steps.rs"]
+#[path = "ports/password_hasher.steps.rs"]
 mod password_hasher;
-#[path = "password_reset_askings.steps.rs"]
+#[path = "ports/password_reset_askings.steps.rs"]
 mod password_reset_askings;
 #[path = "operations/tournaments/player_of_website.steps.rs"]
 mod player_of_website;
@@ -742,7 +742,7 @@ mod search;
 mod search_players_of_website;
 #[path = "operations/accounts/send_confirmation_link_again.steps.rs"]
 mod send_confirmation_link_again;
-#[path = "sessions.steps.rs"]
+#[path = "ports/sessions.steps.rs"]
 mod sessions;
 #[path = "operations/accounts/set_new_password.steps.rs"]
 mod set_new_password;
@@ -901,11 +901,11 @@ macro_rules! every {
 
 every! {
     "aggregate_repository.steps.rs" => aggregate_repository,
-    "breached_passwords.steps.rs" => breached_passwords,
-    "event_store.steps.rs" => event_store,
-    "failed_sign_ins.steps.rs" => failed_sign_ins,
-    "games.steps.rs" => games,
-    "handled_requests.steps.rs" => handled_requests,
+    "ports/breached_passwords.steps.rs" => breached_passwords,
+    "ports/event_store.steps.rs" => event_store,
+    "ports/failed_sign_ins.steps.rs" => failed_sign_ins,
+    "ports/games.steps.rs" => games,
+    "ports/handled_requests.steps.rs" => handled_requests,
     "operations/accounts/account_profile.steps.rs" => account_profile,
     "operations/accounts/accounts_with_role.steps.rs" => accounts_with_role,
     "operations/accounts/add_role.steps.rs" => add_role,
@@ -1063,10 +1063,10 @@ every! {
     "operations/world_rankings/tournaments_in_unlisted_countries.steps.rs" => tournaments_in_unlisted_countries,
     "operations/world_rankings/world_ranking_players_for_apps.steps.rs" => world_ranking_players_for_apps,
     "operations/world_rankings/world_ranking_players_matching.steps.rs" => world_ranking_players_matching,
-    "password_hasher.steps.rs" => password_hasher,
-    "password_reset_askings.steps.rs" => password_reset_askings,
+    "ports/password_hasher.steps.rs" => password_hasher,
+    "ports/password_reset_askings.steps.rs" => password_reset_askings,
     "projecting_event_store.steps.rs" => projecting_event_store,
-    "sessions.steps.rs" => sessions,
+    "ports/sessions.steps.rs" => sessions,
 }
 
 /// The steps files of specs/application that the application's own runner carries out, from

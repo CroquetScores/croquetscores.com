@@ -4,7 +4,7 @@
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// One of a tournament's competitions, as an app is told of it.
 #[derive(Debug, Clone, PartialEq, Eq)]

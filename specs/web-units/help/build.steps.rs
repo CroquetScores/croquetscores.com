@@ -8,7 +8,7 @@ use crate::scenario_folders;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use croquetscores_application::help_search_index::HelpPagesToSearch;
+use croquetscores_application::ports::help_search_index::HelpPagesToSearch;
 use croquetscores_web::help::build::{HelpNotBuilt, build_help};
 use croquetscores_web::help::library::{HelpLibrary, HelpPage};
 use croquetscores_web::help::pages_to_search::help_pages_to_search_in;

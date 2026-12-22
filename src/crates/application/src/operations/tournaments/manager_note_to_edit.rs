@@ -11,12 +11,12 @@ use croquetscores_domain::tournaments::manager_note::ManagerNoteState;
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::manager_note_operations::manager_note_of;
 use crate::operations::tournaments::tournament_operations::managed_by;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
 
 /// The note `note` of the tournament `tournament`, as the account the reader is signed in to edits
 /// it. It names that account and never one the reader chose.

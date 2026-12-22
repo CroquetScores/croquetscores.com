@@ -7,14 +7,14 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::competition_standings::CompetitionStandings;
 use crate::operations::tournaments::tournament_contents::{
     CompetitionHead, CompetitionOfApps, TournamentContents,
 };
 use crate::operations::tournaments::tournament_pages::TournamentPages;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The standings of the competition `competition` of the tournament `tournament`, both by id, of
 /// the website being read, as its page shows them: for a block or a Swiss. For anybody, so it

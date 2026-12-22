@@ -17,6 +17,7 @@ use axum::http::header::VARY;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::query::Query;
 use croquetscores_application::operations::competitions::games_of_competition::GamesOfCompetition as GamesAsListed;
 use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::{
     CompetitionOfTournamentForApps, CompetitionToTell,
@@ -34,7 +35,6 @@ use croquetscores_application::operations::tournaments::standings_for_apps::{
     StandingForApps, StandingsForApps, StandingsToTell,
 };
 use croquetscores_application::operations::tournaments::tournament_contents::CompetitionHead;
-use croquetscores_application::query::Query;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 

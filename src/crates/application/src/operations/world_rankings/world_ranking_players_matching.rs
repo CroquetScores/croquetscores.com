@@ -7,11 +7,11 @@ use async_trait::async_trait;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::text::trim;
 
-use crate::failure::Failure;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
-use crate::world_ranking_lists::WorldRankingSport;
-use crate::world_ranking_players::{WorldRankingPlayerNames, WorldRankingPlayerOffered};
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
+use crate::ports::world_ranking_lists::WorldRankingSport;
+use crate::ports::world_ranking_players::{WorldRankingPlayerNames, WorldRankingPlayerOffered};
 
 /// One letter begins the names of thousands of players, so nobody is found for less than two.
 const FEWEST_CHARACTERS: usize = 2;

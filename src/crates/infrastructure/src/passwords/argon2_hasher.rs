@@ -7,8 +7,8 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::failure::Failure;
-use croquetscores_application::password_hasher::{PasswordCheck, PasswordHasher};
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::password_hasher::{PasswordCheck, PasswordHasher};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::passwords::argon2id::{Argon2id, below_today};

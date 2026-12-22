@@ -20,9 +20,9 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::links::{LinkPurpose, Links};
+use crate::mediator::failure::Failure;
+use crate::ports::event_store::EventStore;
+use crate::ports::links::{LinkPurpose, Links};
 
 /// How long a link to confirm an address works, in hours. Confirming says why. Said here, where the
 /// link is judged.

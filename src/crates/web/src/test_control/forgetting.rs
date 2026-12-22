@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use axum::http::StatusCode;
 use axum::response::Response;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use sqlx::{AssertSqlSafe, PgPool};
 
 use super::clock::SettableClock;

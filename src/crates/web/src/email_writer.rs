@@ -5,8 +5,8 @@
 
 use std::collections::HashMap;
 
-use croquetscores_application::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 

@@ -1,7 +1,7 @@
 //! The steps of starting a commentary, over the world of the application's features about
 //! commentaries: startings sent through the mediator the application's tournaments are stood up in,
 //! alone or two at once. Included by the steps of starting a commentary.
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use cucumber::{given, then, when};
 use futures::FutureExt as _;
 use futures::future::BoxFuture;

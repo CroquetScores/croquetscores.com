@@ -11,7 +11,7 @@ use std::str::FromStr;
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::{
     WorldRankingPlayersForApps, WorldRankingPlayersForAppsPage,
 };
-use croquetscores_application::world_ranking_players::KeptWorldRankingPlayer;
+use croquetscores_application::ports::world_ranking_players::KeptWorldRankingPlayer;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{given, then, when};
 

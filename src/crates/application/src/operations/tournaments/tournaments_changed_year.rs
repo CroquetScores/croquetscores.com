@@ -9,12 +9,12 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_for_apps::{
     TournamentsForAppsPage, is_whole, page_of, refused,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// A tournament that has come into another year than the one it was in.
 #[derive(Debug, Clone, PartialEq, Eq)]

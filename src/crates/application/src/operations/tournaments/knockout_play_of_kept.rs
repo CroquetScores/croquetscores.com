@@ -13,7 +13,7 @@ use croquetscores_domain::tournaments::competition::{
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::competition_games::{GameKept, GamesKept};
 
 // A game as the domain keeps it, which is what a knockout's play is worked out of. Only who played

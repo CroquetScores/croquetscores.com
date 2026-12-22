@@ -12,12 +12,12 @@ use croquetscores_domain::tournaments::team::TeamId;
 use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::games::Games;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournament_operations::managed_or_ranked_by;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::event_store::EventStore;
+use crate::ports::games::Games;
 
 /// The players of the team `team` of the tournament `tournament`, archived ones among them, in the
 /// team's order, as the account the reader is signed in to lists them. It names that account and

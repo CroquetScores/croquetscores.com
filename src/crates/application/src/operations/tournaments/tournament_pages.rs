@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use async_trait::async_trait;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 use crate::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
 
 /// A tournament as every page of it knows it.

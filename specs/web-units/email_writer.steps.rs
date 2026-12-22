@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use croquetscores_application::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
 use croquetscores_domain::refused::Refused;
 use croquetscores_web::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::language::{Language, words};

@@ -11,12 +11,12 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentChanged, TournamentsByWebsite, filter_for,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The most tournaments an answer holds, whatever was asked for.
 pub const MOST_IN_A_PAGE: usize = 100;

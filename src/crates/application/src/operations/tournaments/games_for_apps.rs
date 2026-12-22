@@ -12,7 +12,9 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::competition_games::{CompetitionGames, GamesKept};
 use crate::operations::tournaments::games_to_tell::{
     GameToTell, SideOfGameToTell, WhoPlayed, games_to_tell,
@@ -22,8 +24,6 @@ use crate::operations::tournaments::tournament_contents::{
     CompetitionHead, CompetitionOfApps, TournamentContents,
 };
 use crate::operations::tournaments::tournament_pages::TournamentPages;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The games of the competition `competition` of the tournament `tournament`, both by their ids as
 /// they are written, of the website being read. For anybody, so it names nobody.

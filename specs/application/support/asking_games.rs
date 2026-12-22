@@ -7,7 +7,7 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use croquetscores_application::games::Games;
+use croquetscores_application::ports::games::Games;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCounts;

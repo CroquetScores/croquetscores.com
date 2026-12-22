@@ -10,10 +10,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use access_clock::{moment, now_of};
-use croquetscores_application::database_access::{
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::database_access::{
     DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,
 };
-use croquetscores_application::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,

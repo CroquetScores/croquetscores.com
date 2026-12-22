@@ -2,7 +2,7 @@
 //! key of the site's, so that a table of hashes made in advance is no use against it, and the same
 //! address in another case is the same hash.
 
-use croquetscores_application::email_address_hasher::EmailAddressHasher;
+use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;

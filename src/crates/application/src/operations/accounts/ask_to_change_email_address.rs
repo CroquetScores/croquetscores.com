@@ -20,21 +20,21 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_domain::validation::Code;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::broken_rule::BrokenRule;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::command_validator::CommandValidator;
-use crate::email_address_hasher::EmailAddressHasher;
-use crate::email_queue::{EmailQueue, EmailToQueue};
-use crate::emails_written::{EmailsWritten, WrittenTo};
-use crate::event_store::EventStore;
-use crate::failure::{Failure, as_refusal};
-use crate::links::{LinkPurpose, Links};
+use crate::mediator::broken_rule::BrokenRule;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::command_validator::CommandValidator;
+use crate::mediator::failure::{Failure, as_refusal};
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::accounts::accounts_by_address::FindsAccountByAddress;
 use crate::operations::accounts::emails_an_hour::inboxes_are_full;
 use crate::operations::accounts::moving_links::MOVING_LINK_WORKS_FOR_HOURS;
-use crate::password_hasher::PasswordHasher;
+use crate::ports::email_address_hasher::EmailAddressHasher;
+use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::event_store::EventStore;
+use crate::ports::links::{LinkPurpose, Links};
+use crate::ports::password_hasher::PasswordHasher;
 
 // The emails asking sends to the new address: a link to confirm the move, or word that the address
 // has an account already.

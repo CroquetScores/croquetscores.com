@@ -6,7 +6,7 @@
 //! Included by the steps of every feature of the application about tournaments.
 use std::sync::Arc;
 
-use croquetscores_application::command::Command;
+use croquetscores_application::mediator::command::Command;
 use croquetscores_application::operations::tournaments::add_manager::AddManager;
 use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
 use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;

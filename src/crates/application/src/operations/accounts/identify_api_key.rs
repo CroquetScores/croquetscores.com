@@ -6,11 +6,11 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 
-use crate::api_keys::ApiKeys;
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::api_key_operations::FindsApiKeys;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::ports::api_keys::ApiKeys;
 
 /// Who `key` belongs to. Its `Debug` leaves the key out, since it is a way in.
 pub struct IdentifyApiKey {

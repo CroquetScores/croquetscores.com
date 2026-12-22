@@ -12,13 +12,13 @@ use std::sync::Mutex;
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::failure::Failure;
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::Failure;
 use crate::operations::world_rankings::importing_world_ranking_players::{
     Asked, ImportParts, import_world_ranking_players,
 };
-use crate::world_ranking_lists::WorldRankingSport;
+use crate::ports::world_ranking_lists::WorldRankingSport;
 
 /// An hour, in milliseconds.
 const AN_HOUR: i64 = 60 * 60 * 1000;

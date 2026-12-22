@@ -8,7 +8,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// A competition as a tournament's pages lead to it.
 #[derive(Debug, Clone, PartialEq, Eq)]

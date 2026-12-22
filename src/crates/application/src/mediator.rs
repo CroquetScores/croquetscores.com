@@ -10,6 +10,21 @@
 //! downcasts below cannot fail, and why they are `expect`s rather than failures.
 //!
 //! Handing a request in waits for its answer, since a handler waits on whatever it asks.
+//!
+//! Beneath it is what it hands on and what it hands back: what a command and a query say about
+//! themselves, their handlers and validators, the behaviours a request passes through, and the
+//! failure a request that is not answered comes back with.
+
+pub mod behaviour;
+pub mod broken_rule;
+pub mod command;
+pub mod command_handler;
+pub mod command_validator;
+pub mod failure;
+pub mod query;
+pub mod query_handler;
+pub mod query_validator;
+pub mod validation_behaviour;
 
 use std::any::{Any, TypeId, type_name};
 use std::collections::HashMap;
@@ -17,12 +32,12 @@ use std::sync::Arc;
 
 use croquetscores_domain::refused::Refused;
 
-use crate::behaviour::{About, Answering, Behaviour, Outcome, Request};
-use crate::command::Command;
-use crate::command_handler::CommandHandler;
-use crate::failure::Failure;
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::mediator::behaviour::{About, Answering, Behaviour, Outcome, Request};
+use crate::mediator::command::Command;
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 
 /// A handler, erased: given the request as its type, and answering with the answer, boxed.
 type ErasedHandler = Box<dyn for<'a> Fn(&'a Request) -> Answering<'a> + Send + Sync>;

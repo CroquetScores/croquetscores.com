@@ -237,7 +237,7 @@ Feature: Carrying out the application's features in two programs
   Rule: A run carries out the features it is told
 
     Scenario: Only the feature named by --input is carried out
-      Given the run is told --input "specs/application/command.feature"
+      Given the run is told --input "specs/application/mediator/command.feature"
       When the runner is run
       Then the run passes
       And the run carries out the feature "What every command says about itself"
@@ -257,7 +257,7 @@ Feature: Carrying out the application's features in two programs
 
     Scenario: A share is every steps file in its place
       Given the run is told --shard "2/2"
-      And steps "first.steps.rs" for "specs/application/command.feature"
+      And steps "first.steps.rs" for "specs/application/mediator/command.feature"
       And their features fail
       And steps "second.steps.rs" for "specs/application/mediator.feature"
       And their features pass
@@ -269,7 +269,7 @@ Feature: Carrying out the application's features in two programs
 
     Scenario: The first share starts with the first steps file
       Given the run is told --shard "1/2"
-      And steps "first.steps.rs" for "specs/application/command.feature"
+      And steps "first.steps.rs" for "specs/application/mediator/command.feature"
       And their features pass
       And steps "second.steps.rs" for "specs/application/mediator.feature"
       And their features fail
@@ -281,7 +281,7 @@ Feature: Carrying out the application's features in two programs
 
     Scenario: A share with no steps file in it passes
       Given the run is told --shard "3/3"
-      And steps "first.steps.rs" for "specs/application/command.feature"
+      And steps "first.steps.rs" for "specs/application/mediator/command.feature"
       And their features fail
       And steps "second.steps.rs" for "specs/application/mediator.feature"
       And their features fail
@@ -298,11 +298,11 @@ Feature: Carrying out the application's features in two programs
 
     Scenario: A share told a feature in another share passes
       Given the run is told --shard "2/2"
-      And steps "first.steps.rs" for "specs/application/command.feature"
+      And steps "first.steps.rs" for "specs/application/mediator/command.feature"
       And their features pass
       And steps "second.steps.rs" for "specs/application/mediator.feature"
       And their features pass
-      And the run is told --input "specs/application/command.feature"
+      And the run is told --input "specs/application/mediator/command.feature"
       When the runner carries them out
       Then the run passes
       And the run says it carried out the features of 0 steps files
@@ -323,11 +323,11 @@ Feature: Carrying out the application's features in two programs
   Rule: A run that fails says how to carry out its features again with the runner that carries them out
 
     Scenario: A steps file whose features fail is carried out again by the application's runner
-      Given steps "failing.steps.rs" for "specs/application/command.feature"
+      Given steps "failing.steps.rs" for "specs/application/mediator/command.feature"
       And their features fail
       When the runner carries them out
       Then the run fails
       And the run says to run "failing.steps.rs" again with:
         """
-        cargo test --locked --test application -- --input 'specs/application/command.feature'
+        cargo test --locked --test application -- --input 'specs/application/mediator/command.feature'
         """

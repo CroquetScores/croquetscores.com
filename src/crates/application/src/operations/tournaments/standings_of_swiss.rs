@@ -1,7 +1,7 @@
 //! The standings of a Swiss, worked out of what the games read model keeps of it: each player's
 //! entry and the games played.
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 use crate::operations::tournaments::competition_games::{Counted, EntryKept, GameKept};
 use crate::operations::tournaments::games_that_count::{counting_games, margin_of};
 

@@ -29,7 +29,7 @@ use axum::http::Extensions;
 use axum::http::request::Parts;
 use axum::middleware::map_request;
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use jiff::ZonedDateTime;
 

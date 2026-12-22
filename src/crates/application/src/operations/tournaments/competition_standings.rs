@@ -4,7 +4,7 @@
 
 use async_trait::async_trait;
 
-use crate::failure::Failure;
+use crate::mediator::failure::Failure;
 
 /// One player's line of the standings of a block or a Swiss, as it is read.
 #[derive(Debug, Clone, PartialEq, Eq)]

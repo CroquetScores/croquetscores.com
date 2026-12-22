@@ -4,10 +4,10 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 
-use crate::failure::Failure;
-use crate::help_search_index::{HelpSearchIndex, HelpSearchResult};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
+use crate::mediator::failure::Failure;
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
+use crate::ports::help_search_index::{HelpSearchIndex, HelpSearchResult};
 
 /// The pages of the help in the language with `tag` that have any of the words `query` names, best
 /// first. The words are already expanded, and `rules` already chosen, by whoever knows the

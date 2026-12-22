@@ -12,9 +12,9 @@ use std::process::{Command, ExitCode, Stdio};
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::email_sender::EmailSender;
-use croquetscores_application::failure::Failure;
 use croquetscores_application::mediator::Mediator;
+use croquetscores_application::mediator::failure::Failure;
+use croquetscores_application::ports::email_sender::EmailSender;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::export_tournaments::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,

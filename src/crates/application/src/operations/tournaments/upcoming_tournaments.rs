@@ -7,12 +7,12 @@ use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite, TournamentsByWebsite, filter_for,
 };
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 // Sixty days from today is the last day a tournament may start on and be answered. A tournament
 // already under way is answered until it finishes, if it started no more than two days before

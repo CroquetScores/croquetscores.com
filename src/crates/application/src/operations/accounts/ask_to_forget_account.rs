@@ -15,14 +15,14 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::aggregate_repository::AggregateRepository;
-use crate::command::{Command, Stamp};
-use crate::command_handler::CommandHandler;
-use crate::email_queue::{EmailQueue, EmailToQueue};
-use crate::event_store::EventStore;
-use crate::failure::Failure;
-use crate::links::{LinkPurpose, Links};
+use crate::mediator::command::{Command, Stamp};
+use crate::mediator::command_handler::CommandHandler;
+use crate::mediator::failure::Failure;
 use crate::moments::shifted_by;
 use crate::operations::accounts::forgetting_links::FORGETTING_LINK_WORKS_FOR_MINUTES;
+use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::event_store::EventStore;
+use crate::ports::links::{LinkPurpose, Links};
 
 const CONFIRM_FORGETTING: &str = "Email.ConfirmForgetting";
 

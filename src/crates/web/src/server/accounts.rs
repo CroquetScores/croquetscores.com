@@ -7,9 +7,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 
 use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::email_sender::EmailSender;
-use croquetscores_application::email_writer::EmailWriter;
-use croquetscores_application::failure::Failure;
+use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
 use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
 use croquetscores_application::operations::accounts::ask_to_change_email_address::{
@@ -63,6 +61,8 @@ use croquetscores_application::operations::accounts::what_a_set_new_password_lin
 use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
 use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
+use croquetscores_application::ports::email_sender::EmailSender;
+use croquetscores_application::ports::email_writer::EmailWriter;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::config::Config;

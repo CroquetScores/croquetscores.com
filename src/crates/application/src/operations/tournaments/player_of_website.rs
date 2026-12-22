@@ -6,10 +6,10 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::failure::{Failure, as_refusal};
+use crate::mediator::failure::{Failure, as_refusal};
+use crate::mediator::query::Query;
+use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::searching::{PlayerOfWebsiteFound, SearchByWebsite};
-use crate::query::Query;
-use crate::query_handler::QueryHandler;
 
 /// The player of the website being read whose page is at `slug`. For anybody, so it names nobody.
 #[derive(Debug)]
