@@ -204,18 +204,19 @@ const listed = (files) => {
 
 // Code that changed with no feature file beside it is the one case where
 // running nothing must not read as passing: the scenarios covering it exist,
-// and the run simply did not find them by looking at what changed. The site and
-// the admin are both in src/, what the site reads that is not code is in data/,
-// and step definitions count as much as any of them — a branch can rewrite a
+// and the run simply did not find them by looking at what changed. The site,
+// the admin and the help, which the site's features check and build, are all
+// in src/, what the site reads that is not code is in data/, and step
+// definitions count as much as any of them — a branch can rewrite a
 // steps file without touching the feature it belongs to, and that is a change
 // to how the scenarios are carried out with nothing run to show for it. A
 // branch that touched none of them, such as one that only changed documents or
 // settings, has genuinely nothing to run.
 //
-// What is under src/ and data/ is the site's and the admin's, which only the
-// site's features cover, so no feature named here can cover it: what is said of
-// it points to cargo instead. A steps file in TypeScript is the tooling's, which
-// one named here can.
+// What is under src/ and data/ is the site's, the admin's and the help's,
+// which only the site's features cover, so no feature named here can cover it:
+// what is said of it points to cargo instead. A steps file in TypeScript is the
+// tooling's, which one named here can.
 const siteCode = changedIn("src/*", "data/*");
 const toolingCode = changedIn("specs/*.ts");
 const code = new Set([...siteCode, ...toolingCode]);

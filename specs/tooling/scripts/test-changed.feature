@@ -75,8 +75,8 @@ Feature: Running the scenarios of the feature files a branch has changed
 
   Rule: Code that changed is pointed at the runner that covers it
 
-    What is under src/ is the site's and the admin's, and what is under data/
-    is what the site reads, which only the site's features cover, and cargo
+    What is under src/ is the site's, the admin's and the help's, and what is
+    under data/ is what the site reads, which only the site's features cover, and cargo
     carries those out, so naming one here would run nothing. A steps file in TypeScript is the tooling's, whose feature is run
     here.
 
@@ -91,6 +91,14 @@ Feature: Running the scenarios of the feature files a branch has changed
     Scenario: A file the site reads changed, and cargo is named
       Given a repository with a main branch
       And the branch has a source file "data/world-rankings/ac-world-ranking-events.csv"
+      When the changed scenarios are asked for
+      Then test:changed fails
+      And test:changed says "cargo test --locked --test"
+      And test:changed does not say "npm run test:changed --"
+
+    Scenario: A page of the help changed, and cargo is named
+      Given a repository with a main branch
+      And the branch has a source file "src/help/english/index.md"
       When the changed scenarios are asked for
       Then test:changed fails
       And test:changed says "cargo test --locked --test"
