@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { inCountryGroups } from "../../common/countryOrder.js";
+import { inCountryGroups } from "../shared/countryOrder.js";
 import { Field, type Refusal } from "../Field.js";
 import { GroupedOptions } from "../GroupedOptions.js";
 import { HelpLink } from "../HelpLink.js";

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-import { sameWords } from "../common/sameWords.js";
+import { sameWords } from "./shared/sameWords.js";
 
 interface Choice {
   readonly code: string;

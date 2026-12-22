@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useAdvantageOffered } from "../../../../../../useAdvantageOffered.js";
-import { dayWritten } from "../../../../../../../common/dates.js";
+import { dayWritten } from "../../../../../../shared/dates.js";
 import { knows, say } from "../../../../../../words.js";
 import { TestDialog, type TestAsItIs } from "../../modal-dialogs/test/test.js";
 import { noOption, optionFace } from "../../../../../../optionFace.js";

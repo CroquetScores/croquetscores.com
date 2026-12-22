@@ -1,4 +1,4 @@
-import { pencilPath } from "../common/iconPaths.js";
+import { pencilPath } from "./shared/iconPaths.js";
 
 // The pencil an Edit button is drawn as, the same outline the public pages
 // draw (commentary.ts). Hidden from a screen reader: the button names itself.

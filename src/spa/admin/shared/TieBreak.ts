@@ -1,5 +1,5 @@
-import { ValidationError } from "../../../common/validation/ValidationError.js";
-import { Validator } from "../../../common/validation/Validator.js";
+import { ValidationError } from "./ValidationError.js";
+import { Validator } from "./Validator.js";
 
 /** Every rule a tie break can break. */
 export type TieBreakErrorCode = "TieBreak.Missing" | "TieBreak.Unknown";

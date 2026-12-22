@@ -241,7 +241,7 @@ async fn made_by_its_migration(world: &mut KeepingAccounts) {
 /// Where no migration's name ends with `ending`, or it cannot be read.
 fn migration_ending(ending: &str) -> String {
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../src/infrastructure/database/migrations");
+        .join("../../../src/crates/infrastructure/migrations");
     let file = std::fs::read_dir(&directory)
         .expect("the migrations")
         .map(|entry| entry.expect("a migration").path())

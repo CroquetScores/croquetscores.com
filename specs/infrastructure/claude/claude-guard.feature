@@ -19,26 +19,26 @@ Feature: Claude Code is stopped from editing what is never edited
 
     Scenario: An edit to it is refused
       Given the tool is "Edit"
-      And the file is "src/infrastructure/database/migrations/0001-initial.sql"
+      And the file is "src/crates/infrastructure/migrations/0001-initial.sql"
       When the guard is asked
       Then the guard refuses
       And the guard says "0001-initial.sql is never edited"
 
     Scenario: A whole new copy of it is refused
       Given the tool is "Write"
-      And the file is "src/infrastructure/database/migrations/0001-initial.sql"
+      And the file is "src/crates/infrastructure/migrations/0001-initial.sql"
       When the guard is asked
       Then the guard refuses
 
     Scenario: A path written as Windows writes it is refused
       Given the tool is "Edit"
-      And the file is "d:\source\repos\CroquetScores\croquetscores.com\src\infrastructure\database\migrations\0001-initial.sql"
+      And the file is "d:\source\repos\CroquetScores\croquetscores.com\src\crates\infrastructure\migrations\0001-initial.sql"
       When the guard is asked
       Then the guard refuses
 
     Scenario: A path in other letters is refused, as Windows reads it the same
       Given the tool is "Edit"
-      And the file is "src/infrastructure/database/Migrations/0001-Initial.sql"
+      And the file is "src/crates/infrastructure/Migrations/0001-Initial.sql"
       When the guard is asked
       Then the guard refuses
 
@@ -50,7 +50,7 @@ Feature: Claude Code is stopped from editing what is never edited
 
     Scenario: Several edits at once to it are refused
       Given the tool is "MultiEdit"
-      And the file is "src/infrastructure/database/migrations/0001-initial.sql"
+      And the file is "src/crates/infrastructure/migrations/0001-initial.sql"
       And the new text is "SELECT 1;"
       When the guard is asked
       Then the guard refuses
@@ -63,7 +63,7 @@ Feature: Claude Code is stopped from editing what is never edited
 
     Scenario: A later migration may be edited
       Given the tool is "Edit"
-      And the file is "src/infrastructure/database/migrations/0003-changed-at.sql"
+      And the file is "src/crates/infrastructure/migrations/0003-changed-at.sql"
       And the new text is "ALTER TABLE tournaments ADD COLUMN note text;"
       When the guard is asked
       Then the guard allows
@@ -80,7 +80,7 @@ Feature: Claude Code is stopped from editing what is never edited
 
     Scenario Outline: A migration that changes one is refused
       Given the tool is "Write"
-      And the file is "src/infrastructure/database/migrations/0099-tidy.sql"
+      And the file is "src/crates/infrastructure/migrations/0099-tidy.sql"
       And the new text is "<text>"
       When the guard is asked
       Then the guard refuses
@@ -106,7 +106,7 @@ Feature: Claude Code is stopped from editing what is never edited
 
     Scenario: Several edits at once, one of which changes one, are refused
       Given the tool is "MultiEdit"
-      And the file is "src/infrastructure/database/migrations/0099-tidy.sql"
+      And the file is "src/crates/infrastructure/migrations/0099-tidy.sql"
       And the new text is "ALTER TABLE tournaments ADD COLUMN note text;"
       And another new text is "DROP TABLE imported_users;"
       When the guard is asked
@@ -114,7 +114,7 @@ Feature: Claude Code is stopped from editing what is never edited
 
     Scenario Outline: A migration that only mentions one is allowed
       Given the tool is "Write"
-      And the file is "src/infrastructure/database/migrations/0099-notes.sql"
+      And the file is "src/crates/infrastructure/migrations/0099-notes.sql"
       And the new text is "<text>"
       When the guard is asked
       Then the guard allows
@@ -128,7 +128,7 @@ Feature: Claude Code is stopped from editing what is never edited
 
     Scenario: The import's own code may name them
       Given the tool is "Edit"
-      And the file is "src/infrastructure/imports/ImportErrors.ts"
+      And the file is "src/crates/infrastructure/src/import_errors.rs"
       And the new text is "DELETE FROM import_errors"
       When the guard is asked
       Then the guard allows
@@ -140,7 +140,7 @@ Feature: Claude Code is stopped from editing what is never edited
 
     Scenario: An edit to ordinary source is allowed
       Given the tool is "Edit"
-      And the file is "src/domain/common/Uuid.ts"
+      And the file is "src/crates/domain/src/read_only_date.rs"
       When the guard is asked
       Then the guard allows
 

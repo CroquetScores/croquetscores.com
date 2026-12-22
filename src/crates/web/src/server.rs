@@ -1842,11 +1842,7 @@ const UNREADABLE_LISTS: &str = "WorldRankingCountries.Unreadable";
 // The countries the world rankings' lists name, read from where the repository keeps the lists,
 // since a deploy builds in the repository.
 fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> {
-    let folder = repository_root()
-        .join("src")
-        .join("infrastructure")
-        .join("world-rankings")
-        .join("events");
+    let folder = repository_root().join("data").join("world-rankings");
     let read = |file: &str| {
         std::fs::read_to_string(folder.join(file)).map_err(|failure| {
             Refused::new(

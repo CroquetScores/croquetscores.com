@@ -64,24 +64,15 @@ export default tseslint.config(
       },
     },
   },
-  // The admin SPA has its own tsconfig, which the project service finds.
+  // What the admin's pages share: the tie-breaks it offers and the validation
+  // they are written with, and what it says the same way as the site's own
+  // pages. Each names nothing outside the folder, so that none of it can come
+  // to lean on the pages that use it.
   {
-    files: ["src/web/admin/**/*.tsx", "src/web/admin/**/*.ts"],
-    languageOptions: {
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-  },
-  // What is left of src/domain is the tie-breaks the admin offers and the
-  // validation they are written with. It still names nothing outside itself, as
-  // the domain never did, so that it cannot come to lean on the admin's pages.
-  {
-    files: ["src/domain/**/*.ts"],
+    files: ["src/spa/admin/shared/**/*.ts"],
     rules: forbid(
-      "domain does not know that the admin or anything else exists.",
-      "**/web/**",
+      "What the admin shares does not know the admin's pages exist.",
+      "../*",
     ),
   },
 );

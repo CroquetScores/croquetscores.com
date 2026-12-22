@@ -15,7 +15,7 @@ import {
   LosersDialog,
   type LosersAsked,
 } from "../../../competitions/{competition-slug}/view/modal-dialogs/losers/losers.js";
-import { TieBreak } from "../../../../../../../../domain/aggregates/tournaments/value-objects/TieBreak.js";
+import { TieBreak } from "../../../../../../shared/TieBreak.js";
 
 // The competition dialog (competition.feature), over a tournament's page:
 // opened by Add Competition to add competitions one after another, and by Edit

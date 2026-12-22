@@ -35,7 +35,7 @@
     "test:tooling": "node scripts/run-cucumber.mjs default",
     "test:web": "node scripts/test-web.mjs",
     "test:without-web": "node scripts/test-without-web.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src/web/admin"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/spa/admin"
   },
   "repository": {
     "type": "git",
