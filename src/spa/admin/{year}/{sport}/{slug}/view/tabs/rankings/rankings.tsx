@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { datedWithYear } from "../../../../../../../common/dates.js";
+import { datedWithYear } from "../../../../../../shared/dates.js";
 import { say } from "../../../../../../words.js";
 import "../../../../../../listed.css";
 import "./rankings.css";

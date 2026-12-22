@@ -583,7 +583,7 @@ async fn kept_before_their_order(world: &mut HeldTournaments, tournament: String
 #[when("the database is migrated to keep the players' order")]
 async fn migrated_to_keep_the_order(world: &mut HeldTournaments) {
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../src/infrastructure/database/migrations");
+        .join("../../../src/crates/infrastructure/migrations");
     let file = std::fs::read_dir(&directory)
         .expect("the migrations")
         .map(|entry| entry.expect("a migration").path())

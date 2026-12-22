@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import { HelpLink } from "./HelpLink.js";
 import { standardHelp } from "./helpAddress.js";
-import { inCountryGroups } from "../common/countryOrder.js";
-import { dated } from "../common/dates.js";
+import { inCountryGroups } from "./shared/countryOrder.js";
+import { dated } from "./shared/dates.js";
 import { say } from "./words.js";
 import { GroupedOptions } from "./GroupedOptions.js";
 import { Years } from "./Years.js";

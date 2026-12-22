@@ -83,7 +83,7 @@ impl From<sqlx::Error> for MigrateError {
 /// it.
 #[must_use]
 pub fn migrations_directory() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../src/infrastructure/database/migrations")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
 }
 
 /// Applies the migrations in `directory` that the database `pool` is for has not had applied, and

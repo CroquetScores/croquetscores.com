@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { markdownWithoutHtml } from "../../../../../../../common/markdown.js";
+import { markdownWithoutHtml } from "../../../../../../shared/markdown.js";
 import { Field, type Refusal } from "../../../../../../Field.js";
 import { TabControl } from "../../../../../../TabControl.js";
 import { knows, say } from "../../../../../../words.js";

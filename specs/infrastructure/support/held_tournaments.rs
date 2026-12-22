@@ -2170,7 +2170,7 @@ async fn the_spanish_migration_is_applied(world: &mut HeldTournaments) {
 /// it.
 async fn migration_applied(world: &mut HeldTournaments, ending: &str) {
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../src/infrastructure/database/migrations");
+        .join("../../../src/crates/infrastructure/migrations");
     let file = std::fs::read_dir(&directory)
         .expect("the migrations")
         .map(|entry| entry.expect("a migration").path())

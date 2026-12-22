@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 // The site and its public pages are the workspace's (src/crates), and do not
 // pass through here.
 export default defineConfig({
-  root: "src/web/admin",
+  root: "src/spa/admin",
   base: "/admin/",
   plugins: [react()],
   build: {

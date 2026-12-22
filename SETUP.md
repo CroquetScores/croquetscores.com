@@ -67,19 +67,17 @@ One trait is implemented by `web` instead: writing an email's words. The email q
                            and the traits the application names
     /infrastructure        Postgres, the event store, read models, identity,
                            email, and the administrator's programs (src/bin)
+      /migrations          numbered SQL files, applied in order
     /web                   axum: the site, the API, the public pages, the
                            languages, and the site's programs (src/bin)
     /web-specs             the runner of specs/web, and the help's
                            screenshots, taken of the site
   /target                  what cargo builds, not kept
-  and what the site reads that is not code:
-  /infrastructure/database/migrations
-                           numbered SQL files, applied in order
-  /infrastructure/world-rankings/events
-                           the world rankings' lists of events
-  /web/admin               the React SPA, its own tsconfig, built by Vite
-  /web/common, /domain     the few TypeScript files the admin imports from
-                           outside its own folder
+  /spa/admin               the React SPA, its own tsconfig, built by Vite
+    /shared                what its pages share: the tie-breaks, the validation,
+                           and what it says as the site's own pages say it
+/data/world-rankings       the world rankings' lists of events, which the site
+                           reads
 /specs
   /domain, /application    the specs of the crates, each beside its steps
   /infrastructure          the infrastructure's, and beside them, in claude/
@@ -95,7 +93,7 @@ One trait is implemented by `web` instead: writing an email's words. The email q
 /docs/help                 the help, in Markdown, one folder for each language
 ```
 
-The site's code finds the migrations and the lists in `src/` (`migrate.rs`, `server.rs`), and the admin is built from there by `vite.config.ts`. A crate finds the root of the repository three folders above its own (`src/crates/<crate>`).
+The infrastructure's crate finds its migrations in its own folder (`migrate.rs`), and the site finds the lists in `data/` from the root of the repository (`server.rs`), which a crate finds three folders above its own (`src/crates/<crate>`). Vite builds the admin from `src/spa/admin/` (`vite.config.ts`).
 
 Rules across the tree:
 
@@ -125,7 +123,7 @@ The browser the site's `@browser` scenarios drive is not an npm package: it is p
 
 ## 5. TypeScript configuration
 
-Two configs, because the admin compiles for a browser and the rest for Node: `tsconfig.json` at the root, for the specs and the files of `src/` the admin shares, and `src/web/admin/tsconfig.json`, which extends it with the DOM, Vite's types and React's JSX. The admin is excluded from the root config so browser globals never reach Node code and Node globals never reach the browser, and its own says `"exclude": []` so that it does not inherit that exclusion and find nothing to compile. Neither emits anything: `npm run typecheck` runs both with `--noEmit`, and Vite compiles the admin as it bundles it.
+Two configs, because the admin compiles for a browser and the rest for Node: `tsconfig.json` at the root, for the specs, and `src/spa/admin/tsconfig.json`, which extends it with the DOM, Vite's types and React's JSX. The root config includes only the specs and the admin's includes only its own folder, so browser globals never reach Node code and Node globals never reach the browser. Neither emits anything: `npm run typecheck` runs both with `--noEmit`, and Vite compiles the admin as it bundles it.
 
 `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax` are on, and `types` is named explicitly, since TypeScript 6 stops including everything under `node_modules/@types`. `NodeNext` ESM means relative imports carry `.js` even in TypeScript sources.
 
@@ -230,7 +228,7 @@ Behind a proxy, the host the reader typed has to reach the site: the proxy forwa
 
 ### 6.2 Migrations
 
-Numbered SQL files in `src/infrastructure/database/migrations/`, applied in filename order by a runner of ours (`migrate.rs`, `croquetscores-migrate`, `npm run db:migrate`) that records each applied name in a `schema_migrations` table within the same transaction as the migration itself. A migration framework would be more machinery than this needs.
+Numbered SQL files in `src/crates/infrastructure/migrations/`, applied in filename order by a runner of ours (`migrate.rs`, `croquetscores-migrate`, `npm run db:migrate`) that records each applied name in a `schema_migrations` table within the same transaction as the migration itself. A migration framework would be more machinery than this needs.
 
 A migration arrives with whatever needs it — the first came with the Postgres event store — and what is in it is decided there rather than here: this document says how migrations are run, not what any of them contains.
 
@@ -380,7 +378,7 @@ That is one hook on the server, in front of every route, rather than a token thr
 
 Three routes of `/api/site` answer with no session, and each is limited for each address or left out with the reason (`anonymous_limit.rs`): `/api/site/help/search` to 60 questions a minute, counted with the form on the help's first page; `/api/site/advantage-golf-croquet` to 60 a minute, a reader who is signed in not counted; and `/api/site/health` not at all, since the load balancer, the container's healthcheck and the deployment ask it often from one or two addresses, and a refused health check marks a working site as down. A refusal is `429` with `Retry-After`.
 
-A public page works with JavaScript switched off. The admin SPA builds from `src/web/admin/` into `dist/admin/`; in development Vite's dev server (`npm run dev:admin`) proxies `/api` and `/auth` to the site on port 3000.
+A public page works with JavaScript switched off. The admin SPA builds from `src/spa/admin/` into `dist/admin/`; in development Vite's dev server (`npm run dev:admin`) proxies `/api` and `/auth` to the site on port 3000.
 
 Errors map in one place. A request refused for breaking its rules becomes `422` carrying every rule it broke, by code — except from a form, which shows itself again with each rule beneath its field (`form.rs`). An unknown route becomes `404`, and anything else unhandled, the mediator's other refusals included, `500` with a correlation id written to the log and nothing else said to the caller.
 
@@ -506,7 +504,7 @@ Every route the site registers is asked by some scenario, and a pull request tha
 
 The Rust is held by rustfmt and by Clippy, with every warning an error (`cargo clippy --all-targets --locked -- -D warnings` in `src/`), and with the lints the workspace turns on in `src/Cargo.toml` and `src/clippy.toml`. The layers are held by the crates' dependencies (§2), and the specs' layers by `layers.feature` (§3).
 
-The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-checked rules, and by Prettier (`.prettierrc.json`: `{ "semi": true, "singleQuote": false, "trailingComma": "all" }`). Beyond the recommended rules it holds one thing: what is left of `src/domain/` names nothing of `web`. It lints no Rust, and is told to leave alone what cargo builds, in `src/target`, which has JavaScript in it once `cargo doc` has run.
+The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-checked rules, and by Prettier (`.prettierrc.json`: `{ "semi": true, "singleQuote": false, "trailingComma": "all" }`). Beyond the recommended rules it holds one thing: what the admin shares, in `src/spa/admin/shared/`, names nothing of the admin's pages. It lints no Rust, and is told to leave alone what cargo builds, in `src/target`, which has JavaScript in it once `cargo doc` has run.
 
 `disableTypeChecked` covers the plain JavaScript — the configuration and the scripts — because there is no `tsconfig.json` that includes them and so no types to check them against; the handful of Node globals they use are named there rather than pulled in from a `globals` package, on the grounds that a short list that is true beats a long one. The admin gets a block naming its own `tsconfig.json`, since the root one excludes it.
 

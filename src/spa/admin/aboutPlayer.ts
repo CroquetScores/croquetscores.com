@@ -1,4 +1,4 @@
-import { handicapShown } from "../common/handicapShown.js";
+import { handicapShown } from "./shared/handicapShown.js";
 
 /**
  * What a list says of a player beside their name: their handicap and what they

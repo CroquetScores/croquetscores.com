@@ -26,6 +26,6 @@
     "declaration": true,
     "sourceMap": true
   },
-  "include": ["src/**/*.ts", "specs/**/*.ts"],
-  "exclude": ["dist", "node_modules", "src/web/admin", "src/target"]
+  "include": ["specs/**/*.ts"],
+  "exclude": ["dist", "node_modules"]
 }

@@ -131,7 +131,7 @@ async fn template() -> &'static str {
 
             let mut migrated = connect(&url_for(&server, &name)).await;
             let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../src/infrastructure/database/migrations");
+                .join("../../../src/crates/infrastructure/migrations");
             let mut files: Vec<_> = fs::read_dir(&directory)
                 .expect("the migrations")
                 .map(|entry| entry.expect("a migration").path())
