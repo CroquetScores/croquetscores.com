@@ -1,0 +1,118 @@
+name: Scan
+
+# The site attacked as someone outside it would, by OWASP ZAP: every page it can reach without
+# signing in crawled, what each answers looked over, then each address and form it found tried
+# with injection, script injection, paths outside the site's own and the rest of ZAP's rules.
+# .github/zap/plan.yaml says what ZAP does, what it reports that is not so of the site, and what
+# fails the run.
+#
+# Against a copy of the site started on the runner, with a database of its own, and never the
+# live site: the live site holds the accounts of real people, SECURITY.md asks that nobody run a
+# scanner against it, and croquetscores.com shares its one server with the other three websites,
+# the try websites included, so a scan of any of them is a scan of all of them. The copy is the
+# same code, as main has it.
+#
+# Each week on main, since a rule ZAP gains can find something in code nobody has changed. On
+# request too, from the Actions page or `gh workflow run scan.yml`, on whichever branch is chosen,
+# to scan a change before it is merged. Not on every pull request: a scan takes a quarter of an
+# hour on its own, and ci.yml's scenarios are what say whether a change does what it should.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+# A run builds the workspace from nothing and once, as ci.yml's do.
+env:
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  zap:
+    runs-on: ubuntu-24.04
+
+    # The build is most of it before the scan, and the plan stops the attack at an hour.
+    timeout-minutes: 120
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: rustup show active-toolchain
+        working-directory: src
+
+      # The dependencies as main built them, as ci.yml's site jobs restore them, saving nothing.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src -> target
+          shared-key: test
+          save-if: false
+
+      # The site, the program that makes its database, and the one that builds the help, which
+      # npm run build:help would otherwise build itself.
+      - run: cargo build --locked --bin croquetscores-site --bin croquetscores-migrate --bin croquetscores-build-help
+        working-directory: src
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.13.0
+          cache: npm
+
+      - run: npm ci
+
+      # What the site serves and does not build itself, so that ZAP crawls the admin and the help
+      # as a reader would find them.
+      - run: npm run build:admin
+      - run: npm run build:help
+
+      # Postgres, and a .env with keys made for this run alone (scripts/dev-setup.mjs). It names
+      # no mail server, so an email the scan has the site send, as registering does, is written
+      # to temp/emails and goes to nobody.
+      - run: npm run db:up
+
+      - run: node --env-file=.env scripts/run-program.mjs croquetscores-migrate
+
+      # In the background, for the rest of the job. ZAP asks for pages faster than any reader, and
+      # from one address, which the site would answer with 429 after the first 120 in a minute
+      # (PAGE_REQUESTS_A_MINUTE), and ZAP would then scan the refusal. A setting already in the
+      # environment is kept over the one in .env.
+      - run: |
+          PAGE_REQUESTS_A_MINUTE=1000000 nohup node --env-file=.env scripts/run-program.mjs croquetscores-site > site.log 2>&1 &
+          curl --silent --fail --retry 60 --retry-connrefused --retry-delay 2 --output /dev/null http://localhost:3000/api/site/health
+
+      # ZAP's own image, named by its digest, as the third-party actions are named by a whole
+      # commit, since this runs on main; moving it on is a change to this file. From Docker Hub,
+      # where ZAP publishes it as it does on GitHub's registry. On the runner's own network, to
+      # reach the copy at localhost. ZAP runs as a user of its own and writes the reports, so the
+      # folder is made writable by anyone.
+      - run: |
+          mkdir zap && chmod a+w zap
+          docker run --rm --network host \
+            --env TARGET=http://localhost:3000 \
+            --volume "$PWD/.github/zap":/zap/plan:ro \
+            --volume "$PWD/zap":/zap/wrk:rw \
+            zaproxy/zap-stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c \
+            zap.sh -cmd -autorun /zap/plan/plan.yaml
+
+      # The copy still answering once ZAP is done. A copy that stopped part way through leaves
+      # ZAP nothing but refused connections, which it raises no finding for, so the scan would
+      # pass having scanned nothing after that point. site.log, in the report, says why it stopped.
+      - run: curl --silent --fail --output /dev/null http://localhost:3000/api/site/health
+
+      # What ZAP found, as a page to read and as JSON, and what the site said while it was
+      # attacked, whether the scan passed or not. Open zap-report.html from the run's summary
+      # within the day: delete-old-artifacts.yml deletes every artifact a day old, so a week's
+      # report is kept no longer than any other run's.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: |
+            zap/zap-report.html
+            zap/zap-report.json
+            site.log
+          if-no-files-found: warn
+          retention-days: 1
+
+      - if: always()
+        run: npm run db:down
