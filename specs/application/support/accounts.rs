@@ -1383,6 +1383,10 @@ pub struct Accounts {
     pub forgettings: Opaque<Vec<croquetscores_application::operations::accounts::forget_account::ForgetAccount>>,
     /// Finding a profile's, in `support/finding_profiles.rs`: what the last asking answered.
     pub profile: Lookup<croquetscores_application::operations::accounts::account_profile::Profile>,
+    /// Finding a signed in account's, in `support/finding_signed_in_accounts.rs`: what the last
+    /// asking answered.
+    pub signed_in_account:
+        Lookup<croquetscores_application::operations::accounts::signed_in_account::AccountSignedInTo>,
     // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
     // reader, how many signings in with Google wait to be sent at once, and what the next finding of
     // a Google account does besides.

@@ -34,6 +34,7 @@ pub mod set_new_password;
 pub mod set_new_password_links;
 pub mod sign_in;
 pub mod sign_in_with_google;
+pub mod signed_in_account;
 pub mod unless_breached;
 pub mod what_a_confirmation_link_is_worth;
 pub mod what_a_forgetting_link_is_worth;

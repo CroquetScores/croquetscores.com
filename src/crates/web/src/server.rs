@@ -135,6 +135,7 @@ use croquetscores_application::operations::accounts::sign_in::SignInHandler;
 use croquetscores_application::operations::accounts::sign_in_with_google::{
     SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
+use croquetscores_application::operations::accounts::signed_in_account::SignedInAccountHandler;
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
@@ -399,6 +400,7 @@ use croquetscores_infrastructure::commentaries_by_tournament::CommentariesByTour
 use croquetscores_infrastructure::competition_games::CompetitionGames;
 use croquetscores_infrastructure::competition_standings::CompetitionStandings;
 use croquetscores_infrastructure::config::{Config, RecaptchaKeys};
+use croquetscores_infrastructure::confirmed_accounts::ConfirmedAccounts;
 use croquetscores_infrastructure::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::event_registry::EventRegistry;
 use croquetscores_infrastructure::event_store_with_refusable_reads::EventStoreWithRefusableReads;
@@ -907,29 +909,29 @@ fn handled_requests(
     })
 }
 
-/// Gives the pages of accounts what they send: signing in, with a password and with Google, and
-/// the profile the reader of a session is asked about, registering and confirming, asking for a
-/// way back in and setting a new password, with their validators, asking for a link to set a
-/// password on an account with none, changing one, changing the name, and asking to move to
-/// another address, each with its validator, moving there and what a link to move is worth, asking
-/// to forget the account, forgetting it and what a link to forget is worth, what a confirmation
-/// link and a link to set a new password are worth, sending the link again, and telling the
-/// administrator that a service a page needed could not be reached, registered with the
-/// application's mediator over its event store, the links signed with the site's token signing
-/// key, and the email queue, which seals with the accounts' keys and would write with `writer` and
-/// send with `sender`, and with the passwords hashed as the control's are, and whether one has
-/// been breached asked of what the application was built with
-/// ([`Application::breached_passwords`]). On every site, since the pages are on every site; the
-/// test control of a site given a token registers and confirms an account, and asks for a way back
-/// in to one, by sending the same commands ([`give_the_control_accounts`]). The rest of an
-/// account's operations come here from the control's as the pages that send them arrive (#1178).
+/// Gives the pages of accounts what they send: signing in, with a password and with Google, and an
+/// account's profile and what every page asks of the reader of a session, registering and
+/// confirming, asking for a way back in and setting a new password, with their validators, asking
+/// for a link to set a password on an account with none, changing one, changing the name, and
+/// asking to move to another address, each with its validator, moving there and what a link to move
+/// is worth, asking to forget the account, forgetting it and what a link to forget is worth, what a
+/// confirmation link and a link to set a new password are worth, sending the link again, and
+/// telling the administrator that a service a page needed could not be reached, registered with the
+/// application's mediator over its event store, the links signed with the site's token signing key,
+/// and the email queue, which seals with the accounts' keys and would write with `writer` and send
+/// with `sender`, and with the passwords hashed as the control's are, and whether one has been
+/// breached asked of what the application was built with ([`Application::breached_passwords`]). On
+/// every site, since the pages are on every site; the test control of a site given a token
+/// registers and confirms an account, and asks for a way back in to one, by sending the same
+/// commands ([`give_the_control_accounts`]). The rest of an account's operations come here from the
+/// control's as the pages that send them arrive (#1178).
 ///
 /// What a registration queues is sent by the sending of the queue, which whatever serves the site
 /// starts on a site given no token ([`the_email_queue_to_send`]).
 ///
 /// # Errors
 ///
-/// When any of the fifteen commands or the five queries already has a handler, or any of the seven
+/// When any of the fifteen commands or the six queries already has a handler, or any of the seven
 /// commands with a validator already has one, or the mediator has been shared and takes no more.
 ///
 /// # Panics
@@ -985,7 +987,8 @@ struct AccountParts {
     passwords: Arc<ImportedPasswordHasher>,
 }
 
-// An account's profile, and its password and name: resetting, setting and changing them.
+// An account's profile, what every page needs to know of the one signed in to, and its password and
+// name: resetting, setting and changing them.
 fn give_the_passwords_their_operations(
     application: &mut Application,
     parts: &AccountParts,
@@ -993,6 +996,11 @@ fn give_the_passwords_their_operations(
     application
         .mediator
         .handle_query(AccountProfileHandler::new(Arc::clone(&parts.accounts)))?;
+    application
+        .mediator
+        .handle_query(SignedInAccountHandler::new(Arc::new(
+            ConfirmedAccounts::new(Arc::clone(&application.unit_of_work)),
+        )))?;
     application
         .mediator
         .handle_command(ResetPasswordHandler::new(ResettingWith {
@@ -3616,6 +3624,7 @@ fn read_models(unit_of_work: &Arc<UnitOfWork>, hash_key: &str) -> Vec<Box<dyn Pr
         )),
         Box::new(AccountsByGoogleAccount::new(on(), hash_key)),
         Box::new(AccountsByRole::new(on())),
+        Box::new(ConfirmedAccounts::new(on())),
         Box::new(AccountsByApiKey::new(on())),
         Box::new(AccountNames::new(on())),
         Box::new(TournamentsByAddress::new(on())),

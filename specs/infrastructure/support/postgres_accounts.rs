@@ -69,6 +69,7 @@ use croquetscores_application::operations::accounts::sign_in::SignInHandler;
 use croquetscores_application::operations::accounts::sign_in_with_google::{
     SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
+use croquetscores_application::operations::accounts::signed_in_account::SignedInAccountHandler;
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
@@ -1110,6 +1111,44 @@ async fn the_applications_finding_of_profiles(world: &mut Accounts) {
         &postgres.kept.unit_of_work,
     )));
     mediator.handle_query(handler).expect("registered");
+}
+
+/// Finding what every page needs to know of the account signed in to, asked in a read-only
+/// transaction, as every query is, with the application's password hasher beside it, for the
+/// accounts given a password.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says; where Argon2 fails
+/// while the application's hasher is made ready; or where the mediator already has a handler for
+/// what it stands up.
+#[given(expr = "the application's finding of signed in accounts")]
+async fn the_applications_finding_of_signed_in_accounts(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    the_application_hasher(world).await;
+    let handler = SignedInAccountHandler::new(Arc::clone(&postgres.kept.confirmed) as _);
+    let mediator = a_mediator(world, &postgres);
+    mediator.add_query_behaviour(ReadOnlyTransactionBehaviour::new(Arc::clone(
+        &postgres.kept.unit_of_work,
+    )));
+    mediator.handle_query(handler).expect("registered");
+}
+
+// The table put out of reach rather than a store that refuses, so that the events are refused to
+// whatever reads them, by the store or by a statement of its own.
+/// Refuses every reading of the events from now on, by taking their table away.
+///
+/// # Panics
+///
+/// Where the scenario's database cannot be made or reached, as `stood_up` says, or the table is not
+/// there to be taken.
+#[given(expr = "the events refuse to be read")]
+async fn the_events_refuse_to_be_read(world: &mut Accounts) {
+    let postgres = stood_up(world).await;
+    sqlx::query("alter table events rename to events_out_of_reach")
+        .execute(&mut postgres.kept.database.connect().await)
+        .await
+        .expect("taken away");
 }
 
 /// What the accounts page asks of the application: giving roles, over the accounts found by their

@@ -85,6 +85,7 @@ Feature: Every read model is made again from every event kept
         | accounts by Google account  |
         | accounts by API key         |
         | accounts by role            |
+        | confirmed accounts          |
         | tournaments                 |
         | tournaments by address      |
         | tournaments by account      |

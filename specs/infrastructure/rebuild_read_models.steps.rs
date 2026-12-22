@@ -1003,6 +1003,7 @@ async fn holds_what_the_events_say(world: &mut Rebuild, read_model: String) {
         }
         "accounts by API key" => ("accounts_by_api_key", "account_id", world.account()),
         "accounts by role" => ("accounts_by_role", "account_id", world.account()),
+        "confirmed accounts" => ("confirmed_accounts", "account_id", world.account()),
         "tournaments" => ("tournaments", "tournament_id", tournament),
         "tournaments by address" => ("tournaments_by_address", "tournament_id", tournament),
         "tournaments by account" => ("tournaments_by_account", "tournament_id", tournament),

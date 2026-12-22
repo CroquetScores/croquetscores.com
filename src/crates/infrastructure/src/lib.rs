@@ -19,6 +19,7 @@ pub mod commentaries_by_tournament;
 pub mod competition_games;
 pub mod competition_standings;
 pub mod config;
+pub mod confirmed_accounts;
 pub mod countries_of_lists;
 pub mod crypto_api_keys;
 pub mod database_access_cli;
