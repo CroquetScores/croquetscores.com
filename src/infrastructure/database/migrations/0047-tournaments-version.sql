@@ -12,16 +12,11 @@
 -- The rows kept before this are given it from the events already kept, which is
 -- what making the read models again gives, and is what the fingerprints were
 -- made of before, so that no tournament's fingerprint changes for this having
--- been deployed and the export copies nothing again for it.
---
--- An event kept by the code before this one, in the seconds between migrating and
--- restarting, or after going back to it (deploying.md §5), is not counted, and
--- until it is the export would not copy its tournament again. So this is put up
--- as a release that changes how a read model is made, with the read models made
--- again once the site has restarted (deploying.md §4), and again after going
--- forward from going back. Without that, such an event is counted by the next
--- event of its stream, since what is held is the version of the last event and
--- not a count added to, which for a tournament that is over may be never.
+-- been deployed and the export copies nothing again for it. An event kept by the
+-- code before this one, in the seconds between migrating and restarting or after
+-- going back to it (deploying.md), is counted by the next event of its stream,
+-- since what is held is the version of the last event and not a count added to,
+-- or once the read models are made again.
 --
 -- Everything here can be run again, which is how its scenarios run it
 -- (`tournaments_by_website.feature`).
