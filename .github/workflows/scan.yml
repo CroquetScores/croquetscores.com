@@ -116,3 +116,73 @@ jobs:
 
       - if: always()
         run: npm run db:down
+
+  # Tells the administrator how the scan went, passed or not, since a weekly run that only shows
+  # on the Actions page is one nobody looks at, and an email only of failures cannot be told from
+  # a scan that has stopped running.
+  #
+  # A job of its own, so that it still runs where the scan ran out of time, and so that the mail
+  # server's password is never on the runner that ZAP and the site's dependencies ran on.
+  email:
+    needs: zap
+    if: always()
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 10
+
+    permissions: {}
+
+    steps:
+      # By curl, which the runner has, rather than by a third party's action, which would be
+      # handed the password. The secrets are named as the site's settings are, and have the same
+      # values (docs/website/configuration.md). One that is missing fails the run, since an email
+      # that is quietly not sent looks the same as a scan that did not run.
+      - env:
+          RESULT: ${{ needs.zap.result }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER_NAME: ${{ secrets.SMTP_USER_NAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ADMINISTRATOR_EMAIL_ADDRESS: ${{ secrets.ADMINISTRATOR_EMAIL_ADDRESS }}
+        run: |
+          missing=0
+          for name in SMTP_HOST SMTP_PORT SMTP_USER_NAME SMTP_PASSWORD ADMINISTRATOR_EMAIL_ADDRESS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret $name is not set, so nobody was emailed how the scan went."
+              missing=1
+            fi
+          done
+          [ "$missing" = 0 ] || exit 1
+
+          # Neither a success nor a failure is a run that was cancelled or ran out of time.
+          case "$RESULT" in
+            success) subject="Croquet Scores security scan passed" ;;
+            failure) subject="WARNING: Croquet Scores security scan FAILED" ;;
+            *) subject="WARNING: Croquet Scores security scan DID NOT FINISH" ;;
+          esac
+
+          {
+            echo "From: Croquet Scores <$ADMINISTRATOR_EMAIL_ADDRESS>"
+            echo "To: <$ADMINISTRATOR_EMAIL_ADDRESS>"
+            echo "Subject: $subject"
+            echo "Date: $(date --rfc-email)"
+            echo "MIME-Version: 1.0"
+            echo "Content-Type: text/plain; charset=utf-8"
+            echo
+            echo "$subject."
+            echo
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Commit: $GITHUB_SHA"
+            echo "The run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo "What ZAP found is in zap-report on the run's page, which is kept for a day."
+          } > email.txt
+
+          # Encryption is required rather than tried, as the site requires it, so that the
+          # password is never sent in the clear.
+          curl --silent --show-error --ssl-reqd --crlf --retry 3 --max-time 60 \
+            --url "smtp://$SMTP_HOST:$SMTP_PORT" \
+            --user "$SMTP_USER_NAME:$SMTP_PASSWORD" \
+            --mail-from "$ADMINISTRATOR_EMAIL_ADDRESS" \
+            --mail-rcpt "$ADMINISTRATOR_EMAIL_ADDRESS" \
+            --upload-file email.txt
