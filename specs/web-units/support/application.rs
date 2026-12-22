@@ -62,15 +62,18 @@ use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::reader::{NobodySignedIn, Reader};
 use croquetscores_web::server::{
-    Application, Serving, build_application, build_application_with,
-    give_the_accounts_their_operations, give_the_admin_its_administration,
-    give_the_admin_its_competitions, give_the_admin_its_lists, give_the_admin_its_notes,
-    give_the_admin_its_players, give_the_admin_its_teams, give_the_admin_its_tournaments,
-    give_the_api_its_operations, give_the_api_keys_their_operations, give_the_control_accounts,
-    give_the_control_tournaments, give_the_help_its_search, give_the_home_page_its_operations,
-    give_the_notes_and_commentaries_their_operations, give_the_search_its_operations,
-    give_the_sitemap_its_operations, give_the_tournament_pages_their_operations, report_failures,
-    repository_root, router, signed_links, signing_in, tell_of_outages,
+    Application, Serving, accounts::give_the_accounts_their_operations,
+    accounts::give_the_api_keys_their_operations, accounts::signed_links, accounts::signing_in,
+    admin::give_the_admin_its_administration, admin::give_the_admin_its_competitions,
+    admin::give_the_admin_its_lists, admin::give_the_admin_its_notes,
+    admin::give_the_admin_its_players, admin::give_the_admin_its_teams,
+    admin::give_the_admin_its_tournaments, api::give_the_api_its_operations, build_application,
+    build_application_with, control::give_the_control_accounts,
+    control::give_the_control_tournaments, pages::give_the_help_its_search,
+    pages::give_the_home_page_its_operations,
+    pages::give_the_notes_and_commentaries_their_operations, pages::give_the_search_its_operations,
+    pages::give_the_sitemap_its_operations, pages::give_the_tournament_pages_their_operations,
+    report_failures, repository_root, router, tell_of_outages,
 };
 use croquetscores_web::session::ReaderFromSessions;
 use croquetscores_web::test_locale::offered_with;
