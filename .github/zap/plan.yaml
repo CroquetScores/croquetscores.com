@@ -1,0 +1,92 @@
+# What scan.yml has ZAP do to a copy of the site it starts on the runner: crawl every page it can
+# reach without signing in, look over what each answers, then attack each address and form it
+# found, and write what it saw. ZAP reads this as its Automation Framework plan
+# (https://www.zaproxy.org/docs/desktop/addons/automation-framework/), with TARGET, the copy's
+# address, given it by scan.yml.
+env:
+  contexts:
+    - name: site
+      urls:
+        - "${TARGET}"
+      includePaths:
+        - "${TARGET}.*"
+      excludePaths:
+        # Sends the reader on to Google, which is not this site's to attack.
+        - "${TARGET}/auth/google.*"
+  parameters:
+    failOnError: true
+    progressToStdout: true
+
+jobs:
+  # What ZAP reports that is not so of the site, each with why, so that it does not fail every
+  # run and the next finding is not lost among them. The report still names each, marked as a
+  # false positive, without the pages it was seen on. First, since ZAP applies a filter only to
+  # what it finds after the filter is set.
+  - type: alertFilter
+    alertFilters:
+      # "Absence of Anti-CSRF Tokens": the site tells another site's form from its own by the
+      # Sec-Fetch-Site and Origin the browser sends, and not by a token in the form
+      # (src/crates/web/src/requests/cross_site.rs, cross_site.feature). ZAP looks for the token.
+      # The form to PayPal's donations is PayPal's, posted to PayPal.
+      - ruleId: 10202
+        newRisk: False Positive
+      # "HTTP to HTTPS Insecure Transition in Form Post": the copy is served over http, and the
+      # donate form posts to PayPal over https. The live site is https throughout.
+      - ruleId: 10041
+        newRisk: False Positive
+      # "Sub Resource Integrity Attribute Missing", and "Cross-Domain JavaScript Source File
+      # Inclusion" for the same script: Cloudflare's Web Analytics beacon
+      # (src/crates/web/src/layout.rs), which Cloudflare changes without notice, so a hash of it
+      # would stop it working the day it did. The policy names Cloudflare as one of the few
+      # places a script may come from (security_headers.rs).
+      - ruleId: 90003
+        newRisk: False Positive
+        evidence: ".*static\\.cloudflareinsights\\.com/beacon\\.min\\.js.*"
+        evidenceRegex: true
+      - ruleId: 10017
+        newRisk: False Positive
+        evidence: ".*static\\.cloudflareinsights\\.com/beacon\\.min\\.js.*"
+        evidenceRegex: true
+
+  # A rule that finds the same thing on every page, such as a header, says so for ten of them and
+  # not all six hundred.
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+
+  # The pages, from the home page's links and the sitemap's.
+  - type: spider
+    parameters:
+      context: site
+      maxDuration: 10
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 15
+
+  # Every rule ZAP has at its default strength: injection, script injection, paths outside the
+  # site's own and the rest. It took eight to twelve minutes in its first runs, against a copy on
+  # a computer of four cores. The limits are there so that a rule that goes on and on is ended
+  # by them rather than by the job's timeout.
+  - type: activeScan
+    parameters:
+      context: site
+      maxRuleDurationInMins: 10
+      maxScanDurationInMins: 60
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: zap-report
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: zap-report
+
+  # A finding of medium risk or high fails the run; one of low risk is in the report and does
+  # not. This is last, so that the reports are written whatever it says.
+  - type: exitStatus
+    parameters:
+      errorLevel: Medium
