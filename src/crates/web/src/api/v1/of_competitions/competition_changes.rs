@@ -1,8 +1,9 @@
 //! A competition changed, made another kind, and what a player carries forward into it said; and
 //! the names the website's competitions go by, for the dialog that adds one to suggest from
-//! (`competition_changes.feature`): `POST /api/v1/tournaments/{id}/competitions/{competition}/change`,
-//! `.../kind`, `.../players/{player}/carry-forward`, and `GET /api/v1/tournaments/{id}/competition-names`.
-//! A tournament, a competition and a player are named in the address by the part of their ids after
+//! (`competition_changes.feature`): `POST
+//! /api/v1/tournaments/{id}/competitions/{competition}/change`, `.../kind`,
+//! `.../players/{player}/carry-forward`, and `GET /api/v1/tournaments/{id}/competition-names`. A
+//! tournament, a competition and a player are named in the address by the part of their ids after
 //! the slash.
 //!
 //! Each was at `/api/site`, where a key did not stand in for the session, and is only here now. A
@@ -38,8 +39,8 @@ use croquetscores_domain::tournaments::competition::value_objects::carry_forward
 use croquetscores_domain::validation::Field;
 
 use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
-use crate::api::v1::add_competition::not_offered;
 use crate::api::v1::conditional::{object, text};
+use crate::api::v1::of_competitions::add_competition::not_offered;
 use crate::api::v1::rate_limit::{Allowances, Asks};
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::{Asked, asked_to_change, asked_to_read_as, changed, read_for};

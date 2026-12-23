@@ -1,8 +1,8 @@
 //! A tournament's teams and their players, listed and corrected, and a test corrected
-//! (`teams_corrected.feature`): `GET /api/v1/tournaments/{id}/teams`, `GET .../teams/{team}/players`,
-//! and `POST .../teams/{team}/correct`, `.../teams/{team}/players/{player}/correct` and
-//! `.../tests/{test}/correct`. A tournament, a team, a player and a test are named in the address
-//! by the part of their ids after the slash.
+//! (`teams_corrected.feature`): `GET /api/v1/tournaments/{id}/teams`, `GET
+//! .../teams/{team}/players`, and `POST .../teams/{team}/correct`,
+//! `.../teams/{team}/players/{player}/correct` and `.../tests/{test}/correct`. A tournament, a
+//! team, a player and a test are named in the address by the part of their ids after the slash.
 //!
 //! Each was at `/api/site`, where a key did not stand in for the session, and is only here now. The
 //! lists are answered to the tournament's managers alone, as `writer.rs` judges a read; the
@@ -26,10 +26,10 @@ use croquetscores_application::operations::tournaments::update_team_player::Upda
 use croquetscores_application::operations::tournaments::update_test::UpdateTest;
 
 use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
-use crate::api::v1::add_competition::not_offered;
 use crate::api::v1::conditional::{object, text};
-use crate::api::v1::flags::flag_as_seen;
+use crate::api::v1::of_competitions::add_competition::not_offered;
 use crate::api::v1::rate_limit::Allowances;
+use crate::api::v1::reference::flags::flag_as_seen;
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::{asked_to_change, asked_to_read, changed, read_for};
 use crate::assets::Assets;

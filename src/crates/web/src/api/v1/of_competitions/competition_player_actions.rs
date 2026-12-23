@@ -27,7 +27,7 @@ use croquetscores_application::operations::competitions::remove_player::RemovePl
 use croquetscores_application::operations::competitions::reverse_withdrawal::ReverseWithdrawal;
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayer;
 
-use crate::api::v1::places::{invalid, named_in, place_of};
+use crate::api::v1::of_competitions::places::{invalid, named_in, place_of};
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed};
 use crate::requests::requested_at::RequestedAt;

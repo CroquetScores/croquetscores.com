@@ -132,13 +132,13 @@ use croquetscores_infrastructure::world_rankings::website::WorldRankingWebsite;
 
 use super::{Application, accounts_of, competitions_of, tournaments_of};
 
-// What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it changes
-// and called first by `give_the_api_its_operations`: what a key may do in a tournament, over the
-// keys that work and the part each account has in each tournament; a tournament and a competition
-// of one, over the read model of what is in each; a competition's games and its standings, over
-// that read model, those of the tournaments' pages, which say who played, and of the competitions'
-// games and their standings; the tournaments archived, over the read model of those; and the
-// tournaments that changed year, over the read model of the years each has been in.
+// What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it
+// changes and called first by `give_the_api_its_operations`: what a key may do in a tournament,
+// over the keys that work and the part each account has in each tournament; a tournament and a
+// competition of one, over the read model of what is in each; a competition's games and its
+// standings, over that read model, those of the tournaments' pages, which say who played, and of
+// the competitions' games and their standings; the tournaments archived, over the read model of
+// those; and the tournaments that changed year, over the read model of the years each has been in.
 fn give_the_api_its_reads(application: &mut Application) -> Result<(), Refused> {
     application
         .mediator
@@ -256,15 +256,16 @@ pub fn give_the_api_its_operations(application: &mut Application) -> Result<(), 
     give_the_api_its_games(application)
 }
 
-/// Gives `/api/v1` its world ranking players and their games (`api/v1/world_ranking_players.rs`,
-/// `api/v1/world_ranking_player_games.rs`), and the admin the import of both sports' players an
-/// administrator asks for (`api/site/world_ranking_import.rs`): the import, over the same lists and
-/// tables as the refresh, emailing the administrator of a list refused for its names; a sport's
-/// players for an app, over the tables the rankings' players are kept in; refreshing a sport's
-/// names before the list is read from the start, over the rankings' own site where the settings say
-/// it is, with a list refused for its names said to the server's log; and a player's games for an
-/// app, over the read models of the competitions and the tournaments; and the players of a sport a
-/// name typed may be, as the admin's player dialogs offer them as it is typed
+/// Gives `/api/v1` its world ranking players and their games
+/// (`api/v1/world_rankings/world_ranking_players.rs`,
+/// `api/v1/world_rankings/world_ranking_player_games.rs`), and the admin the import of both sports'
+/// players an administrator asks for (`api/site/world_ranking_import.rs`): the import, over the
+/// same lists and tables as the refresh, emailing the administrator of a list refused for its
+/// names; a sport's players for an app, over the tables the rankings' players are kept in;
+/// refreshing a sport's names before the list is read from the start, over the rankings' own site
+/// where the settings say it is, with a list refused for its names said to the server's log; and a
+/// player's games for an app, over the read models of the competitions and the tournaments; and the
+/// players of a sport a name typed may be, as the admin's player dialogs offer them as it is typed
 /// (api/site/offered.rs). On every site, since the routes are on every site.
 /// Given the email writer and sender for the email queue, which the refresh never writes to: only
 /// the administrator's import emails.

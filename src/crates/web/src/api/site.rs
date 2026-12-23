@@ -23,11 +23,11 @@
 //! know one by, in `players`; the name the world rankings know a team's player by in `teams`; and
 //! its competitions, their players and their games, as its managers and scorers list them, in
 //! `competitions`. Its notes, its teams and their players, and correcting a player, a team, a
-//! team's player, a test and a competition, are kept through `/api/v1` alone. What an administrator reads and sets, the keys, the log, the
-//! tournaments in unlisted countries, the roles and database access, is in `administrator`, and
-//! the import of the world rankings' players, which is answered as it goes, in
-//! `world_ranking_import`. Asking for emergency access, which any reader signed in may, is in
-//! `emergency_access`.
+//! team's player, a test and a competition, are kept through `/api/v1` alone. What an administrator
+//! reads and sets, the keys, the log, the tournaments in unlisted countries, the roles and database
+//! access, is in `administrator`, and the import of the world rankings' players, which is answered
+//! as it goes, in `world_ranking_import`. Asking for emergency access, which any reader signed in
+//! may, is in `emergency_access`.
 //!
 //! A tournament's players are listed to its managers here too, as the website's page that manages
 //! them lists them, each flag as the reader sees it; `tournament_player_actions.feature` reads them
@@ -66,7 +66,7 @@ use serde_json::{Value, json};
 use url::form_urlencoded;
 
 use crate::api::v1::conditional::{object, text};
-use crate::api::v1::flags::flag_as_seen;
+use crate::api::v1::reference::flags::flag_as_seen;
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
 use crate::help::search::{HELP_SEARCH_API_PATH, answer_help_question};

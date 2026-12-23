@@ -18,7 +18,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::add_test::AddTest;
 
 use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
-use crate::api::v1::add_competition::not_offered;
+use crate::api::v1::of_competitions::add_competition::not_offered;
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::{asked_to_change, made};
