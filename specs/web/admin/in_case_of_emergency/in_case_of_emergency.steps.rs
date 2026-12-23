@@ -8,11 +8,11 @@ use playwright_rs::protocol::{FulfillOptions, WaitForOptions, WaitForState};
 use regex::Regex;
 use serde_json::json;
 
-use crate::support::control::{all_emails, site_now};
-use crate::support::languages::unmarked;
-use crate::support::modal_dialog::dialog_of;
-use crate::support::page_reads::count_of;
-use crate::support::site::site_told;
+use crate::support::browsing::page_reads::count_of;
+use crate::support::locales::languages::unmarked;
+use crate::support::on_pages::modal_dialog::dialog_of;
+use crate::support::running::control::{all_emails, site_now};
+use crate::support::running::site::site_told;
 use crate::support::world::WebWorld;
 
 /// The address of the page this feature names, by what a reader would call it.

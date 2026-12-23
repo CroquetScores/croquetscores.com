@@ -8,8 +8,8 @@ use reqwest::Method;
 use serde_json::Value;
 
 use crate::api_v1_api_of_apps::next_address;
-use crate::support::control::{self, call};
-use crate::support::http::client;
+use crate::support::asking::http::client;
+use crate::support::running::control::{self, call};
 use crate::support::world::WebWorld;
 
 /// The manager every scenario of these signs in as.

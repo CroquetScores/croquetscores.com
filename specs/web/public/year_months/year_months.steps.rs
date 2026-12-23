@@ -1,6 +1,6 @@
 //! The months of a year's page, and what pressing one does. What the tournaments beneath a month
-//! share with the other lists is said in `specs/web/support/tournament_lists.rs`, and opening
-//! the page in `year.steps.rs` and `year_sport.steps.rs`.
+//! share with the other lists is said in `specs/web/support/on_pages/tournament_lists.rs`, and
+//! opening the page in `year.steps.rs` and `year_sport.steps.rs`.
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -12,13 +12,13 @@ use serde_json::Value;
 use tokio::sync::oneshot;
 use url::Url;
 
-use crate::support::browser::with_scripting;
-use crate::support::matching::exactly;
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::ordinals::ordinal;
-use crate::support::page_reads::{bounding_box_of, count_of, nth, trimmed_text_of};
-use crate::support::server_error::{A_SERVER_ERROR, answer_next_get};
-use crate::support::tournament_lists::settled;
+use crate::support::browsing::browser::with_scripting;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::ordinals::ordinal;
+use crate::support::browsing::page_reads::{bounding_box_of, count_of, nth, trimmed_text_of};
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::tournament_lists::settled;
+use crate::support::running::server_error::{A_SERVER_ERROR, answer_next_get};
 use crate::support::world::WebWorld;
 
 fn months(world: &WebWorld) -> Locator {

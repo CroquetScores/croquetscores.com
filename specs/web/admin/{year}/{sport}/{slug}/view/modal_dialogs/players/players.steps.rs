@@ -5,11 +5,13 @@ use cucumber::gherkin::Step;
 use cucumber::{given, then, when};
 use playwright_rs::{AriaRole, BoundingBox, Locator};
 
-use crate::support::kept::kept_of;
-use crate::support::matching::exact_role;
-use crate::support::modal_dialog::{dialog_of, pattern_in_selector};
-use crate::support::page_reads::{attached, attached_within, attribute_within, read, trimmed};
-use crate::support::tournament_page::{eventually, retried, tab_panel};
+use crate::support::browsing::matching::exact_role;
+use crate::support::browsing::page_reads::{
+    attached, attached_within, attribute_within, read, trimmed,
+};
+use crate::support::on_pages::modal_dialog::{dialog_of, pattern_in_selector};
+use crate::support::on_pages::tournament_page::{eventually, retried, tab_panel};
+use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
 // The one box, found by the label the dialog gives it.

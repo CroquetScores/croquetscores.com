@@ -17,8 +17,8 @@ use croquetscores_web_specs::site::{environment, server_url};
 use cucumber::{given, then, when};
 use sqlx::Connection as _;
 
-use crate::support::control::{AccountToMake, make_account, session_for};
-use crate::support::site::{random_hex, root};
+use crate::support::running::control::{AccountToMake, make_account, session_for};
+use crate::support::running::site::{random_hex, root};
 use crate::support::world::WebWorld;
 
 /// What a scenario of the program has made and been told.

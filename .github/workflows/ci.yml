@@ -265,9 +265,9 @@ jobs:
       - run: compgen -G "$HOME/.cache/playwright-rust/*/playwright-*/" > /dev/null || cargo clean --package playwright-rs
         working-directory: src
 
-      # The runner, put where the site's programs are looked for from (support/site.rs): beneath
-      # src/target/debug, in deps. Its name has a hash in it that changes from build to build, so
-      # it is asked of cargo and the runner given a name the shards can run it by.
+      # The runner, put where the site's programs are looked for from (support/running/site.rs):
+      # beneath src/target/debug, in deps. Its name has a hash in it that changes from build to
+      # build, so it is asked of cargo and the runner given a name the shards can run it by.
       - run: |
           runner=$(cargo test --locked --no-run --test web --message-format=json \
             | jq -r 'select(.reason == "compiler-artifact" and .target.name == "web" and .executable != null) | .executable')

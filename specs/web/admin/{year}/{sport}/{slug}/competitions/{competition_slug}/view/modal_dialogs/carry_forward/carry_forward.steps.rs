@@ -5,9 +5,9 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{listed_item, refused_with};
-use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::{self, dialog_of};
-use crate::support::tournament_page::{eventually, settled};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::modal_dialog::{self, dialog_of};
+use crate::support::on_pages::tournament_page::{eventually, settled};
 use crate::support::world::WebWorld;
 
 const OPEN: &str = "dialog[open]";

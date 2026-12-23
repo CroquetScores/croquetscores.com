@@ -10,8 +10,8 @@ use crate::api_v1_api_of_apps::{
     Headers, answered, as_if_from, asked, bearer, scene_of, with_that_key,
 };
 use crate::api_v1_permissions_permissions::{bare, permissions_of};
-use crate::support::control::session_for;
-use crate::support::http::client;
+use crate::support::asking::http::client;
+use crate::support::running::control::session_for;
 use crate::support::world::WebWorld;
 
 #[derive(Deserialize)]

@@ -6,10 +6,10 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
 use crate::admin_home_tournaments::answer_to;
-use crate::support::control::session_for;
-use crate::support::http::client;
-use crate::support::languages::unmarked;
-use crate::support::words::words_for;
+use crate::support::asking::http::client;
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::running::control::session_for;
 use crate::support::world::WebWorld;
 
 const PAGE: &str = "/admin/administrator/api-keys";

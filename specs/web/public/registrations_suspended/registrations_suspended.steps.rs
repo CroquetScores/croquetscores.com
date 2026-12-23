@@ -3,14 +3,14 @@
 use cucumber::{given, then, when};
 use url::Url;
 
-use crate::support::control::emails_for;
-use crate::support::languages::unmarked;
-use crate::support::pages::{loaded, opened};
-use crate::support::recaptcha::{Service, take_down};
-use crate::support::words::words_for;
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::pages::{loaded, opened};
+use crate::support::running::control::emails_for;
+use crate::support::stand_ins::recaptcha::{Service, take_down};
 use crate::support::world::WebWorld;
 
-// Who the site is told administers it (support/site.rs).
+// Who the site is told administers it (support/running/site.rs).
 const ADMINISTRATOR: &str = "administrator@example.com";
 
 const REGISTRATIONS_SUSPENDED: &str = "/account/registrations-suspended";

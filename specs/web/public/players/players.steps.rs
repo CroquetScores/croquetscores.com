@@ -6,10 +6,10 @@ use cucumber::{then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::support::matching::exactly;
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::page_reads::{attribute_of, count_of, trimmed_text_of};
-use crate::support::pages::loaded;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::{attribute_of, count_of, trimmed_text_of};
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn place_of(which: &str) -> i32 {

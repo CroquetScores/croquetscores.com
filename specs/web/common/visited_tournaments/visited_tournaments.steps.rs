@@ -1,16 +1,16 @@
 //! The steps of `visited_tournaments.feature`: the tournaments a device has visited, which the home
 //! page lists above the others, and the cookie that remembers them. The lists themselves are
-//! `support/tournament_lists.rs`'s.
+//! `support/on_pages/tournament_lists.rs`'s.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{ClickOptions, Cookie, FilterOptions, FulfillOptions, Position};
 
 use crate::common_remembered_sorting_remembered_sorting::decoded;
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::ordinals::ordinal;
-use crate::support::page_reads::{attribute_of, count_of, nth};
-use crate::support::pages::loaded;
-use crate::support::tournament_lists::{box_of, list, rows};
+use crate::support::browsing::ordinals::ordinal;
+use crate::support::browsing::page_reads::{attribute_of, count_of, nth};
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::pages::loaded;
+use crate::support::on_pages::tournament_lists::{box_of, list, rows};
 use crate::support::world::WebWorld;
 
 fn visited(world: &WebWorld) -> Locator {

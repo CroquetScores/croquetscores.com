@@ -3,8 +3,8 @@
 use cucumber::{given, then, when};
 use url::Url;
 
-use crate::support::languages::unmarked;
-use crate::support::words::words_for;
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
 use crate::support::world::WebWorld;
 
 const CHANGE_NAME: &str = "/account/change-name";

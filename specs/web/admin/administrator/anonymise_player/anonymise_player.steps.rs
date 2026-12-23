@@ -1,21 +1,21 @@
 //! The page where an administrator anonymises a player (`anonymise_player.feature`), in a real
 //! browser. What it lists is filled in once the API has answered, so every step waits for what it
 //! looks at. The dialog it asks in is the modal dialog's, whose steps are shared
-//! (`support/modal_dialog.rs`), and so are those of its buttons, its heading and its width. An
-//! anonymising done before is set up through the site's test control, as the administrator, at the
-//! moment of setting up, and read back from the list beneath the search.
+//! (`support/on_pages/modal_dialog.rs`), and so are those of its buttons, its heading and its
+//! width. An anonymising done before is set up through the site's test control, as the
+//! administrator, at the moment of setting up, and read back from the list beneath the search.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 
 use serde_json::json;
 
-use crate::support::competitions::{tournament_of, within};
-use crate::support::control::{Method, call};
-use crate::support::kept::kept_of;
-use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::{dialog_of, field_of, opened};
-use crate::support::page_reads::{attached_within, attribute_within, read, said};
-use crate::support::tournament_page::retried;
+use crate::support::already_there::competitions::{tournament_of, within};
+use crate::support::browsing::page_reads::{attached_within, attribute_within, read, said};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::modal_dialog::{dialog_of, field_of, opened};
+use crate::support::on_pages::tournament_page::retried;
+use crate::support::running::control::{Method, call};
+use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
 // What an anonymised player is called, before the id that makes the name their own

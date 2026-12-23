@@ -19,10 +19,12 @@ use playwright_rs::protocol::BoundingBox;
 use regex::Regex;
 use serde_json::Value;
 
-use crate::support::page_reads::{bounding_box_of, count_of, words_of};
-use crate::support::placed::{assert_above, assert_below, assert_beside, assert_on_one_line};
-use crate::support::struck_through::{is_meta_data_struck_through, is_struck_through};
-use crate::support::tournament_page::retried_for;
+use crate::support::browsing::page_reads::{bounding_box_of, count_of, words_of};
+use crate::support::browsing::placed::{
+    assert_above, assert_below, assert_beside, assert_on_one_line,
+};
+use crate::support::browsing::struck_through::{is_meta_data_struck_through, is_struck_through};
+use crate::support::on_pages::tournament_page::retried_for;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 4] = ["first", "second", "third", "fourth"];

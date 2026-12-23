@@ -8,10 +8,10 @@ use serde_json::{Map, Value};
 use url::Url;
 
 use crate::common_remembered_sorting_remembered_sorting::decoded;
-use crate::support::languages::{CLOSES, OPENS};
-use crate::support::page_reads::{self, nth};
-use crate::support::site::site_told;
-use crate::support::tournaments::change_tournament;
+use crate::support::already_there::tournaments::change_tournament;
+use crate::support::browsing::page_reads::{self, nth};
+use crate::support::locales::languages::{CLOSES, OPENS};
+use crate::support::running::site::site_told;
 use crate::support::world::WebWorld;
 
 const BANNER: &str = ".try-banner";

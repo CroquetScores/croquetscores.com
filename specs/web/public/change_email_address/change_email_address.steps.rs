@@ -4,11 +4,11 @@
 use cucumber::{given, then, when};
 use url::Url;
 
-use crate::support::answers::{open_and_keep_the_answer, post_and_keep_the_answer};
-use crate::support::control::{QueuedEmail, emails_for};
-use crate::support::languages::unmarked;
-use crate::support::pages::loaded;
-use crate::support::words::words_for;
+use crate::support::asking::answers::{open_and_keep_the_answer, post_and_keep_the_answer};
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::pages::loaded;
+use crate::support::running::control::{QueuedEmail, emails_for};
 use crate::support::world::WebWorld;
 
 const CHANGE_EMAIL_ADDRESS: &str = "/account/change-email-address";

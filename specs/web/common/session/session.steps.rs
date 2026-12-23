@@ -8,11 +8,13 @@ use cucumber::{given, then, when};
 use playwright_rs::BrowserContext;
 use playwright_rs::protocol::{Cookie, WaitForOptions, WaitForState};
 
-use crate::support::control::{account_of_session, details_of_account, sessions_hold, sessions_of};
-use crate::support::http::client;
-use crate::support::network::open_page;
-use crate::support::sessions::another_browser;
-use crate::support::time::passes;
+use crate::support::already_there::sessions::another_browser;
+use crate::support::asking::http::client;
+use crate::support::browsing::network::open_page;
+use crate::support::running::control::{
+    account_of_session, details_of_account, sessions_hold, sessions_of,
+};
+use crate::support::running::time::passes;
 use crate::support::world::WebWorld;
 
 const HOME: &str = "/";

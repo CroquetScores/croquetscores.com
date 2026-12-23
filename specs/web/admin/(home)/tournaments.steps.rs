@@ -14,17 +14,17 @@ use serde_json::{Map, Value, json};
 use tokio::sync::oneshot;
 use url::Url;
 
-use crate::support::control::{Method, call};
-use crate::support::evaluate_with::evaluate_with;
-use crate::support::marks::{none_stray, unmarked_within};
-use crate::support::matching::{exact_role, exactly};
-use crate::support::ordinals::ordinal;
-use crate::support::page_reads::{attached, read, trimmed};
-use crate::support::pages::{opened, wait_for_address};
-use crate::support::tournament_page::retried_for;
-use crate::support::tournaments::change_tournament;
+use crate::support::already_there::tournaments::change_tournament;
+use crate::support::browsing::evaluate_with::evaluate_with;
+use crate::support::browsing::matching::{exact_role, exactly};
+use crate::support::browsing::ordinals::ordinal;
+use crate::support::browsing::page_reads::{attached, read, trimmed};
+use crate::support::locales::marks::{none_stray, unmarked_within};
+use crate::support::on_pages::pages::{opened, wait_for_address};
+use crate::support::on_pages::tournament_page::retried_for;
+use crate::support::on_pages::years::years_offered;
+use crate::support::running::control::{Method, call};
 use crate::support::world::WebWorld;
-use crate::support::years::years_offered;
 
 // The admin draws the list itself, after asking the API for it, so nothing here is read until the
 // list says it is the answer to what was last asked (Tournaments.tsx). What is read is then asked

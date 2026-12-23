@@ -11,8 +11,8 @@ publish.workspace = true
 doctest = false
 
 # The site as a command, which the service on the server runs and the specs of the website alone
-# start (specs/web/support/site.rs). Named for the site, since it is put where every program cargo
-# builds is put.
+# start (specs/web/support/running/site.rs). Named for the site, since it is put where every program
+# cargo builds is put.
 [[bin]]
 name = "croquetscores-site"
 path = "src/bin/site.rs"

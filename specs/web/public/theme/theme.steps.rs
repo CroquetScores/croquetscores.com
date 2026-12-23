@@ -4,7 +4,7 @@ use playwright_rs::protocol::{
     BoundingBox, ColorScheme, Cookie, EmulateMediaOptions, FulfillOptions,
 };
 
-use crate::support::pages::loaded;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::{ColourScheme, WebWorld};
 
 /// What each theme actually looks like, so that "the page is dark" is a claim about what was

@@ -1,7 +1,7 @@
 //! The privacy statement, read as a page without a browser.
 use cucumber::{then, when};
 
-use crate::support::looking::{look, looked_at};
+use crate::support::asking::looking::{look, looked_at};
 use crate::support::world::WebWorld;
 
 fn matches(pattern: &str, text: &str) -> bool {

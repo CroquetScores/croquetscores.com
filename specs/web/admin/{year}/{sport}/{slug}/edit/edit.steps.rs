@@ -6,9 +6,9 @@ use cucumber::{given, then, when};
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
 use serde_json::{Map, Value, json};
 
-use crate::support::kept::{kept_called, kept_of};
-use crate::support::marks::unmarked_within;
-use crate::support::tournaments::change_tournament;
+use crate::support::already_there::tournaments::change_tournament;
+use crate::support::locales::marks::unmarked_within;
+use crate::support::running::kept::{kept_called, kept_of};
 use crate::support::world::WebWorld;
 
 // Opened at the tournament's address as it is now, which is where the reader is sent from the

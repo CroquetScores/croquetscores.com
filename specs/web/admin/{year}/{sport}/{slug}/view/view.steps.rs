@@ -12,11 +12,11 @@ use playwright_rs::{AriaRole, Locator};
 use serde::Deserialize;
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_view::in_the_admin;
-use crate::support::kept::kept_of;
-use crate::support::marks::{announced_as, is_marked, unmarked_within};
-use crate::support::matching::exact_role;
-use crate::support::page_reads::{attached, bounding_box_of, drawn, read, trimmed};
-use crate::support::tournament_page::retried;
+use crate::support::browsing::matching::exact_role;
+use crate::support::browsing::page_reads::{attached, bounding_box_of, drawn, read, trimmed};
+use crate::support::locales::marks::{announced_as, is_marked, unmarked_within};
+use crate::support::on_pages::tournament_page::retried;
+use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
 const TAB_BAR: &str = ".tab-control";

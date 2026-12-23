@@ -8,11 +8,11 @@ use playwright_rs::protocol::{ColorScheme, EmulateMediaOptions, FilterOptions};
 use playwright_rs::{AriaRole, BoundingBox, Locator, Viewport};
 use serde_json::{Value, json};
 
-use crate::support::evaluate_with::evaluate_with;
-use crate::support::languages::unmarked;
-use crate::support::matching::exact_role;
-use crate::support::pages::{loaded, wait_for_address};
-use crate::support::site::{random_hex, site_told};
+use crate::support::browsing::evaluate_with::evaluate_with;
+use crate::support::browsing::matching::exact_role;
+use crate::support::locales::languages::unmarked;
+use crate::support::on_pages::pages::{loaded, wait_for_address};
+use crate::support::running::site::{random_hex, site_told};
 use crate::support::world::WebWorld;
 
 // Found as the stylesheet finds them, by the bookmark of the heading each list follows

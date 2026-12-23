@@ -1,7 +1,7 @@
 //! The site: told its settings by its environment, read by the same loader as every setting of
 //! the site (config.rs), and listening on every address of the machine at the port they name. It
 //! is what a deployment starts, and what the specs of the website alone start
-//! (specs/web/support/site.rs).
+//! (specs/web/support/running/site.rs).
 //!
 //! The site is put together by the composition root (server.rs), and what it is served with is
 //! chosen here: the pages and routes, the site's files, the admin built into `dist/admin` and the

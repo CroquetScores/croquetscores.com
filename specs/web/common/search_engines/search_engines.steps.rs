@@ -1,8 +1,9 @@
 //! The steps of `search_engines.feature`: what the robots file and a page's headers say to search
-//! engines, read from a plain request (`support/public_pages.rs`), as a search engine reads them.
+//! engines, read from a plain request (`support/on_pages/public_pages.rs`), as a search engine
+//! reads them.
 use cucumber::{then, when};
 
-use crate::support::public_pages::{ask_for, page_asked};
+use crate::support::on_pages::public_pages::{ask_for, page_asked};
 use crate::support::world::WebWorld;
 
 // Where nothing says which website, it is the one the setting is about.

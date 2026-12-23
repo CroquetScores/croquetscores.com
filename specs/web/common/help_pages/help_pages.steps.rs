@@ -1,12 +1,12 @@
 //! The steps of `help_pages.feature`: the help of every language, as the running site sends it
-//! (the steps that read it are in `support/help_of_every_language.rs`, since the page about the
-//! home screen is held to the same thing).
+//! (the steps that read it are in `support/locales/help_of_every_language.rs`, since the page about
+//! the home screen is held to the same thing).
 use std::sync::LazyLock;
 
 use cucumber::{then, when};
 use regex::Regex;
 
-use crate::support::help_of_every_language::{each_read, read_each};
+use crate::support::locales::help_of_every_language::{each_read, read_each};
 use crate::support::world::WebWorld;
 
 #[when(expr = "the {string} tournament's {string} page of each is read")]

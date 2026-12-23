@@ -11,7 +11,7 @@ use crate::api_v1_api_of_apps::{
     Headers, answered, asked, bearer, scene_of, the_mark_it_gave, with_that_key,
 };
 use crate::api_v1_gc_world_ranking_players_world_ranking_players::id_of;
-use crate::support::ids::part_of;
+use crate::support::browsing::ids::part_of;
 use crate::support::world::WebWorld;
 
 fn games_path(id: &str, more: &[(&str, &str)]) -> String {

@@ -8,11 +8,11 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_view::headed;
-use crate::support::kept::kept_of;
-use crate::support::marks::{none_stray, unmarked_within};
-use crate::support::matching::exactly;
-use crate::support::page_reads::read;
-use crate::support::tournament_page::{eventually, settled};
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::read;
+use crate::support::locales::marks::{none_stray, unmarked_within};
+use crate::support::on_pages::tournament_page::{eventually, settled};
+use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
 async fn open_team(world: &WebWorld, team: &str, name: &str) {

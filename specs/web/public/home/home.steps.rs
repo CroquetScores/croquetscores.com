@@ -1,13 +1,13 @@
 //! What is the home page's own. What its lists share with a year's is said in
-//! `specs/web/support/tournament_lists.rs`.
+//! `specs/web/support/on_pages/tournament_lists.rs`.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::GetByRoleOptions;
 use playwright_rs::{AriaRole, Cookie, Locator};
 use serde_json::json;
 
-use crate::support::evaluate_with::evaluate_with;
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::tournament_lists::{box_of, list, rows};
+use crate::support::browsing::evaluate_with::evaluate_with;
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::tournament_lists::{box_of, list, rows};
 use crate::support::world::WebWorld;
 
 /// `pairs` written as a query, as `URLSearchParams` writes one.

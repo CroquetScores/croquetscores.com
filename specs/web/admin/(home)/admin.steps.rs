@@ -2,9 +2,9 @@
 //! are, and what its tab is called.
 use cucumber::then;
 
-use crate::support::languages::{CLOSES, OPENS};
-use crate::support::marks::unmarked_within;
-use crate::support::page_reads::attached;
+use crate::support::browsing::page_reads::attached;
+use crate::support::locales::languages::{CLOSES, OPENS};
+use crate::support::locales::marks::unmarked_within;
 use crate::support::world::WebWorld;
 
 // Once the admin has drawn a heading, which every screen of it has, whether it is the screen

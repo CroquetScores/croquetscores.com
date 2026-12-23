@@ -4,10 +4,10 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::WaitForOptions;
 use serde_json::json;
 
-use crate::support::control::{Method, call};
-use crate::support::languages::unmarked;
-use crate::support::pages::loaded;
-use crate::support::words::words_for;
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::pages::loaded;
+use crate::support::running::control::{Method, call};
 use crate::support::world::WebWorld;
 
 // The build the admin was built to is no longer the one the site names.

@@ -1,8 +1,8 @@
 //! The steps of `sitemap.feature`: what a sitemap and the robots file name, read from a plain
-//! request (`support/public_pages.rs`), as a search engine reads them.
+//! request (`support/on_pages/public_pages.rs`), as a search engine reads them.
 use cucumber::then;
 
-use crate::support::public_pages::page_asked;
+use crate::support::on_pages::public_pages::page_asked;
 use crate::support::world::WebWorld;
 
 // The addresses a sitemap names, as a search engine reads them.

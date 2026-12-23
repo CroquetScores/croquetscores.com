@@ -56,7 +56,7 @@ const runner =
 // all but one would only wait on cargo's lock and then find it built. Said as it
 // builds, since a build that fails says why here.
 // The site's programs are built as each shard's runner builds them
-// (specs/web/support/site.rs), so that the shards find nothing left to build.
+// (specs/web/support/running/site.rs), so that the shards find nothing left to build.
 if (standIn === undefined) {
   const builds = [
     ["test", "--locked", "--test", "web", "--no-run"],

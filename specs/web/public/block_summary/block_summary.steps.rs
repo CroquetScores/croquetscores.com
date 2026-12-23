@@ -7,11 +7,13 @@ use cucumber::{then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::support::headings::{heading_of, lines_of};
-use crate::support::page_reads::nth;
-use crate::support::pages::loaded;
-use crate::support::placed::{assert_above, assert_below, assert_beside, assert_on_one_line};
-use crate::support::struck_through::{is_meta_data_struck_through, is_struck_through};
+use crate::support::browsing::headings::{heading_of, lines_of};
+use crate::support::browsing::page_reads::nth;
+use crate::support::browsing::placed::{
+    assert_above, assert_below, assert_beside, assert_on_one_line,
+};
+use crate::support::browsing::struck_through::{is_meta_data_struck_through, is_struck_through};
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 5] = ["first", "second", "third", "fourth", "fifth"];

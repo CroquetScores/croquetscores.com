@@ -6,8 +6,8 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::support::page_reads::count_of;
-use crate::support::pages::loaded;
+use crate::support::browsing::page_reads::count_of;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn place_of(which: &str, places: &[&str]) -> i32 {

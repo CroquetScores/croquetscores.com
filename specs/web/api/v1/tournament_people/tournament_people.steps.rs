@@ -8,8 +8,8 @@ use serde_json::{Value, json};
 use crate::api_site_as_caller::{list_of, listed_before, names_in};
 use crate::api_v1_api_of_apps::{answered, told};
 use crate::api_v1_permissions_permissions::{bare, listed_to_the_caller};
-use crate::support::control::session_for;
-use crate::support::http::client;
+use crate::support::asking::http::client;
+use crate::support::running::control::session_for;
 use crate::support::world::WebWorld;
 
 // The part is "scorer" or "manager", as the patterns allow.

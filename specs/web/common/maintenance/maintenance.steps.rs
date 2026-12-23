@@ -1,11 +1,12 @@
 //! The steps of `maintenance.feature`: the site while its database access is turned off for
 //! maintenance. Asked with a plain request, since what is read is what the site sends and not how
-//! a browser draws it; the switch itself is turned by the steps of `support/database_access.rs`.
+//! a browser draws it; the switch itself is turned by the steps of
+//! `support/running/database_access.rs`.
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 
-use crate::support::control::{AccountToMake, make_account, session_for};
-use crate::support::plain_requests::{Plainly, answered_of, ask_plainly, json_of};
+use crate::support::asking::plain_requests::{Plainly, answered_of, ask_plainly, json_of};
+use crate::support::running::control::{AccountToMake, make_account, session_for};
 use crate::support::world::WebWorld;
 
 // Said literally, so that a changed wording fails the scenarios that say it.

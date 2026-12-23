@@ -3,7 +3,7 @@
 use cucumber::then;
 use playwright_rs::Locator;
 
-use crate::support::page_reads::words_of;
+use crate::support::browsing::page_reads::words_of;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 3] = ["first", "second", "third"];

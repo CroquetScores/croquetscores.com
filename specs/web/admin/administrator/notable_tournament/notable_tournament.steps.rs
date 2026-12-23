@@ -1,14 +1,14 @@
 //! The page where an administrator judges a national or an international tournament
 //! (`notable_tournament.feature`), in a real browser. What it shows is filled in once the API has
 //! answered, so every step waits for what it looks at. The dialog it asks in is the modal
-//! dialog's, whose steps are shared (`support/modal_dialog.rs`).
+//! dialog's, whose steps are shared (`support/on_pages/modal_dialog.rs`).
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::WaitForOptions;
 
-use crate::support::matching::exactly;
-use crate::support::page_reads::{attached_within, attribute_within, read};
-use crate::support::tournament_page::retried;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::{attached_within, attribute_within, read};
+use crate::support::on_pages::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 fn button_called(world: &WebWorld, words: &str) -> Locator {

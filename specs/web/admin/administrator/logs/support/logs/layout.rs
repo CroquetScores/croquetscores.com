@@ -3,8 +3,8 @@
 use cucumber::then;
 use playwright_rs::{BoundingBox, Locator};
 
-use crate::support::page_reads::{attached_within, said};
-use crate::support::tournament_page::retried;
+use crate::support::browsing::page_reads::{attached_within, said};
+use crate::support::on_pages::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 use super::box_soon;

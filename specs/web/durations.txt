@@ -1,6 +1,6 @@
 # The seconds each feature of specs/web took, by its path from the root of the repository, which
-# the runner's --shard shares the features out by (support/features.rs), so that CI's shards of
-# them finish at much the same time. Read from the timestamps of the logs of a run of CI on
+# the runner's --shard shares the features out by (support/running/features.rs), so that CI's shards
+# of them finish at much the same time. Read from the timestamps of the logs of a run of CI on
 # 14 December 2026, from one feature's first line to the next's.
 #
 # Only a guide: a feature not here is taken to be as long as the average, and one that has grown

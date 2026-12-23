@@ -6,7 +6,7 @@ use reqwest::Method;
 use serde_json::{Map, Value};
 
 use crate::api_v1_api_of_apps::{Answer, asked, scene_of, with_that_key};
-use crate::support::http::client;
+use crate::support::asking::http::client;
 use crate::support::world::WebWorld;
 
 #[when("the API is asked for its own address")]

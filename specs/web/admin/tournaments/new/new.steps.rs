@@ -11,13 +11,13 @@ use playwright_rs::protocol::{FilterOptions, SelectOption, WaitForOptions, WaitF
 use playwright_rs::{AriaRole, BoundingBox, Locator};
 use serde::Deserialize;
 
-use crate::support::kept::kept_called;
-use crate::support::marks::unmarked_within;
-use crate::support::matching::exact_role;
-use crate::support::modal_dialog::dialog_of;
-use crate::support::ordinals::ordinal;
-use crate::support::page_reads::said;
-use crate::support::tournament_page::retried;
+use crate::support::browsing::matching::exact_role;
+use crate::support::browsing::ordinals::ordinal;
+use crate::support::browsing::page_reads::said;
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::modal_dialog::dialog_of;
+use crate::support::on_pages::tournament_page::retried;
+use crate::support::running::kept::kept_called;
 use crate::support::world::WebWorld;
 
 const NEW_TOURNAMENT: &str = "/admin/tournaments/new";

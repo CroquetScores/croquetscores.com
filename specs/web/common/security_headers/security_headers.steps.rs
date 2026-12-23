@@ -7,8 +7,8 @@ use cucumber::{then, when};
 use reqwest::header::HeaderMap;
 use sha2::{Digest, Sha256};
 
-use crate::support::http::client;
-use crate::support::plain_requests::{Answered, keep_answer};
+use crate::support::asking::http::client;
+use crate::support::asking::plain_requests::{Answered, keep_answer};
 use crate::support::world::WebWorld;
 
 /// The headers of what the site answered last.

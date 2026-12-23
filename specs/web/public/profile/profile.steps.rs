@@ -3,9 +3,9 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use url::Url;
 
-use crate::support::languages::unmarked;
-use crate::support::pages::opened;
-use crate::support::words::words_for;
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::pages::opened;
 use crate::support::world::WebWorld;
 
 const PROFILE: &str = "/account/profile";

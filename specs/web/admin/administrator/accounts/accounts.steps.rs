@@ -8,13 +8,13 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::{FilterOptions, WaitForOptions, WaitForState};
 use regex::Regex;
 
-use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::network::network_idle;
-use crate::support::page_reads::{said, trimmed};
-use crate::support::people::option_of;
-use crate::support::server_error::{A_SERVER_ERROR, answer_next_get};
-use crate::support::tournament_page::retried;
+use crate::support::browsing::network::network_idle;
+use crate::support::browsing::page_reads::{said, trimmed};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::people::option_of;
+use crate::support::on_pages::tournament_page::retried;
+use crate::support::running::server_error::{A_SERVER_ERROR, answer_next_get};
 use crate::support::world::WebWorld;
 
 /// `selector`, narrowed to what reads `words` and nothing else, as Playwright's `hasText`

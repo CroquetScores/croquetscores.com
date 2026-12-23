@@ -6,12 +6,12 @@ use playwright_rs::protocol::FilterOptions;
 use url::Url;
 
 use crate::common_layout_layout::out_of_sight;
-use crate::support::drawn_lines::lines_drawn;
-use crate::support::marks::{is_marked, unmarked_within};
-use crate::support::matching::exactly;
-use crate::support::menu_link::menu_link;
-use crate::support::page_reads::{attribute_of, count_of};
-use crate::support::pages::loaded;
+use crate::support::browsing::drawn_lines::lines_drawn;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::{attribute_of, count_of};
+use crate::support::locales::marks::{is_marked, unmarked_within};
+use crate::support::on_pages::menu_link::menu_link;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn search_box(world: &WebWorld) -> Locator {

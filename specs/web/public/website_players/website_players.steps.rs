@@ -3,10 +3,10 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use url::Url;
 
-use crate::support::marks::unmarked_within;
-use crate::support::matching::exactly;
-use crate::support::page_reads::count_of;
-use crate::support::pages::loaded;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::count_of;
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn search_box(world: &WebWorld) -> Locator {

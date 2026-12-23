@@ -6,11 +6,13 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::BoundingBox;
 
-use crate::support::marks::unmarked_within;
-use crate::support::page_reads::{attribute_of, bounding_box_of, count_of, trimmed_text_of};
-use crate::support::pages::{loaded, opened};
-use crate::support::placed::{assert_below, assert_beside, assert_on_one_line};
-use crate::support::struck_through::{is_meta_data_struck_through, is_struck_through};
+use crate::support::browsing::page_reads::{
+    attribute_of, bounding_box_of, count_of, trimmed_text_of,
+};
+use crate::support::browsing::placed::{assert_below, assert_beside, assert_on_one_line};
+use crate::support::browsing::struck_through::{is_meta_data_struck_through, is_struck_through};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::pages::{loaded, opened};
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 3] = ["first", "second", "third"];

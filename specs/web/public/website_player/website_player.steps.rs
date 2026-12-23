@@ -5,12 +5,12 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use regex::Regex;
 
-use crate::support::drawn_lines::lines_drawn;
-use crate::support::marks::unmarked_within;
-use crate::support::matching::{escaped, exactly};
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::page_reads::{attribute_of, count_of, nth};
-use crate::support::pages::loaded;
+use crate::support::browsing::drawn_lines::lines_drawn;
+use crate::support::browsing::matching::{escaped, exactly};
+use crate::support::browsing::page_reads::{attribute_of, count_of, nth};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 fn rows(world: &WebWorld) -> Locator {

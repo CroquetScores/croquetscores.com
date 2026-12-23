@@ -2,9 +2,9 @@
 use cucumber::{given, then};
 use regex::Regex;
 
-use crate::support::help_folders::{PageToWrite, a_help_holding};
-use crate::support::looking::looked_at;
-use crate::support::site::site_told;
+use crate::support::asking::looking::looked_at;
+use crate::support::locales::help_folders::{PageToWrite, a_help_holding};
+use crate::support::running::site::site_told;
 use crate::support::world::WebWorld;
 
 // A help that has the page in English and in no other language, which is what a language with

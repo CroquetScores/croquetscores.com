@@ -6,11 +6,11 @@ use cucumber::{given, then};
 use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
-use crate::support::commentary_pages::commentary_link;
-use crate::support::languages::unmarked;
-use crate::support::matching::{exact_role, whole_words};
-use crate::support::new_marks::{colour_of, danger_on};
-use crate::support::page_reads::nth;
+use crate::support::browsing::matching::{exact_role, whole_words};
+use crate::support::browsing::page_reads::nth;
+use crate::support::locales::languages::unmarked;
+use crate::support::on_pages::commentary_pages::commentary_link;
+use crate::support::on_pages::new_marks::{colour_of, danger_on};
 use crate::support::world::WebWorld;
 
 fn commentaries(world: &WebWorld) -> Locator {

@@ -8,9 +8,9 @@ use regex::Regex;
 use serde_json::{Map, Value};
 use tokio::sync::OnceCell;
 
-use crate::support::headers::telling;
-use crate::support::http::client;
-use crate::support::public_pages::{ask_for, page_asked};
+use crate::support::asking::headers::telling;
+use crate::support::asking::http::client;
+use crate::support::on_pages::public_pages::{ask_for, page_asked};
 use crate::support::world::WebWorld;
 
 // The folder of the site's pictures each website's are in, by the name the scenarios call the

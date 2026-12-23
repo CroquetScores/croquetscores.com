@@ -14,14 +14,14 @@ use regex::Regex;
 use tokio::sync::oneshot;
 use url::Url;
 
-use crate::support::kept::{KeptPlayer, kept_of};
-use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::{dialog_of, opened, pattern_in_selector, status};
-use crate::support::page_reads::{attached, attached_within, read, trimmed};
-use crate::support::tournament_page::{eventually, retried, settled, tab_panel};
-use crate::support::words::words_for;
+use crate::support::browsing::page_reads::{attached, attached_within, read, trimmed};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::modal_dialog::{dialog_of, opened, pattern_in_selector, status};
+use crate::support::on_pages::tournament_page::{eventually, retried, settled, tab_panel};
+use crate::support::on_pages::world_ranking_players::world_ranking_player_id;
+use crate::support::running::kept::{KeptPlayer, kept_of};
 use crate::support::world::WebWorld;
-use crate::support::world_ranking_players::world_ranking_player_id;
 
 // The open dialog as a selector rather than a locator, for the page to be asked about and for the
 // marks to be looked for within: the one `dialog_of` finds.

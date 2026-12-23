@@ -8,7 +8,7 @@ use cucumber::{then, when};
 use playwright_rs::protocol::{EmulateMediaOptions, Media, Viewport};
 use playwright_rs::{BoundingBox, Locator};
 
-use crate::support::page_reads::trimmed;
+use crate::support::browsing::page_reads::trimmed;
 use crate::support::world::WebWorld;
 
 fn print_button(world: &WebWorld) -> Locator {

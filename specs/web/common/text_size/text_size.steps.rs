@@ -4,7 +4,7 @@ use cucumber::{given, then, when};
 use playwright_rs::protocol::CDPSession;
 use serde_json::{Value, json};
 
-use crate::support::browser::reopened_browser;
+use crate::support::browsing::browser::reopened_browser;
 use crate::support::world::WebWorld;
 
 // A browser's usual text is 16 pixels, which is what "its usual size" and every percentage below

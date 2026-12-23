@@ -4,7 +4,7 @@ use cucumber::then;
 use playwright_rs::AriaRole;
 use playwright_rs::Locator;
 
-use crate::support::matching::exact_role;
+use crate::support::browsing::matching::exact_role;
 use crate::support::world::WebWorld;
 
 fn pencil_of(world: &WebWorld) -> Locator {

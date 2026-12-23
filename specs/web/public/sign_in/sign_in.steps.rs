@@ -8,10 +8,10 @@ use cucumber::{given, then, when};
 use playwright_rs::protocol::BoundingBox;
 use url::Url;
 
-use crate::support::browser::with_scripting;
-use crate::support::buttons::drawn_beside_a_button;
-use crate::support::headers::telling;
-use crate::support::languages::unmarked;
+use crate::support::asking::headers::telling;
+use crate::support::browsing::browser::with_scripting;
+use crate::support::browsing::buttons::drawn_beside_a_button;
+use crate::support::locales::languages::unmarked;
 use crate::support::world::WebWorld;
 
 const SIGN_IN: &str = "/account/sign-in";

@@ -3,8 +3,8 @@
 use cucumber::{then, when};
 use url::Url;
 
-use crate::support::languages::unmarked;
-use crate::support::pages::opened;
+use crate::support::locales::languages::unmarked;
+use crate::support::on_pages::pages::opened;
 use crate::support::world::WebWorld;
 
 const WELCOME: &str = "/account/welcome";

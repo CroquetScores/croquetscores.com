@@ -1,7 +1,7 @@
 //! The steps of `google.feature`: the register page's offer to register with Google, the round
 //! trip to Google's stand-in and back, and what the site does with a way back it did not send the
 //! reader along. How an offer is measured and pressed is shared with the sign in page's
-//! (`support/google_offer.rs`); what is here is which offer is meant, and the way back.
+//! (`support/on_pages/google_offer.rs`); what is here is which offer is meant, and the way back.
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use cucumber::{given, then, when};
@@ -10,21 +10,21 @@ use playwright_rs::protocol::{Cookie, Response};
 use serde_json::{Value, json};
 use url::Url;
 
-use crate::support::control::{Method, call, encoded};
-use crate::support::evaluate_with::evaluate_with;
-use crate::support::google_offer::{
+use crate::support::browsing::evaluate_with::evaluate_with;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::google_offer::{
     CALLBACK, box_of, line_is_beneath_the_offer, line_saying, lines_saying,
     message_is_above_the_offer, offer_carries_googles_icon, offer_count, offer_is_a_button,
     offer_is_above_the_email_address_field, offer_is_as_wide_as_the_email_address_field,
     offer_is_beneath_the_title_bar, offer_is_in_the_dialog, offer_looks_like_a_button,
     press_the_offer, ways_back_followed,
 };
-use crate::support::google_stand_in::{
+use crate::support::running::control::{Method, call, encoded};
+use crate::support::running::site::{logged_since, mark_the_log, site_told};
+use crate::support::running::time::passes;
+use crate::support::stand_ins::google_stand_in::{
     GOOGLE_CREDENTIALS_FOR_SCENARIOS, Misbehaving, a_code_nobody_was_sent_for, misbehave,
 };
-use crate::support::site::{logged_since, mark_the_log, site_told};
-use crate::support::time::passes;
-use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
 /// What the site keeps the way back for, as it says so itself.

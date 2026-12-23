@@ -2,7 +2,7 @@
 //! by whether the site refused it as coming from another site.
 use cucumber::{given, then};
 
-use crate::support::http::client;
+use crate::support::asking::http::client;
 use crate::support::world::WebWorld;
 
 /// What a scenario says about the request it sends, until it is judged: which website it is for,

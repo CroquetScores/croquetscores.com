@@ -4,7 +4,7 @@
 use cucumber::{then, when};
 use reqwest::Method;
 
-use crate::support::http::client;
+use crate::support::asking::http::client;
 use crate::support::world::WebWorld;
 
 /// What the site answered last: its status and where it said to go, where it said.

@@ -6,9 +6,9 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::WaitForOptions;
 use serde_json::json;
 
-use crate::support::control::{Method, call};
-use crate::support::page_reads::{attribute_within, inner_text_within};
-use crate::support::tournament_page::retried;
+use crate::support::browsing::page_reads::{attribute_within, inner_text_within};
+use crate::support::on_pages::tournament_page::retried;
+use crate::support::running::control::{Method, call};
 use crate::support::world::WebWorld;
 
 fn row_at(world: &WebWorld, place: &str) -> Locator {

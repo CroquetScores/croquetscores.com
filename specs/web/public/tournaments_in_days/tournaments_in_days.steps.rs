@@ -1,9 +1,9 @@
 //! What is the page of the tournaments between two days' own. What its list shares with the home
-//! page's and a year's is said in `specs/web/support/tournament_lists.rs`.
+//! page's and a year's is said in `specs/web/support/on_pages/tournament_lists.rs`.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 
-use crate::support::tournament_lists::rows;
+use crate::support::on_pages::tournament_lists::rows;
 use crate::support::world::WebWorld;
 
 /// What a scenario said of the days and the page.

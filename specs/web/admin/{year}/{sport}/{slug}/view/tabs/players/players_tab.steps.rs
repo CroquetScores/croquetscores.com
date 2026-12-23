@@ -6,12 +6,12 @@ use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::has_the_focus;
-use crate::support::icons::assert_drawn_as_trash_can;
-use crate::support::marks::{is_marked, unmarked_within};
-use crate::support::matching::{exact_role, exactly};
-use crate::support::modal_dialog::{dialog_of, opened};
-use crate::support::page_reads::{attached_within, nth, read, trimmed};
-use crate::support::tournament_page::{Tab, eventually, open_tab, tab_panel};
+use crate::support::browsing::icons::assert_drawn_as_trash_can;
+use crate::support::locales::marks::{is_marked, unmarked_within};
+use crate::support::browsing::matching::{exact_role, exactly};
+use crate::support::on_pages::modal_dialog::{dialog_of, opened};
+use crate::support::browsing::page_reads::{attached_within, nth, read, trimmed};
+use crate::support::on_pages::tournament_page::{Tab, eventually, open_tab, tab_panel};
 use crate::support::world::WebWorld;
 
 // A team's list is drawn as a player's is, its rows, options and archived alike, so each step

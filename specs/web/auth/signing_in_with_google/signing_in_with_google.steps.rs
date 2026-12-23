@@ -1,16 +1,16 @@
 //! The steps of `signing_in_with_google.feature`: the sign in page's offer to sign in with Google.
 //! How an offer is measured and pressed is shared with the register page's
-//! (`support/google_offer.rs`); what is here is which offer is meant.
+//! (`support/on_pages/google_offer.rs`); what is here is which offer is meant.
 use cucumber::{given, then, when};
 
-use crate::support::control::encoded;
-use crate::support::google_offer::{
+use crate::support::browsing::network::network_idle;
+use crate::support::on_pages::google_offer::{
     line_is_beneath_the_offer, message_is_above_the_offer, offer_carries_googles_icon, offer_count,
     offer_is_a_button, offer_is_above_the_email_address_field,
     offer_is_as_wide_as_the_email_address_field, offer_is_beneath_the_title_bar,
     offer_is_in_the_dialog, offer_looks_like_a_button, press_the_offer,
 };
-use crate::support::network::network_idle;
+use crate::support::running::control::encoded;
 use crate::support::world::WebWorld;
 
 // Known by where it goes and which page it says sent the reader, whatever it carries after that

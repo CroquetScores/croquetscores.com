@@ -9,12 +9,12 @@ use playwright_rs::{AriaRole, BoundingBox, Locator};
 use regex::Regex;
 use tokio::sync::oneshot;
 
-use crate::support::marks::{none_stray, unmarked_within};
-use crate::support::matching::exact_role;
-use crate::support::modal_dialog::{self, dialog_of, field_of, status};
-use crate::support::page_reads::{attached, attribute_within, read, trimmed};
-use crate::support::server_error::{A_SERVER_ERROR, AN_EMPTY_REPLY, answer_next_get};
-use crate::support::tournament_page::eventually;
+use crate::support::browsing::matching::exact_role;
+use crate::support::browsing::page_reads::{attached, attribute_within, read, trimmed};
+use crate::support::locales::marks::{none_stray, unmarked_within};
+use crate::support::on_pages::modal_dialog::{self, dialog_of, field_of, status};
+use crate::support::on_pages::tournament_page::eventually;
+use crate::support::running::server_error::{A_SERVER_ERROR, AN_EMPTY_REPLY, answer_next_get};
 use crate::support::world::WebWorld;
 
 const OPEN: &str = "dialog[open]";

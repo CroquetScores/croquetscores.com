@@ -7,10 +7,12 @@ use cucumber::{then, when};
 use playwright_rs::{BoundingBox, Locator};
 use serde::Deserialize;
 
-use crate::support::kept::kept_of;
-use crate::support::page_reads::{attached_within, attribute_within, inner_text_within, read};
-use crate::support::pages::wait_for_address;
-use crate::support::tournament_page::retried_for;
+use crate::support::browsing::page_reads::{
+    attached_within, attribute_within, inner_text_within, read,
+};
+use crate::support::on_pages::pages::wait_for_address;
+use crate::support::on_pages::tournament_page::retried_for;
+use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
 // Retried for three seconds, which leaves a step time to fail with what it found rather than with

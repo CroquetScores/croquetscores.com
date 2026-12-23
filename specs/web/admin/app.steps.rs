@@ -9,8 +9,8 @@ use std::time::{Duration, Instant};
 use cucumber::{given, then, when};
 use playwright_rs::protocol::{ClickOptions, KeyboardModifier, WaitForOptions, WaitForState};
 
-use crate::support::menu_link::menu_link;
-use crate::support::pages::loaded;
+use crate::support::on_pages::menu_link::menu_link;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 /// Whether what the scenario left on the window is still there.

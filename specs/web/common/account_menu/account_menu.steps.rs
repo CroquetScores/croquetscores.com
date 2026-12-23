@@ -4,9 +4,9 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{ClickOptions, Position};
 
-use crate::support::languages::{CLOSES, OPENS};
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::press_outside::press_outside;
+use crate::support::browsing::press_outside::press_outside;
+use crate::support::locales::languages::{CLOSES, OPENS};
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
 use crate::support::world::WebWorld;
 
 // Where the account menu's way out leads.

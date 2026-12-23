@@ -9,12 +9,12 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use serde_json::{Value, json};
 
-use crate::support::http::client;
-use crate::support::journal;
-use crate::support::page_reads::{attached_within, said};
-use crate::support::pages::wait_for_address;
-use crate::support::site::site;
-use crate::support::tournament_page::retried;
+use crate::support::asking::http::client;
+use crate::support::browsing::page_reads::{attached_within, said};
+use crate::support::on_pages::pages::wait_for_address;
+use crate::support::on_pages::tournament_page::retried;
+use crate::support::running::journal;
+use crate::support::running::site::site;
 use crate::support::world::WebWorld;
 
 use super::narrowing::{search_of, text};

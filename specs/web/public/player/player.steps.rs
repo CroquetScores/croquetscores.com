@@ -6,9 +6,9 @@ use cucumber::{then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{BoundingBox, FilterOptions};
 
-use crate::support::page_reads::{bounding_box_of, count_of, words_of};
-use crate::support::pages::loaded;
-use crate::support::struck_through::is_struck_through;
+use crate::support::browsing::page_reads::{bounding_box_of, count_of, words_of};
+use crate::support::browsing::struck_through::is_struck_through;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 3] = ["first", "second", "third"];
