@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { idInAddress } from "../../shared/api.js";
-import { Field, type Refusal } from "../../shared/Field.js";
+import { Field, type Refusal } from "../../shared/forms/Field.js";
 import { knows, say } from "../../shared/words.js";
 import "./apiKeys.css";
 

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field, type Refusal } from "./Field.js";
-import { ModalDialog } from "./ModalDialog.js";
-import { knows, say } from "./words.js";
-import { noOption, optionFace } from "./optionFace.js";
-import { idInAddress, refusalOf } from "./api.js";
-import "./listed.css";
+import { Field, type Refusal } from "../forms/Field.js";
+import { ModalDialog } from "../dialogs/ModalDialog.js";
+import { knows, say } from "../words.js";
+import { noOption, optionFace } from "../forms/optionFace.js";
+import { idInAddress, refusalOf } from "../api.js";
+import "../lists/listed.css";
 import "./people.css";
 
 // Somebody given a part by their email address, in a field beside the list,

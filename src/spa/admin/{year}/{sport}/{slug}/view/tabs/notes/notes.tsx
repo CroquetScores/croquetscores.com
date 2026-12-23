@@ -1,17 +1,17 @@
 import { useState } from "react";
 
-import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
+import { ModalDialog } from "../../../../../../shared/dialogs/ModalDialog.js";
 import {
   standardHelp,
   teamsHelp,
-} from "../../../../../../shared/helpAddress.js";
+} from "../../../../../../shared/help/helpAddress.js";
 import { knows, say } from "../../../../../../shared/words.js";
 import { type NoteListed, NotePanel } from "./notePanel.js";
 import { idInAddress, refusalOf } from "../../../../../../shared/api.js";
-import "../../../../../../shared/listed.css";
-import { useListed } from "../../../../../../shared/useListed.js";
-import { Pencil } from "../../../../../../shared/Pencil.js";
-import { TrashCan } from "../../../../../../shared/TrashCan.js";
+import "../../../../../../shared/lists/listed.css";
+import { useListed } from "../../../../../../shared/lists/useListed.js";
+import { Pencil } from "../../../../../../shared/icons/Pencil.js";
+import { TrashCan } from "../../../../../../shared/icons/TrashCan.js";
 
 // The Notes tab (notes_tab.feature): the notes a tournament's managers wrote
 // for its readers, the most recently written first, each by its title and

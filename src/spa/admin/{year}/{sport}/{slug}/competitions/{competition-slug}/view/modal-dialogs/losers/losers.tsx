@@ -1,9 +1,12 @@
 import { useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../../../shared/Field.js";
-import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
-import { DialogProblems } from "../../../../../../../../shared/DialogProblems.js";
-import { useFocusFirstRefused } from "../../../../../../../../shared/useFocusFirstRefused.js";
+import {
+  Field,
+  type Refusal,
+} from "../../../../../../../../shared/forms/Field.js";
+import { ModalDialog } from "../../../../../../../../shared/dialogs/ModalDialog.js";
+import { DialogProblems } from "../../../../../../../../shared/dialogs/DialogProblems.js";
+import { useFocusFirstRefused } from "../../../../../../../../shared/forms/useFocusFirstRefused.js";
 import { idInAddress } from "../../../../../../../../shared/api.js";
 import { knows, say } from "../../../../../../../../shared/words.js";
 

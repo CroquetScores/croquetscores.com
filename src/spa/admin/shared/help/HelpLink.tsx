@@ -1,4 +1,4 @@
-import { say } from "./words.js";
+import { say } from "../words.js";
 
 import "./helpLink.css";
 

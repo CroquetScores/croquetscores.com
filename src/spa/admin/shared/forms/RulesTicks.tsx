@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Field, type Refusal } from "./Field.js";
-import { say } from "./words.js";
+import { say } from "../words.js";
 
 interface TickProps {
   readonly name: string;

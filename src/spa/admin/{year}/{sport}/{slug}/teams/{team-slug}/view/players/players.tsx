@@ -4,14 +4,14 @@ import { say } from "../../../../../../../shared/words.js";
 import {
   noOption,
   optionFace,
-} from "../../../../../../../shared/optionFace.js";
+} from "../../../../../../../shared/forms/optionFace.js";
 import {
   TeamPlayerDialog,
   type TeamPlayerAsTheyAre,
 } from "../modal-dialogs/team-player/team-player.js";
 import { idInAddress } from "../../../../../../../shared/api.js";
-import { useListed } from "../../../../../../../shared/useListed.js";
-import "../../../../../../../shared/listed.css";
+import { useListed } from "../../../../../../../shared/lists/useListed.js";
+import "../../../../../../../shared/lists/listed.css";
 
 // A team's players (team_players.feature), which are its page: those in use in
 // the team's order, each by their name alone, offering Edit, Archive, Up and

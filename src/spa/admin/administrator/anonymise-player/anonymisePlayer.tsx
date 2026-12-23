@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field } from "../../shared/Field.js";
-import { ModalDialog } from "../../shared/ModalDialog.js";
+import { Field } from "../../shared/forms/Field.js";
+import { ModalDialog } from "../../shared/dialogs/ModalDialog.js";
 import { refusalOf } from "../../shared/api.js";
 import { knows, say } from "../../shared/words.js";
 import "./anonymisePlayer.css";

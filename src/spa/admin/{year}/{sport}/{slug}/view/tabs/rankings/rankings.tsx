@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { datedWithYear } from "../../../../../../shared/dates.js";
 import { say } from "../../../../../../shared/words.js";
-import "../../../../../../shared/listed.css";
+import "../../../../../../shared/lists/listed.css";
 import "./rankings.css";
 
 /** A competition the rankings file leaves out, and why, as the API answers it. */

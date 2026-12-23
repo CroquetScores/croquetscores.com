@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { go } from "../../../../shared/navigation.js";
-import { TabControl } from "../../../../shared/TabControl.js";
+import { TabControl } from "../../../../shared/tabs/TabControl.js";
 import { HeldPage } from "../HeldPage.js";
 import { TournamentSections } from "../TournamentSections.js";
 import { say } from "../../../../shared/words.js";
@@ -15,10 +15,13 @@ import { TeamsTab } from "./tabs/teams/teams.js";
 import { TestsTab } from "./tabs/tests/tests.js";
 import { refusalOf } from "../../../../shared/api.js";
 import { RefusedPage } from "../RefusedPage.js";
-import { Pencil } from "../../../../shared/Pencil.js";
-import { TrashCan } from "../../../../shared/TrashCan.js";
+import { Pencil } from "../../../../shared/icons/Pencil.js";
+import { TrashCan } from "../../../../shared/icons/TrashCan.js";
 import { DeleteTournamentDialog } from "./modal-dialogs/delete/delete.js";
-import { standardHelp, teamsHelp } from "../../../../shared/helpAddress.js";
+import {
+  standardHelp,
+  teamsHelp,
+} from "../../../../shared/help/helpAddress.js";
 
 // A tournament's page (view.feature): headed by its name, with what there is
 // to run in six tabs beneath it, and the section bar leading to its

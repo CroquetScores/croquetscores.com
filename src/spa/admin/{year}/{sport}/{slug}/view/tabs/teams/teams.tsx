@@ -2,10 +2,13 @@ import { useState } from "react";
 
 import { say } from "../../../../../../shared/words.js";
 import { TeamDialog, type TeamAsItIs } from "../../modal-dialogs/team/team.js";
-import { noOption, optionFace } from "../../../../../../shared/optionFace.js";
+import {
+  noOption,
+  optionFace,
+} from "../../../../../../shared/forms/optionFace.js";
 import { idInAddress } from "../../../../../../shared/api.js";
-import "../../../../../../shared/listed.css";
-import { useListed } from "../../../../../../shared/useListed.js";
+import "../../../../../../shared/lists/listed.css";
+import { useListed } from "../../../../../../shared/lists/useListed.js";
 
 // The Teams tab (teams_tab.feature) of a tournament played by teams: the teams
 // in use in the tournament's order, each with its short name and the flag it

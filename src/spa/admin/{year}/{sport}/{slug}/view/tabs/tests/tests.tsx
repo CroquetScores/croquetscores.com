@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 
-import { useAdvantageOffered } from "../../../../../../shared/useAdvantageOffered.js";
+import { useAdvantageOffered } from "../../../../../../shared/lists/useAdvantageOffered.js";
 import { dayWritten } from "../../../../../../shared/dates.js";
 import { knows, say } from "../../../../../../shared/words.js";
 import { TestDialog, type TestAsItIs } from "../../modal-dialogs/test/test.js";
-import { noOption, optionFace } from "../../../../../../shared/optionFace.js";
+import {
+  noOption,
+  optionFace,
+} from "../../../../../../shared/forms/optionFace.js";
 import { idInAddress, refusalOf } from "../../../../../../shared/api.js";
-import "../../../../../../shared/listed.css";
-import { Pencil } from "../../../../../../shared/Pencil.js";
+import "../../../../../../shared/lists/listed.css";
+import { Pencil } from "../../../../../../shared/icons/Pencil.js";
 import { sectionsChanged } from "../../../sectionsChanged.js";
 
 // The Tests tab (tests_tab.feature) of a tournament played by teams, which

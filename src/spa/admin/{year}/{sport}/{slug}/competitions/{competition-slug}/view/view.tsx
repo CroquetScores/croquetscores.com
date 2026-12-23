@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-import { useAdvantageOffered } from "../../../../../../shared/useAdvantageOffered.js";
+import { useAdvantageOffered } from "../../../../../../shared/lists/useAdvantageOffered.js";
 import { go } from "../../../../../../shared/navigation.js";
-import { TabControl } from "../../../../../../shared/TabControl.js";
+import { TabControl } from "../../../../../../shared/tabs/TabControl.js";
 import { HeldPage } from "../../../HeldPage.js";
 import { TournamentSections } from "../../../TournamentSections.js";
 import { say } from "../../../../../../shared/words.js";
@@ -10,13 +10,13 @@ import { CompetitionPlayersTab } from "./tabs/players/players.js";
 import { ScoresTab } from "./tabs/scores/scores.js";
 import { LosersTab } from "./tabs/losers/losers.js";
 import { idInAddress, refusalOf } from "../../../../../../shared/api.js";
-import { Pencil } from "../../../../../../shared/Pencil.js";
+import { Pencil } from "../../../../../../shared/icons/Pencil.js";
 import {
   CompetitionDialog,
   type CompetitionAsItIs,
 } from "../../../view/modal-dialogs/competition/competition.js";
 import { RefusedPage } from "../../../RefusedPage.js";
-import { standardHelp } from "../../../../../../shared/helpAddress.js";
+import { standardHelp } from "../../../../../../shared/help/helpAddress.js";
 
 // A competition's page (view.feature beneath the competition): headed by its
 // name, with what there is to run in two tabs, laid out and chosen as the

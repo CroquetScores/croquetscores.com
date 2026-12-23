@@ -1,10 +1,10 @@
 import { go } from "../../../../../../shared/navigation.js";
 import { say } from "../../../../../../shared/words.js";
-import { People } from "../../../../../../shared/people.js";
+import { People } from "../../../../../../shared/people/people.js";
 import {
   standardHelp,
   teamsHelp,
-} from "../../../../../../shared/helpAddress.js";
+} from "../../../../../../shared/help/helpAddress.js";
 import { idInAddress } from "../../../../../../shared/api.js";
 
 // The subject of the message the link opens, which is the site's name for the

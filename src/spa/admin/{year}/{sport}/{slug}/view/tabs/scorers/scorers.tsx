@@ -1,9 +1,9 @@
 import { say } from "../../../../../../shared/words.js";
-import { People } from "../../../../../../shared/people.js";
+import { People } from "../../../../../../shared/people/people.js";
 import {
   standardHelp,
   teamsHelp,
-} from "../../../../../../shared/helpAddress.js";
+} from "../../../../../../shared/help/helpAddress.js";
 import { idInAddress } from "../../../../../../shared/api.js";
 
 // The Scorers tab (scorers_tab.feature): the Managers tab for scorers, but

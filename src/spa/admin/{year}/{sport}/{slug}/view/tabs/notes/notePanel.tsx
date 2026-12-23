@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { markdownWithoutHtml } from "../../../../../../shared/markdown.js";
-import { Field, type Refusal } from "../../../../../../shared/Field.js";
-import { TabControl } from "../../../../../../shared/TabControl.js";
+import { Field, type Refusal } from "../../../../../../shared/forms/Field.js";
+import { TabControl } from "../../../../../../shared/tabs/TabControl.js";
 import { knows, say } from "../../../../../../shared/words.js";
 import { type Tool, tools, written } from "./markdownTools.js";
 import { idInAddress } from "../../../../../../shared/api.js";

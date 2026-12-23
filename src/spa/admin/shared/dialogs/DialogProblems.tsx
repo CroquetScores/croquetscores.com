@@ -1,4 +1,4 @@
-import type { Refusal } from "./Field.js";
+import type { Refusal } from "../forms/Field.js";
 
 /**
  * What was refused about a dialog as a whole rather than any one of its

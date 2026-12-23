@@ -82,7 +82,9 @@ One trait is implemented by `web` instead: writing an email's words. The email q
   /target                  what cargo builds, not kept
   /spa/admin               the React SPA, its own tsconfig, built by Vite
     /shared                what its pages share: the tie-breaks, the validation,
-                           and what it says as the site's own pages say it
+                           and what it says as the site's own pages say it, in
+                           a folder for each kind (dialogs, forms, help, icons,
+                           lists, people, tabs)
   /help                    the help, in Markdown, one folder for each language,
                            built by croquetscores-build-help into dist/help
   /assets                  css and images served as static files
