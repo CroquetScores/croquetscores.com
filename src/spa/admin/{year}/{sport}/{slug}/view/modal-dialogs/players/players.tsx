@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../shared/Field.js";
-import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
+import { Field, type Refusal } from "../../../../../../shared/forms/Field.js";
+import { ModalDialog } from "../../../../../../shared/dialogs/ModalDialog.js";
 import "../../../../../../tournaments/tournamentForm.css";
 import { knows, say } from "../../../../../../shared/words.js";
 import { idInAddress } from "../../../../../../shared/api.js";
-import { useFlags } from "../../../../../../shared/useFlags.js";
+import { useFlags } from "../../../../../../shared/people/useFlags.js";
 
 // The players dialog (players.feature), over a tournament's page: opened by Add
 // Players to add a list of players at once. The first line of what is written

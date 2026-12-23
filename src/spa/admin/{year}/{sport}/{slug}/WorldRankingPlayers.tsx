@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 
 import { say } from "../../../shared/words.js";
-import "../../../shared/nameSuggestions.css";
+import "../../../shared/people/nameSuggestions.css";
 import "./worldRankingPlayers.css";
 
 // What the player dialogs show of the world ranking players as a name is

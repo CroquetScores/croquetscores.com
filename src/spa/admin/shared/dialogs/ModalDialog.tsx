@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
 
-import { HelpLink } from "./HelpLink.js";
-import { say } from "./words.js";
+import { HelpLink } from "../help/HelpLink.js";
+import { say } from "../words.js";
 import "./modalDialog.css";
 
 // A modal dialog (docs/STYLE.md §5c): over the page it was opened from, with

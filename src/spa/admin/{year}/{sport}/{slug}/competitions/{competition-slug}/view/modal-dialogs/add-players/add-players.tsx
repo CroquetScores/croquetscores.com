@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 
-import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
-import { DialogProblems } from "../../../../../../../../shared/DialogProblems.js";
-import { standardHelp } from "../../../../../../../../shared/helpAddress.js";
+import { ModalDialog } from "../../../../../../../../shared/dialogs/ModalDialog.js";
+import { DialogProblems } from "../../../../../../../../shared/dialogs/DialogProblems.js";
+import { standardHelp } from "../../../../../../../../shared/help/helpAddress.js";
 import { knows, say } from "../../../../../../../../shared/words.js";
 import { idInAddress } from "../../../../../../../../shared/api.js";
 import "./add-players.css";

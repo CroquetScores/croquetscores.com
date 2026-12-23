@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import { refusalOf } from "../shared/api.js";
-import { Field, type Refusal } from "../shared/Field.js";
-import { ModalDialog } from "../shared/ModalDialog.js";
+import { Field, type Refusal } from "../shared/forms/Field.js";
+import { ModalDialog } from "../shared/dialogs/ModalDialog.js";
 import { knows, say } from "../shared/words.js";
 
 // The page where somebody who has come to take the site over asks the people

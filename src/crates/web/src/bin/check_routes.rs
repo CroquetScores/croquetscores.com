@@ -6,7 +6,7 @@
 //!
 //! The site's routes are its own, got by starting the site program built beside this one and
 //! asking it for them (`--list-routes`). What is knowingly not asked is in
-//! `scripts/routes-not-asked.txt`, each with its reason.
+//! `specs/web/routes-not-asked.txt`, each with its reason.
 //!
 //! Ends 0 where every route was asked or is excused, 1 where one was not or an excuse no longer
 //! excuses anything, and 2 where there is no record of what was asked, or something could not be
@@ -62,7 +62,7 @@ fn main() -> ExitCode {
         }
     };
 
-    let excuses_file = root.join("scripts").join("routes-not-asked.txt");
+    let excuses_file = root.join("specs").join("web").join("routes-not-asked.txt");
     let excuses = match std::fs::read_to_string(&excuses_file) {
         Ok(written) => excuses_written(&written),
         Err(failure) => {
@@ -82,7 +82,7 @@ fn main() -> ExitCode {
     if !checked.not_asked.is_empty() {
         eprintln!(
             "\nNo scenario asked these routes. Write one, or say why not in \
-             scripts/routes-not-asked.txt:"
+             specs/web/routes-not-asked.txt:"
         );
         for route in &checked.not_asked {
             eprintln!("  {route}");
@@ -95,7 +95,7 @@ fn main() -> ExitCode {
         .collect();
     if !stale.is_empty() {
         eprintln!(
-            "\nThese are excused in scripts/routes-not-asked.txt and are asked, or are no route; \
+            "\nThese are excused in specs/web/routes-not-asked.txt and are asked, or are no route; \
              take them off:"
         );
         for route in stale {

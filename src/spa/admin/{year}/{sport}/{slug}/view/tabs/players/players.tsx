@@ -1,20 +1,23 @@
 import { useRef, useState } from "react";
 
-import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
-import { standardHelp } from "../../../../../../shared/helpAddress.js";
+import { ModalDialog } from "../../../../../../shared/dialogs/ModalDialog.js";
+import { standardHelp } from "../../../../../../shared/help/helpAddress.js";
 import { say } from "../../../../../../shared/words.js";
-import { aboutPlayer } from "../../../../../../shared/aboutPlayer.js";
+import { aboutPlayer } from "../../../../../../shared/people/aboutPlayer.js";
 import { PairDialog } from "../../modal-dialogs/pair/pair.js";
 import { PlayersDialog } from "../../modal-dialogs/players/players.js";
 import {
   PlayerDialog,
   type PlayerAsTheyAre,
 } from "../../modal-dialogs/player/player.js";
-import { noOption, optionFace } from "../../../../../../shared/optionFace.js";
+import {
+  noOption,
+  optionFace,
+} from "../../../../../../shared/forms/optionFace.js";
 import { idInAddress } from "../../../../../../shared/api.js";
-import "../../../../../../shared/listed.css";
-import { useListed } from "../../../../../../shared/useListed.js";
-import { useDragToPlace } from "../../../../../../shared/useDragToPlace.js";
+import "../../../../../../shared/lists/listed.css";
+import { useListed } from "../../../../../../shared/lists/useListed.js";
+import { useDragToPlace } from "../../../../../../shared/lists/useDragToPlace.js";
 
 // The Players tab (players_tab.feature): the players in use in the
 // tournament's order, each with what they represent and the flag they fly,

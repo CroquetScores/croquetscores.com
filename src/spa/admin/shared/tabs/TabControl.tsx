@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { HelpLink } from "./HelpLink.js";
-import { say } from "./words.js";
+import { HelpLink } from "../help/HelpLink.js";
+import { say } from "../words.js";
 
 import "./tabControl.css";
 

@@ -85,7 +85,7 @@ Feature: Every route of the site is asked by some scenario
 
   Rule: A route knowingly not asked is excused, for as long as that is so
 
-    What is knowingly not asked is written in scripts/routes-not-asked.txt,
+    What is knowingly not asked is written in specs/web/routes-not-asked.txt,
     each with its reason. An excuse that no longer excuses anything fails the
     check too, so that the list does not outlive what it excused.
 

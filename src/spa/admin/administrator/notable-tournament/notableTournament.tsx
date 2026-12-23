@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { idInAddress, refusalOf } from "../../shared/api.js";
-import { ModalDialog } from "../../shared/ModalDialog.js";
+import { ModalDialog } from "../../shared/dialogs/ModalDialog.js";
 import { knows, say } from "../../shared/words.js";
 
 // The page where an administrator judges a national or an international

@@ -1,21 +1,21 @@
 import { useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../shared/Field.js";
-import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
-import { standardHelp } from "../../../../../../shared/helpAddress.js";
+import { Field, type Refusal } from "../../../../../../shared/forms/Field.js";
+import { ModalDialog } from "../../../../../../shared/dialogs/ModalDialog.js";
+import { standardHelp } from "../../../../../../shared/help/helpAddress.js";
 import { knows, say } from "../../../../../../shared/words.js";
 import { idInAddress } from "../../../../../../shared/api.js";
 import "./competition.css";
-import { useNameSuggestions } from "../../../../../../shared/useNameSuggestions.js";
-import { DialogProblems } from "../../../../../../shared/DialogProblems.js";
-import { DialogStatus } from "../../../../../../shared/DialogStatus.js";
-import { useFocusFirstRefused } from "../../../../../../shared/useFocusFirstRefused.js";
-import { useRules } from "../../../../../../shared/RulesTicks.js";
+import { useNameSuggestions } from "../../../../../../shared/people/useNameSuggestions.js";
+import { DialogProblems } from "../../../../../../shared/dialogs/DialogProblems.js";
+import { DialogStatus } from "../../../../../../shared/dialogs/DialogStatus.js";
+import { useFocusFirstRefused } from "../../../../../../shared/forms/useFocusFirstRefused.js";
+import { useRules } from "../../../../../../shared/forms/RulesTicks.js";
 import {
   LosersDialog,
   type LosersAsked,
 } from "../../../competitions/{competition-slug}/view/modal-dialogs/losers/losers.js";
-import { TieBreak } from "../../../../../../shared/TieBreak.js";
+import { TieBreak } from "../../../../../../shared/forms/TieBreak.js";
 
 // The competition dialog (competition.feature), over a tournament's page:
 // opened by Add Competition to add competitions one after another, and by Edit

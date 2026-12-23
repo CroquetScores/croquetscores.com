@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { DialogProblems } from "../../../../../../shared/DialogProblems.js";
-import { DialogStatus } from "../../../../../../shared/DialogStatus.js";
-import { Field, type Refusal } from "../../../../../../shared/Field.js";
-import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
-import { standardHelp } from "../../../../../../shared/helpAddress.js";
+import { DialogProblems } from "../../../../../../shared/dialogs/DialogProblems.js";
+import { DialogStatus } from "../../../../../../shared/dialogs/DialogStatus.js";
+import { Field, type Refusal } from "../../../../../../shared/forms/Field.js";
+import { ModalDialog } from "../../../../../../shared/dialogs/ModalDialog.js";
+import { standardHelp } from "../../../../../../shared/help/helpAddress.js";
 import { knows, say } from "../../../../../../shared/words.js";
 import { idInAddress } from "../../../../../../shared/api.js";
 

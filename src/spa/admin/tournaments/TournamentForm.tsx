@@ -1,17 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { inCountryGroups } from "../shared/countryOrder.js";
-import { Field, type Refusal } from "../shared/Field.js";
-import { GroupedOptions } from "../shared/GroupedOptions.js";
-import { HelpLink } from "../shared/HelpLink.js";
-import { ModalDialog } from "../shared/ModalDialog.js";
-import { standardHelp, teamsHelp } from "../shared/helpAddress.js";
+import { inCountryGroups } from "../shared/people/countryOrder.js";
+import { Field, type Refusal } from "../shared/forms/Field.js";
+import { GroupedOptions } from "../shared/forms/GroupedOptions.js";
+import { HelpLink } from "../shared/help/HelpLink.js";
+import { ModalDialog } from "../shared/dialogs/ModalDialog.js";
+import { standardHelp, teamsHelp } from "../shared/help/helpAddress.js";
 import { go } from "../shared/navigation.js";
-import { askedWhatIsOffered, type Offered } from "../shared/offered.js";
-import { useNameSuggestions } from "../shared/useNameSuggestions.js";
+import { askedWhatIsOffered, type Offered } from "../shared/lists/offered.js";
+import { useNameSuggestions } from "../shared/people/useNameSuggestions.js";
 import { knows, say } from "../shared/words.js";
 import "./tournamentForm.css";
-import { Tick } from "../shared/RulesTicks.js";
+import { Tick } from "../shared/forms/RulesTicks.js";
 
 // The form a tournament is created with (new.feature) and changed with
 // (edit.feature): one form, so that the two cannot come to ask different

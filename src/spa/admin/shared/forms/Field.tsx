@@ -2,7 +2,7 @@
 // creates and changes a tournament, a tab's own form, and a modal dialog's.
 // Here rather than in any one of them, so that they cannot come to differ.
 
-import { say } from "./words.js";
+import { say } from "../words.js";
 
 // The words with the link to the help in the place the language put it. The
 // link is the dialogs' own word for help, so that it is the same word in the

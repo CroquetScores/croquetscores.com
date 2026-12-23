@@ -67,12 +67,20 @@ export default tseslint.config(
   // What the admin's pages share: the tie-breaks it offers and the validation
   // they are written with, and what it says the same way as the site's own
   // pages. Each names nothing outside the folder, so that none of it can come
-  // to lean on the pages that use it.
+  // to lean on the pages that use it. A file in one of its groups names what is
+  // in another, one folder up, and nothing further.
   {
-    files: ["src/spa/admin/shared/**/*.ts"],
+    files: ["src/spa/admin/shared/*.ts"],
     rules: forbid(
       "What the admin shares does not know the admin's pages exist.",
       "../*",
+    ),
+  },
+  {
+    files: ["src/spa/admin/shared/*/**/*.ts"],
+    rules: forbid(
+      "What the admin shares does not know the admin's pages exist.",
+      "../../*",
     ),
   },
 );

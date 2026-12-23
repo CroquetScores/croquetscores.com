@@ -5,8 +5,8 @@
 // reader who cannot see it. Every option says what it does to one who points
 // at it, in `hover`.
 
-import { Pencil } from "./Pencil.js";
-import { TrashCan } from "./TrashCan.js";
+import { Pencil } from "../icons/Pencil.js";
+import { TrashCan } from "../icons/TrashCan.js";
 
 const arrows = { up: "↑", down: "↓" } as const;
 
