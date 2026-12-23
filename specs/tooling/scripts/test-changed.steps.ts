@@ -45,11 +45,11 @@ const git = (folder: string, ...args: string[]): void => {
 
 Given("a repository with a main branch", function (this: SpecWorld) {
   const folder = mkdtempSync(join(tmpdir(), "test-changed-"));
-  mkdirSync(join(folder, "scripts"));
+  mkdirSync(join(folder, "scripts", "test"), { recursive: true });
   for (const script of ["test-changed.mjs", "toolingSpecs.mjs"]) {
     copyFileSync(
-      join(process.cwd(), "scripts", script),
-      join(folder, "scripts", script),
+      join(process.cwd(), "scripts", "test", script),
+      join(folder, "scripts", "test", script),
     );
   }
   git(folder, "init", "--quiet", "--initial-branch", "main");
@@ -82,7 +82,7 @@ const ask = (world: SpecWorld, ...named: string[]): void => {
   const made = run(world);
   const result = spawnSync(
     process.execPath,
-    [join(made.folder, "scripts", "test-changed.mjs"), ...named],
+    [join(made.folder, "scripts", "test", "test-changed.mjs"), ...named],
     { cwd: made.folder, encoding: "utf8" },
   );
   made.answer = {
