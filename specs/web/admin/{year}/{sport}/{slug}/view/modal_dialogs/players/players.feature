@@ -4,7 +4,7 @@ Feature: Many players are added to a tournament at once, in a modal dialog
   A manager who has a list of players, from a spreadsheet or an entry form,
   need not add them one at a time. Beside "Add Player" on the Players tab is
   "Add Players" (`players_tab.feature`), which opens a modal dialog
-  (`player.feature` says what a modal dialog is) with one box that takes
+  (`modal_dialogs/player/` says what a modal dialog is) with one box that takes
   several lines of text. The box has no caption and no explanation drawn
   beside it, since the title says what the dialog is for, and so more of the
   dialog is the box; it is still named "Players" for a screen reader. Unlike

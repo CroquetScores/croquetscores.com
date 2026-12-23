@@ -43,7 +43,7 @@ It is built to look after itself, so there is no hurry in the first days. The re
 - **Payments.** The server, the two domain names and the other services are paid for, mostly by Tim's cards. When a card expires or is cancelled they lapse. A lapsed domain name is the worst: somebody else can buy it, and the website cannot be got back under that name.
 - **The copy kept away from the server.** Every day Tim's own computer copies the website's data to a folder on it. When that computer is off or gone, those copies stop, and what is left is the hosting company's daily copy.
 - **Anybody reading what the website says.** It emails `croquetscores@gmail.com` each morning with what went wrong, and about each backup. If nobody reads those, a fault can sit for a long time.
-- **The monthly look.** Once a month Tim checks the server's disk space and updates (operations.md §5).
+- **The monthly look.** Once a month Tim checks the server's disk space and updates (operating.md §5).
 
 A short time with nobody doing anything is not a danger. A long time is, because of payments and the unread mailbox.
 
@@ -66,7 +66,7 @@ In this order, once you have the note.
 
 ## 5. Where things are written
 
-- **The website is down or showing errors** — [operations.md](operations.md) §1 and §4
+- **The website is down or showing errors** — [operating.md](operating.md) §1 and §4
 - **The server is lost** — [backup-and-restore.md](backup-and-restore.md) §7. It needs a copy of the data and the two account keys from the note
 - **Putting up a change** — [deploying.md](deploying.md)
 - **A key or password is lost** — [recovery.md](recovery.md) §4
@@ -75,7 +75,7 @@ In this order, once you have the note.
 
 ## 6. If Tim is ill or away
 
-He may come back, so take over only what the time needs: the first-days list in §4, the daily watching (operations.md §2), and the payments. Do not change how the website is run. Tell Nicole or Peter what you have done, so that Tim can be told.
+He may come back, so take over only what the time needs: the first-days list in §4, the daily watching (operating.md §2), and the payments. Do not change how the website is run. Tell Nicole or Peter what you have done, so that Tim can be told.
 
 ## 7. If Tim has died
 

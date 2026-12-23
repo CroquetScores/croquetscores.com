@@ -1,5 +1,5 @@
 //! What the pages that list a website's tournaments share, as their scenarios say it: the home
-//! page's two lists (`home.feature`) and a year's (`year.feature`), each a table, narrowed together
+//! page's two lists (`lists/home/`) and a year's (`year.feature`), each a table, narrowed together
 //! by a filter, with the years there are tournaments in as the secondary navigation. Here rather
 //! than beside either feature's steps because both say the same words, and two definitions of the
 //! same words leave cucumber unable to choose between them.

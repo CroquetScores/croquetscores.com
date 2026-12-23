@@ -3,7 +3,7 @@ Feature: The rules that fit the years to the window are a stylesheet of the site
 
   The home page and a year's page have the years there are tournaments in
   as their secondary navigation, as many of the newest as fit on one row as
-  tabs and the rest in a drop-down list (`home.feature`). Which fit is
+  tabs and the rest in a drop-down list (`lists/home/`). Which fit is
   decided by rules that depend on how many years there are, so they cannot
   be in the site's stylesheet, and they were written into each page. The
   page's policy no longer allows a style written into a page
@@ -24,7 +24,7 @@ Feature: The rules that fit the years to the window are a stylesheet of the site
   a great many years gets nothing to build.
 
   No browser is needed: these scenarios send plain requests. Whether the
-  rules fit the years is what `home.feature` asks, in a browser.
+  rules fit the years is what `lists/home/` asks, in a browser.
 
   Background:
     Given a site served as "croquetscores.com"

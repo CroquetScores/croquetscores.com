@@ -1,11 +1,11 @@
 Feature: A summary of the last day's log, emailed to the administrator each morning
 
   The administrator reads the server's log once a day to learn what went wrong
-  while nobody was looking (`operations.md`), and a task that depends on being
+  while nobody was looking (`operating.md`), and a task that depends on being
   remembered is one that is missed on the days it matters. This script does
   the reading and says what it found, so that the day starts with an email and
   not with a job. Cron runs it at five in the morning on the server, as it
-  runs the export of the tournaments (`cli/export_tournaments.feature`).
+  runs the export of the tournaments (`cli/export_tournaments/`).
 
   It is told nothing. It reads the entries written in the last 24 hours at
   Warn or more severe, from the site's journal

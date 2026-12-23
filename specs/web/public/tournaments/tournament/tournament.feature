@@ -3,7 +3,7 @@ Feature: A tournament's page lists its games, the most recent first
 
   A tournament's page is where a reader follows it, at its year, its sport
   and its name, as "/2026/ac/spring-open", which is where the home page's
-  lists and a year's lead (`home.feature`, `year.feature`). The tournament's
+  lists and a year's lead (`lists/home/`, `year.feature`). The tournament's
   name is in the header, where every page of the tournament has it, so the
   content does not repeat it above the games: it is the list of every game
   played in it that is in use, the most recently added first

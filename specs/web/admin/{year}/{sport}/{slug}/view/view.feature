@@ -3,7 +3,7 @@ Feature: A tournament's page in the admin
 
   /admin/{year}/{sport}/{slug} is where a manager runs a tournament, having
   pressed its name or Manage in their list, and where a scorer finds its
-  competitions, having pressed Scores (`tournaments.feature`). It is headed by
+  competitions, having pressed Scores (`admin/(home)/tournaments/`). It is headed by
   the tournament's name, and what there is to run is in six tabs, in this
   order: Players, Competitions, Notes, Managers, Scorers and Rankings. Notes
   comes after what is played, since a note is written about the players and
@@ -90,7 +90,7 @@ Feature: A tournament's page in the admin
 
     Beside the name is a pencil, named Edit, that leads to the page that edits
     the tournament itself (`edit.feature`), as Edit does in the list of
-    tournaments (`tournaments.feature`). It is the manager's, as the editing
+    tournaments (`admin/(home)/tournaments/`). It is the manager's, as the editing
     is: a scorer has no tournament to edit, so is not offered it.
 
     Scenario: A manager is offered Edit beside the tournament's name

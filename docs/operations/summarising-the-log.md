@@ -1,6 +1,6 @@
 # summarising-the-log.md — The last day's log, summarised and emailed each Australian morning
 
-At four in the morning in Sydney a script reads the last 24 hours of the site's log, has Claude write a summary of what went wrong, and emails it to `ADMINISTRATOR_EMAIL_ADDRESS`. It replaces reading the journal by hand each day (operations.md §2). The reasons, and every rule it keeps, are in `specs/infrastructure/cli/summarise_log.feature`; this is how to set it up and look after it.
+At four in the morning in Sydney a script reads the last 24 hours of the site's log, has Claude write a summary of what went wrong, and emails it to `ADMINISTRATOR_EMAIL_ADDRESS`. It replaces reading the journal by hand each day (operating.md §2). The reasons, and every rule it keeps, are in `specs/infrastructure/cli/summarise_log.feature`; this is how to set it up and look after it.
 
 It runs **on the Kamatera server**, as `deploy`, from cron, and needs the same settings the site has (the mail server), which `withsettings` gives it, and one more: an API key for Claude. It reads the site's journal, the namespace `croquetscores`, which `deploy` is let read (server-setup.md §7).
 
@@ -66,4 +66,4 @@ Add the line at the bottom, under the `PATH` line the export already needs. The 
 
 - **It does not keep what it said.** The email is the record; the journal is kept for 90 days (server-setup.md §7), and an administrator can still read it at `/admin/administrator/logs`.
 - **It does not know what is new.** Claude sees one day's entries and nothing before them, so "new" is its guess from what the day holds.
-- **It is not a monitor.** It tells you in the morning what happened in the night. An outage at night is still found in the morning, which is issue 286's (operations.md §1).
+- **It is not a monitor.** It tells you in the morning what happened in the night. An outage at night is still found in the morning, which is issue 286's (operating.md §1).

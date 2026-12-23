@@ -44,6 +44,7 @@ installed.
 - `docs/SETUP.md`: How the repository is built, and why it was built that way
 - `docs/STYLE.md`: What things are called, and what the scales are
 - `docs/LAYOUT.md`: What the site looks like
+- `docs/TRANSLATING.md`: How the help is translated into each language the site speaks
 
 To contribute, read `CONTRIBUTING.md` first, and then `CLA.md`, the agreement
 every contributor signs. Open an issue before you start, however small the

@@ -1,6 +1,6 @@
 //! What the admin's player dialogs offer a manager as they type, and the flags they choose from
-//! (player.feature): the world ranking players a name typed may be, each with their country, what
-//! players already added represent, and every flag a player can fly.
+//! (`modal_dialogs/player/`): the world ranking players a name typed may be, each with their
+//! country, what players already added represent, and every flag a player can fly.
 //!
 //! Each is answered to any reader signed in, since none says anything of a tournament: the world
 //! rankings are published, and what players represent is shown on the public pages.

@@ -3,7 +3,7 @@ Feature: The tournaments about to start
 
   The home page lists the tournaments that started in the last two days and
   have not finished, and those that start from today to sixty days from
-  today, the soonest started first (`home.feature`). The application answers
+  today, the soonest started first (`lists/home/`). The application answers
   them: each with its name, its dates, the country it is played in, and where
   it is found, as recent results are (`recent_results.feature`).
 
@@ -26,7 +26,7 @@ Feature: The tournaments about to start
 
   Tournaments starting on the same day are answered by name, so that the
   order does not change from one visit to the next. An archived tournament is
-  not answered (`read_models/tournaments_by_website.feature`).
+  not answered (`read_models/tournaments_by_website/`).
 
   The list is of the website asked about, and can be narrowed to a country, a
   region of it and a sport (`tournament_filter.feature`). A country is named by

@@ -4,7 +4,7 @@ import "./nameSuggestions.css";
 
 // What a name field is given to suggest the names the website already has as
 // the reader types: for a tournament's name (new.feature) and a competition's
-// (competition.feature). Here, so that the two cannot come to suggest by
+// (modal_dialogs/competition/). Here, so that the two cannot come to suggest by
 // different rules.
 
 // How many names are suggested at most: more than a phone's screen holds is a

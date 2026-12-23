@@ -7,7 +7,7 @@ Feature: A team is added to a tournament, or changed, in a modal dialog
   team dialog over the page. It asks for what a team is (`team.feature`): its
   name, its short name, and the flag it flies, if any.
 
-  It is a modal dialog, as the player dialog is (`player.feature`): it sits
+  It is a modal dialog, as the player dialog is (`modal_dialogs/player/`): it sits
   over the page it was opened from, nothing outside it can be pressed or
   reached by the keyboard while it is open, it has no address, and it has a
   Cancel button, which Escape does as well. Cancelling keeps nothing that was

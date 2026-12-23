@@ -8,3 +8,4 @@ It is the whole of the guidance. The rest of the documents say what the reposito
 - `docs/SETUP.md`: How the repository is built, and why it was built that way
 - `docs/STYLE.md`: What things are called, and what the scales are
 - `docs/LAYOUT.md`: What the site looks like
+- `docs/TRANSLATING.md`: How the help is translated into each language the site speaks

@@ -1,5 +1,5 @@
 //! The script that exports the tournaments of croquet and of gateball to a folder of files, which
-//! is a Git repository of its own (`cli/export_tournaments.feature`).
+//! is a Git repository of its own (`cli/export_tournaments/`).
 //!
 //! It checks what it is told and the folder it is given, and writes a file for each public
 //! tournament of the two websites, at its address, saying what the tournament is, who played in it

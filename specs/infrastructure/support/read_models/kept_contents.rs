@@ -2,7 +2,7 @@
 //! `support/read_models/held_tournaments.rs`: players added to and changed in its tournaments, by
 //! events made as the tournament would make them; the world rankings' players, written into their
 //! tables as their lists keep them; and the players' table read back. Included by the steps of
-//! `read_models/tournament_contents.feature`.
+//! `read_models/tournament_contents/`.
 
 // The steps, a module for each part.
 #[path = "kept_contents/player_to_be.rs"]

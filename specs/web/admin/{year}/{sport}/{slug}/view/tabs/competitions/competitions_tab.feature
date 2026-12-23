@@ -36,7 +36,7 @@ Feature: The competitions tab of a tournament's page
   Moving a competition several places with Up and Down is a press for each
   place, so a competition in use can also be dragged into another place
   among those in use, with a mouse or a finger, by a handle at the start of
-  its row, as a competition's player can (`competition_players_tab.feature`).
+  its row, as a competition's player can (`{competition_slug}/view/tabs/players/`).
   Letting go puts it in the place of the row it was let go on, in one move,
   made as Up and Down are made (`move_competition.feature`), and the list is
   asked for again. Only the handle drags, since the rest of a row is pressed
@@ -63,7 +63,7 @@ Feature: The competitions tab of a tournament's page
 
   A competition is added in the competition dialog, from Add Competition
   above the list, where a long list does not push it off a phone's screen
-  (`competition.feature`). Whenever the dialog adds one, the list is asked for
+  (`modal_dialogs/competition/`). Whenever the dialog adds one, the list is asked for
   again, so that it says what the competitions are now. A competition in use
   is changed in the same dialog, from Edit, which comes before View so that
   what is done to a competition is offered ahead of going to it; whenever the
@@ -419,7 +419,7 @@ Feature: The competitions tab of a tournament's page
 
   Rule: Dragging is for a pointer, and Up and Down are for the keyboard
 
-    As on a competition's Players tab (`competition_players_tab.feature`),
+    As on a competition's Players tab (`{competition_slug}/view/tabs/players/`),
     dragging is a quicker way to do what Up and Down already do, and they
     stay as the way of doing it without dragging that WCAG 2.2 asks of
     anything dragged (2.5.7, Dragging Movements). So the handle is not read

@@ -26,7 +26,7 @@ Feature: A list is sorted the way its reader last sorted it
   begins with, which forgets what was remembered for it.
 
   Where a scenario says nothing else, the list is the upcoming tournaments on
-  the home page (`home.feature`). Every sortable list is remembered the same
+  the home page (`lists/home/`). Every sortable list is remembered the same
   way, and the scenarios of a Rule about one list name a second only to show
   that the two are kept apart.
 

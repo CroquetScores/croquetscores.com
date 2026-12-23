@@ -22,7 +22,7 @@ Feature: A reader searches the website for tournaments, players and competitions
   the competitions are then shown oldest first.
 
   The tournaments and the competitions are tables, as the lists on the home
-  page are (`home.feature`): the days they run, the sport, the flag of the country they
+  page are (`lists/home/`): the days they run, the sport, the flag of the country they
   are played in, and the name, which a reader can sort by. A competition has no
   days or country of its own, and is shown with its tournament's.
 
@@ -379,7 +379,7 @@ Feature: A reader searches the website for tournaments, players and competitions
 
     A reader scanning what was found is as much after the tournaments that
     matter beyond one club as one scanning the home page's lists
-    (`home.feature`), so the row of a national or an international tournament
+    (`lists/home/`), so the row of a national or an international tournament
     is set in bold, and an ordinary tournament's is not. Only the tournaments
     are: a competition is not national or international of itself, and its row
     is left as it is.

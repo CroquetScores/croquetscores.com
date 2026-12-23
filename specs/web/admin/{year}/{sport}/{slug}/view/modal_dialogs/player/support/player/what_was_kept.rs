@@ -1,4 +1,4 @@
-//! The steps of `player.feature`, in its `player.steps.rs`: what was kept.
+//! The steps of the features in `modal_dialogs/player/`, in their `player.steps.rs`: what was kept.
 
 use crate::support::on_pages::tournament_page::{eventually, retried, settled};
 use crate::support::on_pages::world_ranking_players::world_ranking_player_id;

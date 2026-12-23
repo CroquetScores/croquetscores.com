@@ -8,7 +8,7 @@ Feature: A player is added to a team, or changed, in a modal dialog
   name and, beneath it, the name the world rankings know them by, headed
   "World Ranking Player Name" (`world_ranking_name.feature`).
 
-  It is the player dialog of a Standard tournament (`player.feature`) without
+  It is the player dialog of a Standard tournament (`modal_dialogs/player/`) without
   its Representing and its Flag, and asks for the world ranking name as that
   does, in a tournament of association or golf croquet alone: following the name
   while a player is added until it is typed in, and kept as the name when left

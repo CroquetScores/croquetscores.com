@@ -68,7 +68,7 @@ Make a different one for each. `npm run dev:setup` does the same for a developme
 - **`PAGE_REQUESTS_A_MINUTE`** — How many pages one address may ask for in a minute before the rest are refused with a 429 and a `Retry-After`. Whole number, one or more, blank is 120. Counted by address in the running site's memory, so a second copy of the site counts for itself. Readers who are signed in, and the site's files, the API and the test control, are not counted. An address shared by many readers, a school or a club, shares the allowance; raise it where the log shows that
 - **`LOG_LEVEL`** — The least severe line the site writes to its log: `trace`, `debug`, `info`, `warn`, `error` or `fatal`. Blank is `warn`, which is what the log is read for (the administrator's Logs page starts there too). `info` adds a line for every request, which is worth having while something is being looked into and buries the rest otherwise. Anything else stops the site starting. The lines go to the journal, which keeps them for 90 days (server-setup.md §7)
 - **`JOURNALCTL`** — The program the site and the morning summary run to read the site's journal back, given `--namespace=croquetscores` and asked for JSON. Blank is `journalctl`, which is right on the server. It is there for the scenarios, which name a stand-in that answers from a file, as there is no journal of the site's where they run
-- **`DATABASE_ACCESS_FILE`** — Where the maintenance switch is kept (operations.md §3). Only the scripts run as `deploy` write it, and the running site only reads it. Blank is `.database-access` in the site's folder. It is a file, because the database cannot say whether it may be asked
+- **`DATABASE_ACCESS_FILE`** — Where the maintenance switch is kept (operating.md §3). Only the scripts run as `deploy` write it, and the running site only reads it. Blank is `.database-access` in the site's folder. It is a file, because the database cannot say whether it may be asked
 
 ### Never on the website
 
@@ -91,7 +91,7 @@ LastPass is a copy, and a copy goes out of date. **Update the note whenever the 
 
 1. Edit `/etc/croquetscores/environment`, and run the check in §1 above.
 2. `sudo systemctl restart croquetscores`. The site reads its settings only at start.
-3. Look at the log (operations.md §2). A setting that is wrong says so in the first lines and the service does not stay up.
+3. Look at the log (operating.md §2). A setting that is wrong says so in the first lines and the service does not stay up.
 
 Changing `ACCOUNT_ENCRYPTION_KEY` is not this. It is `croquetscores-change-site-key` (deploying.md §6).
 
@@ -100,7 +100,7 @@ Changing `ACCOUNT_ENCRYPTION_KEY` is not this. It is `croquetscores-change-site-
 - [ ] Every one of the required settings has a value.
 - [ ] `TRUSTED_PROXY` is the proxy's address, and the proxy forwards the host the reader typed as `X-Forwarded-Host`.
 - [ ] The reCAPTCHA keys are made for all four domains.
-- [ ] The four `SMTP_` settings are all there, and a registration's email arrived (operations.md §1).
+- [ ] The four `SMTP_` settings are all there, and a registration's email arrived (operating.md §1).
 - [ ] The whole file is in the LastPass note titled `Croquet Scores`, and the two account keys in it match the server's.
 - [ ] `SEARCH_ENGINES_WELCOME` is `false` wherever the site is not meant to be found, `true` for production.
 - [ ] No `.env` is in the site's folder on the server.

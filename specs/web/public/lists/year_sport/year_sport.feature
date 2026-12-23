@@ -390,7 +390,7 @@ Feature: A sport's page in a year lists its months, and a month the tournaments 
 
     The sport is the page's own, so the filter here has none to choose and
     says nothing of one: what the home page remembered of the sport is left as
-    it was rather than forgotten (`home.feature`).
+    it was rather than forgotten (`lists/home/`).
 
     Scenario: A country chosen is there on the home page
       Given the page for "ac" in 2026 is open

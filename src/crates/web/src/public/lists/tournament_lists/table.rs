@@ -419,7 +419,7 @@ pub fn table(
 
 // A press on a row beyond its link follows the name's link, in every browser. The name's link
 // reaching over the whole row did that without scripting, but Safari does not make a row the box a
-// link reaches over, and the link reached over the page: header and all (home.feature). So the
+// link reaches over, and the link reached over the page: header and all (`lists/home/`). So the
 // link reaches over its own cell, and this does the rest. A press on a link is left to the link,
 // and so is one that ends a selection of words, which is not a press to go anywhere. A press on a
 // button is left to the button too, as the one that removes a tournament the reader visited is,

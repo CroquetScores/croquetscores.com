@@ -60,7 +60,7 @@ Feature: Handing the feature files named to Cucumber, all but the site's
         | feature                                          |
         | specs/tooling/scripts/test/stall-watch.feature   |
         | ./specs/tooling/scripts/test/stall-watch.feature |
-        | specs/tooling/claude/claude-guard.feature        |
+        | specs/tooling/scripts/claude/claude-guard.feature |
 
     Scenario: A feature file named with the lines of two scenarios
       Given the runner only tries the scenarios

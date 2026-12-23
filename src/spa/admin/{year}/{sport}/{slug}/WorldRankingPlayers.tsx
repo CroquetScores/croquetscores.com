@@ -5,7 +5,7 @@ import "../../../shared/people/nameSuggestions.css";
 import "./worldRankingPlayers.css";
 
 // What the player dialogs show of the world ranking players as a name is
-// typed (player.feature, team_player.feature): the players the typing may be
+// typed (modal_dialogs/player/, team_player.feature): the players the typing may be
 // the start of, offered beneath the field each with their country, and beside
 // the world ranking name a tick where the world rankings know it and a question
 // mark where they do not. Written once for both dialogs, so that the two cannot
@@ -131,7 +131,7 @@ const wordsOf = (name: string): Set<string> =>
 
 /**
  * Whether `changed` is another player's name rather than a correction of
- * `was` (player.feature): it has no word in common with it. A typo put right
+ * `was` (modal_dialogs/player/): it has no word in common with it. A typo put right
  * or a first name written out keeps the surname, and a name changed by
  * marriage keeps the first name, so a correction keeps a word; two people in
  * one tournament almost never share one by chance. Chosen over a distance
@@ -206,7 +206,7 @@ export const useFollowingWhileChanged = ({
 
 /**
  * The world ranking player the world ranking name is tied to, which is sent
- * with it (player.feature). Tied to the one chosen from the offers, and to the
+ * with it (modal_dialogs/player/). Tied to the one chosen from the offers, and to the
  * one the player was opened with, for as long as the world ranking name is
  * the name it was chosen as or opened with, so that it comes back with that
  * name and goes with any other. A world ranking name typed is no player in

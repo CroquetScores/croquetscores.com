@@ -5,7 +5,7 @@ Feature: The home page lists the tournaments a reader visited lately
   should not have to find it in the lists each time. So the device remembers
   the tournaments it has visited, and the home page lists them, headed "Your
   Recent Tournaments", above the filter and before the recent results
-  (`home.feature`), each as a row of the other lists are, leading to the
+  (`lists/home/`), each as a row of the other lists are, leading to the
   tournament. A note says the filter does not apply to this list.
 
   What is remembered is the five tournaments visited most lately, the latest
@@ -355,7 +355,7 @@ Feature: The home page lists the tournaments a reader visited lately
   Rule: On a phone a tournament of this year says no year, and one of another year says it beneath its dates
 
     The list is of tournaments of any year, so its dates say their year
-    (`home.feature` says the other lists' do not). On a phone the room is wanted
+    (`lists/home/` says the other lists' do not). On a phone the room is wanted
     for the names, and most of what a reader visited lately is of the year they
     are in, so a year that is this year, by the server's clock, is left out of
     the dates, and any other is put on a line of its own beneath them, where it

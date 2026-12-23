@@ -1,4 +1,5 @@
-//! The steps of `competition.feature`, in its `competition.steps.rs`: its kind.
+//! The steps of the features in `modal_dialogs/competition/`, in their `competition.steps.rs`: its
+//! kind.
 
 use crate::support::browsing::page_reads::{attached, read};
 use crate::support::on_pages::modal_dialog::{dialog_of, field_of, opened};

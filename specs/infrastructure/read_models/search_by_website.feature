@@ -15,7 +15,7 @@ Feature: The names a search finds, kept for it
   tournaments are told from another's. A doubles pair is the one person
   whichever of its two players is written first. Whether a player is archived,
   and everything else about them, is the tournament's to keep
-  (`read_models/tournament_contents.feature`), and is not kept here: an archiving only
+  (`read_models/tournament_contents/`), and is not kept here: an archiving only
   says when the player last changed.
 
   A tournament and a competition, a block, a knockout or a Swiss, are each kept

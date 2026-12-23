@@ -1,4 +1,5 @@
-//! The steps of `competition.feature`, in its `competition.steps.rs`: its places and its rounds.
+//! The steps of the features in `modal_dialogs/competition/`, in their `competition.steps.rs`: its
+//! places and its rounds.
 
 use crate::support::browsing::matching::exact_role;
 use crate::support::browsing::page_reads::{read, trimmed};

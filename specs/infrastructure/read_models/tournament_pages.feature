@@ -6,7 +6,7 @@ Feature: What the public pages of a tournament show, asked of the read models
   to, who plays in it, which of its competitions are in use, and one of its
   competitions and the players entered in it for that competition's own page.
   They keep
-  what the tournament's own events say (`read_models/tournament_contents.feature`) and
+  what the tournament's own events say (`read_models/tournament_contents/`) and
   what the competition's say (`competition_games.feature`), and this asks them
   together.
 

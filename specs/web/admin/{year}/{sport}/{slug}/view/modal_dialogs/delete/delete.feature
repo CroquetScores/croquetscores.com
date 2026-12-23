@@ -7,7 +7,7 @@ Feature: An administrator deletes a tournament in a modal dialog
   over the page with the email its managers are to be sent, written out for
   them to change (`delete_tournament.feature`).
 
-  It is a modal dialog, as the test dialog is (`test.feature`): it sits over
+  It is a modal dialog, as the test dialog is (`modal_dialogs/test/`): it sits over
   the page, nothing outside it can be pressed, it has no address, and it has a
   Cancel button, which Escape does as well. Cancelling tells nobody and
   changes nothing.

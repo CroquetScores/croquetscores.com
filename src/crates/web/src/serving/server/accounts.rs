@@ -1,6 +1,6 @@
-//! The accounts' part of the composition root: what registering, signing in by password and by Google, a
-//! password and an email address changed, and the API keys page send, and what they are kept and
-//! signed with.
+//! The accounts' part of the composition root: what registering, signing in by password and by
+//! Google, a password and an email address changed, and the API keys page send, and what they are
+//! kept and signed with.
 
 use std::sync::Arc;
 
@@ -87,7 +87,8 @@ use croquetscores_infrastructure::read_models::accounts_by_role::AccountsByRole;
 use croquetscores_infrastructure::read_models::confirmed_accounts::ConfirmedAccounts;
 use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
 
-use super::{Application, ApplicationEventStore, accounts_of, passwords_of, tournaments_of};
+use super::operations::{accounts_of, passwords_of, tournaments_of};
+use super::{Application, ApplicationEventStore};
 use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
 use crate::public::accounts::sign_in::SigningIn;
 use crate::requests::trusted_proxy::Believed;
@@ -95,8 +96,8 @@ use crate::test_control::TestControl;
 
 /// The handled requests, on the connection of the request `unit_of_work` is serving. On a site with
 /// `control`, a scenario that says time has passed sets the clock requests are stamped by ahead of
-/// the database's, and a request stamped by it is not from a clock gone wrong, so the database's now
-/// is moved on with it.
+/// the database's, and a request stamped by it is not from a clock gone wrong, so the database's
+/// now is moved on with it.
 ///
 /// A clock set back is not moved back with it. A request stamped by it is behind the database's
 /// now already, and what the control makes an account with is stamped by the machine's clock
@@ -133,8 +134,8 @@ fn handled_requests(
 /// breached asked of what the application was built with ([`Application::breached_passwords`]). On
 /// every site, since the pages are on every site; the test control of a site given a token
 /// registers and confirms an account, and asks for a way back in to one, by sending the same
-/// commands ([`super::control::give_the_control_accounts`]). The rest of an account's operations come here from the
-/// control's as the pages that send them arrive (#1178).
+/// commands ([`super::control::give_the_control_accounts`]). The rest of an account's operations
+/// come here from the control's as the pages that send them arrive (#1178).
 ///
 /// What a registration queues is sent by the sending of the queue, which whatever serves the site
 /// starts on a site given no token ([`super::the_email_queue_to_send`]).

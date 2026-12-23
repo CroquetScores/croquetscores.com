@@ -9,7 +9,7 @@ Feature: An app lists the games of an association croquet world ranking player
 
   A game is the player's when a player of an association croquet tournament is
   the world ranking player, which the tournament's player is found to be by the
-  name the rankings know them by (`read_models/tournament_contents.feature`). It
+  name the rankings know them by (`read_models/tournament_contents/`). It
   does not matter whether the competition counts towards the world rankings:
   every game is listed. A game in a test between teams is the player's when
   they played it for their team, and is told as any other game is. Each is

@@ -2,7 +2,7 @@
 Feature: Several of the tournament's players are added to a competition in a modal dialog
 
   A manager sets up a competition quickly by pressing "Add Several" on the
-  competition's Players tab (`competition_players_tab.feature`), beside Add
+  competition's Players tab (`{competition_slug}/view/tabs/players/`), beside Add
   Player. That opens the add players dialog over the page. It lists every
   player of the tournament who is not already in the competition, in the
   tournament's order, each with a box to tick, and has a box above them to tick

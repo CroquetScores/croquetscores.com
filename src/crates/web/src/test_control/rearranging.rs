@@ -36,10 +36,9 @@ use croquetscores_domain::tournaments::competition::value_objects::carry_forward
 use croquetscores_domain::validation::Field;
 use serde_json::{Value, json};
 
+use super::accounts::AccountsToControl;
+use super::answering::{body_of, made_as, manager_named, needed, not_carried_out, stamped};
 use crate::requests::requested_at::Clock;
-use crate::test_control::{
-    accounts::AccountsToControl, body_of, made_as, manager_named, needed, not_carried_out, stamped,
-};
 
 // What every route here sends with: the mediator, what finds the manager's account, and the
 // site's clock, each route given its own, so that one route's call holds nothing another's waits
@@ -47,8 +46,8 @@ use crate::test_control::{
 type Sending = (Arc<Mediator>, Arc<dyn AccountsToControl>, Clock);
 
 /// The control's routes that change what a tournament already holds, beneath the control's
-/// prefix, which the control puts among its own (`test_control.rs`), so that they answer only to its
-/// token.
+/// prefix, which the control puts among its own (`test_control.rs`), so that they answer only to
+/// its token.
 ///
 /// # Panics
 ///

@@ -2,13 +2,13 @@
 Feature: A new tournament is created in the admin
 
   /admin/tournaments/new is where a reader creates a tournament, having
-  pressed "New Tournament" above their list (`tournaments.feature`). It asks
+  pressed "New Tournament" above their list (`admin/(home)/tournaments/`). It asks
   for everything a tournament begins with, as creating one says it
   (`create.feature`): its name, when it starts and finishes, the sport and
   the format it is played in, the country and the region it is played in, any
   subtitle, whether it is national and whether it is international. How its
   competitions are played and counted is each competition's to say, in the
-  dialog that adds it (`competition.feature`).
+  dialog that adds it (`modal_dialogs/competition/`).
 
   What it asks is what the website being read offers. The sports and formats
   are the ones its site offers, in the order the site gives them, since a

@@ -1,18 +1,18 @@
-//! What lets a scenario hold the public API to the read models (`test_control/event_store.feature`):
-//! while it is told to, a read of the event store made for a request to /api/v1 fails that
-//! request, so that an endpoint that goes back to the events is seen to rather than quietly
-//! working. Only the API's requests are held to it, and only reads are refused, so the site goes
-//! on writing as it does and the scenario can set up what it asks about through the site's own
-//! pages.
+//! What lets a scenario hold the public API to the read models
+//! (`test_control/event_store.feature`): while it is told to, a read of the event store made for a
+//! request to /api/v1 fails that request, so that an endpoint that goes back to the events is seen
+//! to rather than quietly working. Only the API's requests are held to it, and only reads are
+//! refused, so the site goes on writing as it does and the scenario can set up what it asks about
+//! through the site's own pages.
 //!
 //! The store that refuses is the infrastructure's, which a site with the test control is to be
 //! given and a site in production is not, so it is known here only by what is asked of it
 //! ([`ReadsRefusable`]), and named by the composition root (server.rs). What is here says which
 //! requests are the API's, and lets a scenario say whether to refuse.
 //!
-//! It is two layers, as the security headers are (`requests/security_headers.rs`). The control is a layer
-//! and not a route so that a call without the token goes on to the router as if nothing had seen
-//! it, and is answered by whatever the router answers for an address it does not have: a route
+//! It is two layers, as the security headers are (`requests/security_headers.rs`). The control is a
+//! layer and not a route so that a call without the token goes on to the router as if nothing had
+//! seen it, and is answered by whatever the router answers for an address it does not have: a route
 //! of its own would have to imitate that answer, and could be told from it the moment the two
 //! differed.
 

@@ -4,7 +4,7 @@ Feature: A knockout's grid draws its draw round by round
   Each competition of a tournament is a section of it, found at the
   tournament's address followed by the competition's slug, as
   "/2026/ac/spring-open/competitions/finals". A knockout there is shown three
-  ways, as a block is (`block.feature`): its grid, at the knockout's address
+  ways, as a block is (`tournaments/block/`): its grid, at the knockout's address
   followed by "grid", its summary (`knockout_summary.feature`) and its order
   of play (`order_of_play.feature`), each offering all three on the
   line of the knockout's name. The view a reader chose last is the one the
@@ -61,7 +61,7 @@ Feature: A knockout's grid draws its draw round by round
   A knockout that is archived and a slug no competition has are not pages;
   nor is any knockout of an archived tournament, or one the website never
   had. A block or a Swiss at the same address is shown as one
-  (`block.feature`, `swiss.feature`). An address the tournament has moved on
+  (`tournaments/block/`, `swiss.feature`). An address the tournament has moved on
   from leads to the knockout where the tournament is now.
 
   Where a scenario says nothing else, the tournament is for the sport "ac"
@@ -100,7 +100,7 @@ Feature: A knockout's grid draws its draw round by round
 
   Rule: A knockout played to other than the usual number of hoops says so
 
-    The block's page does the same (`block.feature`).
+    The block's page does the same (`tournaments/block/`).
 
     Scenario: A knockout played to 14 hoops says so
       Given the competition is said to have a maximum of 14 hoops
@@ -578,7 +578,7 @@ Feature: A knockout's grid draws its draw round by round
 
     The page says beneath its results that it is played as Advantage Golf
     Croquet, and does not say how many hoops it is played to, since each game
-    has its own targets (`block.feature`). Each score is shown as the
+    has its own targets (`tournaments/block/`). Each score is shown as the
     percentage and the hoops over the target that made it, "83% (5/6)", and the
     side with the higher fraction wins the game.
 

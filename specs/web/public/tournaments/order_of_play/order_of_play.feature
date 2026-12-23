@@ -1,7 +1,7 @@
 @browser @postgres
 Feature: A competition's order of play lists its games, oldest first
 
-  A block is shown three ways (`block.feature`), and so are a knockout
+  A block is shown three ways (`tournaments/block/`), and so are a knockout
   (`knockout.feature`) and a Swiss (`swiss.feature`); a test is shown two
   (`test.feature`). Of them, the order of play is the same whatever the
   competition: at the competition's address followed by "order-of-play", as
@@ -21,7 +21,7 @@ Feature: A competition's order of play lists its games, oldest first
   A withdrawn game was played, so it is listed, but it counts for nothing
   (`withdraw_game.feature`), so it is struck through and said to be
   withdrawn, as the grid shows it, and so is every game of a player who has
-  withdrawn from a block or a Swiss (`public_block_of_tournament.feature`). A
+  withdrawn from a block or a Swiss (`public_pages/public_block_of_tournament/`). A
   knockout's are not, since each decided a match that stands
   (`public_knockout_of_tournament.feature`).
 

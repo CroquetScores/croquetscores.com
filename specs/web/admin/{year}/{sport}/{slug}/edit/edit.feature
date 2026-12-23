@@ -3,7 +3,7 @@ Feature: A tournament is changed in the admin
 
   /admin/{year}/{sport}/{slug}/edit is where a manager changes what a
   tournament is, having pressed Edit on it in their list
-  (`tournaments.feature`). It is the form that creates a tournament
+  (`admin/(home)/tournaments/`). It is the form that creates a tournament
   (`new.feature`), asking the same things, offering what the website offers,
   and held to the same rules: a choice with nothing to choose is not asked
   for, a tournament is never both national and international, and fields read

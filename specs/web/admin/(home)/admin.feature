@@ -23,7 +23,7 @@ Feature: The admin is served as the site it belongs to
   pass on something the application drew after the server failed to.
 
   Nothing in the admin is shown to a reader who is not signed in, who is sent
-  to sign in first (`tournaments.feature`). So every scenario here has a
+  to sign in first (`admin/(home)/tournaments/`). So every scenario here has a
   reader signed in: the sign in page wears the same header and footer, and a
   scenario looking at them there would pass without the admin being opened at
   all.
@@ -177,7 +177,7 @@ Feature: The admin is served as the site it belongs to
     Its words are its own and the refusals it passes on, which are keyed by
     their codes as every form's are, so that a refusal is said the same way
     wherever it is said. What it shows of a tournament is said by the page
-    that shows it (`tournaments.feature`, `new.feature`, `edit.feature`).
+    that shows it (`admin/(home)/tournaments/`, `new.feature`, `edit.feature`).
 
     The tab names the site as well as the admin, and the site's name is nobody's
     language, so it is the admin's own word in the tab that is looked at.

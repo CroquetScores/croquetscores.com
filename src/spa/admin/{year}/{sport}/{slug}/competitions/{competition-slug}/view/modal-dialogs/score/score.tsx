@@ -15,7 +15,7 @@ import "./score.css";
 import { DialogProblems } from "../../../../../../../../shared/dialogs/DialogProblems.js";
 import { DialogStatus } from "../../../../../../../../shared/dialogs/DialogStatus.js";
 
-// The score dialog (score_modal_dialog.feature), over a competition's Scores
+// The score dialog (modal_dialogs/score_modal_dialog/), over a competition's Scores
 // tab: the winner and their score, "beat", the loser and theirs, as the result
 // is said aloud. Scores come in a batch, so adding a game keeps it open, says
 // which game was added and empties it for the next. Opened on a game, it

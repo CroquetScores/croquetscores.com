@@ -2,7 +2,7 @@ Feature: Which tournaments a reader asks to see
 
   The home page lists recent results and upcoming tournaments, and a reader
   can narrow both to a country, to a region of it, and to a sport
-  (`home.feature`). What they ask for is a filter: each of the three is chosen
+  (`lists/home/`). What they ask for is a filter: each of the three is chosen
   or left out, and whatever is left out is not narrowed by, so a filter of
   nothing at all is every tournament on the website.
 

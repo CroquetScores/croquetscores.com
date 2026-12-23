@@ -1,4 +1,5 @@
-//! The steps of `competition.feature`, in its `competition.steps.rs`: what it says.
+//! The steps of the features in `modal_dialogs/competition/`, in their `competition.steps.rs`: what
+//! it says.
 
 use crate::admin_year_sport_slug_view_modal_dialogs_player_player::{
     all_marked, says_nothing_was_added, says_something, says_was_added,

@@ -194,7 +194,7 @@ Feature: A competition's page can be printed
     their own. A block's grid has the players' names again at the left of each
     piece, so that a score is never printed with no one to say whose it is; a
     knockout's rounds are cut between one round and the next. A block's carry
-    forward (`block.feature`) is never cut, as a round is not: its columns are
+    forward (`tournaments/block/`) is never cut, as a round is not: its columns are
     headed together, and apart from that heading they would not say what they
     are. It takes scripting to do, so with none a wide page is cut off at the
     edge as before.

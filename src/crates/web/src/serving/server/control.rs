@@ -42,10 +42,10 @@ use croquetscores_infrastructure::read_models::accounts_by_email_address::Accoun
 use croquetscores_infrastructure::read_models::manager_notes_by_tournament::ManagerNotesByTournament;
 use sqlx::PgPool;
 
-use super::{
-    Application, ApplicationEventStore, Sha1Passwords, accounts_of, competitions_of, notes_of,
-    passwords_of, tournaments_of,
+use super::operations::{
+    Sha1Passwords, accounts_of, competitions_of, notes_of, passwords_of, tournaments_of,
 };
+use super::{Application, ApplicationEventStore};
 use crate::serving::admin_page::AdminBuild;
 use crate::test_control::event_store::{ReadsRefusable, Work};
 use crate::test_control::kept::{plain_competition, plain_note, plain_tournament};
@@ -58,24 +58,25 @@ use crate::test_control::{
 /// application's event store, with the email queue, which seals with the accounts' keys and would
 /// write with `writer` and send with `sender`. Registering, confirming, asking for a way back in,
 /// asking to forget and forgetting are the pages', and are on every site
-/// ([`super::accounts::give_the_accounts_their_operations`]), so they are given first, and so is signing in with
-/// Google, the one way an account with no password is made. The control makes an account, asks one
-/// to forget itself, forgets one, and asks for a way back in to one, by sending those, registering
-/// and confirming, as the site's own pages send them, and finds the link the registering queued,
-/// what else is queued, whether an address has an account, and whether a password is an account's,
-/// brings an account over as the import did, records emails as written to an account, gives an
-/// account a role or takes one away, and starts a session for one in the sessions the site keeps,
-/// through what it is handed here. Nothing is done to a site given no token, whose mediator gets
-/// no handler that nothing would send.
+/// ([`super::accounts::give_the_accounts_their_operations`]), so they are given first, and so is
+/// signing in with Google, the one way an account with no password is made. The control makes an
+/// account, asks one to forget itself, forgets one, and asks for a way back in to one, by sending
+/// those, registering and confirming, as the site's own pages send them, and finds the link the
+/// registering queued, what else is queued, whether an address has an account, and whether a
+/// password is an account's, brings an account over as the import did, records emails as written to
+/// an account, gives an account a role or takes one away, and starts a session for one in the
+/// sessions the site keeps, through what it is handed here. Nothing is done to a site given no
+/// token, whose mediator gets no handler that nothing would send.
 ///
 /// The writer and the sender are those the site is served with, which what serves it chooses, as it
-/// chooses them for the error report ([`super::report_failures`]). A site given a token never sends the
-/// queue ([`super::the_email_queue_to_send`]), so a scenario finds what was queued in the queue. Whether a
-/// password has been breached is asked of the control's stand-in, which the application was built
-/// with ([`Application::breached_passwords`]), and which says none is unless Have I Been Pwned has
-/// been taken down. The passwords are hashed and checked today's way, and as imported for an
-/// account brought over by the import, with the imported passwords' salt from the settings. Without
-/// the salt an account brought over matches no password, and none can be brought over.
+/// chooses them for the error report ([`super::report_failures`]). A site given a token never sends
+/// the queue ([`super::the_email_queue_to_send`]), so a scenario finds what was queued in the
+/// queue. Whether a password has been breached is asked of the control's stand-in, which the
+/// application was built with ([`Application::breached_passwords`]), and which says none is unless
+/// Have I Been Pwned has been taken down. The passwords are hashed and checked today's way, and as
+/// imported for an account brought over by the import, with the imported passwords' salt from the
+/// settings. Without the salt an account brought over matches no password, and none can be brought
+/// over.
 ///
 /// # Errors
 ///
@@ -126,18 +127,18 @@ pub fn give_the_control_accounts(
 /// and games, their commentaries and comments, their teams and their teams' players, and their
 /// managers' notes. It registers no operation of its own: what it sends is registered where the
 /// site's own pages and dialogs send it from. Creating and updating a tournament are the admin's,
-/// on every site ([`super::admin::give_the_admin_its_tournaments`]), as adding, editing and deleting a note are
-/// ([`super::admin::give_the_admin_its_notes`]), starting a commentary and adding, editing and deleting a comment
-/// are a tournament's public pages' ([`super::pages::give_the_notes_and_commentaries_their_operations`]), and
-/// archiving and restoring a tournament, adding a block, a Swiss and a knockout to one, archiving,
-/// restoring and moving a competition, adding a player, a team, a team's player and a test,
-/// archiving a team and a player, entering a player in a competition and withdrawing one, and
-/// adding, correcting, archiving and withdrawing a game are the API's
-/// ([`super::api::give_the_api_its_operations`]). It is given what a competition holds and a tournament's notes
-/// too, to say them as plain data. The control sends those as the site's own pages and dialogs send
-/// them, as the account a scenario names, which it finds by what it was given to find accounts
-/// with, so it has the routes for them only where it was given that too. Nothing is done to a site
-/// given no token.
+/// on every site ([`super::admin::give_the_admin_its_tournaments`]), as adding, editing and
+/// deleting a note are ([`super::admin::give_the_admin_its_notes`]), starting a commentary and
+/// adding, editing and deleting a comment are a tournament's public pages'
+/// ([`super::pages::give_the_notes_and_commentaries_their_operations`]), and archiving and
+/// restoring a tournament, adding a block, a Swiss and a knockout to one, archiving, restoring and
+/// moving a competition, adding a player, a team, a team's player and a test, archiving a team and
+/// a player, entering a player in a competition and withdrawing one, and adding, correcting,
+/// archiving and withdrawing a game are the API's ([`super::api::give_the_api_its_operations`]). It
+/// is given what a competition holds and a tournament's notes too, to say them as plain data. The
+/// control sends those as the site's own pages and dialogs send them, as the account a scenario
+/// names, which it finds by what it was given to find accounts with, so it has the routes for them
+/// only where it was given that too. Nothing is done to a site given no token.
 ///
 /// # Errors
 ///
@@ -433,11 +434,12 @@ impl AccountsToControl for KeptAccounts {
     }
 
     /// The password hashed as the import would have kept it, with a salt of the account's own
-    /// that is sixteen bytes, made from the imported passwords' salt ([`super::account_salt_from`]);
-    /// then imported as the import imports one, before the transaction, since hashing it again
-    /// takes as long as a hash is made to take. Saved through the store as every account is, so
-    /// that the read models are told of it. An address that has an account already is not looked
-    /// for: a scenario brings over an account at an address nothing else has.
+    /// that is sixteen bytes, made from the imported passwords' salt
+    /// ([`super::account_salt_from`]); then imported as the import imports one, before the
+    /// transaction, since hashing it again takes as long as a hash is made to take. Saved through
+    /// the store as every account is, so that the read models are told of it. An address that has
+    /// an account already is not looked for: a scenario brings over an account at an address
+    /// nothing else has.
     ///
     /// # Panics
     ///

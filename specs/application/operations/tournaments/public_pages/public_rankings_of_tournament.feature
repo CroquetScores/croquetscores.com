@@ -41,7 +41,7 @@ Feature: A tournament's results, as the world rankings are sent them
   A block is answered with its winner too, which is the player the block
   places first where only one is placed first, and nobody where players
   cannot be told apart for first. It is worked out as the block's own page
-  works out its places (`public_block_of_tournament.feature`), so that the
+  works out its places (`public_pages/public_block_of_tournament/`), so that the
   file and the page do not disagree about who won, and a withdrawn game or
   player counts for nothing in it though the game is still a result. A
   competition that does not place its players, a knockout, a Swiss or a test,

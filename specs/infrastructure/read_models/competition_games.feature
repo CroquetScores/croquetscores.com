@@ -15,7 +15,7 @@ Feature: The games of a competition, kept for the API
   each count as it was given and nothing in a count never given, which is not
   the same as 0 (`carry_forward.feature`); and a knockout's byes are kept with
   their places. The rest of what the games are played out against is the
-  tournament's (`read_models/tournament_contents.feature`).
+  tournament's (`read_models/tournament_contents/`).
 
   It is kept event by event, so that an event changes only the rows it is
   about. It is written from a competition's own events, which do not say which

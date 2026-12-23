@@ -51,7 +51,7 @@ pub struct EntryKept {
 
 /// What a player brings into a competition from play not scored in it, each count nothing where
 /// none was carried. Nothing is kept apart from 0, as the domain keeps it, since a block's grid
-/// shows a count carried as 0 and leaves blank one never carried (`block.feature`); the totals
+/// shows a count carried as 0 and leaves blank one never carried (`tournaments/block/`); the totals
 /// count both as 0.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Carried {
@@ -111,7 +111,7 @@ impl Carried {
     /// as Advantage Golf Croquet. Its net hoops are percentage points, and a hoop carried forward
     /// is worth however many points a target the carry forward does not say makes it, so there
     /// the hoops count for nothing and the net SF% carried forward counts in their place
-    /// (`public_block_of_tournament.feature`). Anywhere else it is the other way about, since
+    /// (`public_pages/public_block_of_tournament/`). Anywhere else it is the other way about, since
     /// percentage points cannot be added to hoops. Both are kept all the same, and count again
     /// should the competition change what it is played as.
     #[must_use]

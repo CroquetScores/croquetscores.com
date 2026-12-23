@@ -11,7 +11,7 @@ const FEWEST_CHARACTERS = 2;
 
 /**
  * What players have been added representing that `typed` may be the start of
- * (player.feature): the answer for what was typed last, kept while what is
+ * (modal_dialogs/player/): the answer for what was typed last, kept while what is
  * typed now is asked, so that the offers do not blink out with every letter.
  */
 export const useRepresenting = (
@@ -67,7 +67,7 @@ export const useRepresenting = (
 /**
  * The rest of the first of `offered` that `typed` is the start of, in any
  * case, or nothing where none is: what is shown after the typing in a lighter
- * colour, and made the typing by the tab key (player.feature). Only a name the
+ * colour, and made the typing by the tab key (modal_dialogs/player/). Only a name the
  * typing begins has a rest, as an offer that merely has a word beginning with
  * the typing does not: typing more would not make it. The typing is compared
  * as it is, spaces and all, so that a space typed after a word is one the

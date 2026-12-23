@@ -17,7 +17,7 @@ import {
 } from "../../../competitions/{competition-slug}/view/modal-dialogs/losers/losers.js";
 import { TieBreak } from "../../../../../../shared/forms/TieBreak.js";
 
-// The competition dialog (competition.feature), over a tournament's page:
+// The competition dialog (modal_dialogs/competition/), over a tournament's page:
 // opened by Add Competition to add competitions one after another, and by Edit
 // to change one. Adding and changing are the one dialog, so that the two
 // cannot come to ask different things. Adding keeps it open, says what was
@@ -43,7 +43,7 @@ const tieBreaksOffered = TieBreak.all.map(({ code }) => code);
 // competition, the percentage points a player made less those made against
 // them, so the one that goes by them says so while the competition is ticked as
 // Advantage. It is the same tie break either way, so what is sent is the same
-// (competition.feature).
+// (modal_dialogs/competition/).
 const tieBreakWords = (code: string, advantage: boolean): string =>
   advantage && code === TieBreak.netGamesNetHoopsWhoBeatWho.code
     ? "admin.competition.tieBreak.net-games-net-sf-who-beat-who"

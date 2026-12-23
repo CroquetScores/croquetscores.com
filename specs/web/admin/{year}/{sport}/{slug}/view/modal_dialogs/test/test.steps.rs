@@ -1,5 +1,5 @@
-//! The test dialog (`test.feature`), open over a tournament's Tests tab. What it shares with the
-//! player dialog, being a modal dialog of the same kind, is said once for all in
+//! The test dialog (`modal_dialogs/test/`), open over a tournament's Tests tab. What it shares with
+//! the player dialog, being a modal dialog of the same kind, is said once for all in
 //! `player.steps.rs`, and what finds a field by its label and reads what it says in
 //! `new.steps.rs`; these are what it adds: the teams it offers, its days, and what was kept.
 use std::sync::Mutex;

@@ -3,7 +3,7 @@ Feature: Where the players of a block are placed
   A block's players are placed one after another, and a place is shared by
   players who cannot be told apart. This is what is true of every page that
   puts a block's players in order, so it is said once here and not by each of
-  them (`public_block_of_tournament.feature` gives the pages what is worked out).
+  them (`public_pages/public_block_of_tournament/` gives the pages what is worked out).
 
   Whatever the block's tie break (`tie_break.feature`), players are first
   placed by the share of the matches they have decided that they have won,

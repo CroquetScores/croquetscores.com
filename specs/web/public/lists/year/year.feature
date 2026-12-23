@@ -2,7 +2,7 @@
 Feature: A year's page lists its months, and a month the tournaments starting in it
 
   The home page lists what is being played now and what is about to start
-  (`home.feature`). A reader after a tournament further off or long finished
+  (`lists/home/`). A reader after a tournament further off or long finished
   goes to its year instead: the years are the home page's secondary
   navigation, and beneath the upcoming tournaments is the way to this year's.
   A year's page is at the year's own address, as "/2026", and lists the
@@ -528,7 +528,7 @@ Feature: A year's page lists its months, and a month the tournaments starting in
   Rule: The filter chosen is the one the home page remembers
 
     The home page says which filter is remembered and why
-    (`home.feature`). A year's page remembers what its reader chose in the same
+    (`lists/home/`). A year's page remembers what its reader chose in the same
     way, since it is where the reader plays and not which page they were on.
 
     Scenario: A country chosen is there on the home page

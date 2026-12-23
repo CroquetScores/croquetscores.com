@@ -65,7 +65,7 @@ jobs:
       - run: npm run build:admin
       - run: npm run build:help
 
-      # Postgres, and a .env with keys made for this run alone (scripts/dev-setup.mjs). It names
+      # Postgres, and a .env with keys made for this run alone (scripts/dev/dev-setup.mjs). It names
       # no mail server, so an email the scan has the site send, as registering does, is written
       # to temp/emails and goes to nobody.
       - run: npm run db:up
