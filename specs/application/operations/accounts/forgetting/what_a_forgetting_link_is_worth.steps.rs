@@ -12,6 +12,6 @@
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
     crate::over_postgres::accounts(
-        "specs/application/operations/accounts/what_a_forgetting_link_is_worth.feature",
+        "specs/application/operations/accounts/forgetting/what_a_forgetting_link_is_worth.feature",
     )
 }

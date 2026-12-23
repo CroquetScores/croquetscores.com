@@ -9,5 +9,7 @@
 /// What the runner carries out of these steps: `identify_api_key.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
-    crate::over_postgres::accounts("specs/application/operations/accounts/identify_api_key.feature")
+    crate::over_postgres::accounts(
+        "specs/application/operations/accounts/api_keys/identify_api_key.feature",
+    )
 }

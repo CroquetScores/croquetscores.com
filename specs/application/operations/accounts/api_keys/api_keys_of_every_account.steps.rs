@@ -11,6 +11,6 @@
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
     crate::over_postgres::accounts(
-        "specs/application/operations/accounts/api_keys_of_every_account.feature",
+        "specs/application/operations/accounts/api_keys/api_keys_of_every_account.feature",
     )
 }

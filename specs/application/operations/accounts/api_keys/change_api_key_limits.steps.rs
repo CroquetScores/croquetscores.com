@@ -11,6 +11,6 @@
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
     crate::over_postgres::accounts(
-        "specs/application/operations/accounts/change_api_key_limits.feature",
+        "specs/application/operations/accounts/api_keys/change_api_key_limits.feature",
     )
 }

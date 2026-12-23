@@ -494,9 +494,9 @@ mod world_ranking_site;
 mod world_rankings;
 
 // Every steps file the runner carries out, as a module of its own.
-#[path = "operations/accounts/account_profile.steps.rs"]
+#[path = "operations/accounts/profile/account_profile.steps.rs"]
 mod account_profile;
-#[path = "operations/accounts/accounts_with_role.steps.rs"]
+#[path = "operations/accounts/roles/accounts_with_role.steps.rs"]
 mod accounts_with_role;
 #[path = "operations/tournaments/its_competitions/add_block.steps.rs"]
 mod add_block;
@@ -518,7 +518,7 @@ mod add_pair;
 mod add_player;
 #[path = "operations/tournaments/its_players/add_players.steps.rs"]
 mod add_players;
-#[path = "operations/accounts/add_role.steps.rs"]
+#[path = "operations/accounts/roles/add_role.steps.rs"]
 mod add_role;
 #[path = "operations/tournaments/its_people/add_scorer.steps.rs"]
 mod add_scorer;
@@ -540,7 +540,7 @@ mod aggregate_repository;
 mod anonymise_players;
 #[path = "operations/tournaments/anonymising/anonymisings_done.steps.rs"]
 mod anonymisings_done;
-#[path = "operations/accounts/api_keys_of_every_account.steps.rs"]
+#[path = "operations/accounts/api_keys/api_keys_of_every_account.steps.rs"]
 mod api_keys_of_every_account;
 #[path = "operations/tournaments/its_competitions/archive_competition.steps.rs"]
 mod archive_competition;
@@ -556,11 +556,11 @@ mod archive_team_player;
 mod archive_tournament;
 #[path = "operations/emergency/ask_for_emergency_access.steps.rs"]
 mod ask_for_emergency_access;
-#[path = "operations/accounts/ask_to_set_password.steps.rs"]
+#[path = "operations/accounts/passwords/ask_to_set_password.steps.rs"]
 mod ask_to_set_password;
 #[path = "ports/breached_passwords.steps.rs"]
 mod breached_passwords;
-#[path = "operations/accounts/change_api_key_limits.steps.rs"]
+#[path = "operations/accounts/api_keys/change_api_key_limits.steps.rs"]
 mod change_api_key_limits;
 #[path = "operations/competitions/change_carry_forward.steps.rs"]
 mod change_carry_forward;
@@ -568,11 +568,11 @@ mod change_carry_forward;
 mod change_commentary_title;
 #[path = "operations/tournaments/its_competitions/change_competition_kind.steps.rs"]
 mod change_competition_kind;
-#[path = "operations/accounts/change_email_address.steps.rs"]
+#[path = "operations/accounts/email_address/change_email_address.steps.rs"]
 mod change_email_address;
-#[path = "operations/accounts/change_name.steps.rs"]
+#[path = "operations/accounts/profile/change_name.steps.rs"]
 mod change_name;
-#[path = "operations/accounts/change_password.steps.rs"]
+#[path = "operations/accounts/passwords/change_password.steps.rs"]
 mod change_password;
 #[path = "operations/tournaments/its_players/change_player_world_ranking_name.steps.rs"]
 mod change_player_world_ranking_name;
@@ -586,11 +586,11 @@ mod competition_of_tournament_for_apps;
 mod competition_page;
 #[path = "operations/tournaments/its_competitions/competitions_of_tournament.steps.rs"]
 mod competitions_of_tournament;
-#[path = "operations/accounts/confirm_email_address.steps.rs"]
+#[path = "operations/accounts/registering/confirm_email_address.steps.rs"]
 mod confirm_email_address;
 #[path = "operations/competitions/correct_game.steps.rs"]
 mod correct_game;
-#[path = "operations/accounts/create_api_key.steps.rs"]
+#[path = "operations/accounts/api_keys/create_api_key.steps.rs"]
 mod create_api_key;
 #[path = "operations/tournaments/itself/create_tournament.steps.rs"]
 mod create_tournament;
@@ -614,7 +614,7 @@ mod event_store;
 mod events_of_tournament;
 #[path = "ports/failed_sign_ins.steps.rs"]
 mod failed_sign_ins;
-#[path = "operations/accounts/forget_account.steps.rs"]
+#[path = "operations/accounts/forgetting/forget_account.steps.rs"]
 mod forget_account;
 #[path = "ports/games.steps.rs"]
 mod games;
@@ -626,7 +626,7 @@ mod games_of_competition;
 mod games_of_tournament;
 #[path = "ports/handled_requests.steps.rs"]
 mod handled_requests;
-#[path = "operations/accounts/identify_api_key.steps.rs"]
+#[path = "operations/accounts/api_keys/identify_api_key.steps.rs"]
 mod identify_api_key;
 #[path = "operations/world_rankings/import_world_ranking_players.steps.rs"]
 mod import_world_ranking_players;
@@ -700,7 +700,7 @@ mod public_test_of_tournament;
 mod recent_results;
 #[path = "operations/world_rankings/refresh_world_ranking_player_names.steps.rs"]
 mod refresh_world_ranking_player_names;
-#[path = "operations/accounts/register_account.steps.rs"]
+#[path = "operations/accounts/registering/register_account.steps.rs"]
 mod register_account;
 #[path = "operations/tournaments/its_people/remove_manager.steps.rs"]
 mod remove_manager;
@@ -708,15 +708,15 @@ mod remove_manager;
 mod remove_notable_status;
 #[path = "operations/competitions/remove_player.steps.rs"]
 mod remove_player;
-#[path = "operations/accounts/remove_role.steps.rs"]
+#[path = "operations/accounts/roles/remove_role.steps.rs"]
 mod remove_role;
 #[path = "operations/tournaments/its_people/remove_scorer.steps.rs"]
 mod remove_scorer;
-#[path = "operations/accounts/report_unreachable_service.steps.rs"]
+#[path = "operations/accounts/registering/report_unreachable_service.steps.rs"]
 mod report_unreachable_service;
 #[path = "operations/tournaments/its_players/representing_matching.steps.rs"]
 mod representing_matching;
-#[path = "operations/accounts/reset_password.steps.rs"]
+#[path = "operations/accounts/passwords/reset_password.steps.rs"]
 mod reset_password;
 #[path = "operations/tournaments/its_competitions/restore_competition.steps.rs"]
 mod restore_competition;
@@ -732,7 +732,7 @@ mod restore_team_player;
 mod restore_tournament;
 #[path = "operations/competitions/reverse_game_withdrawal.steps.rs"]
 mod reverse_game_withdrawal;
-#[path = "operations/accounts/revoke_api_key.steps.rs"]
+#[path = "operations/accounts/api_keys/revoke_api_key.steps.rs"]
 mod revoke_api_key;
 #[path = "operations/tournaments/its_people/scorers_of_tournament.steps.rs"]
 mod scorers_of_tournament;
@@ -740,17 +740,17 @@ mod scorers_of_tournament;
 mod search;
 #[path = "operations/tournaments/websites/search_players_of_website.steps.rs"]
 mod search_players_of_website;
-#[path = "operations/accounts/send_confirmation_link_again.steps.rs"]
+#[path = "operations/accounts/registering/send_confirmation_link_again.steps.rs"]
 mod send_confirmation_link_again;
 #[path = "ports/sessions.steps.rs"]
 mod sessions;
-#[path = "operations/accounts/set_new_password.steps.rs"]
+#[path = "operations/accounts/passwords/set_new_password.steps.rs"]
 mod set_new_password;
-#[path = "operations/accounts/sign_in.steps.rs"]
+#[path = "operations/accounts/signing_in/sign_in.steps.rs"]
 mod sign_in;
-#[path = "operations/accounts/sign_in_with_google.steps.rs"]
+#[path = "operations/accounts/signing_in/sign_in_with_google.steps.rs"]
 mod sign_in_with_google;
-#[path = "operations/accounts/signed_in_account.steps.rs"]
+#[path = "operations/accounts/signing_in/signed_in_account.steps.rs"]
 mod signed_in_account;
 #[path = "operations/tournaments/for_apps/standings_for_apps.steps.rs"]
 mod standings_for_apps;
@@ -810,13 +810,13 @@ mod update_team_player;
 mod update_test;
 #[path = "operations/tournaments/itself/update_tournament.steps.rs"]
 mod update_tournament;
-#[path = "operations/accounts/what_a_confirmation_link_is_worth.steps.rs"]
+#[path = "operations/accounts/registering/what_a_confirmation_link_is_worth.steps.rs"]
 mod what_a_confirmation_link_is_worth;
-#[path = "operations/accounts/what_a_forgetting_link_is_worth.steps.rs"]
+#[path = "operations/accounts/forgetting/what_a_forgetting_link_is_worth.steps.rs"]
 mod what_a_forgetting_link_is_worth;
 #[path = "operations/tournaments/itself/what_a_key_may_do_in_tournament.steps.rs"]
 mod what_a_key_may_do_in_tournament;
-#[path = "operations/accounts/what_a_set_new_password_link_is_worth.steps.rs"]
+#[path = "operations/accounts/passwords/what_a_set_new_password_link_is_worth.steps.rs"]
 mod what_a_set_new_password_link_is_worth;
 #[path = "operations/emergency/when_emergency_access_may_be_asked_again.steps.rs"]
 mod when_emergency_access_may_be_asked_again;
@@ -906,32 +906,32 @@ every! {
     "ports/failed_sign_ins.steps.rs" => failed_sign_ins,
     "ports/games.steps.rs" => games,
     "ports/handled_requests.steps.rs" => handled_requests,
-    "operations/accounts/account_profile.steps.rs" => account_profile,
-    "operations/accounts/accounts_with_role.steps.rs" => accounts_with_role,
-    "operations/accounts/add_role.steps.rs" => add_role,
-    "operations/accounts/api_keys_of_every_account.steps.rs" => api_keys_of_every_account,
-    "operations/accounts/ask_to_set_password.steps.rs" => ask_to_set_password,
-    "operations/accounts/change_api_key_limits.steps.rs" => change_api_key_limits,
-    "operations/accounts/change_email_address.steps.rs" => change_email_address,
-    "operations/accounts/change_name.steps.rs" => change_name,
-    "operations/accounts/change_password.steps.rs" => change_password,
-    "operations/accounts/confirm_email_address.steps.rs" => confirm_email_address,
-    "operations/accounts/create_api_key.steps.rs" => create_api_key,
-    "operations/accounts/forget_account.steps.rs" => forget_account,
-    "operations/accounts/identify_api_key.steps.rs" => identify_api_key,
-    "operations/accounts/register_account.steps.rs" => register_account,
-    "operations/accounts/remove_role.steps.rs" => remove_role,
-    "operations/accounts/report_unreachable_service.steps.rs" => report_unreachable_service,
-    "operations/accounts/reset_password.steps.rs" => reset_password,
-    "operations/accounts/revoke_api_key.steps.rs" => revoke_api_key,
-    "operations/accounts/send_confirmation_link_again.steps.rs" => send_confirmation_link_again,
-    "operations/accounts/set_new_password.steps.rs" => set_new_password,
-    "operations/accounts/sign_in.steps.rs" => sign_in,
-    "operations/accounts/sign_in_with_google.steps.rs" => sign_in_with_google,
-    "operations/accounts/signed_in_account.steps.rs" => signed_in_account,
-    "operations/accounts/what_a_confirmation_link_is_worth.steps.rs" => what_a_confirmation_link_is_worth,
-    "operations/accounts/what_a_forgetting_link_is_worth.steps.rs" => what_a_forgetting_link_is_worth,
-    "operations/accounts/what_a_set_new_password_link_is_worth.steps.rs" => what_a_set_new_password_link_is_worth,
+    "operations/accounts/profile/account_profile.steps.rs" => account_profile,
+    "operations/accounts/roles/accounts_with_role.steps.rs" => accounts_with_role,
+    "operations/accounts/roles/add_role.steps.rs" => add_role,
+    "operations/accounts/api_keys/api_keys_of_every_account.steps.rs" => api_keys_of_every_account,
+    "operations/accounts/passwords/ask_to_set_password.steps.rs" => ask_to_set_password,
+    "operations/accounts/api_keys/change_api_key_limits.steps.rs" => change_api_key_limits,
+    "operations/accounts/email_address/change_email_address.steps.rs" => change_email_address,
+    "operations/accounts/profile/change_name.steps.rs" => change_name,
+    "operations/accounts/passwords/change_password.steps.rs" => change_password,
+    "operations/accounts/registering/confirm_email_address.steps.rs" => confirm_email_address,
+    "operations/accounts/api_keys/create_api_key.steps.rs" => create_api_key,
+    "operations/accounts/forgetting/forget_account.steps.rs" => forget_account,
+    "operations/accounts/api_keys/identify_api_key.steps.rs" => identify_api_key,
+    "operations/accounts/registering/register_account.steps.rs" => register_account,
+    "operations/accounts/roles/remove_role.steps.rs" => remove_role,
+    "operations/accounts/registering/report_unreachable_service.steps.rs" => report_unreachable_service,
+    "operations/accounts/passwords/reset_password.steps.rs" => reset_password,
+    "operations/accounts/api_keys/revoke_api_key.steps.rs" => revoke_api_key,
+    "operations/accounts/registering/send_confirmation_link_again.steps.rs" => send_confirmation_link_again,
+    "operations/accounts/passwords/set_new_password.steps.rs" => set_new_password,
+    "operations/accounts/signing_in/sign_in.steps.rs" => sign_in,
+    "operations/accounts/signing_in/sign_in_with_google.steps.rs" => sign_in_with_google,
+    "operations/accounts/signing_in/signed_in_account.steps.rs" => signed_in_account,
+    "operations/accounts/registering/what_a_confirmation_link_is_worth.steps.rs" => what_a_confirmation_link_is_worth,
+    "operations/accounts/forgetting/what_a_forgetting_link_is_worth.steps.rs" => what_a_forgetting_link_is_worth,
+    "operations/accounts/passwords/what_a_set_new_password_link_is_worth.steps.rs" => what_a_set_new_password_link_is_worth,
     "operations/commentaries/add_comment.steps.rs" => add_comment,
     "operations/commentaries/delete_comment.steps.rs" => delete_comment,
     "operations/commentaries/edit_comment.steps.rs" => edit_comment,

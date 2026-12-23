@@ -12,6 +12,6 @@
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
     crate::over_postgres::accounts(
-        "specs/application/operations/accounts/send_confirmation_link_again.feature",
+        "specs/application/operations/accounts/registering/send_confirmation_link_again.feature",
     )
 }

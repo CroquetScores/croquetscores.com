@@ -11,6 +11,6 @@
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
     crate::over_postgres::accounts(
-        "specs/application/operations/accounts/report_unreachable_service.feature",
+        "specs/application/operations/accounts/registering/report_unreachable_service.feature",
     )
 }

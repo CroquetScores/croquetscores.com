@@ -11,6 +11,6 @@
 /// steps file of the accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
     crate::over_postgres::accounts(
-        "specs/application/operations/accounts/signed_in_account.feature",
+        "specs/application/operations/accounts/signing_in/signed_in_account.feature",
     )
 }

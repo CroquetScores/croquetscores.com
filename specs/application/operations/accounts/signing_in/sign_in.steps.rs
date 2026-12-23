@@ -10,5 +10,7 @@
 /// What the runner carries out of these steps: `sign_in.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
-    crate::over_postgres::accounts("specs/application/operations/accounts/sign_in.feature")
+    crate::over_postgres::accounts(
+        "specs/application/operations/accounts/signing_in/sign_in.feature",
+    )
 }

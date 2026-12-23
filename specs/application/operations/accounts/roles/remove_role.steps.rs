@@ -9,5 +9,7 @@
 /// What the runner carries out of these steps: `remove_role.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
-    crate::over_postgres::accounts("specs/application/operations/accounts/remove_role.feature")
+    crate::over_postgres::accounts(
+        "specs/application/operations/accounts/roles/remove_role.feature",
+    )
 }

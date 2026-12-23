@@ -12,6 +12,6 @@
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
     crate::over_postgres::accounts(
-        "specs/application/operations/accounts/change_email_address.feature",
+        "specs/application/operations/accounts/email_address/change_email_address.feature",
     )
 }

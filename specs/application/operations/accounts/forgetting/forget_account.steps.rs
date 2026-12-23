@@ -10,5 +10,7 @@
 /// What the runner carries out of these steps: `forget_account.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).
 pub fn carried_out() -> crate::runner::Carried {
-    crate::over_postgres::accounts("specs/application/operations/accounts/forget_account.feature")
+    crate::over_postgres::accounts(
+        "specs/application/operations/accounts/forgetting/forget_account.feature",
+    )
 }
