@@ -10,9 +10,9 @@ use playwright_rs::protocol::{FetchOptions, FulfillOptions, SelectOption};
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::has_the_focus;
 use crate::admin_year_sport_slug_view_modal_dialogs_player_player::{answered, next_answer};
-use crate::support::modal_dialog::{dialog_of, opened, status};
-use crate::support::page_reads::{attribute_within, read, trimmed};
-use crate::support::tournament_page::{eventually, settled, tab_panel};
+use crate::support::on_pages::modal_dialog::{dialog_of, opened, status};
+use crate::support::browsing::page_reads::{attribute_within, read, trimmed};
+use crate::support::on_pages::tournament_page::{eventually, settled, tab_panel};
 use crate::support::world::WebWorld;
 
 // Whatever the button is called in the reader's language, by what it does.

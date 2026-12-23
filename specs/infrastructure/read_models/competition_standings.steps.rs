@@ -1,11 +1,11 @@
 //! The steps of `read_models/competition_standings.feature`, carried out against the read models over Postgres
 //! that the standings are worked out of and the one that reads them, with the world of the
-//! tournaments read models, in `infrastructure/support/held_tournaments.rs`. What a competition's
-//! players and games are, and what is done to them, is said in the words the games' read model
-//! shares, in `infrastructure/support/kept_games.rs`, what a player carries forward among them.
-//! What is here is what a block is played as, and what is read back of the standings. Not a harness
-//! of cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
-//! section 1).
+//! tournaments read models, in `infrastructure/support/read_models/held_tournaments.rs`. What a
+//! competition's players and games are, and what is done to them, is said in the words the games'
+//! read model shares, in `infrastructure/support/read_models/kept_games.rs`, what a player carries
+//! forward among them. What is here is what a block is played as, and what is read back of the
+//! standings. Not a harness of cargo's: cucumber reads the feature and calls them, and there are no
+//! tests besides (AI.md section 1).
 use crate::held_tournaments;
 
 use croquetscores_application::operations::tournaments::competition_standings::{

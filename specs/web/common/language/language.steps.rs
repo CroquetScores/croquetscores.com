@@ -4,11 +4,11 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::SelectOption;
 
-use crate::support::headers::telling;
-use crate::support::languages::unmarked;
-use crate::support::marks::{announced_as, is_marked, unmarked_within};
-use crate::support::pages::opened;
-use crate::support::words::words_for;
+use crate::support::asking::headers::telling;
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::marks::{announced_as, is_marked, unmarked_within};
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::pages::opened;
 use crate::support::world::WebWorld;
 
 // A browser that says nothing of what its reader reads. The browser's own is replaced by an empty

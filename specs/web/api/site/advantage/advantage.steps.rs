@@ -9,9 +9,9 @@ use crate::api_site_advantage_api_scene::{
     MANAGER, answered_of, asked, bare, made, scene_of, scene_read, tournament_id_of, within,
 };
 use crate::api_v1_api_of_apps::said_as_text;
-use crate::support::control::{AccountToMake, ask, encoded, make_account, session_for};
-use crate::support::site::site_told;
-use crate::support::tournaments::create_tournament;
+use crate::support::already_there::tournaments::create_tournament;
+use crate::support::running::control::{AccountToMake, ask, encoded, make_account, session_for};
+use crate::support::running::site::site_told;
 use crate::support::world::WebWorld;
 
 /// What `object` holds, as a map, for a request that is said over it.
@@ -490,9 +490,9 @@ async fn the_answer_is_that_it_is(world: &mut WebWorld, which: String) {
 }
 
 /// The competitions the tournament the scenario calls `tournament` holds now, as the site keeps
-/// them. Read as plain JSON rather than by `support::kept`, whose reading of a competition's rules
-/// takes the most hoops to be a whole number, which the site writes as `13.0`, and refuses the
-/// whole tournament for it; nothing here reads the most hoops.
+/// them. Read as plain JSON rather than by `support::running::kept`, whose reading of a
+/// competition's rules takes the most hoops to be a whole number, which the site writes as `13.0`,
+/// and refuses the whole tournament for it; nothing here reads the most hoops.
 ///
 /// # Panics
 ///

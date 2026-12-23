@@ -7,7 +7,7 @@
 use cucumber::then;
 use playwright_rs::BoundingBox;
 
-use crate::support::page_reads::attached;
+use crate::support::browsing::page_reads::attached;
 use crate::support::world::WebWorld;
 
 const BAR: &str = "nav.site-sections";

@@ -5,16 +5,16 @@ use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::has_the_focus;
-use crate::support::dragging::{
+use crate::support::browsing::dragging::{
     draggable, finger_dragged, handle_hidden, handle_out_of_reach, handle_tall_enough,
     mouse_dragged, mouse_held_over, row_listed, rows_of, said_in_the_test_locale,
     said_when_pointed_at,
 };
-use crate::support::marks::unmarked_within;
-use crate::support::ordinals::ordinal;
-use crate::support::matching::{exact_role, exactly};
-use crate::support::page_reads::{attached_within, attribute_within, read, trimmed};
-use crate::support::tournament_page::{Tab, eventually, open_tab, settled, tab_panel};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::browsing::ordinals::ordinal;
+use crate::support::browsing::matching::{exact_role, exactly};
+use crate::support::browsing::page_reads::{attached_within, attribute_within, read, trimmed};
+use crate::support::on_pages::tournament_page::{Tab, eventually, open_tab, settled, tab_panel};
 use crate::support::world::WebWorld;
 
 // A tournament played by teams lists its tests as a Standard one lists its competitions, a test
@@ -538,7 +538,7 @@ async fn the_competitions_tab_says_it_was_refused_with(world: &mut WebWorld, cod
 
 // Dragging a competition into another place ---------------------------------------------------
 //
-// The dragging is `support/dragging.rs`, shared with the tabs whose players are dragged.
+// The dragging is `support/browsing/dragging.rs`, shared with the tabs whose players are dragged.
 
 #[given(
     regex = r#"^the competition "([^"]*)" is dragged into the place of the (first|second|third|fourth) competition listed$"#

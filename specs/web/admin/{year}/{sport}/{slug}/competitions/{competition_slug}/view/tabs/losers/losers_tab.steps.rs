@@ -1,15 +1,15 @@
 //! A knockout's Losers tab and the dialog that adds a losers knockout from it
 //! (`losers_tab.feature`). What a dialog is called and its buttons are the modal dialog's steps
-//! (`support/modal_dialog.rs`); these are what the tab and this dialog have of their own.
+//! (`support/on_pages/modal_dialog.rs`); these are what the tab and this dialog have of their own.
 use cucumber::{given, then, when};
 use playwright_rs::protocol::SelectOption;
 use playwright_rs::{AriaRole, Locator};
 
-use crate::support::kept::{KeptKind, kept_of};
-use crate::support::matching::exact_role;
-use crate::support::modal_dialog::dialog_of;
-use crate::support::page_reads::{count_of, read, trimmed};
-use crate::support::tournament_page::eventually;
+use crate::support::browsing::matching::exact_role;
+use crate::support::browsing::page_reads::{count_of, read, trimmed};
+use crate::support::on_pages::modal_dialog::dialog_of;
+use crate::support::on_pages::tournament_page::eventually;
+use crate::support::running::kept::{KeptKind, kept_of};
 use crate::support::world::WebWorld;
 
 fn tab(world: &WebWorld) -> Locator {

@@ -6,8 +6,8 @@ use reqwest::Method;
 use serde_json::{Value, json};
 
 use crate::api_v1_api_of_apps::{bare, told_in};
-use crate::support::plain_requests::{PlainMethod, Plainly, answered_of, ask_plainly};
-use crate::support::site::{logged_since, mark_the_log};
+use crate::support::asking::plain_requests::{PlainMethod, Plainly, answered_of, ask_plainly};
+use crate::support::running::site::{logged_since, mark_the_log};
 use crate::support::world::WebWorld;
 
 /// Where the site's log stood before it was asked, so that what it logged is what the request

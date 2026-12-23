@@ -5,12 +5,12 @@ use cucumber::{given, then};
 use playwright_rs::protocol::{WaitForOptions, WaitForState};
 use regex::Regex;
 
-use crate::support::kept::{games_of, kept_of, test_of};
-use crate::support::marks::unmarked_within;
-use crate::support::modal_dialog::{field_of, opened};
-use crate::support::page_reads::read;
-use crate::support::server_error::{A_SERVER_ERROR, answer_next_get};
-use crate::support::tournament_page::eventually;
+use crate::support::browsing::page_reads::read;
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::modal_dialog::{field_of, opened};
+use crate::support::on_pages::tournament_page::eventually;
+use crate::support::running::kept::{games_of, kept_of, test_of};
+use crate::support::running::server_error::{A_SERVER_ERROR, answer_next_get};
 use crate::support::world::WebWorld;
 
 const OPEN: &str = "dialog[open]";

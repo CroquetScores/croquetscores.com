@@ -24,7 +24,7 @@ use croquetscores_domain::text::{by_name, folded_for_search};
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::errors::{Failed, encode_uri_component, not_there};
-use crate::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;
 use crate::public::search::typed_in;

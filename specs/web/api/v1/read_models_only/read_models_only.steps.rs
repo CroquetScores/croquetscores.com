@@ -4,7 +4,7 @@
 use cucumber::given;
 use serde_json::json;
 
-use crate::support::control::{Method, call};
+use crate::support::running::control::{Method, call};
 use crate::support::world::WebWorld;
 
 #[given("the API may not read the events")]

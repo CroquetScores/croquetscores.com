@@ -19,7 +19,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::PublicCommentariesOfTournament;
 
 use crate::errors::{Failed, not_there};
-use crate::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::page::layout::new_mark;
 use crate::public::PublicPages;
 use crate::public::read::reads_of;

@@ -1,9 +1,9 @@
 //! The steps of `page_description.feature`: a page's title, its description and its preview, read
 //! from the markup the site sends for a page asked for with a plain request
-//! (`support/public_pages.rs`).
+//! (`support/on_pages/public_pages.rs`).
 use cucumber::{given, then};
 
-use crate::support::public_pages::{MetaBy, ask_for, meta_content, page_asked, title_of};
+use crate::support::on_pages::public_pages::{MetaBy, ask_for, meta_content, page_asked, title_of};
 use crate::support::world::WebWorld;
 
 /// The home page's description, kept for the steps that say a page says what another does.

@@ -1,9 +1,10 @@
 //! The steps of `postgres/email_queue.feature`, carried out against the Postgres event store
 //! sealing account events, the account keys, the email queue and the accounts found by their
 //! address. They are the steps of all of those features, so they are together in
-//! `infrastructure/support/keeping_accounts.rs`, where each is defined once, over what keeps the
-//! accounts, in `infrastructure/support/kept_accounts.rs`. Not a harness of cargo's: cucumber reads
-//! the feature and calls them, and there are no tests besides (AI.md section 1).
+//! `infrastructure/support/postgres/keeping_accounts.rs`, where each is defined once, over what
+//! keeps the accounts, in `infrastructure/support/postgres/kept_accounts.rs`. Not a harness of
+//! cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
+//! section 1).
 use crate::keeping_accounts;
 
 use cucumber::World;

@@ -7,9 +7,9 @@ use playwright_rs::protocol::FilterOptions;
 
 use crate::admin_home_tournaments::answer_to;
 use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::refused_with;
-use crate::support::modal_dialog::{self, dialog_of, pattern_in_selector};
-use crate::support::page_reads::{read, trimmed};
-use crate::support::tournament_page::{eventually, settled, tab_panel};
+use crate::support::on_pages::modal_dialog::{self, dialog_of, pattern_in_selector};
+use crate::support::browsing::page_reads::{read, trimmed};
+use crate::support::on_pages::tournament_page::{eventually, settled, tab_panel};
 use crate::support::world::WebWorld;
 
 async fn opened(world: &WebWorld) -> Locator {

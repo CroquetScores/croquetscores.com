@@ -1,6 +1,6 @@
 //! The runner of the specs of the website alone: every feature under `specs/web`, carried out
 //! against the site, started as a process of its own and known only by its address
-//! (support/site.rs).
+//! (support/running/site.rs).
 //!
 //! Every step definition is loaded into this one runner: a feature uses steps defined beside
 //! other features, so a runner to a feature would have to know which of the others each one leans
@@ -398,37 +398,38 @@ async fn main() {
     // From the root of the repository, so that a feature named by `--input` is named by its path
     // from there, as it is everywhere else, and not from the folder of this crate, where Cargo
     // starts a runner.
-    std::env::set_current_dir(support::site::root()).expect("the root of the repository");
+    std::env::set_current_dir(support::running::site::root()).expect("the root of the repository");
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed. The browser and the site
     // are stopped first, whatever the run said: `main` returning with the browser open never
     // ends, and the site's database would be left behind.
     // A failed scenario is named again at the end, and kept among the reports, since by the end of
     // a long run what was said of it as it failed has gone from the terminal
-    // (support/failures.rs).
+    // (support/running/failures.rs).
     let writer = WebWorld::cucumber::<&str>()
-        .with_writer(support::failures::Failures::new(
+        .with_writer(support::running::failures::Failures::new(
             cucumber::writer::Basic::stdout().summarized(),
         ))
-        .with_parser(support::features::Features)
+        .with_parser(support::running::features::Features)
         .fail_on_skipped()
         .max_concurrent_scenarios(1)
         .before(|feature, rule, scenario, world| {
             Box::pin(async move {
-                let with_browser = support::browser::tagged(feature, rule, scenario, "browser");
-                support::browser::before(world, with_browser).await;
+                let with_browser =
+                    support::browsing::browser::tagged(feature, rule, scenario, "browser");
+                support::browsing::browser::before(world, with_browser).await;
             })
         })
         .after(|_, _, _, _, world| {
             Box::pin(async move {
-                support::browser::after(world).await;
+                support::browsing::browser::after(world).await;
             })
         })
         .run("specs/web")
         .await;
-    support::hooks::after_all();
-    support::browser::stop().await;
-    support::site::stop().await;
+    support::running::hooks::after_all();
+    support::browsing::browser::stop().await;
+    support::running::site::stop().await;
     if cucumber::writer::Stats::execution_has_failed(&writer) {
         std::process::exit(1);
     }

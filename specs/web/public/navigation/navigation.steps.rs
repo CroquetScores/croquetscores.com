@@ -6,11 +6,11 @@ use cucumber::{then, when};
 use playwright_rs::protocol::Viewport;
 use playwright_rs::{BoundingBox, Locator};
 
-use crate::support::languages::{CLOSES, OPENS};
-use crate::support::matching::exactly;
-use crate::support::menu_link::menu_link;
-use crate::support::page_reads::count_of;
-use crate::support::press_outside::press_outside;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::count_of;
+use crate::support::browsing::press_outside::press_outside;
+use crate::support::locales::languages::{CLOSES, OPENS};
+use crate::support::on_pages::menu_link::menu_link;
 use crate::support::world::WebWorld;
 
 // Named rather than left as "header summary" and "header a": the header also holds the account

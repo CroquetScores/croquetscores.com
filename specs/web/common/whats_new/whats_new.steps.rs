@@ -4,11 +4,11 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{BoundingBox, Cookie, FilterOptions, FulfillOptions};
 
-use crate::support::help_folders::{PageToWrite, help_folder_of, write_page};
-use crate::support::http::client;
-use crate::support::languages::unmarked;
-use crate::support::marks::unmarked_within;
-use crate::support::page_reads::count_of;
+use crate::support::asking::http::client;
+use crate::support::browsing::page_reads::count_of;
+use crate::support::locales::help_folders::{PageToWrite, help_folder_of, write_page};
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::marks::unmarked_within;
 use crate::support::world::WebWorld;
 
 // The two pages of what's new, by what they are for, and the name each has in the help: one for

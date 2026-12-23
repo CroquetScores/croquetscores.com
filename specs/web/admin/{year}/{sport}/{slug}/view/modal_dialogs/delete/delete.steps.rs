@@ -5,11 +5,11 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::support::control::all_emails;
-use crate::support::kept::kept_of;
-use crate::support::modal_dialog::dialog_of;
-use crate::support::network::network_idle;
-use crate::support::tournament_page::retried;
+use crate::support::browsing::network::network_idle;
+use crate::support::on_pages::modal_dialog::dialog_of;
+use crate::support::on_pages::tournament_page::retried;
+use crate::support::running::control::all_emails;
+use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
 fn message_of(world: &WebWorld) -> Locator {

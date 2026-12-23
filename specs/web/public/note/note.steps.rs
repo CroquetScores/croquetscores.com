@@ -4,7 +4,7 @@
 use cucumber::{given, then};
 use playwright_rs::{AriaRole, Locator};
 
-use crate::support::matching::exact_role;
+use crate::support::browsing::matching::exact_role;
 use crate::support::world::WebWorld;
 
 fn note_text(world: &WebWorld) -> Locator {

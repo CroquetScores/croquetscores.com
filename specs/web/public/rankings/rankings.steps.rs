@@ -5,8 +5,8 @@ use cucumber::{then, when};
 use playwright_rs::AriaRole;
 
 use crate::public_rankings_the_file::{file_name_of, given_to, is_a_file, lines_read, request};
-use crate::support::matching::exact_role;
-use crate::support::pages::loaded;
+use crate::support::browsing::matching::exact_role;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 // What is asked for --------------------------------------------------------------------------

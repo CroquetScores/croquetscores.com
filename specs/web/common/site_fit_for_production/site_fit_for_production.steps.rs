@@ -6,9 +6,9 @@ use std::time::{Duration, Instant, SystemTime};
 
 use cucumber::{given, then, when};
 
-use crate::support::control::{all_emails, emails_for};
-use crate::support::plain_requests::{PlainMethod, Plainly, answered_of, ask_plainly};
-use crate::support::site::{emails_written_since, site_told, site_with_no_test_control};
+use crate::support::asking::plain_requests::{PlainMethod, Plainly, answered_of, ask_plainly};
+use crate::support::running::control::{all_emails, emails_for};
+use crate::support::running::site::{emails_written_since, site_told, site_with_no_test_control};
 use crate::support::world::WebWorld;
 
 const REGISTER_PATH: &str = "/account/register";

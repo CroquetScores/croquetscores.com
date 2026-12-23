@@ -9,10 +9,10 @@ use cucumber::{given, then, when};
 use playwright_rs::{BoundingBox, Locator};
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_view::headed;
-use crate::support::kept::{kept_of, test_of};
-use crate::support::marks::unmarked_within;
-use crate::support::page_reads::{attached_within, attribute_within, read, trimmed};
-use crate::support::tournament_page::eventually;
+use crate::support::browsing::page_reads::{attached_within, attribute_within, read, trimmed};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::tournament_page::eventually;
+use crate::support::running::kept::{kept_of, test_of};
 use crate::support::world::WebWorld;
 
 // Given and When alike: the features say it both ways.

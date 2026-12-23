@@ -1,13 +1,13 @@
 //! The steps of `players_of_competition.feature`, carried out against the application's tournaments
 //! over Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Listing a competition's players has its own
-//! steps in `application/support/listing_competition_players.rs`. What is done to a competition's
-//! players before they are listed is each operation's own: entering one, and who a competition has,
-//! in `entering_players.rs`; moving one, in `moving_competition_players.rs`, with the way to move
-//! written as moving a team writes it, in `moving_teams.rs`; withdrawing one, in
-//! `withdrawing_competition_players.rs`; and changing what one carries forward, in
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Listing a competition's players has
+//! its own steps in `application/support/competitions/listing_competition_players.rs`. What is done
+//! to a competition's players before they are listed is each operation's own: entering one, and who
+//! a competition has, in `entering_players.rs`; moving one, in `moving_competition_players.rs`,
+//! with the way to move written as moving a team writes it, in `moving_teams.rs`; withdrawing one,
+//! in `withdrawing_competition_players.rs`; and changing what one carries forward, in
 //! `changing_carry_forwards.rs`. Games are not yet operations, so a game is made, and set aside, as
 //! asking the games makes one, in `asking_games.rs`. The competition a request asks about is found
 //! as correcting one finds it, in `updating_competitions.rs`, and the player named as every request

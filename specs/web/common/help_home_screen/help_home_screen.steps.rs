@@ -3,7 +3,7 @@
 use cucumber::{then, when};
 use regex::Regex;
 
-use crate::support::help_of_every_language::ask;
+use crate::support::locales::help_of_every_language::ask;
 use crate::support::world::WebWorld;
 
 /// The English page, read as the section of it a reader looks at is found: by the bookmark its

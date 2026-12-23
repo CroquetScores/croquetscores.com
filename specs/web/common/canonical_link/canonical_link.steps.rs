@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 use cucumber::then;
 use regex::Regex;
 
-use crate::support::public_pages::page_asked;
+use crate::support::on_pages::public_pages::page_asked;
 use crate::support::world::WebWorld;
 
 static CANONICAL: LazyLock<Regex> =

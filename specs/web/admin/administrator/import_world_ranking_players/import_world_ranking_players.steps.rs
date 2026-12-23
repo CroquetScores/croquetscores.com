@@ -11,10 +11,10 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::{FulfillOptions, WaitForOptions, WaitForState};
 use url::Url;
 
-use crate::support::marks::unmarked_within;
-use crate::support::matching::exactly;
-use crate::support::page_reads::said;
-use crate::support::tournament_page::retried;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::said;
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 fn lines(world: &WebWorld) -> Locator {

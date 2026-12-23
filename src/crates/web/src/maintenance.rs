@@ -30,7 +30,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use serde_json::{Map, Value};
 
 use crate::assets::{ASSETS_PATH, Assets};
-use crate::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;
 use crate::readers::reader::Reader;

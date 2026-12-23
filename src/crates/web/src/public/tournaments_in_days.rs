@@ -26,7 +26,7 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::assets::Assets;
 use crate::errors::Failed;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::tournament_lists::{
     Asked, Column, DAYS_PATH, Listing, Order, Page, Sorting, asked_of, carried, carrying,
     chosen_of, drawn, filter, one_of, redirected, refused_with, sent_page, sent_refused,

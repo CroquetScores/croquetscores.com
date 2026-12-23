@@ -1,10 +1,11 @@
 //! The steps of `tournaments_in_unlisted_countries.feature`, carried out against the application's
 //! accounts over Postgres. They are in the infrastructure crate's runner because they put the
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
-//! behind them, in `infrastructure/support/postgres_accounts.rs` and beside it, which only the
-//! infrastructure may name; this puts the two together and defines no steps of its own. The
-//! listing's own steps are in `application/support/listing_tournaments_in_unlisted_countries.rs`,
-//! and those every feature about tournaments and the world rankings share in `application/support/`
+//! behind them, in `infrastructure/support/postgres/postgres_accounts.rs` and beside it, which only
+//! the infrastructure may name; this puts the two together and defines no steps of its own. The
+//! listing's own steps are in
+//! `application/support/world_rankings/listing_tournaments_in_unlisted_countries.rs`, and those
+//! every feature about tournaments and the world rankings share in `application/support/`
 //! `tournaments.rs` and `world_rankings.rs`. Not a harness of cargo's: cucumber reads the feature
 //! and calls them, and there are no tests besides (`AI.md` section 1).
 

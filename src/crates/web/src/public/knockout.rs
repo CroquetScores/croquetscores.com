@@ -30,7 +30,7 @@ use croquetscores_application::operations::tournaments::public_knockout_of_tourn
 };
 
 use crate::assets::Assets;
-use crate::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::public::tournament_pages::{Marking, player_shown};
 use crate::writing::escape::escape;
 

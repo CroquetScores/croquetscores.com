@@ -1,19 +1,20 @@
 //! A tournament's Managers tab (`managers_tab.feature`): what it adds to the Scorers tab's steps
-//! (`support/people.rs`), the reader's own name, and what taking themselves off says and does.
+//! (`support/on_pages/people.rs`), the reader's own name, and what taking themselves off says and
+//! does.
 use cucumber::then;
 use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 use url::form_urlencoded;
 
-use crate::support::control::details_of_account;
-use crate::support::kept::kept_of;
-use crate::support::languages::unmarked;
-use crate::support::matching::exact_role;
-use crate::support::modal_dialog::{dialog_of, opened};
-use crate::support::page_reads::{attribute_within, read};
-use crate::support::pages::wait_for_address;
-use crate::support::tournament_page::{eventually, tab_panel};
-use crate::support::words::words_for;
+use crate::support::browsing::matching::exact_role;
+use crate::support::browsing::page_reads::{attribute_within, read};
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::modal_dialog::{dialog_of, opened};
+use crate::support::on_pages::pages::wait_for_address;
+use crate::support::on_pages::tournament_page::{eventually, tab_panel};
+use crate::support::running::control::details_of_account;
+use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
 /// Whether the manager `name` is said to be the reader, or what was found wrong where they are

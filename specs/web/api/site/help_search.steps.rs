@@ -10,11 +10,11 @@ use playwright_rs::protocol::{Cookie, FilterOptions, WaitForOptions};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::support::browser::with_scripting;
-use crate::support::control::{AccountToMake, encoded, make_account, session_for};
-use crate::support::evaluate_with::evaluate_with;
-use crate::support::http::client;
-use crate::support::site::{random_hex, site_told};
+use crate::support::asking::http::client;
+use crate::support::browsing::browser::with_scripting;
+use crate::support::browsing::evaluate_with::evaluate_with;
+use crate::support::running::control::{AccountToMake, encoded, make_account, session_for};
+use crate::support::running::site::{random_hex, site_told};
 use crate::support::world::WebWorld;
 
 // The languages the help is written in, by the name of the folder it is kept in and the tag a

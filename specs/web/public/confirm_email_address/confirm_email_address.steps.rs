@@ -7,10 +7,10 @@
 use cucumber::{given, then, when};
 use url::Url;
 
-use crate::support::control::{details_of_account, latest_link_to};
-use crate::support::languages::unmarked;
-use crate::support::links::alter_link;
-use crate::support::words::words_for;
+use crate::support::asking::links::alter_link;
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::running::control::{details_of_account, latest_link_to};
 use crate::support::world::WebWorld;
 
 const CONFIRM_EMAIL_ADDRESS: &str = "/account/confirm-email-address";

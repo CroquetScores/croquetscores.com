@@ -16,7 +16,7 @@ use croquetscores_application::operations::tournaments::search_players_of_websit
 use croquetscores_application::operations::tournaments::searching::PlayersFound;
 
 use crate::errors::Failed;
-use crate::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::page::layout::{Frame, PageName, Shell, render};
 use crate::page::theme::theme_of;
 use crate::public::search::{more, named, typed_in};

@@ -70,7 +70,7 @@ use crate::api::v1::flags::flag_as_seen;
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
 use crate::help::search::{HELP_SEARCH_API_PATH, answer_help_question};
-use crate::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::public::help::help_address_of;
 use crate::readers::reader::reader_of;
 use crate::requests::body::{number_of, said_in, text_of};

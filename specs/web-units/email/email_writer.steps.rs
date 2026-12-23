@@ -8,9 +8,9 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
 use croquetscores_domain::refused::Refused;
 use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
-use croquetscores_web::language::{Language, words};
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::german::GERMAN;
+use croquetscores_web::languages::page_words::{Language, words};
 use cucumber::{World, given, then, when};
 use regex::Regex;
 

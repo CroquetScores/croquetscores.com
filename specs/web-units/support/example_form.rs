@@ -46,7 +46,7 @@ use croquetscores_domain::validation::{
 };
 use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
 use croquetscores_web::errors::{Failed, map_errors};
-use croquetscores_web::language::{speak_to_requests, speaking_of};
+use croquetscores_web::languages::page_words::{speak_to_requests, speaking_of};
 use croquetscores_web::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use croquetscores_web::page::form::{Form, Submitted, submit_form, typed_from};
 use croquetscores_web::page::layout::{Frame, Shell, render};

@@ -28,7 +28,7 @@ use croquetscores_application::operations::accounts::what_a_confirmation_link_is
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::Failed;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::layout::{Frame, Shell, encoded_component, render};
 use crate::page::theme::theme_of;
 use crate::public::sign_in::SIGN_IN_PATH;

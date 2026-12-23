@@ -2,7 +2,7 @@
 use cucumber::{then, when};
 use regex::Regex;
 
-use crate::support::looking::{look, looked_at};
+use crate::support::asking::looking::{look, looked_at};
 use crate::support::world::WebWorld;
 
 fn assert_matches(world: &WebWorld, pattern: &str) {

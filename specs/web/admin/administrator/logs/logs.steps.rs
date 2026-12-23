@@ -1,9 +1,9 @@
 //! The page where an administrator reads the server's log (`logs.feature`), in a real browser. The
 //! entries are filled in once the API has answered, so every step waits for what it looks at.
 //!
-//! The log is the journal the run keeps of what the site says (`support/journal.rs`), so an entry
-//! a scenario needs is either one the site writes, for a request the scenario makes of it, or one
-//! the scenario puts in the journal as the site's logger would have written it.
+//! The log is the journal the run keeps of what the site says (`support/running/journal.rs`), so an
+//! entry a scenario needs is either one the site writes, for a request the scenario makes of it, or
+//! one the scenario puts in the journal as the site's logger would have written it.
 
 // The steps of each part of what is said, kept apart so that each can be read alone.
 #[path = "support/logs/colours.rs"]
@@ -26,8 +26,8 @@ use jiff::{SignedDuration, Timestamp};
 use playwright_rs::{BoundingBox, Locator};
 use serde_json::{Value, json};
 
-use crate::support::journal;
-use crate::support::page_reads::{attached_within, said};
+use crate::support::browsing::page_reads::{attached_within, said};
+use crate::support::running::journal;
 use crate::support::world::WebWorld;
 
 // The numbers the logger writes its levels in. Written out here and not read from the site, so

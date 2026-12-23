@@ -3,12 +3,12 @@ use cucumber::{given, then, when};
 use playwright_rs::protocol::{BoundingBox, WaitForOptions, WaitForState};
 use playwright_rs::{AriaRole, Locator};
 
-use crate::support::kept::notes_of;
-use crate::support::marks::{is_marked, unmarked_within};
-use crate::support::matching::exact_role;
-use crate::support::page_reads::{attached, bounding_box_of, count_of, drawn, nth, read};
-use crate::support::tournament_page::eventually;
-use crate::support::words::words_for;
+use crate::support::browsing::matching::exact_role;
+use crate::support::browsing::page_reads::{attached, bounding_box_of, count_of, drawn, nth, read};
+use crate::support::locales::marks::{is_marked, unmarked_within};
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::tournament_page::eventually;
+use crate::support::running::kept::notes_of;
 use crate::support::world::WebWorld;
 
 fn panel_of(world: &WebWorld) -> Locator {

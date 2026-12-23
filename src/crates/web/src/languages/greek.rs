@@ -12,7 +12,7 @@
 //! επειδή η ίδια η ιστοσελίδα αναγνωρίζει αυτή τη λέξη.
 use std::sync::LazyLock;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::page_words::{Direction, Language, words};
 
 /// Greek, and its catalogue.
 ///

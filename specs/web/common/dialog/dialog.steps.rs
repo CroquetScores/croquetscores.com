@@ -11,8 +11,8 @@ use regex::Regex;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::support::languages::{CLOSES, OPENS, unmarked};
-use crate::support::matching::exact_role;
+use crate::support::browsing::matching::exact_role;
+use crate::support::locales::languages::{CLOSES, OPENS, unmarked};
 use crate::support::world::WebWorld;
 
 const DIALOG: &str = "section.dialog";

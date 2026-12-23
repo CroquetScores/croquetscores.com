@@ -1,6 +1,6 @@
 //! The steps of `language_and_theme.feature`, carried out against
-//! `src/crates/web/src/language.rs` and `theme.rs`. Not a harness of cargo's: cucumber reads the
-//! feature and calls these, and there are no tests besides (`AI.md` section 1).
+//! `src/crates/web/src/languages/page_words.rs` and `theme.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Router;
@@ -10,7 +10,9 @@ use axum::http::HeaderValue;
 use axum::http::header::{ACCEPT_LANGUAGE, COOKIE};
 use axum::response::Response;
 use axum::routing::get;
-use croquetscores_web::language::{LANGUAGE_COOKIE, Language, speak_to_requests, speaking_of};
+use croquetscores_web::languages::page_words::{
+    LANGUAGE_COOKIE, Language, speak_to_requests, speaking_of,
+};
 use croquetscores_web::languages::{
     afrikaans::AFRIKAANS, czech::CZECH, egyptian::EGYPTIAN, english::ENGLISH, german::GERMAN,
     greek::GREEK, latvian::LATVIAN, norwegian::NORWEGIAN, portuguese::PORTUGUESE, spanish::SPANISH,

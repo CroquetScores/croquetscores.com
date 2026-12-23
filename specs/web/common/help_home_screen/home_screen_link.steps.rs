@@ -4,7 +4,7 @@ use cucumber::{then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::support::languages::{CLOSES, OPENS};
+use crate::support::locales::languages::{CLOSES, OPENS};
 use crate::support::world::WebWorld;
 
 /// A link of the footer's row of links, by the words it is called.

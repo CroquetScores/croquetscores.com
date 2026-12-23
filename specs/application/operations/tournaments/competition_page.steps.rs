@@ -1,10 +1,10 @@
 //! The steps of `competition_page.feature`, carried out against the application's tournaments over
 //! Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Showing a competition's page has its own steps
-//! in `application/support/showing_competition_pages.rs`. Beside them are adding blocks' in
-//! `adding_blocks.rs`, knockouts' in `adding_knockouts.rs`, losers knockouts' in
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Showing a competition's page has its
+//! own steps in `application/support/tournaments/showing_competition_pages.rs`. Beside them are
+//! adding blocks' in `adding_blocks.rs`, knockouts' in `adding_knockouts.rs`, losers knockouts' in
 //! `adding_losers_knockouts.rs`, Swisses' in `adding_swisses.rs`, and tests' in `adding_tests.rs`,
 //! and what every feature about adding a competition shares in `adding_competitions.rs`; archiving
 //! competitions' in `archiving_competitions.rs`, which finds the competition it archives as

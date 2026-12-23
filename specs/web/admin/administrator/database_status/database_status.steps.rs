@@ -9,10 +9,10 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FetchOptions;
 use serde_json::json;
 
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::page_reads::said;
-use crate::support::tournament_page::retried;
-use crate::support::words::words_for;
+use crate::support::browsing::page_reads::said;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 // The words of a button are given by the scenario as a pattern, as they are: none of the

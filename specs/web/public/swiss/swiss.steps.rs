@@ -10,10 +10,12 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use regex::Regex;
 
-use crate::support::page_reads::{count_of, nth, trimmed, words_of};
-use crate::support::pages::loaded;
-use crate::support::placed::{assert_above, assert_below, assert_beside, assert_on_one_line};
-use crate::support::struck_through::{is_meta_data_struck_through, is_struck_through};
+use crate::support::browsing::page_reads::{count_of, nth, trimmed, words_of};
+use crate::support::browsing::placed::{
+    assert_above, assert_below, assert_beside, assert_on_one_line,
+};
+use crate::support::browsing::struck_through::{is_meta_data_struck_through, is_struck_through};
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 4] = ["first", "second", "third", "fourth"];

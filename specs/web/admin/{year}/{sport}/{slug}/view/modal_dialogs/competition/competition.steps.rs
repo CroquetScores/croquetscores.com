@@ -12,11 +12,11 @@ use regex::Regex;
 use crate::admin_year_sport_slug_view_modal_dialogs_player_player::{
     all_marked, says_nothing_was_added, says_something, says_was_added,
 };
-use crate::support::kept::{KeptCompetition, KeptKind, KeptRules, kept_of};
-use crate::support::matching::{exact_role, exactly};
-use crate::support::modal_dialog::{dialog_of, field_of, opened, pattern_in_selector};
-use crate::support::page_reads::{attached, attribute_within, read, trimmed};
-use crate::support::tournament_page::{eventually, tab_panel};
+use crate::support::browsing::matching::{exact_role, exactly};
+use crate::support::browsing::page_reads::{attached, attribute_within, read, trimmed};
+use crate::support::on_pages::modal_dialog::{dialog_of, field_of, opened, pattern_in_selector};
+use crate::support::on_pages::tournament_page::{eventually, tab_panel};
+use crate::support::running::kept::{KeptCompetition, KeptKind, KeptRules, kept_of};
 use crate::support::world::WebWorld;
 
 const OPEN: &str = "dialog[open]";

@@ -19,7 +19,7 @@ use croquetscores_application::operations::accounts::account_profile::AccountPro
 use croquetscores_application::operations::accounts::change_name::ChangeName;
 
 use crate::errors::Failed;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Field, Kind, render_dialog};
 use crate::page::form::{Typed, refused_form, typed_in};
 use crate::page::layout::{Frame, Shell, render};

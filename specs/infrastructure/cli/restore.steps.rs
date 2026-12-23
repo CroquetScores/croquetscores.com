@@ -198,8 +198,8 @@ impl Restore {
 
     /// Named after the scenario's own database, which is named as the harness names them, so that
     /// one left behind by a run that was stopped is dropped by a later run as the harness's are
-    /// (`support/database.rs`), and so that no name here is one of a database that was not made
-    /// here.
+    /// (`support/database/database.rs`), and so that no name here is one of a database that was not
+    /// made here.
     ///
     /// # Panics
     ///

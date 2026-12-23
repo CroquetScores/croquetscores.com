@@ -3,12 +3,12 @@
 use cucumber::{given, then, when};
 use url::Url;
 
-use crate::support::control::{
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::pages::{loaded, opened};
+use crate::support::running::control::{
     QueuedEmail, ask_to_forget, details_of_account, emails_for, sessions_of_id,
 };
-use crate::support::languages::unmarked;
-use crate::support::pages::{loaded, opened};
-use crate::support::words::words_for;
 use crate::support::world::WebWorld;
 
 const FORGET_ACCOUNT: &str = "/account/forget-account";

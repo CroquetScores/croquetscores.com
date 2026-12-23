@@ -11,15 +11,17 @@ use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 use serde::Deserialize;
 
-use crate::support::headings::{heading_of, lines_of};
-use crate::support::matching::{exact_role, exactly};
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::page_reads::nth;
-use crate::support::pages::loaded;
-use crate::support::placed::{assert_above, assert_below, assert_beside, assert_on_one_line};
-use crate::support::struck_through::{
+use crate::support::browsing::headings::{heading_of, lines_of};
+use crate::support::browsing::matching::{exact_role, exactly};
+use crate::support::browsing::page_reads::nth;
+use crate::support::browsing::placed::{
+    assert_above, assert_below, assert_beside, assert_on_one_line,
+};
+use crate::support::browsing::struck_through::{
     is_meta_data_struck_through, is_struck_through, is_underlined,
 };
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::pages::loaded;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 4] = ["first", "second", "third", "fourth"];

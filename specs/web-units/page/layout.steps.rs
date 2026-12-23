@@ -25,7 +25,7 @@ use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use croquetscores_web::assets::{Assets, read_assets};
-use croquetscores_web::language::{Language, Speaking, speaking_in};
+use croquetscores_web::languages::page_words::{Language, Speaking, speaking_in};
 use croquetscores_web::languages::{
     afrikaans::AFRIKAANS, czech::CZECH, egyptian::EGYPTIAN, english::ENGLISH, german::GERMAN,
     greek::GREEK, latvian::LATVIAN, norwegian::NORWEGIAN, portuguese::PORTUGUESE, spanish::SPANISH,

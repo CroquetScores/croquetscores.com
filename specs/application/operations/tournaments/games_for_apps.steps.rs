@@ -1,10 +1,11 @@
 //! The steps of `games_for_apps.feature`, carried out against the application's tournaments over
 //! Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Asking for the games of a competition for apps
-//! has its own steps in `application/support/asking_for_games_for_apps.rs`, which finds a game by
-//! its place as `reading_tournament_pages.rs` does. Beside them are having an account confirmed in
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Asking for the games of a
+//! competition for apps has its own steps in
+//! `application/support/tournaments/asking_for_games_for_apps.rs`, which finds a game by its place
+//! as `reading_tournament_pages.rs` does. Beside them are having an account confirmed in
 //! `registering.rs`; the moment and what was refused in `application/support/accounts.rs`; adding a
 //! tournament's players' in `adding_players.rs`; adding blocks' in `adding_blocks.rs`, knockouts'
 //! in `adding_knockouts.rs` and Swisses' in `adding_swisses.rs`, with what every competition added

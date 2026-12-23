@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use cucumber::gherkin::Step;
 use cucumber::{given, then, when};
 
-use crate::support::site::{random_hex, root};
+use crate::support::running::site::{random_hex, root};
 use crate::support::world::WebWorld;
 
 /// A step that the runner has a definition for, and that passes.

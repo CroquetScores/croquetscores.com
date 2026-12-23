@@ -4,11 +4,11 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::support::icons::assert_drawn_as_trash_can;
-use crate::support::marks::unmarked_within;
-use crate::support::matching::exactly;
-use crate::support::page_reads::read;
-use crate::support::tournament_page::{Tab, eventually, open_tab, tab_panel};
+use crate::support::browsing::icons::assert_drawn_as_trash_can;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::read;
+use crate::support::locales::marks::unmarked_within;
+use crate::support::on_pages::tournament_page::{Tab, eventually, open_tab, tab_panel};
 use crate::support::world::WebWorld;
 
 fn rows(world: &WebWorld) -> Locator {

@@ -1,10 +1,10 @@
 //! The steps of `remembered_sorting.feature` that are its own: the way back to a list's usual
 //! order, and what the cookie that remembers the sorting holds. The lists and their columns are
-//! `support/tournament_lists.rs`'s.
+//! `support/on_pages/tournament_lists.rs`'s.
 use cucumber::{given, then, when};
 use playwright_rs::Locator;
 
-use crate::support::tournament_lists::list;
+use crate::support::on_pages::tournament_lists::list;
 use crate::support::world::WebWorld;
 
 // Where the way back is: beneath the table of the list it puts back.

@@ -7,9 +7,9 @@ use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, Locator};
 
 use crate::public_search_search::navigated_by;
-use crate::support::matching::{exact_role, exactly};
-use crate::support::new_marks::{colour_of, danger_on};
-use crate::support::page_reads::count_of;
+use crate::support::browsing::matching::{exact_role, exactly};
+use crate::support::browsing::page_reads::count_of;
+use crate::support::on_pages::new_marks::{colour_of, danger_on};
 use crate::support::world::WebWorld;
 
 fn notes(world: &WebWorld) -> Locator {

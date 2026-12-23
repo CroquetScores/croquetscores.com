@@ -3,7 +3,7 @@
 use cucumber::{given, then, when};
 use serde_json::json;
 
-use crate::support::http::client;
+use crate::support::asking::http::client;
 use crate::support::world::WebWorld;
 
 const HEALTH_CHECK: &str = "/api/site/health";

@@ -43,7 +43,7 @@ use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::Failed;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Elsewhere, Field, Kind, Problems, render_dialog};
 use crate::page::form::{Typed, refused_form, typed_in};
 use crate::page::layout::{Frame, Shell, encoded_component, render};

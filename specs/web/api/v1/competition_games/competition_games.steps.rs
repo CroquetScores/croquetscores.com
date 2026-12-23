@@ -8,8 +8,8 @@ use serde_json::{Map, Value, json};
 use crate::api_site_advantage_api_scene::within;
 use crate::api_v1_api_of_apps::{Answer, answered, said_as_text, scene_of, told};
 use crate::api_v1_permissions_permissions::bare;
-use crate::support::http::client;
-use crate::support::ids::part_of;
+use crate::support::asking::http::client;
+use crate::support::browsing::ids::part_of;
 use crate::support::world::WebWorld;
 
 /// The competition `competition` of `tournament` in the API at `api`, each by the part of its id

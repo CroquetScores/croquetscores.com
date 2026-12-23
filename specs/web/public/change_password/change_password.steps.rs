@@ -3,10 +3,10 @@
 use cucumber::{given, then, when};
 use url::Url;
 
-use crate::support::answers::{open_and_keep_the_answer, post_and_keep_the_answer};
-use crate::support::control::{check_password_of, emails_for};
-use crate::support::languages::unmarked;
-use crate::support::words::words_for;
+use crate::support::asking::answers::{open_and_keep_the_answer, post_and_keep_the_answer};
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::running::control::{check_password_of, emails_for};
 use crate::support::world::WebWorld;
 
 const CHANGE_PASSWORD: &str = "/account/change-password";

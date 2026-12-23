@@ -1,9 +1,9 @@
 //! What is a year's page's own. What its list shares with the home page's is said in
-//! `specs/web/support/tournament_lists.rs`.
+//! `specs/web/support/on_pages/tournament_lists.rs`.
 use cucumber::{given, then, when};
 
-use crate::support::control::encoded;
-use crate::support::tournament_lists::rows;
+use crate::support::on_pages::tournament_lists::rows;
+use crate::support::running::control::encoded;
 use crate::support::world::WebWorld;
 
 async fn open_year(world: &WebWorld, year: i32) {

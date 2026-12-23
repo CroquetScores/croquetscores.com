@@ -1,23 +1,23 @@
 //! The world of the application's features about accounts, and about tournaments, which are run by
 //! accounts, and the steps they share. What keeps the accounts, and what stands each part of the
 //! application up over it, is for the infrastructure's steps to say
-//! (`specs/infrastructure/support/postgres_accounts.rs`), since the features are written for
-//! any store and these steps may name none: they keep, read back and look for accounts through
+//! (`specs/infrastructure/support/postgres/postgres_accounts.rs`), since the features are written
+//! for any store and these steps may name none: they keep, read back and look for accounts through
 //! `KeepsAccounts`, and send what they ask through the mediator the infrastructure's steps put
 //! together. Included by the steps of every feature of the application about accounts, and about
 //! tournaments.
 
 // Each part of the world, and the steps every feature says, kept apart so that each can be read
 // alone.
-#[path = "accounts/every_feature.rs"]
+#[path = "accounts/world/every_feature.rs"]
 mod every_feature;
-#[path = "accounts/keeps.rs"]
+#[path = "accounts/world/keeps.rs"]
 mod keeps;
-#[path = "accounts/stand_ins.rs"]
+#[path = "accounts/world/stand_ins.rs"]
 mod stand_ins;
-#[path = "accounts/tournaments.rs"]
+#[path = "accounts/world/tournaments.rs"]
 mod tournaments;
-#[path = "accounts/world_rankings.rs"]
+#[path = "accounts/world/world_rankings.rs"]
 mod world_rankings;
 
 pub use keeps::{
@@ -154,40 +154,41 @@ pub struct Accounts {
     pub passwords: Option<Opaque<Arc<dyn PasswordHasher>>>,
     pub breaches: Arc<KnownBreaches>,
     pub confirmations: Confirmations,
-    // Signing in's, in support/signing_in.rs: what is done while the next password is checked; the
-    // signings in waiting to be sent at once; and the account each signing in was answered with, or
-    // nothing where it was refused.
+    // Signing in's, in support/accounts/signing_in.rs: what is done while the next password is
+    // checked; the signings in waiting to be sent at once; and the account each signing in was
+    // answered with, or nothing where it was refused.
     pub while_checking: Opaque<Arc<Mutex<Option<WhileChecking>>>>,
     pub waiting: Vec<(String, String)>,
     pub answers: Vec<Option<AccountId>>,
     pub passwords_imported: Vec<(String, String)>,
-    /// Setting a new password's, in `support/setting_new_password.rs`: the last setting sent, for
-    /// the same setting sent again.
+    /// Setting a new password's, in `support/accounts/setting_new_password.rs`: the last setting
+    /// sent, for the same setting sent again.
     pub setting: Option<Setting>,
     // What the next setting carries besides its password, where the scenario said.
     pub next_confirmation: Option<String>,
     pub next_request_id: Option<String>,
-    /// Changing a password's, in `support/changing_password.rs`: the passwords the scenario gave.
+    /// Changing a password's, in `support/accounts/changing_password.rs`: the passwords the
+    /// scenario gave.
     pub changing: Changing,
-    // Changing a name's, in support/changing_name.rs: the name the scenario gave, and how many
-    // events the account had before it was changed.
+    // Changing a name's, in support/accounts/changing_name.rs: the name the scenario gave, and how
+    // many events the account had before it was changed.
     pub new_name: Option<String>,
     pub events_before: usize,
-    // Moving an account's, in support/changing_email_address.rs: the address the scenario gave,
-    // and what asking what a link is worth answered.
+    // Moving an account's, in support/accounts/changing_email_address.rs: the address the scenario
+    // gave, and what asking what a link is worth answered.
     pub new_address: Option<String>,
     pub moving_worth: Option<croquetscores_application::operations::accounts::what_a_moving_link_is_worth::MovingLinkWorth>,
-    // Giving and taking roles', in support/giving_roles.rs: the address to give a role to, the
-    // role, and the account to take one from, as the scenario gave them; the takings waiting to be
-    // sent at once; and the accounts the last listing answered with.
+    // Giving and taking roles', in support/accounts/giving_roles.rs: the address to give a role to,
+    // the role, and the account to take one from, as the scenario gave them; the takings waiting to
+    // be sent at once; and the accounts the last listing answered with.
     pub role_to: Option<String>,
     pub role: Option<String>,
     pub role_from: Option<String>,
     pub takings: Opaque<Vec<croquetscores_application::operations::accounts::remove_role::RemoveRole>>,
     pub listed: Option<Vec<croquetscores_application::operations::accounts::accounts_with_role::AccountWithRole>>,
-    // Making API keys', in support/making_api_keys.rs: what the next key is given, the keys made,
-    // by their ids, and the keys the last listing of an account's, or of every account's, answered
-    // with.
+    // Making API keys', in support/accounts/making_api_keys.rs: what the next key is given, the
+    // keys made, by their ids, and the keys the last listing of an account's, or of every
+    // account's, answered with.
     pub key_label: Option<String>,
     pub key_scope: Option<String>,
     pub key_tournament: Option<String>,
@@ -197,37 +198,40 @@ pub struct Accounts {
         Vec<croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeyOfAnAccount>,
     >,
     pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
-    /// Reading the log's, in `support/reading_the_log.rs`: the page the last reading answered, who
-    /// read it, and the id of each entry kept, by what it says, from `support/kept_log.rs`.
+    /// Reading the log's, in `support/logs/reading_the_log.rs`: the page the last reading answered,
+    /// who read it, and the id of each entry kept, by what it says, from
+    /// `support/logs/kept_log.rs`.
     pub log_read: Option<croquetscores_application::operations::logs::log_entries::LogPage>,
     pub log_reader: Option<String>,
     /// The range the log is to be read in, as an administrator enters it.
     pub log_from: Option<String>,
     pub log_to: Option<String>,
     pub log_kept: std::collections::HashMap<String, String>,
-    // Knowing who a key belongs to's, in support/identifying_api_keys.rs: what presenting the
-    // last key answered, and the limits that key is to be changed to.
+    // Knowing who a key belongs to's, in support/accounts/identifying_api_keys.rs: what presenting
+    // the last key answered, and the limits that key is to be changed to.
     pub identified:
         Lookup<croquetscores_application::operations::accounts::identify_api_key::ApiKeyIdentified>,
     pub new_per_minute: Option<f64>,
     pub new_per_day: Option<f64>,
-    /// Forgetting's, in `support/forgetting.rs`: the forgettings waiting to be sent at once.
+    /// Forgetting's, in `support/accounts/forgetting.rs`: the forgettings waiting to be sent at
+    /// once.
     pub forgettings: Opaque<Vec<croquetscores_application::operations::accounts::forget_account::ForgetAccount>>,
-    /// Finding a profile's, in `support/finding_profiles.rs`: what the last asking answered.
+    /// Finding a profile's, in `support/accounts/finding_profiles.rs`: what the last asking
+    /// answered.
     pub profile: Lookup<croquetscores_application::operations::accounts::account_profile::Profile>,
-    /// Finding a signed in account's, in `support/finding_signed_in_accounts.rs`: what the last
-    /// asking answered.
+    /// Finding a signed in account's, in `support/accounts/finding_signed_in_accounts.rs`: what the
+    /// last asking answered.
     pub signed_in_account:
         Lookup<croquetscores_application::operations::accounts::signed_in_account::AccountSignedInTo>,
-    // Signing in with Google's, in support/signing_in_with_google.rs: what Google says about the
-    // reader, how many signings in with Google wait to be sent at once, and what the next finding of
-    // a Google account does besides.
+    // Signing in with Google's, in support/accounts/signing_in_with_google.rs: what Google says
+    // about the reader, how many signings in with Google wait to be sent at once, and what the next
+    // finding of a Google account does besides.
     pub google: Google,
     pub google_waiting: usize,
     pub google_finding: Arc<Mutex<Option<GoogleFinding>>>,
-    // Asking for emergency access's, in support/asking_for_emergency_access.rs: the address each
-    // person the scenario named is reached at, what the next asking says, and what asking when the
-    // person may ask again answered.
+    // Asking for emergency access's, in support/emergency/asking_for_emergency_access.rs: the
+    // address each person the scenario named is reached at, what the next asking says, and what
+    // asking when the person may ask again answered.
     pub people: Vec<(String, String)>,
     pub emergency_message: String,
     /// Nothing until it was asked; then the moment the account may ask again, or nothing again
@@ -235,11 +239,11 @@ pub struct Accounts {
     pub may_ask_again: Lookup<ReadOnlyDate>,
     /// Tournaments', in `support/tournaments.rs` and beside it.
     pub tournaments: Tournaments,
-    /// Commentaries', in `support/commentaries.rs` and beside it.
+    /// Commentaries', in `support/commentaries/commentaries.rs` and beside it.
     pub commentaries: Commentaries,
-    /// Manager notes', in `support/manager_notes.rs` and beside it.
+    /// Manager notes', in `support/tournaments/manager_notes.rs` and beside it.
     pub manager_notes: ManagerNotes,
-    /// World rankings', in `support/world_rankings.rs` and beside it.
+    /// World rankings', in `support/world_rankings/world_rankings.rs` and beside it.
     pub world_rankings: WorldRankings,
 }
 

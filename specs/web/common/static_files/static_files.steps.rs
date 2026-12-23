@@ -3,7 +3,7 @@
 use cucumber::{then, when};
 use regex::Regex;
 
-use crate::support::plain_requests::{Plainly, answered_of, ask_plainly};
+use crate::support::asking::plain_requests::{Plainly, answered_of, ask_plainly};
 use crate::support::world::WebWorld;
 
 async fn asked(world: &mut WebWorld, path: &str) {

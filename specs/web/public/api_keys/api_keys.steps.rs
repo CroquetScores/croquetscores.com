@@ -8,11 +8,11 @@ use playwright_rs::protocol::{FilterOptions, SelectOption, WaitForOptions};
 use serde::Deserialize;
 use url::Url;
 
-use crate::support::browser::with_scripting;
-use crate::support::languages::unmarked;
-use crate::support::pages::{loaded, opened};
-use crate::support::tournament_page::retried_for;
-use crate::support::words::words_for;
+use crate::support::browsing::browser::with_scripting;
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::pages::{loaded, opened};
+use crate::support::on_pages::tournament_page::retried_for;
 use crate::support::world::WebWorld;
 
 const API_KEYS: &str = "/account/api-keys";

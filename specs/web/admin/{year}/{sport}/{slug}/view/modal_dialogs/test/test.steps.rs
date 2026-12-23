@@ -7,10 +7,12 @@ use std::sync::Mutex;
 use cucumber::{given, then, when};
 use playwright_rs::protocol::{SelectOption, WaitForOptions, WaitForState};
 
-use crate::support::kept::{Kept, KeptCompetition, KeptKind, day_of, kept_of};
-use crate::support::modal_dialog::{dialog_of, field_of, opened};
-use crate::support::page_reads::{attached, attached_within, attribute_within, read, trimmed};
-use crate::support::tournament_page::{eventually, retried};
+use crate::support::browsing::page_reads::{
+    attached, attached_within, attribute_within, read, trimmed,
+};
+use crate::support::on_pages::modal_dialog::{dialog_of, field_of, opened};
+use crate::support::on_pages::tournament_page::{eventually, retried};
+use crate::support::running::kept::{Kept, KeptCompetition, KeptKind, day_of, kept_of};
 use crate::support::world::WebWorld;
 
 // The teams offered, without the choice of nobody each begins on, once they have arrived, which

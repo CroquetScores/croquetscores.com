@@ -7,18 +7,18 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::{FilterOptions, SelectOption};
 
-use crate::support::dragging::{
+use crate::support::browsing::dragging::{
     draggable, finger_dragged, handle_hidden, handle_out_of_reach, handle_tall_enough,
     mouse_dragged, mouse_held_over, row_listed, said_in_the_test_locale, said_when_pointed_at,
 };
-use crate::support::kept::kept_of;
-use crate::support::languages::unmarked;
-use crate::support::marks::{is_marked, unmarked_within};
-use crate::support::matching::exactly;
-use crate::support::modal_dialog::{dialog_of, opened};
-use crate::support::page_reads::{attached_within, attribute_within, read, trimmed};
-use crate::support::tournament_page::{eventually, settled, tab_panel};
-use crate::support::words::words_for;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::{attached_within, attribute_within, read, trimmed};
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::marks::{is_marked, unmarked_within};
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::modal_dialog::{dialog_of, opened};
+use crate::support::on_pages::tournament_page::{eventually, settled, tab_panel};
+use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
 /// A tab of a competition's page.
@@ -569,9 +569,9 @@ async fn every_word_in_the_question_but_the_players_name(world: &mut WebWorld) {
 
 // Dragging a player into another place ---------------------------------------------------------
 //
-// The dragging is `support/dragging.rs`, shared with the tabs of a tournament's players and its
-// competitions, whose players' steps are these: the tournament's Players tab lists its rows as this
-// tab does, and these find a row in whichever tab is open.
+// The dragging is `support/browsing/dragging.rs`, shared with the tabs of a tournament's players
+// and its competitions, whose players' steps are these: the tournament's Players tab lists its rows
+// as this tab does, and these find a row in whichever tab is open.
 
 #[given(
     regex = r#"^the player "([^"]*)" is dragged into the place of the (first|second|third|fourth) player listed$"#

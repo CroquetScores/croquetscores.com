@@ -1,8 +1,9 @@
 //! The steps of `read_models/tournament_contents.feature`, carried out against the read model over Postgres,
-//! with the world of the tournaments read models, in `infrastructure/support/held_tournaments.rs`,
-//! and steps of their own in `infrastructure/support/kept_contents.rs` and
-//! `infrastructure/support/in_tournaments.rs`. Not a harness of cargo's: cucumber reads the feature
-//! and calls them, and there are no tests besides (AI.md section 1).
+//! with the world of the tournaments read models, in
+//! `infrastructure/support/read_models/held_tournaments.rs`, and steps of their own in
+//! `infrastructure/support/read_models/kept_contents.rs` and
+//! `infrastructure/support/read_models/in_tournaments.rs`. Not a harness of cargo's: cucumber reads
+//! the feature and calls them, and there are no tests besides (AI.md section 1).
 use crate::held_tournaments;
 
 use cucumber::World;

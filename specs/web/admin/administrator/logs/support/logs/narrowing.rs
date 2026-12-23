@@ -5,9 +5,9 @@ use std::time::Duration;
 use cucumber::{then, when};
 use playwright_rs::{Locator, WaitUntil};
 
-use crate::support::page_reads::{attached_within, said};
-use crate::support::pages::wait_for_address;
-use crate::support::tournament_page::retried;
+use crate::support::browsing::page_reads::{attached_within, said};
+use crate::support::on_pages::pages::wait_for_address;
+use crate::support::on_pages::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 use super::layout::show;

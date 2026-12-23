@@ -8,7 +8,7 @@
 //! selv kjenner igjen det ordet.
 use std::sync::LazyLock;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::page_words::{Direction, Language, words};
 
 /// Norwegian, and its catalogue.
 ///

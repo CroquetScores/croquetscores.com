@@ -10,10 +10,10 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FetchOptions;
 
-use crate::support::browser::with_scripting;
-use crate::support::control::{accounts_for, ask, emails_for, encoded, tokens_judged};
-use crate::support::page_reads::count_of;
-use crate::support::pages::{loaded, opened};
+use crate::support::browsing::browser::with_scripting;
+use crate::support::browsing::page_reads::count_of;
+use crate::support::on_pages::pages::{loaded, opened};
+use crate::support::running::control::{accounts_for, ask, emails_for, encoded, tokens_judged};
 use crate::support::world::WebWorld;
 
 const REGISTER_PATH: &str = "/account/register";

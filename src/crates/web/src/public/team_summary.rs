@@ -28,7 +28,7 @@ use croquetscores_application::operations::tournaments::public_team_summary_of_t
 use croquetscores_application::operations::tournaments::team_standings::TeamStanding;
 
 use crate::errors::{Failed, not_there};
-use crate::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{

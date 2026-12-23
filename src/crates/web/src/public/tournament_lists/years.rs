@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use crate::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::public::years_fitted::years_fitted_address;
 use crate::writing::escape::escape;
 

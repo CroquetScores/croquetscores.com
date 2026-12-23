@@ -7,9 +7,9 @@ use regex::Regex;
 use reqwest::Response;
 use reqwest::header::HeaderMap;
 
-use crate::support::headers::telling;
-use crate::support::help_folders::{PageToWrite, PictureToWrite, a_help_holding};
-use crate::support::http::client;
+use crate::support::asking::headers::telling;
+use crate::support::asking::http::client;
+use crate::support::locales::help_folders::{PageToWrite, PictureToWrite, a_help_holding};
 use crate::support::world::{Looked, WebWorld};
 
 // The languages a scenario names, in the words a reader would use, and the tag the site knows each

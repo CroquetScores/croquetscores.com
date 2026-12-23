@@ -8,8 +8,8 @@ use crate::api_v1_api_of_apps::{
     answered, asked, bearer, remember_key_shown_by, said_as_text, scene_of, the_mark_it_gave,
     with_that_key,
 };
-use crate::support::control::session_for;
-use crate::support::http::client;
+use crate::support::asking::http::client;
+use crate::support::running::control::session_for;
 use crate::support::world::{MadeTournament, WebWorld};
 
 fn tournament_called<'a>(world: &'a WebWorld, name: &str) -> &'a MadeTournament {

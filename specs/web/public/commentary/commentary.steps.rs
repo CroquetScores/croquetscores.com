@@ -16,13 +16,13 @@ use playwright_rs::{AriaRole, Locator};
 use tokio::sync::oneshot;
 use url::Url;
 
-use crate::support::browser::with_scripting;
-use crate::support::languages::unmarked;
-use crate::support::matching::{escaped, exact_role};
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::network::network_idle;
-use crate::support::page_reads::nth;
-use crate::support::pages::{loaded, opened};
+use crate::support::browsing::browser::with_scripting;
+use crate::support::browsing::matching::{escaped, exact_role};
+use crate::support::browsing::network::network_idle;
+use crate::support::browsing::page_reads::nth;
+use crate::support::locales::languages::unmarked;
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
+use crate::support::on_pages::pages::{loaded, opened};
 use crate::support::world::WebWorld;
 
 fn comments(world: &WebWorld) -> Locator {

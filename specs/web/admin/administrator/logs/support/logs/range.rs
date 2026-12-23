@@ -5,10 +5,10 @@ use jiff::civil::DateTime;
 use jiff::{SignedDuration, Timestamp};
 use playwright_rs::Locator;
 
-use crate::support::browser::with_scripting;
-use crate::support::marks::is_marked;
-use crate::support::page_reads::{attached_within, said};
-use crate::support::tournament_page::retried;
+use crate::support::browsing::browser::with_scripting;
+use crate::support::browsing::page_reads::{attached_within, said};
+use crate::support::locales::marks::is_marked;
+use crate::support::on_pages::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 use super::layout::same_row_as_severity;

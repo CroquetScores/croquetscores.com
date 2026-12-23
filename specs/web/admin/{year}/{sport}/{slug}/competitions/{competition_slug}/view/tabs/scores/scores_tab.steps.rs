@@ -5,11 +5,11 @@ use playwright_rs::protocol::FilterOptions;
 use playwright_rs::{AriaRole, BoundingBox, Locator};
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::{CompetitionTab, has_the_focus, open_competition_tab};
-use crate::support::marks::{none_stray, unmarked_within};
-use crate::support::matching::exact_role;
-use crate::support::modal_dialog::opened;
-use crate::support::page_reads::{attribute_within, nth, read};
-use crate::support::tournament_page::{eventually, settled, tab_panel};
+use crate::support::locales::marks::{none_stray, unmarked_within};
+use crate::support::browsing::matching::exact_role;
+use crate::support::on_pages::modal_dialog::opened;
+use crate::support::browsing::page_reads::{attribute_within, nth, read};
+use crate::support::on_pages::tournament_page::{eventually, settled, tab_panel};
 use crate::support::world::WebWorld;
 
 #[given(regex = r#"^the scores of "([^"]*)" in "([^"]*)" are open(?:ed)?$"#)]

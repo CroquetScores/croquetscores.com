@@ -6,9 +6,9 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::{EmulateMediaOptions, ReducedMotion};
 use tokio::sync::watch;
 
-use crate::support::evaluate_with::evaluate_with;
-use crate::support::marks::is_marked;
-use crate::support::tournament_page::retried;
+use crate::support::browsing::evaluate_with::evaluate_with;
+use crate::support::locales::marks::is_marked;
+use crate::support::on_pages::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 use super::requests::{answered, says_none};

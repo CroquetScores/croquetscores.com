@@ -1,7 +1,7 @@
 //! Which of the site's routes no scenario asked (`route_check.feature`). Given what a run of the
 //! scenarios asked the site, as the runs keep it in `reports/route-hits`
-//! (`specs/web/support/route_hits.rs`), it names every route of the site no request reached, so
-//! that a route added without a scenario is found by the pull request that adds it.
+//! (`specs/web/support/running/route_hits.rs`), it names every route of the site no request
+//! reached, so that a route added without a scenario is found by the pull request that adds it.
 //!
 //! A route that was asked is not a route that was asserted: a page loaded on the way to another
 //! counts. What this finds is the route that no scenario so much as reached, which is the one

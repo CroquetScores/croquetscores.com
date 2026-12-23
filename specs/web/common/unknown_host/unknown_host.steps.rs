@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use cucumber::{given, then, when};
 use playwright_rs::protocol::FetchOptions;
 
-use crate::support::headers::telling;
-use crate::support::site::site_told;
+use crate::support::asking::headers::telling;
+use crate::support::running::site::site_told;
 use crate::support::world::WebWorld;
 
 /// What the site last answered the scenario, as the page was opened or as a request was made

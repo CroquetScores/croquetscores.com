@@ -6,9 +6,9 @@ use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 use serde_json::json;
 
-use crate::support::marks::is_marked;
-use crate::support::page_reads::{attached_within, said};
-use crate::support::tournament_page::retried;
+use crate::support::browsing::page_reads::{attached_within, said};
+use crate::support::locales::marks::is_marked;
+use crate::support::on_pages::tournament_page::retried;
 use crate::support::world::WebWorld;
 
 use super::requests::{answered, entries};

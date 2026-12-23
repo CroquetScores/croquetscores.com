@@ -1,7 +1,7 @@
 //! Where the language choice in the footer posts. It records the choice and sends the reader back
 //! where they were, which is what makes it work with no scripting, as the theme's does
 //! (theme.rs). Which language a page is in is read from the cookie this keeps, by the layer in
-//! the site's language.rs.
+//! the site's `languages/page_words.rs`.
 
 use axum::Router;
 use axum::extract::Request;
@@ -10,7 +10,7 @@ use axum::routing::post;
 use serde_json::Value;
 
 use crate::errors::Failed;
-use crate::language::{LANGUAGE_COOKIE, offered_as, speaking_of};
+use crate::languages::page_words::{LANGUAGE_COOKIE, offered_as, speaking_of};
 use crate::public::theme::{A_YEAR, KEPT_BY_THE_SERVER, sent_back, unrecognised};
 use crate::requests::body::said_in;
 

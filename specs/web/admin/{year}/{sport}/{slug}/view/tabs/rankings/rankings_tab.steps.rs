@@ -11,12 +11,12 @@ use playwright_rs::{AriaRole, BoundingBox, Locator};
 use regex::Regex;
 
 use crate::public_rankings_the_file::request;
-use crate::support::languages::unmarked;
-use crate::support::marks::unmarked_within;
-use crate::support::matching::exact_role;
-use crate::support::page_reads::{attached, read};
-use crate::support::tournament_page::{Tab, eventually, open_tab, settled, tab_panel};
-use crate::support::words::words_for;
+use crate::support::browsing::matching::exact_role;
+use crate::support::browsing::page_reads::{attached, read};
+use crate::support::locales::languages::unmarked;
+use crate::support::locales::marks::unmarked_within;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::tournament_page::{Tab, eventually, open_tab, settled, tab_panel};
 use crate::support::world::WebWorld;
 
 #[given(regex = r#"^the rankings of "([^"]*)" are open(?:ed)?$"#)]

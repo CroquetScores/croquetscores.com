@@ -7,7 +7,7 @@
 //! left in Latin letters wherever the site checks for it or offers it.
 use std::sync::LazyLock;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::page_words::{Direction, Language, words};
 
 /// Egyptian Arabic, and its catalogue.
 ///

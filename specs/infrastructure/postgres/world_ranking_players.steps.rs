@@ -1,7 +1,7 @@
 //! The steps of `postgres/world_ranking_players.feature`, carried out against the players kept in
-//! Postgres, with a world of its own, in `infrastructure/support/world_ranking_players.rs`. Not a
-//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-//! (AI.md section 1).
+//! Postgres, with a world of its own, in
+//! `infrastructure/support/world_rankings/world_ranking_players.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use crate::world_ranking_players;
 
 use cucumber::World;

@@ -6,8 +6,8 @@ use cucumber::then;
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::support::modal_dialog::pattern_in_selector;
-use crate::support::page_reads::{nth, words_of};
+use crate::support::browsing::page_reads::{nth, words_of};
+use crate::support::on_pages::modal_dialog::pattern_in_selector;
 use crate::support::world::WebWorld;
 
 const PLACES: [&str; 9] = [

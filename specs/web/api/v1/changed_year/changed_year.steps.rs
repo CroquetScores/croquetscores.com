@@ -7,7 +7,7 @@ use crate::api_site_advantage_api_scene::tournament_id_of;
 use crate::api_v1_api_of_apps::{
     answered, asked, bearer, scene_of, the_mark_it_gave, with_that_key,
 };
-use crate::support::tournaments::change_tournament;
+use crate::support::already_there::tournaments::change_tournament;
 use crate::support::world::WebWorld;
 
 fn path_of(more: &[(&str, &str)]) -> String {

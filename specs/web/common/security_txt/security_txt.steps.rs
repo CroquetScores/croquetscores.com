@@ -1,9 +1,9 @@
 //! The steps of `security_txt.feature`: what the security file says, read from a plain request
-//! (`support/public_pages.rs`), as whoever finds a problem reads it.
+//! (`support/on_pages/public_pages.rs`), as whoever finds a problem reads it.
 use cucumber::{then, when};
 use jiff::{SignedDuration, Timestamp};
 
-use crate::support::public_pages::{ask_for, page_asked};
+use crate::support::on_pages::public_pages::{ask_for, page_asked};
 use crate::support::world::WebWorld;
 
 // The website the file is asked of; it says the same on each.

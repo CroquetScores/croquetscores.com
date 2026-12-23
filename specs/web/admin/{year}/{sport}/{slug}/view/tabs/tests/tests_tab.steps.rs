@@ -7,11 +7,11 @@ use cucumber::{given, then, when};
 use playwright_rs::Locator;
 use playwright_rs::protocol::FilterOptions;
 
-use crate::support::marks::unmarked_within;
-use crate::support::matching::exactly;
-use crate::support::page_reads::{attached_within, attribute_within, read};
-use crate::support::tournament_page::{Tab, eventually, open_tab, tab_panel};
-use crate::support::words::words_for;
+use crate::support::browsing::matching::exactly;
+use crate::support::browsing::page_reads::{attached_within, attribute_within, read};
+use crate::support::locales::marks::unmarked_within;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::tournament_page::{Tab, eventually, open_tab, tab_panel};
 use crate::support::world::WebWorld;
 
 #[given(regex = r#"^the tests of "([^"]*)" are open(?:ed)?$"#)]

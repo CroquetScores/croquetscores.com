@@ -8,8 +8,8 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use croquetscores_web::language::Language;
 use croquetscores_web::languages::english::ENGLISH;
+use croquetscores_web::languages::page_words::Language;
 use croquetscores_web::languages::written_in_english_only::is_written_in_english_only;
 use cucumber::{World, given, then};
 use regex::Regex;

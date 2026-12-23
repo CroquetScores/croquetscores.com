@@ -59,6 +59,7 @@ use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, Logger};
 use croquetscores_web::help::library::HelpLibrary;
 use croquetscores_web::languages::english::ENGLISH;
+use croquetscores_web::languages::test_locale::offered_with;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::readers::reader::{NobodySignedIn, Reader};
 use croquetscores_web::readers::session::ReaderFromSessions;
@@ -76,7 +77,6 @@ use croquetscores_web::server::{
     pages::give_the_sitemap_its_operations, pages::give_the_tournament_pages_their_operations,
     report_failures, repository_root, router, tell_of_outages,
 };
-use croquetscores_web::test_locale::offered_with;
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, Connection, PgConnection};
 use tower::ServiceExt;

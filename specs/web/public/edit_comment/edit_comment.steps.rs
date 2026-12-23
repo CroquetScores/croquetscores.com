@@ -5,11 +5,11 @@ use playwright_rs::{AriaRole, Locator};
 use regex::Regex;
 use url::Url;
 
-use crate::support::browser::with_scripting;
-use crate::support::http::client;
-use crate::support::languages::unmarked;
-use crate::support::matching::exact_role;
-use crate::support::pages::{loaded, opened};
+use crate::support::asking::http::client;
+use crate::support::browsing::browser::with_scripting;
+use crate::support::browsing::matching::exact_role;
+use crate::support::locales::languages::unmarked;
+use crate::support::on_pages::pages::{loaded, opened};
 use crate::support::world::WebWorld;
 
 // Where the page that edits the comment that said `text` is: the commentary's address followed by

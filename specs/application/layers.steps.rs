@@ -408,6 +408,24 @@ fn stems(folder: &Path) -> Vec<String> {
         .collect()
 }
 
+/// The names of the Rust files in `folder` and in each folder in it, which is where support keeps
+/// its files, each area's in a folder of its own; the parts of a file, in a folder beneath that,
+/// are not among them.
+///
+/// # Panics
+///
+/// Where `folder`, a folder in it, or an entry in either cannot be read.
+fn support_stems(folder: &Path) -> Vec<String> {
+    let mut found = stems(folder);
+    for entry in fs::read_dir(folder).expect("a folder of steps") {
+        let path = entry.expect("an entry").path();
+        if path.is_dir() {
+            found.extend(stems(&path));
+        }
+    }
+    found
+}
+
 /// The names the application's steps have files of, which a file of the infrastructure's must not
 /// be included under.
 ///
@@ -415,7 +433,7 @@ fn stems(folder: &Path) -> Vec<String> {
 ///
 /// Where the folder of the application's steps cannot be read.
 fn the_applications_files() -> Vec<String> {
-    stems(&specs().join("application/support"))
+    support_stems(&specs().join("application/support"))
 }
 
 /// Every file under `folder`, and under the folders in it, whose name ends in `ending`.
@@ -476,7 +494,7 @@ fn the_infrastructures_names(runners: &[String]) -> Vec<String> {
         .map(|name| (*name).to_owned())
         .collect();
     names.extend(
-        stems(&specs().join("infrastructure/support"))
+        support_stems(&specs().join("infrastructure/support"))
             .into_iter()
             .filter(|name| !own.contains(name)),
     );

@@ -4,12 +4,12 @@
 //! described by, and what was kept.
 use cucumber::then;
 
-use crate::support::kept::{KeptTeam, kept_of};
-use crate::support::modal_dialog::field_of;
-use crate::support::tournament_page::{eventually, retried, settled};
-use crate::support::words::words_for;
+use crate::support::locales::words::words_for;
+use crate::support::on_pages::modal_dialog::field_of;
+use crate::support::on_pages::tournament_page::{eventually, retried, settled};
+use crate::support::on_pages::world_ranking_players::world_ranking_player_id;
+use crate::support::running::kept::{KeptTeam, kept_of};
 use crate::support::world::WebWorld;
-use crate::support::world_ranking_players::world_ranking_player_id;
 
 // Read from what the field is described by, which is what a screen reader reads out with it, so
 // that words said somewhere else on the page do not count as said of the field.

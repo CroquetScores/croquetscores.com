@@ -1,10 +1,10 @@
 //! The steps of `breached_passwords.feature`, carried out against the Have I Been Pwned check and a
 //! fake of the service. The steps are the application's, in
-//! `application/support/breach_checking.rs`, which Have I Been Pwned's feature is held to as well;
-//! what stands behind them is the infrastructure's, in
-//! `infrastructure/support/have_i_been_pwned.rs`; and this puts the two together. Not a harness of
-//! cargo's: cucumber reads the feature and calls them, and there are no tests besides (`AI.md`
-//! section 1).
+//! `application/support/ports/breach_checking.rs`, which Have I Been Pwned's feature is held to as
+//! well; what stands behind them is the infrastructure's, in
+//! `infrastructure/support/passwords/have_i_been_pwned.rs`; and this puts the two together. Not a
+//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+//! (`AI.md` section 1).
 use crate::breach_checking;
 
 use breach_checking::Checking;

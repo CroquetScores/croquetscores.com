@@ -61,8 +61,8 @@ async-trait = "0.1"
 aws-lc-rs = { version = "1", features = ["ring-io"] }
 # The stand-in for Google answers on a socket of the run's own. Already in the workspace, by way of the web crate.
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query", "form", "json"] }
-# What the runner's own reader of features (support/features.rs) is told on its command line, as
-# cucumber-rs's own is. Already in the workspace, by way of cucumber.
+# What the runner's own reader of features (support/running/features.rs) is told on its command
+# line, as cucumber-rs's own is. Already in the workspace, by way of cucumber.
 clap = { version = "4", features = ["derive"] }
 cucumber = "0.23.0"
 # The rankings spreadsheet is a zip whose parts are deflated, and is read as its reader's software

@@ -10,7 +10,7 @@ use crate::api_v1_api_of_apps::{answered, said_as_text, told};
 use crate::api_v1_competition_games_competition_games::{
     competition_at, competition_listed_to_the_caller,
 };
-use crate::support::ids::part_of;
+use crate::support::browsing::ids::part_of;
 use crate::support::world::WebWorld;
 
 fn player_of(world: &WebWorld, player: &str, tournament: &str) -> String {

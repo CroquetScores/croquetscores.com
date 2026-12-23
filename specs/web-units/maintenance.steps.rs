@@ -56,8 +56,8 @@ use croquetscores_infrastructure::read_models::confirmed_accounts::ConfirmedAcco
 use croquetscores_web::alerts::database_outage::{DatabaseOutage, Log, TellingTheAdministrator};
 use croquetscores_web::assets::{Assets, read_assets};
 use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
-use croquetscores_web::language::{speak_to_requests, speaking_in};
 use croquetscores_web::languages::english::ENGLISH;
+use croquetscores_web::languages::page_words::{speak_to_requests, speaking_in};
 use croquetscores_web::maintenance::{Maintenance, refuse_while_database_access_is_off};
 use croquetscores_web::page::theme::read_themes;
 use croquetscores_web::readers::reader::{Reader, SignedInReader, know_the_reader};

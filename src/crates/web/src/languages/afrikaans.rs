@@ -9,7 +9,7 @@
 //! for it.
 use std::sync::LazyLock;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::page_words::{Direction, Language, words};
 
 /// Afrikaans, and its catalogue.
 ///

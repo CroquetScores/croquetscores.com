@@ -1,6 +1,6 @@
 //! The steps of `cli/summarise_log.feature`, carried out against the script's own function over a
-//! journal of the scenario's own (`support/stand_in_journal.rs`), read by the same reader as the
-//! site's, with a Claude and a mail sender the scenario can
+//! journal of the scenario's own (`support/logs/stand_in_journal.rs`), read by the same reader as
+//! the site's, with a Claude and a mail sender the scenario can
 //! read and take down. What Claude was asked is what the script would have sent to the Messages
 //! API, so that what it was given is read from the request and not from what the script says it
 //! sent. Not a harness of cargo's: cucumber reads the feature and calls them, and

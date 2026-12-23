@@ -8,7 +8,7 @@ use crate::api_site_advantage_api_scene::within;
 use crate::api_site_as_caller::{asked_as_caller, list_of};
 use crate::api_site_competitions_competitions::count_called;
 use crate::api_v1_api_of_apps::{bare, told};
-use crate::support::ids::part_of;
+use crate::support::browsing::ids::part_of;
 use crate::support::world::WebWorld;
 
 // An id of the right kind that nothing was ever made with.
