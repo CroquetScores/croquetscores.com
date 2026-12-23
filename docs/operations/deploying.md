@@ -53,7 +53,7 @@ The lines are joined with `&&` so that if one fails the rest do not run, and in 
 
 **The file `deploy-finished` says that the last deploy ran to its end.** It is removed just after the checkout, the first step that changes what the running site is running from, and made again when the restart has succeeded, so a deploy that failed from there on leaves no file. The first line of the sequence refuses to go on without it, and says why: otherwise a second run after a failed build would copy the failed folder over `site.previous`, the one good copy. A failure before that point, such as a mistyped tag, has changed nothing, leaves the file, and the sequence can be run again as it is. The file is made once at the end of the server setup (server-setup.md §6, step 8), and again by going back (§5). **Do not make it by hand to get past the first line:** a folder that failed looks the same as a good one, and going back is the one way of making the file honestly.
 
-Then look (operations.md §1): `curl -s https://<the site's name>/api/site/health`, the home page, and a page of a tournament. The footer of any page says which version is running, as `v233`: the number of times `main` has moved, worked out by `croquetscores-build-version` from the history on the server. It should be one more than it was before a deploy of one merge, and it is the quickest way to see that the new build is the one being served. A server whose clone is cut short (`git clone --depth`) builds with no version and shows none.
+Then look (operating.md §1): `curl -s https://<the site's name>/api/site/health`, the home page, and a page of a tournament. The footer of any page says which version is running, as `v233`: the number of times `main` has moved, worked out by `croquetscores-build-version` from the history on the server. It should be one more than it was before a deploy of one merge, and it is the quickest way to see that the new build is the one being served. A server whose clone is cut short (`git clone --depth`) builds with no version and shows none.
 
 What each step does, and what can go wrong:
 
@@ -96,7 +96,7 @@ It turns the site's database access off itself, for the minutes given, so that t
 
 **Give it more minutes than you expect,** since it is the number readers are told. A rebuild was timed at 3.8 minutes before it told Postgres what it had written every 500 streams in place of every 5,000, and it has not been timed on a copy of production since, so time it on one and write the new time here. How long it takes follows the number of events, since every one is replayed, so time it again when there are many more.
 
-**You may turn access off first with `db:access`,** when the site should be down for longer than the rebuild, as when a database is loaded before its read models are made. The rebuild then says `Database access is already off, so it is not turned off again.`, goes on, and leaves access off at the end, with the return and the words as you set them. Turn it on yourself afterwards with `withsettings src/target/release/croquetscores-database-access on` (operations.md §3). It is the same where somebody else turned it off, so make sure the site is meant to be down before you run it.
+**You may turn access off first with `db:access`,** when the site should be down for longer than the rebuild, as when a database is loaded before its read models are made. The rebuild then says `Database access is already off, so it is not turned off again.`, goes on, and leaves access off at the end, with the return and the words as you set them. Turn it on yourself afterwards with `withsettings src/target/release/croquetscores-database-access on` (operating.md §3). It is the same where somebody else turned it off, so make sure the site is meant to be down before you run it.
 
 **When a migration cannot be lived with by the running site,** or the release is better put up with the site off, stop the site first and put the new version up while nothing is using it. Readers get the proxy's "bad gateway" for the minutes this takes, since the site that would show a maintenance page is the one that is stopped. The same steps as §2, with the stop first, the rebuild before the start where the release needs one, and the start last:
 
@@ -146,7 +146,7 @@ touch deploy-finished
 
 The second line stops the sequence before anything is stopped or moved if there is no `site.previous`, so the site is left as it was. `rm -rf site.failed` clears away a version put aside by an earlier going back, which would otherwise be in the way; the one put aside by this one is kept, so look at it if you want to know why it failed, and it is cleared by the next. The last line says the folder now in place is a good one, so that the next deploy is let to copy it.
 
-Look at the site (operations.md §1).
+Look at the site (operating.md §1).
 
 Only one version back is kept, and `site.previous` is gone once it has been used. If it was never made, or is gone, the way back is slower: put the previous commit up by §2, with the programs a run of the Deploy workflow built for it, and start the site. Do not start it if a build fails.
 

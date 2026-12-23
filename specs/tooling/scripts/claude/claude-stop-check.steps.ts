@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-import type { SpecWorld } from "../support/world.js";
+import type { SpecWorld } from "../../support/world.js";
 
 const script = resolve("scripts/claude/claude-stop-check.mjs");
 

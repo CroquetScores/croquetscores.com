@@ -40,7 +40,7 @@ If you are contributing on behalf of an employer, or your employer may have righ
 - **Comments say why, not what.** Plain words over jargon. A commit message says what changed and why, in paragraphs, not a list of files.
 - An email address is always an email address, in code, in settings and in words, and never `email` on its own. An email is what is sent.
 
-The other documents say what the repository is: [`docs/SETUP.md`](docs/SETUP.md) how it is built and why, [`docs/STYLE.md`](docs/STYLE.md) what things are called, and [`docs/LAYOUT.md`](docs/LAYOUT.md) what the site looks like.
+The other documents say what the repository is: [`docs/SETUP.md`](docs/SETUP.md) how it is built and why, [`docs/STYLE.md`](docs/STYLE.md) what things are called, [`docs/LAYOUT.md`](docs/LAYOUT.md) what the site looks like, and [`docs/TRANSLATING.md`](docs/TRANSLATING.md) how the help is translated.
 
 ## Running it
 
@@ -74,7 +74,7 @@ CI runs every scenario on your pull request, the `@browser` ones included. Nothi
 
 ## Translations
 
-The help is in [`src/help`](src/help), a folder for each language the site speaks. The words the screen shows are in `src/crates/web/src/languages`, and the help must use the same ones for a button or a tab. [`src/help/translate-prompt.md`](src/help/translate-prompt.md) says how. A native speaker reading a translation and saying where it reads wrongly is one of the most useful contributions there is. To ask for a language to be added, email <croquetscores@gmail.com>, or open an issue.
+The help is in [`src/help`](src/help), a folder for each language the site speaks. The words the screen shows are in `src/crates/web/src/languages`, and the help must use the same ones for a button or a tab. [`docs/TRANSLATING.md`](docs/TRANSLATING.md) says how. A native speaker reading a translation and saying where it reads wrongly is one of the most useful contributions there is. To ask for a language to be added, email <croquetscores@gmail.com>, or open an issue.
 
 ## Reporting a security problem
 

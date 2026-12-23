@@ -97,11 +97,12 @@ One trait is implemented by `web` instead: writing an email's words. The email q
   /web                     the website by its address alone: black-box specs
   /tooling                 the specs of the repository's own tooling, in
                            TypeScript, carried out by Cucumber for JavaScript:
-                           the scripts that run the scenarios, in scripts/,
-                           Claude Code's guard, in claude/, and the World they
-                           share, in support/
+                           the specs of the scripts, in scripts/, each in the
+                           folder its script is in, and the World they share,
+                           in support/
 /scripts                   the repository's own tooling: running the site's
                            programs, and deploying
+  /dev                     serving the site on a development computer
   /test                    running the scenarios
   /claude                  Claude Code's hooks
 /docs                      these documents, and how the website is run
@@ -112,7 +113,7 @@ The infrastructure's crate finds its migrations in its own folder (`migrate.rs`)
 
 Rules across the tree:
 
-- A feature and its step definitions share a folder. Under `specs/` the names are Rust's: files and folders are snake case, as the module and its folder are in `src/crates/domain/src`, so the path of a spec is the path of its source — `specs/domain/read_only_date.feature` for `src/crates/domain/src/read_only_date.rs` — and a folder of a method's features is named as the method is, and a folder of features that span several methods for the behaviour they share. Each feature is a test target of its crate's `Cargo.toml`, but those of `specs/web`, which are one target. The specs in TypeScript, the tooling's, keep the names they had: a feature named as the file it describes, casing and all, in a folder in lower case, hyphenated where it runs to more than one word.
+- A feature and its step definitions share a folder. Under `specs/` the names are Rust's: files and folders are snake case, as the module and its folder are in `src/crates/domain/src`, so the path of a spec is the path of its source — `specs/domain/read_only_date.feature` for `src/crates/domain/src/read_only_date.rs` — and a folder of a method's features is named as the method is, and a folder of features that span several methods for the behaviour they share. Each feature is a test target of its crate's `Cargo.toml`, but those of `specs/web`, which are one target. The specs in TypeScript, the tooling's, are named as the scripts they describe are, in lower case and hyphenated where a name runs to more than one word, files and folders alike, and sit in the folder their script sits in: `specs/tooling/scripts/claude/claude-guard.feature` for `scripts/claude/claude-guard.mjs`.
 - The specs obey the import rule of the layer they describe, and since Cargo cannot hold it for them, `specs/application/layers.feature` does. The application's steps, in `specs/application/support/` and a folder there for each area of the operations as `operations/` has, beside the worlds and what every area shares, name nothing of the infrastructure: their world holds what the application asks for, as the application's own traits, and the infrastructure's steps in `specs/infrastructure/support/` stand it up, Postgres and all. An application feature carried out against Postgres has a runner in the infrastructure's crate that includes the two halves and puts them together, and defines no steps of its own. The web tier's steps are under `specs/web-units/` and run by its crate, and no file of the steps beneath it names the web tier's crate or includes a file of its steps.
 - `specs/web/` imports **nothing** of the repository: not `src/`, not `specs/tooling/`, and not another spec folder. It starts the site as a process of its own and knows it by its address, so a scenario there is a statement about the website and not about how it is built (§8.3). Cargo holds it as far as dependencies go: its runner, `cargo test --test web`, is a test target of a crate of its own, `src/crates/web-specs`, which depends on no crate of the repository, so a step cannot `use` the site's code. A file brought in by its path (`#[path]`, `include!`) is not a dependency, and nothing checks for one, as `layers.feature` checks the layers' specs; that is left to review.
 - Where a feature describes an interface, the fake that satisfies it sits beside that feature, so the fake and the scenarios defining it stay together.
@@ -532,7 +533,7 @@ The TypeScript is held by `eslint.config.js`, with `typescript-eslint`'s type-ch
 - `build:admin`, `build:admin:alongside` and `dev:admin`: Vite, for the admin.
 - `build:help`, `build:version`, `db:*` (but `db:up` and `db:down`, which are Docker's), `export:tournaments`, `summarise:log`, `email:tournaments-added`, `help:screenshots`, `deploy` and `ssh`: a program of the site's each, run by `scripts/run-program.mjs`, which reads `.env` for it where there is one, builds it with cargo in `src/`, where rustup finds the toolchain `rust-toolchain.toml` names, and runs it from where it was asked, so that a file named on the command line is found. Run from the root with `--manifest-path`, cargo would build with whatever toolchain the computer has by default. What follows `--` is the program's: `npm run db:access -- on`.
 - `build:site`: the site and its migrations as programs, for `test:routes` and `help:screenshots`. `build`: the admin, the help and the version.
-- `dev`: migrates the development database and serves the site, with `.env` (`scripts/dev.mjs`). It does not watch for changes: stop it and run it again, which builds only what changed.
+- `dev`: migrates the development database and serves the site, with `.env` (`scripts/dev/dev.mjs`). It does not watch for changes: stop it and run it again, which builds only what changed.
 - `test`: every feature, the tooling's and the site's (§8). `test:tooling` and `test:changed`: the scenarios of the tooling. `test:without-web` and `test:web`: the site's features, but for and of `specs/web`, in shards side by side. `test:routes`: the check that every route was asked (§8.3).
 - `typecheck`, `lint` and `format`: §9.
 

@@ -7,7 +7,7 @@ How the website is put on a Kamatera server with a Postgres database, kept up to
 - [server-setup.md](server-setup.md) — Making the Kamatera server, Postgres, the proxy that faces the internet, and the service. Done once, at the start
 - [configuration.md](configuration.md) — Every setting, which are required, and which must never change
 - [deploying.md](deploying.md) — Putting a new build up, migrating, rebuilding the read models, taking a build down again, and deploying with a script from your computer or from GitHub
-- [operations.md](operations.md) — Knowing it is up, reading the logs, turning the database off for maintenance, and when it goes wrong
+- [operating.md](operating.md) — Knowing it is up, reading the logs, turning the database off for maintenance, and when it goes wrong
 - [recovery.md](recovery.md) — What lives only on the operator's computer, where a copy of each belongs, and what to do on a new one
 - [backup-and-restore.md](backup-and-restore.md) — Copying the events to another machine, and rebuilding the website from the copy
 - [exporting-tournaments.md](exporting-tournaments.md) — Publishing the tournaments as JSON files in a Git repository anybody can read, from cron on the hour
@@ -53,7 +53,7 @@ The database and the site can share one Kamatera server, which is how these docu
 One server answers for four websites: `croquetscores.com`, `try.croquetscores.com`, `gateballscores.com` and `try.gateballscores.com`. All four names point at the one server, and the site reads which website a request is for from the host the reader typed. That decides the sport and formats on offer, what the site is called, the links in its emails, and whether a banner on every page says that anything entered may be removed at any time (the two `try` websites).
 
 - **Development:** `localhost` and `127.0.0.1` on any port are development, and are Croquet Scores and not a try website.
-- **Any other host is refused** with `421 Misdirected Request`, so a mispointed domain is noticed and not quietly served as the wrong sport. The exception is the health check, which answers whatever it was asked for, so that an uptime check by address works (operations.md §1).
+- **Any other host is refused** with `421 Misdirected Request`, so a mispointed domain is noticed and not quietly served as the wrong sport. The exception is the health check, which answers whatever it was asked for, so that an uptime check by address works (operating.md §1).
 - **Behind the proxy,** the host the reader typed reaches the site as `X-Forwarded-Host`, believed from `TRUSTED_PROXY` and from nowhere else (configuration.md, "What the site works out for itself").
 - **One database** holds all four. They are not four installations.
 
@@ -66,7 +66,7 @@ For somebody who wants the order and not the reasons:
 3. Check out the repository, make the settings, keep the keys somewhere else ([configuration.md](configuration.md) §2–3).
 4. Bring the programs, build the admin and the help, and migrate ([server-setup.md](server-setup.md) §6, step 5).
 5. Start the service and the proxy ([server-setup.md](server-setup.md) §5–6).
-6. Look at `/api/site/health` from outside, then the home page ([operations.md](operations.md) §1).
+6. Look at `/api/site/health` from outside, then the home page ([operating.md](operating.md) §1).
 7. Keep a copy of the keys and `.env.production` away from this computer ([recovery.md](recovery.md) §2).
 8. Set up the backup, and **restore from it once** before anybody is invited ([backup-and-restore.md](backup-and-restore.md)).
 

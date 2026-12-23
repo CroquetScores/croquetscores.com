@@ -192,7 +192,7 @@ sudo ss -ltnp | grep 5432                        # where it listens
 
   Only `127.0.0.1` and the local socket are wanted. A rule for `0.0.0.0/0` is to be removed. On the server this was written on, the image had only local-socket and `127.0.0.1` / `::1` rules, the last needing a password, and `listen_addresses` was `localhost`, so nothing needed changing.
 
-- **The service's name** is what the commands in operations.md use as `postgresql`. Where it is `postgresql@18-main`, as on the server this was written on, use that instead.
+- **The service's name** is what the commands in operating.md use as `postgresql`. Where it is `postgresql@18-main`, as on the server this was written on, use that instead.
 
 Make a long random password for the site's database user, and keep it; it goes in `DATABASE_URL` (below). **Use letters and digits only,** so that it can go into the URL as it is: `/`, `+`, `=` and the like have to be encoded in a URL. LastPass's password generator does this with only the letter and digit options ticked, and 24 or more characters. The same can be made on the server:
 
@@ -347,7 +347,7 @@ The key has no passphrase, because nobody is there to type one, so anyone who ca
 
 ### Step 3. Make the folder for the maintenance switch
 
-The switch that turns the site's database access off for maintenance is a small file (operations.md §3). **Only the programs you run as `deploy` write it** (`croquetscores-database-access`, and `croquetscores-rebuild-read-models`, which turns it off while it runs and on again). The running site only reads it, at each request. So `deploy` must be able to write in its folder, and the site must be able to read what it writes. The folder belongs to the site's account and to its group, which `deploy` joins in step 4, and the `2775` makes the folder writable by that group and the files made there belong to it. **`deploy` cannot write there until it has signed out and in again after step 4**, so do not run either before then; they would fail on the first write, with nothing changed:
+The switch that turns the site's database access off for maintenance is a small file (operating.md §3). **Only the programs you run as `deploy` write it** (`croquetscores-database-access`, and `croquetscores-rebuild-read-models`, which turns it off while it runs and on again). The running site only reads it, at each request. So `deploy` must be able to write in its folder, and the site must be able to read what it writes. The folder belongs to the site's account and to its group, which `deploy` joins in step 4, and the `2775` makes the folder writable by that group and the files made there belong to it. **`deploy` cannot write there until it has signed out and in again after step 4**, so do not run either before then; they would fail on the first write, with nothing changed:
 
 ```bash
 sudo mkdir -p /srv/croquetscores/state
@@ -516,7 +516,7 @@ curl -s https://<the site's name>/api/site/health
 
 Then open `https://try.croquetscores.com/` in a browser. It should load with a padlock, and show the try banner on every page, saying that anything entered may be removed at any time. Open `https://croquetscores.com/` too, which should have no banner at all. That shows that Caddy is sending the host the reader typed and that the site is reading it.
 
-This is the real test, since it goes through Cloudflare's DNS (§4) and Caddy (§5). If it does not, the site is running and the fault is in one of those two; operations.md §4 lists what to look for.
+This is the real test, since it goes through Cloudflare's DNS (§4) and Caddy (§5). If it does not, the site is running and the fault is in one of those two; operating.md §4 lists what to look for.
 
 When it does, say that this first deploy ran to its end, so that the deploy sequence in deploying.md §2 will run for the next one. Once:
 

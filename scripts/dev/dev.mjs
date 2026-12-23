@@ -22,7 +22,7 @@ import { constants } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const workspace = join(root, "src");
 
 // What the site is stopped with by whoever started it: Ctrl+C, or a terminal

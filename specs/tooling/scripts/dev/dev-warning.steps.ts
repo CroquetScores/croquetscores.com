@@ -3,7 +3,7 @@ import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import type { SpecWorld } from "../support/world.js";
+import type { SpecWorld } from "../../support/world.js";
 
 // What predev runs, one command to each, and what the warning said, run as
 // predev runs it, from the root of the repository.
@@ -36,7 +36,7 @@ When(
 );
 
 When("the warning is shown", function (this: SpecWorld) {
-  const shown = spawnSync(process.execPath, ["scripts/dev-warning.mjs"], {
+  const shown = spawnSync(process.execPath, ["scripts/dev/dev-warning.mjs"], {
     encoding: "utf8",
   });
   assert.equal(shown.status, 0, shown.stderr);
@@ -46,7 +46,7 @@ When("the warning is shown", function (this: SpecWorld) {
 Then("the first thing predev runs is the warning", function (this: SpecWorld) {
   const predev = read(this).predev;
   assert.ok(predev !== undefined, "The scripts were not read.");
-  assert.equal(predev[0], "node scripts/dev-warning.mjs");
+  assert.equal(predev[0], "node scripts/dev/dev-warning.mjs");
 });
 
 Then("the warning says {string}", function (this: SpecWorld, words: string) {
