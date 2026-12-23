@@ -16,8 +16,8 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::{is_whitespace, trim};
 use serde_json::{Value, json};
 
+use crate::cli::Exit;
 use crate::cli::backup::EmailToSend;
-use crate::maintenance::Exit;
 
 /// What the script is given of the world it runs in.
 #[async_trait]

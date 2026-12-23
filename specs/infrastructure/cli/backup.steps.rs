@@ -12,10 +12,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::{
     BackupSettings, BackupWorld, DumpAsked, EmailToSend, run_backup,
 };
-use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 
 /// On the tunnel's port, which is the only place the script will dump from.

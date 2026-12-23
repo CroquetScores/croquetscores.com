@@ -14,12 +14,12 @@ use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::server_log::{LogEntry, LogFilter, ServerLog};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::summarise_log::{
     MOST_ENTRIES, SummaryWorld, run_summarise_log,
 };
 use croquetscores_infrastructure::logs::journal_server_log::JournalServerLog;
-use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 use serde_json::{Value, json};
 

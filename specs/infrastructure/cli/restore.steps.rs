@@ -12,11 +12,11 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::restore::{
     RestoreAsked, RestoreSettings, RestoreWorld, make_tables_by_migrating, run_restore,
 };
 use croquetscores_infrastructure::database::migrate::migrations_directory;
-use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 use database::ScenarioDatabase;
 use sqlx::{AssertSqlSafe, Connection, PgConnection, Row};

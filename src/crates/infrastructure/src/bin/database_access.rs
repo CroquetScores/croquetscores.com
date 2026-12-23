@@ -11,12 +11,12 @@
 use std::process::ExitCode;
 use std::sync::Arc;
 
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::database_access::run_database_access;
 use croquetscores_infrastructure::config::DEFAULT_DATABASE_ACCESS_FILE;
 use croquetscores_infrastructure::database::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
-use croquetscores_infrastructure::maintenance::Exit;
 
 #[path = "support/mod.rs"]
 mod support;

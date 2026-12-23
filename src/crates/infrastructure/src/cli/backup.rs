@@ -11,8 +11,8 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use url::Url;
 
+use crate::cli::Exit;
 use crate::database::without_address::without_address;
-use crate::maintenance::Exit;
 
 /// The tables the backup is of, and no other: the events, the keys of the accounts that their
 /// personal parts are sealed with, and the world ranking players of each sport, whose ids are the

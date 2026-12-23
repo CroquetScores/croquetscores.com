@@ -14,13 +14,13 @@ use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::rebuild_read_models::{
     ScriptWorld, run_rebuild_read_models,
 };
 use croquetscores_infrastructure::database::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
-use croquetscores_infrastructure::maintenance::Exit;
 use croquetscores_infrastructure::read_models::rebuild::{
     RebuildProgress, Rebuilding, StreamsAndEvents,
 };

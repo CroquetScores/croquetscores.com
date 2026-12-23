@@ -23,8 +23,8 @@ use croquetscores_domain::tournaments::competition::{CompetitionPlayerId, GameId
 use croquetscores_domain::tournaments::team::TeamId;
 use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
-use croquetscores_infrastructure::maintenance::Exit;
 use serde_json::Value;
 
 use super::Lookup;

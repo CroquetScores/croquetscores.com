@@ -11,7 +11,7 @@ use std::process::{Command, ExitCode};
 
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::text::trim;
-use croquetscores_infrastructure::maintenance::Exit;
+use croquetscores_infrastructure::cli::Exit;
 
 /// The moment the machine's clock reads.
 pub fn now() -> ReadOnlyDate {

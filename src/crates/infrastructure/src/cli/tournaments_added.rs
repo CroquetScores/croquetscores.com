@@ -16,8 +16,8 @@ use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
+use crate::cli::Exit;
 use crate::cli::backup::{EmailToSend, escaped};
-use crate::maintenance::Exit;
 use crate::read_models::tournaments::TournamentAdded;
 
 /// What the script is given of the world it runs in.

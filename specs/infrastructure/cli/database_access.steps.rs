@@ -11,13 +11,13 @@ use std::sync::{Arc, Mutex};
 use access_clock::{moment, now_of};
 use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::database_access::{
     DatabaseAccessOutcome, run_database_access,
 };
 use croquetscores_infrastructure::database::file_database_access::{
     FileDatabaseAccess, FileDatabaseAccessOptions,
 };
-use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

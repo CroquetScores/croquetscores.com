@@ -14,12 +14,12 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::tournaments_added::{
     TournamentsAddedWorld, run_tournaments_added,
 };
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
-use croquetscores_infrastructure::maintenance::Exit;
 use croquetscores_infrastructure::read_models::tournaments::{TournamentAdded, Tournaments};
 use cucumber::{World, given, then, when};
 use held_tournaments::HeldTournaments;
