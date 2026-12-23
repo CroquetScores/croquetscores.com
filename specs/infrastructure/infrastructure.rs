@@ -38,49 +38,49 @@ mod access_clock;
 #[path = "../application/support/accounts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod accounts;
-#[path = "../application/support/adding_blocks.rs"]
+#[path = "../application/support/tournaments/adding_blocks.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_blocks;
-#[path = "../application/support/adding_competitions.rs"]
+#[path = "../application/support/competitions/adding_competitions.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_competitions;
-#[path = "../application/support/adding_knockouts.rs"]
+#[path = "../application/support/tournaments/adding_knockouts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_knockouts;
-#[path = "../application/support/adding_players.rs"]
+#[path = "../application/support/tournaments/adding_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_players;
-#[path = "../application/support/adding_swisses.rs"]
+#[path = "../application/support/tournaments/adding_swisses.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_swisses;
-#[path = "../application/support/adding_team_players.rs"]
+#[path = "../application/support/tournaments/adding_team_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_team_players;
-#[path = "../application/support/adding_teams.rs"]
+#[path = "../application/support/tournaments/adding_teams.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_teams;
-#[path = "../application/support/adding_tests.rs"]
+#[path = "../application/support/tournaments/adding_tests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_tests;
-#[path = "../application/support/archiving_competitions.rs"]
+#[path = "../application/support/tournaments/archiving_competitions.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_competitions;
-#[path = "../application/support/archiving_players.rs"]
+#[path = "../application/support/tournaments/archiving_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_players;
-#[path = "../application/support/archiving_team_players.rs"]
+#[path = "../application/support/tournaments/archiving_team_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_team_players;
-#[path = "../application/support/archiving_teams.rs"]
+#[path = "../application/support/tournaments/archiving_teams.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_teams;
-#[path = "../application/support/archiving_tournaments.rs"]
+#[path = "../application/support/tournaments/archiving_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_tournaments;
-#[path = "../application/support/asking_games.rs"]
+#[path = "../application/support/ports/asking_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod asking_games;
-#[path = "../application/support/breach_checking.rs"]
+#[path = "../application/support/ports/breach_checking.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod breach_checking;
 #[path = "support/by_address.rs"]
@@ -101,21 +101,21 @@ mod by_role;
 #[path = "support/by_tournament.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod by_tournament;
-#[path = "../application/support/changing_team_player_world_ranking_names.rs"]
+#[path = "../application/support/tournaments/changing_team_player_world_ranking_names.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_team_player_world_ranking_names;
-#[path = "../application/support/changing_world_ranking_names.rs"]
+#[path = "../application/support/tournaments/changing_world_ranking_names.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_world_ranking_names;
-#[path = "../application/support/claiming.rs"]
+#[path = "../application/support/ports/claiming.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod claiming;
-#[path = "../application/support/commentaries.rs"]
+#[path = "../application/support/commentaries/commentaries.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod commentaries;
 #[path = "support/confirmed.rs"]
 mod confirmed;
-#[path = "../application/support/confirming.rs"]
+#[path = "../application/support/accounts/confirming.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod confirming;
 #[path = "support/database.rs"]
@@ -124,10 +124,10 @@ mod database;
 #[path = "support/emails_sent.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod emails_sent;
-#[path = "../application/support/entering_players.rs"]
+#[path = "../application/support/competitions/entering_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod entering_players;
-#[path = "../application/support/event_stores.rs"]
+#[path = "../application/support/ports/event_stores.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod event_stores;
 #[path = "support/fake_google.rs"]
@@ -148,7 +148,7 @@ mod fake_world_rankings;
 #[path = "support/hashers.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod hashers;
-#[path = "../application/support/hashing.rs"]
+#[path = "../application/support/ports/hashing.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod hashing;
 #[path = "support/have_i_been_pwned.rs"]
@@ -157,7 +157,7 @@ mod have_i_been_pwned;
 #[path = "support/held_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod held_tournaments;
-#[path = "../application/support/identifying_api_keys.rs"]
+#[path = "../application/support/accounts/identifying_api_keys.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod identifying_api_keys;
 #[path = "support/imported_passwords.rs"]
@@ -184,10 +184,10 @@ mod kept_search;
 #[path = "../domain/support/lookup.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod lookup;
-#[path = "../application/support/making_api_keys.rs"]
+#[path = "../application/support/accounts/making_api_keys.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod making_api_keys;
-#[path = "../application/support/manager_notes.rs"]
+#[path = "../application/support/tournaments/manager_notes.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod manager_notes;
 #[path = "support/names.rs"]
@@ -196,7 +196,7 @@ mod names;
 #[path = "support/of_pages.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod of_pages;
-#[path = "../application/support/opaque.rs"]
+#[path = "../application/support/competitions/opaque.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod opaque;
 #[path = "support/parts_in_tournaments.rs"]
@@ -214,40 +214,40 @@ mod postgres_event_stores;
 #[path = "support/programs.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod programs;
-#[path = "../application/support/reading_public_block.rs"]
+#[path = "../application/support/tournaments/reading_public_block.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod reading_public_block;
-#[path = "../application/support/reading_tournament_pages.rs"]
+#[path = "../application/support/tournaments/reading_tournament_pages.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod reading_tournament_pages;
-#[path = "../application/support/reading_world_ranking_lists.rs"]
+#[path = "../application/support/world_rankings/reading_world_ranking_lists.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod reading_world_ranking_lists;
-#[path = "../application/support/registering.rs"]
+#[path = "../application/support/accounts/registering.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod registering;
-#[path = "../application/support/resetting.rs"]
+#[path = "../application/support/accounts/resetting.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod resetting;
-#[path = "../application/support/sending_again.rs"]
+#[path = "../application/support/accounts/sending_again.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod sending_again;
 #[path = "support/server_logs.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod server_logs;
-#[path = "../application/support/signing_in.rs"]
+#[path = "../application/support/accounts/signing_in.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod signing_in;
-#[path = "../application/support/signing_in_with_google.rs"]
+#[path = "../application/support/accounts/signing_in_with_google.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod signing_in_with_google;
 #[path = "support/stand_in_journal.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod stand_in_journal;
-#[path = "../application/support/team_player_requests.rs"]
+#[path = "../application/support/tournaments/team_player_requests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod team_player_requests;
-#[path = "../application/support/team_requests.rs"]
+#[path = "../application/support/tournaments/team_requests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod team_requests;
 #[path = "../application/support/tournaments.rs"]
@@ -256,13 +256,13 @@ mod tournaments;
 #[path = "support/transacting.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod transacting;
-#[path = "../application/support/updating_competitions.rs"]
+#[path = "../application/support/competitions/updating_competitions.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_competitions;
-#[path = "../application/support/updating_teams.rs"]
+#[path = "../application/support/tournaments/updating_teams.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_teams;
-#[path = "../application/support/updating_tests.rs"]
+#[path = "../application/support/tournaments/updating_tests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_tests;
 #[path = "support/world_ranking_players.rs"]
@@ -271,7 +271,7 @@ mod world_ranking_players;
 #[path = "support/world_ranking_site.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod world_ranking_site;
-#[path = "../application/support/world_rankings.rs"]
+#[path = "../application/support/world_rankings/world_rankings.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod world_rankings;
 

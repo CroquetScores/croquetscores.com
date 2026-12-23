@@ -3,8 +3,8 @@
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
 //! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
 //! name; this puts the two together and defines no steps of its own. Asking for the names has its
-//! own steps in `application/support/listing_competition_names_of_website.rs`, and what it answered
-//! is asked about by those of the names of a website's tournaments, in
+//! own steps in `application/support/tournaments/listing_competition_names_of_website.rs`, and what
+//! it answered is asked about by those of the names of a website's tournaments, in
 //! `listing_tournament_names_of_website.rs`. The competitions named are put in by the steps of the
 //! operations that add, archive and restore them, each in its own file beside those, and those
 //! every feature about tournaments shares are in `tournaments.rs`.

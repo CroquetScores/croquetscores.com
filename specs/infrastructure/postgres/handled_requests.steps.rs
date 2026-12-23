@@ -1,7 +1,8 @@
 //! The steps of `postgres/handled_requests.feature`, carried out against the handled requests kept
-//! in Postgres: the handled requests', in `application/support/claiming.rs`, and those keeping them
-//! in Postgres adds, in `infrastructure/support/postgres_claiming.rs`. Not a harness of cargo's:
-//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! in Postgres: the handled requests', in `application/support/ports/claiming.rs`, and those
+//! keeping them in Postgres adds, in `infrastructure/support/postgres_claiming.rs`. Not a harness
+//! of cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
+//! section 1).
 use crate::claiming;
 use crate::postgres_claiming;
 

@@ -3,7 +3,7 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
 //! the two together and defines no steps of its own. Asking for a team's page has its own steps in
-//! `application/support/asking_for_team_pages.rs`. Beside them are adding teams' in
+//! `application/support/tournaments/asking_for_team_pages.rs`. Beside them are adding teams' in
 //! `adding_teams.rs`, and archiving them in `archiving_teams.rs`; archiving tournaments' in
 //! `archiving_tournaments.rs`; what every request about a team shares in `team_requests.rs`; and
 //! what every feature about tournaments shares in `application/support/tournaments.rs`. Not a

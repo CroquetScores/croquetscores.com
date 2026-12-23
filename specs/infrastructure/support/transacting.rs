@@ -5,7 +5,7 @@
 //! by the steps of both features.
 // The application's own, so that what a world holds is shown one way across the layers. Only
 // `Opaque` of it is used here.
-#[path = "../../application/support/opaque.rs"]
+#[path = "../../application/support/competitions/opaque.rs"]
 #[allow(dead_code)]
 mod opaque;
 use std::str::FromStr;

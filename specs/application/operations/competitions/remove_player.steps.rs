@@ -3,7 +3,7 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
 //! the two together and defines no steps of its own. Removing a competition's player has its own
-//! steps in `application/support/removing_competition_players.rs`; withdrawing one, in
+//! steps in `application/support/competitions/removing_competition_players.rs`; withdrawing one, in
 //! `withdrawing_competition_players.rs`; entering a player, and who a competition has and in what
 //! order, are entering a player's, in `entering_players.rs`; and the competition a request asks
 //! about is found as correcting one finds it, in `updating_competitions.rs`. The player named is

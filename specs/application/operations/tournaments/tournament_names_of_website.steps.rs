@@ -3,10 +3,10 @@
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
 //! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
 //! name; this puts the two together and defines no steps of its own. Asking for the names' own
-//! steps are in `application/support/listing_tournament_names_of_website.rs`, archiving a
-//! tournament's in `archiving_tournaments.rs`, and those every feature about tournaments shares in
-//! `tournaments.rs`. Not a harness of cargo's: cucumber reads the feature and calls them, and there
-//! are no tests besides (`AI.md` section 1).
+//! steps are in `application/support/tournaments/listing_tournament_names_of_website.rs`, archiving
+//! a tournament's in `archiving_tournaments.rs`, and those every feature about tournaments shares
+//! in `tournaments.rs`. Not a harness of cargo's: cucumber reads the feature and calls them, and
+//! there are no tests besides (`AI.md` section 1).
 
 /// What the runner carries out of these steps: `tournament_names_of_website.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).

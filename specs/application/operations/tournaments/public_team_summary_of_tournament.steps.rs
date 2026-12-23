@@ -3,9 +3,9 @@
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
 //! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
 //! name; this puts the two together and defines no steps of its own. Reading a tournament's team
-//! summary has its own steps in `application/support/reading_public_team_summary.rs`, and what
-//! every public page says of its tournament is in `reading_tournament_pages.rs`. Beside them are
-//! adding tests' in `adding_tests.rs`, with what every competition added shares in
+//! summary has its own steps in `application/support/tournaments/reading_public_team_summary.rs`,
+//! and what every public page says of its tournament is in `reading_tournament_pages.rs`. Beside
+//! them are adding tests' in `adding_tests.rs`, with what every competition added shares in
 //! `adding_competitions.rs`, which `adding_blocks.rs` stands beside; updating tests' in
 //! `updating_tests.rs`, with what every update shares in `updating_competitions.rs`; adding teams'
 //! in `adding_teams.rs` and archiving them in `archiving_teams.rs`, with `updating_teams.rs` beside

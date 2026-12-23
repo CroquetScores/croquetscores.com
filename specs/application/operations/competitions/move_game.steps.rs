@@ -3,9 +3,9 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
 //! the two together and defines no steps of its own. Moving a test's game has its own steps in
-//! `application/support/moving_games.rs`, and the way to move, where a scenario writes it, is
-//! moving a team's, in `moving_teams.rs`. Adding a game, and the games a competition has, are
-//! `adding_games.rs`'s, archiving one `archiving_games.rs`'s, and the game a request names
+//! `application/support/competitions/moving_games.rs`, and the way to move, where a scenario writes
+//! it, is moving a team's, in `moving_teams.rs`. Adding a game, and the games a competition has,
+//! are `adding_games.rs`'s, archiving one `archiving_games.rs`'s, and the game a request names
 //! `game_requests.rs`'s. Entering a player, who a competition has, and what it last recorded, are
 //! entering a player's, in `entering_players.rs`, and whether it recorded anything more is
 //! `competition_requests.rs`'s. The competition a request asks about is found as correcting one

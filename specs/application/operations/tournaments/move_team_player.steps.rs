@@ -3,8 +3,8 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
 //! the two together and defines no steps of its own. Moving a team's player has its own steps in
-//! `application/support/moving_team_players.rs`. Beside them are adding a tournament's players' in
-//! `adding_players.rs`, which describe a player; adding a team's players' in
+//! `application/support/tournaments/moving_team_players.rs`. Beside them are adding a tournament's
+//! players' in `adding_players.rs`, which describe a player; adding a team's players' in
 //! `adding_team_players.rs`, and archiving them in `archiving_team_players.rs`; adding teams' in
 //! `adding_teams.rs`, and archiving them in `archiving_teams.rs`; archiving tournaments' in
 //! `archiving_tournaments.rs`; the way to move, where it is written, in `moving_teams.rs`; what

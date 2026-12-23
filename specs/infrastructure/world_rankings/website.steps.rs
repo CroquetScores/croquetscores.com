@@ -2,9 +2,9 @@
 //! asking a fake of the rankings' site on a port of its own
 //! (`infrastructure/support/world_ranking_site.rs`). The world and the steps are the application's,
 //! which ask what reads the lists through the application's own trait
-//! (`application/support/reading_world_ranking_lists.rs` and
-//! `application/support/world_rankings.rs`). Not a harness of cargo's: cucumber reads the feature
-//! and calls them, and there are no tests besides (AI.md section 1).
+//! (`application/support/world_rankings/reading_world_ranking_lists.rs` and
+//! `application/support/world_rankings/world_rankings.rs`). Not a harness of cargo's: cucumber
+//! reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use crate::accounts;
 
 use accounts::Accounts;

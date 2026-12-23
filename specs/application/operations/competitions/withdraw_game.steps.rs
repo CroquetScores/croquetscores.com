@@ -3,10 +3,10 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
 //! the two together and defines no steps of its own. Withdrawing a game has its own steps in
-//! `application/support/withdrawing_games.rs`, archiving one `archiving_games.rs`'s, withdrawing a
-//! player `withdrawing_competition_players.rs`'s, the game a request names `game_requests.rs`'s,
-//! and adding one, the games a competition has among it, `adding_games.rs`'s. Entering a player,
-//! who a competition has, and what it last recorded, are entering a player's, in
+//! `application/support/competitions/withdrawing_games.rs`, archiving one `archiving_games.rs`'s,
+//! withdrawing a player `withdrawing_competition_players.rs`'s, the game a request names
+//! `game_requests.rs`'s, and adding one, the games a competition has among it, `adding_games.rs`'s.
+//! Entering a player, who a competition has, and what it last recorded, are entering a player's, in
 //! `entering_players.rs`, and whether it recorded anything more is `competition_requests.rs`'s. The
 //! competition a request asks about is found as correcting one finds it, in
 //! `updating_competitions.rs`. Beside them are adding blocks' in `adding_blocks.rs`, knockouts' in

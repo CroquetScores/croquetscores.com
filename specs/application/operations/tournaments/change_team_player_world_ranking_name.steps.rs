@@ -4,9 +4,9 @@
 //! stands up behind them, in `infrastructure/support/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Changing a
 //! team player's world ranking name has its own steps in
-//! `application/support/changing_team_player_world_ranking_names.rs`, and says what the name is to
-//! be with changing a tournament player's, in `changing_world_ranking_names.rs`. Beside them are
-//! adding a tournament's players' in `adding_players.rs`; adding a team's players' in
+//! `application/support/tournaments/changing_team_player_world_ranking_names.rs`, and says what the
+//! name is to be with changing a tournament player's, in `changing_world_ranking_names.rs`. Beside
+//! them are adding a tournament's players' in `adding_players.rs`; adding a team's players' in
 //! `adding_team_players.rs`, and archiving them in `archiving_team_players.rs`; adding teams' in
 //! `adding_teams.rs`, and archiving them in `archiving_teams.rs`; archiving tournaments' in
 //! `archiving_tournaments.rs`; what every request about a team shares in `team_requests.rs`, and

@@ -3,8 +3,8 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
 //! the two together and defines no steps of its own. Archiving a competition has its own steps in
-//! `application/support/archiving_competitions.rs`, and finds the competition it asks about as
-//! correcting one does, in `updating_competitions.rs`. Beside them are adding blocks' in
+//! `application/support/tournaments/archiving_competitions.rs`, and finds the competition it asks
+//! about as correcting one does, in `updating_competitions.rs`. Beside them are adding blocks' in
 //! `adding_blocks.rs`, knockouts' in `adding_knockouts.rs`, losers knockouts' in
 //! `adding_losers_knockouts.rs`, and Swisses' in `adding_swisses.rs`, and what every feature about
 //! adding a competition shares in `adding_competitions.rs`; archiving tournaments' in

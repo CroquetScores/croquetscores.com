@@ -3,12 +3,12 @@
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
 //! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
 //! name; this puts the two together and defines no steps of its own. Reading a tournament's test
-//! has its own steps in `application/support/reading_public_test.rs`, and what every public page
-//! says of its tournament is in `reading_tournament_pages.rs`. Beside them are adding tests' in
-//! `adding_tests.rs` and blocks' in `adding_blocks.rs`, with what every competition added shares in
-//! `adding_competitions.rs`; updating tests' in `updating_tests.rs`, with what every update shares
-//! in `updating_competitions.rs`; adding teams' in `adding_teams.rs`, updating them in
-//! `updating_teams.rs` and archiving them in `archiving_teams.rs`; adding a team's players' in
+//! has its own steps in `application/support/tournaments/reading_public_test.rs`, and what every
+//! public page says of its tournament is in `reading_tournament_pages.rs`. Beside them are adding
+//! tests' in `adding_tests.rs` and blocks' in `adding_blocks.rs`, with what every competition added
+//! shares in `adding_competitions.rs`; updating tests' in `updating_tests.rs`, with what every
+//! update shares in `updating_competitions.rs`; adding teams' in `adding_teams.rs`, updating them
+//! in `updating_teams.rs` and archiving them in `archiving_teams.rs`; adding a team's players' in
 //! `adding_team_players.rs`, and archiving them in `archiving_team_players.rs`; adding a
 //! tournament's players' in `adding_players.rs`; archiving tournaments' in
 //! `archiving_tournaments.rs`; the test described and the competition looked at, and playing,
