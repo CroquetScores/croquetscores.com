@@ -3,8 +3,8 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
 //! this puts the two together and defines no steps of its own. Taking's own steps are among
-//! giving's, in `application/support/accounts/giving_roles.rs`. Not a harness of cargo's: cucumber
-//! reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
+//! giving's, in `application/support/accounts/roles/giving_roles.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
 
 /// What the runner carries out of these steps: `remove_role.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).

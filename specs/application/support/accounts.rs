@@ -154,41 +154,41 @@ pub struct Accounts {
     pub passwords: Option<Opaque<Arc<dyn PasswordHasher>>>,
     pub breaches: Arc<KnownBreaches>,
     pub confirmations: Confirmations,
-    // Signing in's, in support/accounts/signing_in.rs: what is done while the next password is
-    // checked; the signings in waiting to be sent at once; and the account each signing in was
-    // answered with, or nothing where it was refused.
+    // Signing in's, in support/accounts/signing_in/signing_in.rs: what is done while the next
+    // password is checked; the signings in waiting to be sent at once; and the account each signing
+    // in was answered with, or nothing where it was refused.
     pub while_checking: Opaque<Arc<Mutex<Option<WhileChecking>>>>,
     pub waiting: Vec<(String, String)>,
     pub answers: Vec<Option<AccountId>>,
     pub passwords_imported: Vec<(String, String)>,
-    /// Setting a new password's, in `support/accounts/setting_new_password.rs`: the last setting
-    /// sent, for the same setting sent again.
+    /// Setting a new password's, in `support/accounts/passwords/setting_new_password.rs`: the last
+    /// setting sent, for the same setting sent again.
     pub setting: Option<Setting>,
     // What the next setting carries besides its password, where the scenario said.
     pub next_confirmation: Option<String>,
     pub next_request_id: Option<String>,
-    /// Changing a password's, in `support/accounts/changing_password.rs`: the passwords the
-    /// scenario gave.
+    /// Changing a password's, in `support/accounts/passwords/changing_password.rs`: the passwords
+    /// the scenario gave.
     pub changing: Changing,
-    // Changing a name's, in support/accounts/changing_name.rs: the name the scenario gave, and how
-    // many events the account had before it was changed.
+    // Changing a name's, in support/accounts/profile/changing_name.rs: the name the scenario gave,
+    // and how many events the account had before it was changed.
     pub new_name: Option<String>,
     pub events_before: usize,
-    // Moving an account's, in support/accounts/changing_email_address.rs: the address the scenario
-    // gave, and what asking what a link is worth answered.
+    // Moving an account's, in support/accounts/email_address/changing_email_address.rs: the address
+    // the scenario gave, and what asking what a link is worth answered.
     pub new_address: Option<String>,
     pub moving_worth: Option<croquetscores_application::operations::accounts::email_address::what_a_moving_link_is_worth::MovingLinkWorth>,
-    // Giving and taking roles', in support/accounts/giving_roles.rs: the address to give a role to,
-    // the role, and the account to take one from, as the scenario gave them; the takings waiting to
-    // be sent at once; and the accounts the last listing answered with.
+    // Giving and taking roles', in support/accounts/roles/giving_roles.rs: the address to give a
+    // role to, the role, and the account to take one from, as the scenario gave them; the takings
+    // waiting to be sent at once; and the accounts the last listing answered with.
     pub role_to: Option<String>,
     pub role: Option<String>,
     pub role_from: Option<String>,
     pub takings: Opaque<Vec<croquetscores_application::operations::accounts::roles::remove_role::RemoveRole>>,
     pub listed: Option<Vec<croquetscores_application::operations::accounts::roles::accounts_with_role::AccountWithRole>>,
-    // Making API keys', in support/accounts/making_api_keys.rs: what the next key is given, the
-    // keys made, by their ids, and the keys the last listing of an account's, or of every
-    // account's, answered with.
+    // Making API keys', in support/accounts/api_keys/making_api_keys.rs: what the next key is
+    // given, the keys made, by their ids, and the keys the last listing of an account's, or of
+    // every account's, answered with.
     pub key_label: Option<String>,
     pub key_scope: Option<String>,
     pub key_tournament: Option<String>,
@@ -207,25 +207,25 @@ pub struct Accounts {
     pub log_from: Option<String>,
     pub log_to: Option<String>,
     pub log_kept: std::collections::HashMap<String, String>,
-    // Knowing who a key belongs to's, in support/accounts/identifying_api_keys.rs: what presenting
-    // the last key answered, and the limits that key is to be changed to.
+    // Knowing who a key belongs to's, in support/accounts/api_keys/identifying_api_keys.rs: what
+    // presenting the last key answered, and the limits that key is to be changed to.
     pub identified:
         Lookup<croquetscores_application::operations::accounts::api_keys::identify_api_key::ApiKeyIdentified>,
     pub new_per_minute: Option<f64>,
     pub new_per_day: Option<f64>,
-    /// Forgetting's, in `support/accounts/forgetting.rs`: the forgettings waiting to be sent at
-    /// once.
+    /// Forgetting's, in `support/accounts/forgetting/forgetting.rs`: the forgettings waiting to be
+    /// sent at once.
     pub forgettings: Opaque<Vec<croquetscores_application::operations::accounts::forgetting::forget_account::ForgetAccount>>,
-    /// Finding a profile's, in `support/accounts/finding_profiles.rs`: what the last asking
+    /// Finding a profile's, in `support/accounts/profile/finding_profiles.rs`: what the last asking
     /// answered.
     pub profile: Lookup<croquetscores_application::operations::accounts::profile::account_profile::Profile>,
-    /// Finding a signed in account's, in `support/accounts/finding_signed_in_accounts.rs`: what the
-    /// last asking answered.
+    /// Finding a signed in account's, in
+    /// `support/accounts/signing_in/finding_signed_in_accounts.rs`: what the last asking answered.
     pub signed_in_account:
         Lookup<croquetscores_application::operations::accounts::signing_in::signed_in_account::AccountSignedInTo>,
-    // Signing in with Google's, in support/accounts/signing_in_with_google.rs: what Google says
-    // about the reader, how many signings in with Google wait to be sent at once, and what the next
-    // finding of a Google account does besides.
+    // Signing in with Google's, in support/accounts/signing_in/signing_in_with_google.rs: what
+    // Google says about the reader, how many signings in with Google wait to be sent at once, and
+    // what the next finding of a Google account does besides.
     pub google: Google,
     pub google_waiting: usize,
     pub google_finding: Arc<Mutex<Option<GoogleFinding>>>,

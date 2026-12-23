@@ -148,10 +148,10 @@ pub struct Building {
     pub password_confirmation: String,
 }
 
-/// Confirming's, in `support/accounts/confirming.rs`: the address whose emails "that email" means,
-/// the link the scenario has hold of, the confirmation it is building, how each submission was
-/// answered, and what each asking what a link is worth answered, a link to confirm and a link to
-/// set a new password apart.
+/// Confirming's, in `support/accounts/registering/confirming.rs`: the address whose emails "that
+/// email" means, the link the scenario has hold of, the confirmation it is building, how each
+/// submission was answered, and what each asking what a link is worth answered, a link to confirm
+/// and a link to set a new password apart.
 #[derive(Debug, Default)]
 pub struct Confirmations {
     pub address_in_hand: Option<String>,
@@ -163,10 +163,10 @@ pub struct Confirmations {
     /// What asking what a link to set a new password is worth answered, as codes, kept apart from
     /// confirming's so that a scenario asking both cannot compare one with the other.
     pub set_new_password_worths: Vec<String>,
-    // The askings', in support/accounts/sending_again.rs and beside it: the account taken hold of
-    // before it was forgotten, since it is no longer found by its address after; the website an
-    // asking is from; and the last asking, its request id and what it asked about, an account or an
-    // address, for the asking sent again.
+    // The askings', in support/accounts/registering/sending_again.rs and beside it: the account
+    // taken hold of before it was forgotten, since it is no longer found by its address after; the
+    // website an asking is from; and the last asking, its request id and what it asked about, an
+    // account or an address, for the asking sent again.
     pub held: Option<String>,
     pub asking_from: Option<String>,
     pub asking: Option<(String, String)>,

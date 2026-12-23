@@ -122,7 +122,7 @@ mod asking_for_tournaments_to_change;
 #[path = "support/ports/asking_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod asking_games;
-#[path = "support/accounts/asking_to_set_password.rs"]
+#[path = "support/accounts/passwords/asking_to_set_password.rs"]
 mod asking_to_set_password;
 #[path = "support/tournaments/itself/asking_what_a_key_may_do.rs"]
 mod asking_what_a_key_may_do;
@@ -135,12 +135,12 @@ mod changing_carry_forwards;
 mod changing_commentary_titles;
 #[path = "support/tournaments/its_competitions/changing_competition_kinds.rs"]
 mod changing_competition_kinds;
-#[path = "support/accounts/changing_email_address.rs"]
+#[path = "support/accounts/email_address/changing_email_address.rs"]
 mod changing_email_address;
-#[path = "support/accounts/changing_name.rs"]
+#[path = "support/accounts/profile/changing_name.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_name;
-#[path = "support/accounts/changing_password.rs"]
+#[path = "support/accounts/passwords/changing_password.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_password;
 #[path = "support/tournaments/its_teams/changing_team_player_world_ranking_names.rs"]
@@ -157,7 +157,7 @@ mod commentaries;
 #[path = "support/competitions/competition_requests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod competition_requests;
-#[path = "support/accounts/confirming.rs"]
+#[path = "support/accounts/registering/confirming.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod confirming;
 #[path = "support/competitions/correcting_games.rs"]
@@ -193,21 +193,21 @@ mod event_stores;
 mod fake_have_i_been_pwned;
 #[path = "../infrastructure/support/outside/fake_world_rankings.rs"]
 mod fake_world_rankings;
-#[path = "support/accounts/finding_profiles.rs"]
+#[path = "support/accounts/profile/finding_profiles.rs"]
 mod finding_profiles;
-#[path = "support/accounts/finding_signed_in_accounts.rs"]
+#[path = "support/accounts/signing_in/finding_signed_in_accounts.rs"]
 mod finding_signed_in_accounts;
 #[path = "support/tournaments/its_players/finding_what_players_represent.rs"]
 mod finding_what_players_represent;
 #[path = "support/world_rankings/finding_world_ranking_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod finding_world_ranking_players;
-#[path = "support/accounts/forgetting.rs"]
+#[path = "support/accounts/forgetting/forgetting.rs"]
 mod forgetting;
 #[path = "support/competitions/game_requests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod game_requests;
-#[path = "support/accounts/giving_roles.rs"]
+#[path = "support/accounts/roles/giving_roles.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod giving_roles;
 #[path = "../infrastructure/support/passwords/hashers.rs"]
@@ -216,7 +216,7 @@ mod hashers;
 mod hashing;
 #[path = "../infrastructure/support/passwords/have_i_been_pwned.rs"]
 mod have_i_been_pwned;
-#[path = "support/accounts/identifying_api_keys.rs"]
+#[path = "support/accounts/api_keys/identifying_api_keys.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod identifying_api_keys;
 #[path = "../infrastructure/support/passwords/imported_passwords.rs"]
@@ -292,7 +292,7 @@ mod listing_tournaments_of_website;
 mod listing_upcoming_tournaments;
 #[path = "support/world_rankings/listing_world_ranking_players_for_apps.rs"]
 mod listing_world_ranking_players_for_apps;
-#[path = "support/accounts/making_api_keys.rs"]
+#[path = "support/accounts/api_keys/making_api_keys.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod making_api_keys;
 #[path = "support/tournaments/its_people/making_managers.rs"]
@@ -389,7 +389,7 @@ mod reading_tournament_events;
 mod reading_tournament_pages;
 #[path = "support/world_rankings/refreshing_world_ranking_player_names.rs"]
 mod refreshing_world_ranking_player_names;
-#[path = "support/accounts/registering.rs"]
+#[path = "support/accounts/registering/registering.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod registering;
 #[path = "support/competitions/removing_competition_players.rs"]
@@ -397,9 +397,9 @@ mod registering;
 mod removing_competition_players;
 #[path = "support/tournaments/itself/removing_notable_status.rs"]
 mod removing_notable_status;
-#[path = "support/accounts/reporting.rs"]
+#[path = "support/accounts/registering/reporting.rs"]
 mod reporting;
-#[path = "support/accounts/resetting.rs"]
+#[path = "support/accounts/passwords/resetting.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod resetting;
 #[path = "support/tournaments/its_competitions/restoring_competitions.rs"]
@@ -426,18 +426,18 @@ mod searching;
 #[path = "support/tournaments/websites/searching_players_of_websites.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod searching_players_of_websites;
-#[path = "support/accounts/sending_again.rs"]
+#[path = "support/accounts/registering/sending_again.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod sending_again;
-#[path = "support/accounts/setting_new_password.rs"]
+#[path = "support/accounts/passwords/setting_new_password.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod setting_new_password;
 #[path = "support/tournaments/public_pages/showing_competition_pages.rs"]
 mod showing_competition_pages;
-#[path = "support/accounts/signing_in.rs"]
+#[path = "support/accounts/signing_in/signing_in.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod signing_in;
-#[path = "support/accounts/signing_in_with_google.rs"]
+#[path = "support/accounts/signing_in/signing_in_with_google.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod signing_in_with_google;
 #[path = "support/tournaments/its_commentaries/starting_commentaries.rs"]

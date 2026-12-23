@@ -1,8 +1,8 @@
 //! The steps of moving an account to another email address, over the world of the application's
 //! features about accounts: askings, and moves with the link they send, sent through the mediator
 //! moving is stood up in, beside registering. The password given is the one changing a password
-//! gives, in `support/accounts/changing_password.rs`, and the link is read out of the email the
-//! queue holds, as confirming reads one. Included by the steps of moving an account.
+//! gives, in `support/accounts/passwords/changing_password.rs`, and the link is read out of the
+//! email the queue holds, as confirming reads one. Included by the steps of moving an account.
 use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::operations::accounts::email_address::ask_to_change_email_address::AskToChangeEmailAddress;
 use croquetscores_application::operations::accounts::email_address::change_email_address::ChangeEmailAddress;

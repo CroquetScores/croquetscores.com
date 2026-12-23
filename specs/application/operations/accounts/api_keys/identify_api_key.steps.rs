@@ -3,8 +3,8 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
 //! this puts the two together and defines no steps of its own. Knowing's own steps are in
-//! `application/support/accounts/identifying_api_keys.rs`. Not a harness of cargo's: cucumber reads
-//! the feature and calls them, and there are no tests besides (`AI.md` section 1).
+//! `application/support/accounts/api_keys/identifying_api_keys.rs`. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
 
 /// What the runner carries out of these steps: `identify_api_key.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).
