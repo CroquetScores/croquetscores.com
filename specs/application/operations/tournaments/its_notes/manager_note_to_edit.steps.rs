@@ -3,11 +3,12 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
 //! this puts the two together and defines no steps of its own. The steps of asking for a manager
-//! note to edit are in `application/support/tournaments/asking_for_manager_notes_to_edit.rs`, and
-//! those every feature about manager notes share in
-//! `application/support/tournaments/manager_notes.rs`, and those every feature about tournaments
-//! shares in `application/support/tournaments.rs`. Not a harness of cargo's: cucumber reads the
-//! feature and calls them, and there are no tests besides (`AI.md` section 1).
+//! note to edit are in
+//! `application/support/tournaments/its_notes/asking_for_manager_notes_to_edit.rs`, and those every
+//! feature about manager notes share in
+//! `application/support/tournaments/its_notes/manager_notes.rs`, and those every feature about
+//! tournaments shares in `application/support/tournaments.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
 
 /// What the runner carries out of these steps: `manager_note_to_edit.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).

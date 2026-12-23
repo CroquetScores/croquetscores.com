@@ -2,8 +2,8 @@
 //! about accounts and tournaments, since a commentary is written by an account on a tournament:
 //! what was done before the request the scenario is about, and what a tournament's commentaries are
 //! afterwards, read back from where they are kept through `KeepsCommentaries`. Each operation's own
-//! steps are beside this, in `support/tournaments/starting_commentaries.rs` and the rest. Included
-//! by the steps of every feature of the application about commentaries.
+//! steps are beside this, in `support/tournaments/its_commentaries/starting_commentaries.rs` and
+//! the rest. Included by the steps of every feature of the application about commentaries.
 use std::str::FromStr;
 use std::sync::Arc;
 

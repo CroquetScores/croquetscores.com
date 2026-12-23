@@ -196,37 +196,39 @@ pub struct Tournaments {
             croquetscores_application::operations::tournaments::its_people::scorers_of_tournament::ListedScorer,
         >,
     >,
-    // Adding players', in support/tournaments/adding_players.rs: what the next player added is to
-    // be, where the scenario said, and the id the last adding answered with.
+    // Adding players', in support/tournaments/its_players/adding_players.rs: what the next player
+    // added is to be, where the scenario said, and the id the last adding answered with.
     pub player_said: croquetscores_application::operations::tournaments::its_players::add_player::PlayerRequest,
     pub player_name_said: Option<String>,
     pub player_added: Option<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>,
-    /// Pairing players', in `support/tournaments/pairing_players.rs`: the name the last pairing
-    /// answered with. The id it answered with is kept as an adding's is, in `player_added`, since a
-    /// pair is a player.
+    /// Pairing players', in `support/tournaments/its_players/pairing_players.rs`: the name the last
+    /// pairing answered with. The id it answered with is kept as an adding's is, in `player_added`,
+    /// since a pair is a player.
     pub pair_named: Option<String>,
-    // Adding a list of players', in support/tournaments/adding_lists_of_players.rs: the list as the
-    // scenario wrote it, and the ids the last adding answered with.
+    // Adding a list of players', in support/tournaments/its_players/adding_lists_of_players.rs: the
+    // list as the scenario wrote it, and the ids the last adding answered with.
     pub list_fields: Vec<String>,
     pub list_rows: Vec<Vec<String>>,
     pub players_added:
         Option<Vec<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>>,
     // Changing a player's world ranking name, in
-    // support/tournaments/changing_world_ranking_names.rs: the name to change it to, where the
-    // scenario said, and the player asked about, as their id is written, where it said, which
-    // entering a player, in support/competitions/entering_players.rs, reads too.
+    // support/tournaments/its_players/changing_world_ranking_names.rs: the name to change it to,
+    // where the scenario said, and the player asked about, as their id is written, where it said,
+    // which entering a player, in support/competitions/entering_players.rs, reads too.
     pub world_ranking_name_said: Option<String>,
     pub player_written_as: Option<String>,
     /// The world ranking player the change is to tie the player to, where the scenario said.
     pub world_ranking_player_said: Option<String>,
-    // Updating players', in support/tournaments/updating_players.rs: what the next update is to
-    // change, where the scenario said, and the player the last update was not refused for.
+    // Updating players', in support/tournaments/its_players/updating_players.rs: what the next
+    // update is to change, where the scenario said, and the player the last update was not refused
+    // for.
     pub player_update: PlayerSaid,
     pub player_updated:
         Option<croquetscores_domain::tournaments::tournament_player::TournamentPlayerId>,
-    // Finding what players represent, in support/tournaments/finding_what_players_represent.rs: how
-    // many players the scenario has added, which names the next, the tournament and the id of the
-    // last, which "that player" is, and what the last finding answered.
+    // Finding what players represent, in
+    // support/tournaments/its_players/finding_what_players_represent.rs: how many players the
+    // scenario has added, which names the next, the tournament and the id of the last, which "that
+    // player" is, and what the last finding answered.
     pub representing_added: usize,
     pub representing_last: Option<(
         croquetscores_domain::tournaments::tournament::TournamentId,
@@ -235,62 +237,68 @@ pub struct Tournaments {
     pub representing_found: Option<
         croquetscores_application::operations::tournaments::its_players::representing_matching::RepresentingFound,
     >,
-    // Adding teams', in support/tournaments/adding_teams.rs: what the next team is to be, where the
-    // scenario said, and the id the last adding answered with.
+    // Adding teams', in support/tournaments/its_teams/adding_teams.rs: what the next team is to be,
+    // where the scenario said, and the id the last adding answered with.
     pub team_said: TeamSaid,
     pub team_added: Option<croquetscores_domain::tournaments::team::TeamId>,
-    /// Every request about a team's, in `support/tournaments/team_requests.rs`: the team asked
-    /// about, as its id is written, where the scenario said.
+    /// Every request about a team's, in `support/tournaments/its_teams/team_requests.rs`: the team
+    /// asked about, as its id is written, where the scenario said.
     pub team_written_as: Option<String>,
-    // Updating teams', in support/tournaments/updating_teams.rs: what the next update is to change,
-    // where the scenario said, and whether it is to take the team's flag down; and the team the
-    // last update was not refused for.
+    // Updating teams', in support/tournaments/its_teams/updating_teams.rs: what the next update is
+    // to change, where the scenario said, and whether it is to take the team's flag down; and the
+    // team the last update was not refused for.
     pub team_update: TeamSaid,
     pub team_update_flies_no_flag: bool,
     pub team_updated: Option<croquetscores_domain::tournaments::team::TeamId>,
-    /// Moving teams', in `support/tournaments/moving_teams.rs`: the way to move, as written, where
-    /// the scenario said.
+    /// Moving teams', in `support/tournaments/its_teams/moving_teams.rs`: the way to move, as
+    /// written, where the scenario said.
     pub direction_written_as: Option<String>,
-    /// Adding team players', in `support/tournaments/adding_team_players.rs`: the id the last
-    /// adding answered with.
+    /// Adding team players', in `support/tournaments/its_teams/adding_team_players.rs`: the id the
+    /// last adding answered with.
     pub team_player_added: Option<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
-    /// Every request about a team's player's, in `support/tournaments/team_player_requests.rs`: the
-    /// player asked about, as their id is written, where the scenario said.
+    /// Every request about a team's player's, in
+    /// `support/tournaments/its_teams/team_player_requests.rs`: the player asked about, as their id
+    /// is written, where the scenario said.
     pub team_player_written_as: Option<String>,
-    /// Archiving team players', in `support/tournaments/archiving_team_players.rs`: how many events
-    /// the competition looked at had before the last archiving, where there is one.
+    /// Archiving team players', in `support/tournaments/its_teams/archiving_team_players.rs`: how
+    /// many events the competition looked at had before the last archiving, where there is one.
     pub competition_events_before: usize,
-    // Updating team players', in support/tournaments/updating_team_players.rs: what the next update
-    // is to change, where the scenario said, and the player the last update was not refused for.
+    // Updating team players', in support/tournaments/its_teams/updating_team_players.rs: what the
+    // next update is to change, where the scenario said, and the player the last update was not
+    // refused for.
     pub team_player_update: TeamPlayerSaid,
     pub team_player_updated: Option<croquetscores_domain::tournaments::team_player::TeamPlayerId>,
-    /// Listing a tournament's players', in `support/tournaments/listing_players.rs`: what the last
-    /// listing answered.
+    /// Listing a tournament's players', in `support/tournaments/its_players/listing_players.rs`:
+    /// what the last listing answered.
     pub players_listed: Option<
         Vec<croquetscores_application::operations::tournaments::its_players::players_of_tournament::ListedPlayer>,
     >,
-    /// Listing team players', in `support/tournaments/listing_team_players.rs`: what the last
-    /// listing answered.
+    /// Listing team players', in `support/tournaments/its_teams/listing_team_players.rs`: what the
+    /// last listing answered.
     pub team_players_listed: Option<
         Vec<croquetscores_application::operations::tournaments::its_teams::players_of_team::ListedTeamPlayer>,
     >,
-    /// Asking for a team's page, in `support/tournaments/asking_for_team_pages.rs`: what the last
-    /// asking answered.
+    /// Asking for a team's page, in `support/tournaments/public_pages/asking_for_team_pages.rs`:
+    /// what the last asking answered.
     pub team_page:
         Option<croquetscores_application::operations::tournaments::public_pages::team_page::TeamAsPaged>,
     /// Adding competitions': what the next competition is to be, where the scenario said, its rules
     /// in `support/competitions/adding_competitions.rs` and what a block, a Swiss or a knockout is
-    /// besides in `support/tournaments/adding_blocks.rs`, `support/tournaments/adding_swisses.rs`
-    /// and `support/tournaments/adding_knockouts.rs`; and the id the last adding answered with.
+    /// besides in `support/tournaments/its_competitions/adding_blocks.rs`,
+    /// `support/tournaments/its_competitions/adding_swisses.rs` and
+    /// `support/tournaments/its_competitions/adding_knockouts.rs`; and the id the last adding
+    /// answered with.
     pub competition_said: CompetitionSaid,
-    /// Adding losers knockouts', in `support/tournaments/adding_losers_knockouts.rs`.
+    /// Adding losers knockouts', in
+    /// `support/tournaments/its_competitions/adding_losers_knockouts.rs`.
     pub losers_knockout_said: LosersKnockoutSaid,
-    /// Adding tests', in `support/tournaments/adding_tests.rs`.
+    /// Adding tests', in `support/tournaments/its_competitions/adding_tests.rs`.
     pub test_said: TestSaid,
     pub competition_added: Option<croquetscores_domain::tournaments::competition::CompetitionId>,
     // Updating competitions', in support/competitions/updating_competitions.rs, and what of a block
-    // alone in support/tournaments/updating_blocks.rs: what the next update is to change, where the
-    // scenario said, and the competition asked about, as its id is written, where it said.
+    // alone in support/tournaments/its_competitions/updating_blocks.rs: what the next update is to
+    // change, where the scenario said, and the competition asked about, as its id is written, where
+    // it said.
     pub competition_update: CompetitionUpdateSaid,
     pub competition_written_as: Option<String>,
     /// Changing carry forwards', in `support/competitions/changing_carry_forwards.rs`: the counts
@@ -305,8 +313,8 @@ pub struct Tournaments {
     /// Entering players', in `support/competitions/entering_players.rs`: the id the last entering
     /// answered with.
     pub competition_player_entered: Option<croquetscores_domain::tournaments::competition::CompetitionPlayerId>,
-    /// Listing competitions', in `support/tournaments/listing_competitions.rs`: what the last
-    /// listing answered.
+    /// Listing competitions', in `support/tournaments/its_competitions/listing_competitions.rs`:
+    /// what the last listing answered.
     pub competitions_listed: Option<
         Vec<
             croquetscores_application::operations::tournaments::its_competitions::competitions_of_tournament::ListedCompetition,
@@ -333,76 +341,82 @@ pub struct Tournaments {
     // out, in the words the scenario said them in, and what the last adding answered.
     pub game_parts_left_out: Vec<String>,
     pub game_added: Option<croquetscores_domain::tournaments::competition::GameId>,
-    /// Listing teams', in `support/tournaments/listing_teams.rs`: what the last listing answered.
+    /// Listing teams', in `support/tournaments/its_teams/listing_teams.rs`: what the last listing
+    /// answered.
     pub teams_listed: Option<
         Vec<croquetscores_application::operations::tournaments::its_teams::teams_of_tournament::ListedTeam>,
     >,
-    /// Listing the years', in `support/tournaments/listing_tournament_years.rs`: what the last
-    /// asking answered.
+    /// Listing the years', in `support/tournaments/itself/listing_tournament_years.rs`: what the
+    /// last asking answered.
     pub years: Option<Vec<i32>>,
     /// Listing an account's tournaments', in
-    /// `support/tournaments/listing_tournaments_of_account.rs`: what the last asking answered.
+    /// `support/tournaments/itself/listing_tournaments_of_account.rs`: what the last asking
+    /// answered.
     pub of_account: Option<
         Vec<croquetscores_application::operations::tournaments::itself::tournaments_of_account::TournamentOfAccount>,
     >,
     /// Asking for the addresses of a website's tournaments', in
-    /// `support/tournaments/listing_addresses_of_website.rs`: what the last asking answered.
+    /// `support/tournaments/websites/listing_addresses_of_website.rs`: what the last asking
+    /// answered.
     pub addresses_answered: Option<Vec<String>>,
     // Asking for the fingerprints of a website's tournaments', in
-    // support/tournaments/asking_for_tournament_fingerprints.rs: what the last asking answered, and
-    // what the one before it did, to compare with.
+    // support/tournaments/itself/asking_for_tournament_fingerprints.rs: what the last asking
+    // answered, and what the one before it did, to compare with.
     pub fingerprints_answered: Option<Vec<TournamentFingerprint>>,
     pub fingerprints_before: Option<Vec<TournamentFingerprint>>,
     /// Asking for the names of a website's tournaments', in
-    /// `support/tournaments/listing_tournament_names_of_website.rs`, and of its competitions', in
-    /// `support/tournaments/listing_competition_names_of_website.rs`: what the last asking
-    /// answered.
+    /// `support/tournaments/websites/listing_tournament_names_of_website.rs`, and of its
+    /// competitions', in `support/tournaments/websites/listing_competition_names_of_website.rs`:
+    /// what the last asking answered.
     pub names_answered: Option<Vec<String>>,
     // Every list of a website's tournaments', in
-    // support/tournaments/listing_tournaments_of_website.rs: what the scenario chose to narrow them
-    // by, and what the last list answered.
+    // support/tournaments/websites/listing_tournaments_of_website.rs: what the scenario chose to
+    // narrow them by, and what the last list answered.
     pub filter_chosen:
         croquetscores_application::operations::tournaments::websites::tournaments_of_website::FilterChosen,
     pub listed_of_website: Option<
         Vec<croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentOfWebsite>,
     >,
-    /// Searching a website's, in `support/tournaments/searching.rs`: what the last search found. A
-    /// search for players alone, in `support/tournaments/searching_players_of_websites.rs`, is kept
-    /// here too, as one that found only players.
+    /// Searching a website's, in `support/tournaments/websites/searching.rs`: what the last search
+    /// found. A search for players alone, in
+    /// `support/tournaments/websites/searching_players_of_websites.rs`, is kept here too, as one
+    /// that found only players.
     pub search_found:
         Option<croquetscores_application::operations::tournaments::websites::searching::SearchFound>,
     /// Asking for a player of a website's, in
-    /// `support/tournaments/asking_for_players_of_websites.rs`: the player last answered.
+    /// `support/tournaments/websites/asking_for_players_of_websites.rs`: the player last answered.
     pub player_of_website: Option<
         croquetscores_application::operations::tournaments::websites::searching::PlayerOfWebsiteFound,
     >,
     /// Asking for the games of a competition for apps', in
-    /// `support/tournaments/asking_for_games_for_apps.rs`: what the last asking told.
+    /// `support/tournaments/for_apps/asking_for_games_for_apps.rs`: what the last asking told.
     pub games_for_apps: Option<
         croquetscores_application::operations::tournaments::for_apps::games_for_apps::GamesToTell,
     >,
     /// Asking for the players of a competition for apps', in
-    /// `support/tournaments/asking_for_players_for_apps.rs`: what the last asking told.
+    /// `support/tournaments/for_apps/asking_for_players_for_apps.rs`: what the last asking told.
     pub players_for_apps: Option<
         croquetscores_application::operations::tournaments::for_apps::players_for_apps::PlayersToTell,
     >,
     /// Asking for a tournament for an app's, in
-    /// `support/tournaments/asking_for_tournaments_for_apps.rs`: the tournament last answered.
+    /// `support/tournaments/for_apps/asking_for_tournaments_for_apps.rs`: the tournament last
+    /// answered.
     pub for_apps: Option<
         croquetscores_application::operations::tournaments::itself::tournament_contents::TournamentForAppsRead,
     >,
     /// Asking for the tournaments at some addresses', in
-    /// `support/tournaments/listing_tournaments_at_addresses.rs`: the addresses the scenario said
-    /// are asked about.
+    /// `support/tournaments/websites/listing_tournaments_at_addresses.rs`: the addresses the
+    /// scenario said are asked about.
     pub addresses_asked_about: Vec<String>,
     /// Asking for a competition as an app is told of it, in
-    /// `support/tournaments/asking_for_competitions_for_apps.rs`: what the last asking answered.
+    /// `support/tournaments/for_apps/asking_for_competitions_for_apps.rs`: what the last asking
+    /// answered.
     pub competition_for_apps: Option<
         croquetscores_application::operations::tournaments::for_apps::competition_of_tournament_for_apps::CompetitionToTell,
     >,
     // Asking for the tournaments in some days', in
-    // support/tournaments/listing_tournaments_in_days.rs: the language the scenario said the reader
-    // reads, the sorting and page it said are asked for, and the last page answered.
+    // support/tournaments/websites/listing_tournaments_in_days.rs: the language the scenario said
+    // the reader reads, the sorting and page it said are asked for, and the last page answered.
     pub language_read: Option<String>,
     pub sorting_asked: Option<
         croquetscores_application::operations::tournaments::websites::tournaments_in_days::TournamentsSorting,
@@ -412,50 +426,52 @@ pub struct Tournaments {
         croquetscores_application::operations::tournaments::websites::tournaments_in_days::TournamentsPage,
     >,
     // Asking for a year's tournaments for an app', in
-    // support/tournaments/listing_tournaments_for_apps.rs: the moment the scenario said only those
-    // changed since are asked for, the size of a page it said is asked for, and the last page
-    // answered.
+    // support/tournaments/for_apps/listing_tournaments_for_apps.rs: the moment the scenario said
+    // only those changed since are asked for, the size of a page it said is asked for, and the last
+    // page answered.
     pub changed_since_asked: Option<croquetscores_domain::read_only_date::ReadOnlyDate>,
     pub page_size_asked: Option<f64>,
     pub page_for_apps: Option<
         croquetscores_application::operations::tournaments::for_apps::tournaments_for_apps::TournamentsForAppsPage,
     >,
     /// Asking for the tournaments that changed year, in
-    /// `support/tournaments/listing_tournaments_changed_year.rs`, which is asked with the moment
-    /// and the size of a page above: the last page answered.
+    /// `support/tournaments/itself/listing_tournaments_changed_year.rs`, which is asked with the
+    /// moment and the size of a page above: the last page answered.
     pub page_changed_year: Option<
         croquetscores_application::operations::tournaments::for_apps::tournaments_for_apps::TournamentsForAppsPage<
             croquetscores_application::operations::tournaments::itself::tournaments_changed_year::TournamentYearChanged,
         >,
     >,
     // Asking for the archived tournaments, in
-    // support/tournaments/asking_for_archived_tournaments.rs, which is asked with the size of a
-    // page above: the moment the scenario said only those archived since are asked for, and the
-    // last page answered.
+    // support/tournaments/itself/asking_for_archived_tournaments.rs, which is asked with the size
+    // of a page above: the moment the scenario said only those archived since are asked for, and
+    // the last page answered.
     pub archived_since_asked: Option<croquetscores_domain::read_only_date::ReadOnlyDate>,
     pub page_archived: Option<
         croquetscores_application::operations::tournaments::for_apps::tournaments_for_apps::TournamentsForAppsPage<
             croquetscores_application::operations::tournaments::itself::tournaments_archived::TournamentArchived,
         >,
     >,
-    // Asking what tournaments are called', in support/tournaments/naming_tournaments.rs: the ids
-    // the scenario said are asked about, and what the last asking answered.
+    // Asking what tournaments are called', in support/tournaments/websites/naming_tournaments.rs:
+    // the ids the scenario said are asked about, and what the last asking answered.
     pub ids_asked_about: Vec<String>,
     pub named: Option<
         Vec<croquetscores_application::operations::tournaments::websites::tournaments_named::TournamentNamed>,
     >,
-    /// Showing a competition's page', in `support/tournaments/showing_competition_pages.rs`: what
-    /// the last asking answered.
+    /// Showing a competition's page', in
+    /// `support/tournaments/public_pages/showing_competition_pages.rs`: what the last asking
+    /// answered.
     pub competition_paged: Option<
         croquetscores_application::operations::tournaments::public_pages::competition_page::CompetitionAsPaged,
     >,
-    /// Reading a tournament's events', in `support/tournaments/reading_tournament_events.rs`: what
-    /// the last reading answered.
+    /// Reading a tournament's events', in
+    /// `support/tournaments/itself/reading_tournament_events.rs`: what the last reading answered.
     pub events_read: Option<
         croquetscores_application::operations::tournaments::itself::events_of_tournament::EventsOfTournamentAnswered,
     >,
-    /// Asking for a tournament's page, in `support/tournaments/asking_for_tournament_pages.rs`:
-    /// what the last asking answered.
+    /// Asking for a tournament's page, in
+    /// `support/tournaments/public_pages/asking_for_tournament_pages.rs`: what the last asking
+    /// answered.
     pub page_asked_for:
         Option<croquetscores_application::operations::tournaments::public_pages::tournament_page::TournamentAsPaged>,
     // The application's games, in support/ports/asking_games.rs: what is asked of them, each asking
@@ -474,8 +490,9 @@ pub struct Tournaments {
     pub key_may_do: Lookup<
         croquetscores_application::operations::tournaments::itself::what_a_key_may_do_in_tournament::WhatAKeyMayDo,
     >,
-    // Reading a tournament's public pages', in support/tournaments/reading_tournament_pages.rs:
-    // what the last page read answered, as whichever page it was.
+    // Reading a tournament's public pages', in
+    // support/tournaments/public_pages/reading_tournament_pages.rs: what the last page read
+    // answered, as whichever page it was.
     pub page_read: Behind,
     pub website: Option<String>,
     pub says: std::collections::BTreeMap<String, String>,
@@ -483,19 +500,20 @@ pub struct Tournaments {
     pub answer: Option<
         croquetscores_application::operations::tournaments::itself::create_tournament::CreatedTournament,
     >,
-    /// Anonymising players', in `support/tournaments/anonymising_players.rs`: each player chosen,
-    /// with what the scenario called them, since once anonymised they are no longer called it.
+    /// Anonymising players', in `support/tournaments/anonymising/anonymising_players.rs`: each
+    /// player chosen, with what the scenario called them, since once anonymised they are no longer
+    /// called it.
     pub players_chosen: Vec<(
         String,
         croquetscores_application::operations::tournaments::anonymising::anonymise_players::ChosenPlayer,
     )>,
     /// The comment the next anonymising is sent with, in
-    /// `support/tournaments/anonymising_players.rs`.
+    /// `support/tournaments/anonymising/anonymising_players.rs`.
     pub comment: String,
     /// The commentaries and notes chosen to have the name taken out of them, in
-    /// `support/tournaments/anonymising_players.rs`: each as `commentary` or `note`, with the title
-    /// it had and the tournament the scenario created as a name, and its id, since once the name is
-    /// taken out it may no longer have that title.
+    /// `support/tournaments/anonymising/anonymising_players.rs`: each as `commentary` or `note`,
+    /// with the title it had and the tournament the scenario created as a name, and its id, since
+    /// once the name is taken out it may no longer have that title.
     pub writing_chosen: Vec<(String, String, String, String)>,
     /// The name the next anonymising is to take out of the writing chosen.
     pub name_to_take_out: String,
@@ -504,12 +522,14 @@ pub struct Tournaments {
     /// Every event kept of the tournaments the scenario created, as it was noted.
     pub events_noted: Vec<serde_json::Value>,
     /// What the last search for players to anonymise answered, in
-    /// `support/tournaments/anonymising_players.rs`; nothing where it was refused or not asked.
+    /// `support/tournaments/anonymising/anonymising_players.rs`; nothing where it was refused or
+    /// not asked.
     pub to_anonymise: Option<
         croquetscores_application::operations::tournaments::anonymising::players_to_anonymise::PlayersToAnonymiseFound,
     >,
     /// What the last reading of the anonymisings done answered, in
-    /// `support/tournaments/reading_anonymisings.rs`; nothing where it was refused or not asked.
+    /// `support/tournaments/anonymising/reading_anonymisings.rs`; nothing where it was refused or
+    /// not asked.
     pub anonymisings_done: Option<
         Vec<croquetscores_application::operations::tournaments::anonymising::anonymisings_done::AnonymisingDone>,
     >,

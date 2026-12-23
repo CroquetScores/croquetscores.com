@@ -4,9 +4,10 @@
 //! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Changing a
 //! player's world ranking name's own steps are in
-//! `application/support/tournaments/changing_world_ranking_names.rs`, and those every feature about
-//! tournaments shares in `application/support/tournaments.rs`. Not a harness of cargo's: cucumber
-//! reads the feature and calls them, and there are no tests besides (`AI.md` section 1).
+//! `application/support/tournaments/its_players/changing_world_ranking_names.rs`, and those every
+//! feature about tournaments shares in `application/support/tournaments.rs`. Not a harness of
+//! cargo's: cucumber reads the feature and calls them, and there are no tests besides (`AI.md`
+//! section 1).
 
 /// What the runner carries out of these steps: `change_player_world_ranking_name.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).

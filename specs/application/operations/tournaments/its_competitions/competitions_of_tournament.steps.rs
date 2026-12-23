@@ -4,8 +4,8 @@
 //! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Listing a
 //! tournament's competitions has its own steps in
-//! `application/support/tournaments/listing_competitions.rs`. Beside them are adding blocks' in
-//! `adding_blocks.rs`, knockouts' in `adding_knockouts.rs`, losers knockouts' in
+//! `application/support/tournaments/its_competitions/listing_competitions.rs`. Beside them are
+//! adding blocks' in `adding_blocks.rs`, knockouts' in `adding_knockouts.rs`, losers knockouts' in
 //! `adding_losers_knockouts.rs`, Swisses' in `adding_swisses.rs`, and tests' in `adding_tests.rs`,
 //! and what every feature about adding a competition shares in `adding_competitions.rs`; archiving
 //! competitions' in `archiving_competitions.rs`, and tournaments' in `archiving_tournaments.rs`;

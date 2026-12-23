@@ -4,9 +4,9 @@
 //! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Asking for
 //! the tournaments that changed year has its own steps in
-//! `application/support/tournaments/listing_tournaments_changed_year.rs`, and what the page says
-//! besides its tournaments, and what the scenario says of the moment and the size of a page, are
-//! said in those of a year's tournaments for an app, in `listing_tournaments_for_apps.rs`, with
+//! `application/support/tournaments/itself/listing_tournaments_changed_year.rs`, and what the page
+//! says besides its tournaments, and what the scenario says of the moment and the size of a page,
+//! are said in those of a year's tournaments for an app, in `listing_tournaments_for_apps.rs`, with
 //! those every list of a website's tournaments shares in `listing_tournaments_of_website.rs`;
 //! tournaments are archived by the steps of `archiving_tournaments.rs`, and those every feature
 //! about tournaments shares, moving and renaming one among them, are in `tournaments.rs`. Not a

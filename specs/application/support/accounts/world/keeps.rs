@@ -270,7 +270,7 @@ pub trait KeepsManagerNotes: Send + Sync {
     async fn manager_note_events(&self, id: &ManagerNoteId) -> Vec<Event>;
 }
 
-/// Manager notes', in `support/tournaments/manager_notes.rs` and beside it.
+/// Manager notes', in `support/tournaments/its_notes/manager_notes.rs` and beside it.
 #[derive(Debug, Default)]
 pub struct ManagerNotes {
     /// What keeps them.

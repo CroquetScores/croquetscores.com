@@ -4,14 +4,14 @@
 //! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Reading a
 //! tournament's players has its own steps in
-//! `application/support/tournaments/reading_public_players.rs`, and what every public page says of
-//! its tournament is in `reading_tournament_pages.rs`. Beside them are adding a tournament's
-//! players' in `adding_players.rs`, which describe a player; adding blocks' in `adding_blocks.rs`,
-//! with what every competition added shares in `adding_competitions.rs`; adding teams' in
-//! `adding_teams.rs`, and archiving them in `archiving_teams.rs`; adding a team's players' in
-//! `adding_team_players.rs`, and archiving them in `archiving_team_players.rs`; archiving
-//! tournaments' in `archiving_tournaments.rs`; archiving, restoring and renaming a tournament's
-//! players directly in `asking_games.rs`; starting commentaries and adding comments in
+//! `application/support/tournaments/public_pages/reading_public_players.rs`, and what every public
+//! page says of its tournament is in `reading_tournament_pages.rs`. Beside them are adding a
+//! tournament's players' in `adding_players.rs`, which describe a player; adding blocks' in
+//! `adding_blocks.rs`, with what every competition added shares in `adding_competitions.rs`; adding
+//! teams' in `adding_teams.rs`, and archiving them in `archiving_teams.rs`; adding a team's
+//! players' in `adding_team_players.rs`, and archiving them in `archiving_team_players.rs`;
+//! archiving tournaments' in `archiving_tournaments.rs`; archiving, restoring and renaming a
+//! tournament's players directly in `asking_games.rs`; starting commentaries and adding comments in
 //! `commentaries.rs`; adding and editing manager notes in `manager_notes.rs`; taking the kept
 //! events away in `identifying_api_keys.rs`, which stands on the keys made in `making_api_keys.rs`;
 //! what every request about a team shares in `team_requests.rs`, and every request about a team's

@@ -4,7 +4,7 @@
 //! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Asking for
 //! the fingerprints has its own steps in
-//! `application/support/tournaments/asking_for_tournament_fingerprints.rs`. Beside them are
+//! `application/support/tournaments/itself/asking_for_tournament_fingerprints.rs`. Beside them are
 //! archiving tournaments' in `archiving_tournaments.rs` and restoring them in
 //! `restoring_tournaments.rs`; adding players' in `adding_players.rs`; adding a manager's note in
 //! `manager_notes.rs`; adding blocks' in `adding_blocks.rs`, with what every feature about adding a

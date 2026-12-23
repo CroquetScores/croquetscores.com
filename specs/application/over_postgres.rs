@@ -35,7 +35,7 @@ mod runner;
 #[path = "support/accounts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod accounts;
-#[path = "support/tournaments/adding_blocks.rs"]
+#[path = "support/tournaments/its_competitions/adding_blocks.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_blocks;
 #[path = "support/commentaries/adding_comments.rs"]
@@ -46,94 +46,94 @@ mod adding_competitions;
 #[path = "support/competitions/adding_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_games;
-#[path = "support/tournaments/adding_knockouts.rs"]
+#[path = "support/tournaments/its_competitions/adding_knockouts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_knockouts;
-#[path = "support/tournaments/adding_lists_of_players.rs"]
+#[path = "support/tournaments/its_players/adding_lists_of_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_lists_of_players;
-#[path = "support/tournaments/adding_losers_knockouts.rs"]
+#[path = "support/tournaments/its_competitions/adding_losers_knockouts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_losers_knockouts;
-#[path = "support/tournaments/adding_manager_notes.rs"]
+#[path = "support/tournaments/its_notes/adding_manager_notes.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_manager_notes;
-#[path = "support/tournaments/adding_players.rs"]
+#[path = "support/tournaments/its_players/adding_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_players;
-#[path = "support/tournaments/adding_swisses.rs"]
+#[path = "support/tournaments/its_competitions/adding_swisses.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_swisses;
-#[path = "support/tournaments/adding_team_players.rs"]
+#[path = "support/tournaments/its_teams/adding_team_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_team_players;
-#[path = "support/tournaments/adding_teams.rs"]
+#[path = "support/tournaments/its_teams/adding_teams.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_teams;
-#[path = "support/tournaments/adding_tests.rs"]
+#[path = "support/tournaments/its_competitions/adding_tests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod adding_tests;
-#[path = "support/tournaments/anonymising_players.rs"]
+#[path = "support/tournaments/anonymising/anonymising_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod anonymising_players;
-#[path = "support/tournaments/archiving_competitions.rs"]
+#[path = "support/tournaments/its_competitions/archiving_competitions.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_competitions;
 #[path = "support/competitions/archiving_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_games;
-#[path = "support/tournaments/archiving_players.rs"]
+#[path = "support/tournaments/its_players/archiving_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_players;
-#[path = "support/tournaments/archiving_team_players.rs"]
+#[path = "support/tournaments/its_teams/archiving_team_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_team_players;
-#[path = "support/tournaments/archiving_teams.rs"]
+#[path = "support/tournaments/its_teams/archiving_teams.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_teams;
-#[path = "support/tournaments/archiving_tournaments.rs"]
+#[path = "support/tournaments/itself/archiving_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_tournaments;
-#[path = "support/tournaments/asking_for_archived_tournaments.rs"]
+#[path = "support/tournaments/itself/asking_for_archived_tournaments.rs"]
 mod asking_for_archived_tournaments;
-#[path = "support/tournaments/asking_for_competitions_for_apps.rs"]
+#[path = "support/tournaments/for_apps/asking_for_competitions_for_apps.rs"]
 mod asking_for_competitions_for_apps;
 #[path = "support/emergency/asking_for_emergency_access.rs"]
 mod asking_for_emergency_access;
-#[path = "support/tournaments/asking_for_games_for_apps.rs"]
+#[path = "support/tournaments/for_apps/asking_for_games_for_apps.rs"]
 mod asking_for_games_for_apps;
-#[path = "support/tournaments/asking_for_manager_notes_to_edit.rs"]
+#[path = "support/tournaments/its_notes/asking_for_manager_notes_to_edit.rs"]
 mod asking_for_manager_notes_to_edit;
-#[path = "support/tournaments/asking_for_players_for_apps.rs"]
+#[path = "support/tournaments/for_apps/asking_for_players_for_apps.rs"]
 mod asking_for_players_for_apps;
-#[path = "support/tournaments/asking_for_players_of_websites.rs"]
+#[path = "support/tournaments/websites/asking_for_players_of_websites.rs"]
 mod asking_for_players_of_websites;
-#[path = "support/tournaments/asking_for_team_pages.rs"]
+#[path = "support/tournaments/public_pages/asking_for_team_pages.rs"]
 mod asking_for_team_pages;
-#[path = "support/tournaments/asking_for_tournament_fingerprints.rs"]
+#[path = "support/tournaments/itself/asking_for_tournament_fingerprints.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod asking_for_tournament_fingerprints;
-#[path = "support/tournaments/asking_for_tournament_pages.rs"]
+#[path = "support/tournaments/public_pages/asking_for_tournament_pages.rs"]
 mod asking_for_tournament_pages;
-#[path = "support/tournaments/asking_for_tournaments_for_apps.rs"]
+#[path = "support/tournaments/for_apps/asking_for_tournaments_for_apps.rs"]
 mod asking_for_tournaments_for_apps;
-#[path = "support/tournaments/asking_for_tournaments_to_change.rs"]
+#[path = "support/tournaments/itself/asking_for_tournaments_to_change.rs"]
 mod asking_for_tournaments_to_change;
 #[path = "support/ports/asking_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod asking_games;
 #[path = "support/accounts/asking_to_set_password.rs"]
 mod asking_to_set_password;
-#[path = "support/tournaments/asking_what_a_key_may_do.rs"]
+#[path = "support/tournaments/itself/asking_what_a_key_may_do.rs"]
 mod asking_what_a_key_may_do;
 #[path = "support/ports/breach_checking.rs"]
 mod breach_checking;
 #[path = "support/competitions/changing_carry_forwards.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_carry_forwards;
-#[path = "support/tournaments/changing_commentary_titles.rs"]
+#[path = "support/tournaments/its_commentaries/changing_commentary_titles.rs"]
 mod changing_commentary_titles;
-#[path = "support/tournaments/changing_competition_kinds.rs"]
+#[path = "support/tournaments/its_competitions/changing_competition_kinds.rs"]
 mod changing_competition_kinds;
 #[path = "support/accounts/changing_email_address.rs"]
 mod changing_email_address;
@@ -143,10 +143,10 @@ mod changing_name;
 #[path = "support/accounts/changing_password.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_password;
-#[path = "support/tournaments/changing_team_player_world_ranking_names.rs"]
+#[path = "support/tournaments/its_teams/changing_team_player_world_ranking_names.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_team_player_world_ranking_names;
-#[path = "support/tournaments/changing_world_ranking_names.rs"]
+#[path = "support/tournaments/its_players/changing_world_ranking_names.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_world_ranking_names;
 #[path = "support/ports/claiming.rs"]
@@ -166,21 +166,21 @@ mod correcting_games;
 mod counting_askings;
 #[path = "support/ports/counting_sign_ins.rs"]
 mod counting_sign_ins;
-#[path = "support/tournaments/creating_tournaments.rs"]
+#[path = "support/tournaments/itself/creating_tournaments.rs"]
 mod creating_tournaments;
 #[path = "../infrastructure/support/database/database.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod database;
 #[path = "support/commentaries/deleting_comments.rs"]
 mod deleting_comments;
-#[path = "support/tournaments/deleting_manager_notes.rs"]
+#[path = "support/tournaments/its_notes/deleting_manager_notes.rs"]
 mod deleting_manager_notes;
-#[path = "support/tournaments/deleting_tournaments.rs"]
+#[path = "support/tournaments/itself/deleting_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod deleting_tournaments;
 #[path = "support/commentaries/editing_comments.rs"]
 mod editing_comments;
-#[path = "support/tournaments/editing_manager_notes.rs"]
+#[path = "support/tournaments/its_notes/editing_manager_notes.rs"]
 mod editing_manager_notes;
 #[path = "support/competitions/entering_lists_of_players.rs"]
 mod entering_lists_of_players;
@@ -197,7 +197,7 @@ mod fake_world_rankings;
 mod finding_profiles;
 #[path = "support/accounts/finding_signed_in_accounts.rs"]
 mod finding_signed_in_accounts;
-#[path = "support/tournaments/finding_what_players_represent.rs"]
+#[path = "support/tournaments/its_players/finding_what_players_represent.rs"]
 mod finding_what_players_represent;
 #[path = "support/world_rankings/finding_world_ranking_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
@@ -231,100 +231,100 @@ mod keeping_sessions;
 mod kept_accounts;
 #[path = "support/logs/kept_log.rs"]
 mod kept_log;
-#[path = "support/tournaments/listing_addresses_of_website.rs"]
+#[path = "support/tournaments/websites/listing_addresses_of_website.rs"]
 mod listing_addresses_of_website;
-#[path = "support/tournaments/listing_competition_names_of_website.rs"]
+#[path = "support/tournaments/websites/listing_competition_names_of_website.rs"]
 mod listing_competition_names_of_website;
 #[path = "support/competitions/listing_competition_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_competition_players;
-#[path = "support/tournaments/listing_competitions.rs"]
+#[path = "support/tournaments/its_competitions/listing_competitions.rs"]
 mod listing_competitions;
 #[path = "support/competitions/listing_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_games;
-#[path = "support/tournaments/listing_manager_notes.rs"]
+#[path = "support/tournaments/its_notes/listing_manager_notes.rs"]
 mod listing_manager_notes;
-#[path = "support/tournaments/listing_managers.rs"]
+#[path = "support/tournaments/its_people/listing_managers.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_managers;
-#[path = "support/tournaments/listing_players.rs"]
+#[path = "support/tournaments/its_players/listing_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_players;
-#[path = "support/tournaments/listing_recent_results.rs"]
+#[path = "support/tournaments/websites/listing_recent_results.rs"]
 mod listing_recent_results;
-#[path = "support/tournaments/listing_scorers.rs"]
+#[path = "support/tournaments/its_people/listing_scorers.rs"]
 mod listing_scorers;
-#[path = "support/tournaments/listing_team_players.rs"]
+#[path = "support/tournaments/its_teams/listing_team_players.rs"]
 mod listing_team_players;
-#[path = "support/tournaments/listing_teams.rs"]
+#[path = "support/tournaments/its_teams/listing_teams.rs"]
 mod listing_teams;
 #[path = "support/competitions/listing_test_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_test_players;
-#[path = "support/tournaments/listing_tournament_names_of_website.rs"]
+#[path = "support/tournaments/websites/listing_tournament_names_of_website.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_tournament_names_of_website;
-#[path = "support/tournaments/listing_tournament_years.rs"]
+#[path = "support/tournaments/itself/listing_tournament_years.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_tournament_years;
-#[path = "support/tournaments/listing_tournament_years_of_account.rs"]
+#[path = "support/tournaments/itself/listing_tournament_years_of_account.rs"]
 mod listing_tournament_years_of_account;
-#[path = "support/tournaments/listing_tournaments_at_addresses.rs"]
+#[path = "support/tournaments/websites/listing_tournaments_at_addresses.rs"]
 mod listing_tournaments_at_addresses;
-#[path = "support/tournaments/listing_tournaments_changed_year.rs"]
+#[path = "support/tournaments/itself/listing_tournaments_changed_year.rs"]
 mod listing_tournaments_changed_year;
-#[path = "support/tournaments/listing_tournaments_for_apps.rs"]
+#[path = "support/tournaments/for_apps/listing_tournaments_for_apps.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_tournaments_for_apps;
-#[path = "support/tournaments/listing_tournaments_in_days.rs"]
+#[path = "support/tournaments/websites/listing_tournaments_in_days.rs"]
 mod listing_tournaments_in_days;
 #[path = "support/world_rankings/listing_tournaments_in_unlisted_countries.rs"]
 mod listing_tournaments_in_unlisted_countries;
-#[path = "support/tournaments/listing_tournaments_in_year.rs"]
+#[path = "support/tournaments/websites/listing_tournaments_in_year.rs"]
 mod listing_tournaments_in_year;
-#[path = "support/tournaments/listing_tournaments_of_account.rs"]
+#[path = "support/tournaments/itself/listing_tournaments_of_account.rs"]
 mod listing_tournaments_of_account;
-#[path = "support/tournaments/listing_tournaments_of_website.rs"]
+#[path = "support/tournaments/websites/listing_tournaments_of_website.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod listing_tournaments_of_website;
-#[path = "support/tournaments/listing_upcoming_tournaments.rs"]
+#[path = "support/tournaments/websites/listing_upcoming_tournaments.rs"]
 mod listing_upcoming_tournaments;
 #[path = "support/world_rankings/listing_world_ranking_players_for_apps.rs"]
 mod listing_world_ranking_players_for_apps;
 #[path = "support/accounts/making_api_keys.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod making_api_keys;
-#[path = "support/tournaments/making_managers.rs"]
+#[path = "support/tournaments/its_people/making_managers.rs"]
 mod making_managers;
-#[path = "support/tournaments/making_scorers.rs"]
+#[path = "support/tournaments/its_people/making_scorers.rs"]
 mod making_scorers;
-#[path = "support/tournaments/manager_notes.rs"]
+#[path = "support/tournaments/its_notes/manager_notes.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod manager_notes;
 #[path = "support/competitions/moving_competition_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod moving_competition_players;
-#[path = "support/tournaments/moving_competitions.rs"]
+#[path = "support/tournaments/its_competitions/moving_competitions.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod moving_competitions;
 #[path = "support/competitions/moving_games.rs"]
 mod moving_games;
-#[path = "support/tournaments/moving_players.rs"]
+#[path = "support/tournaments/its_players/moving_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod moving_players;
-#[path = "support/tournaments/moving_team_players.rs"]
+#[path = "support/tournaments/its_teams/moving_team_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod moving_team_players;
-#[path = "support/tournaments/moving_teams.rs"]
+#[path = "support/tournaments/its_teams/moving_teams.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod moving_teams;
-#[path = "support/tournaments/naming_tournaments.rs"]
+#[path = "support/tournaments/websites/naming_tournaments.rs"]
 mod naming_tournaments;
 #[path = "support/competitions/opaque.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod opaque;
-#[path = "support/tournaments/pairing_players.rs"]
+#[path = "support/tournaments/its_players/pairing_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod pairing_players;
 #[path = "../infrastructure/support/postgres/postgres_accounts.rs"]
@@ -346,45 +346,45 @@ mod postgres_sessions;
 mod postgres_things;
 #[path = "support/projecting.rs"]
 mod projecting;
-#[path = "support/tournaments/reading_anonymisings.rs"]
+#[path = "support/tournaments/anonymising/reading_anonymisings.rs"]
 mod reading_anonymisings;
-#[path = "support/tournaments/reading_public_block.rs"]
+#[path = "support/tournaments/public_pages/reading_public_block.rs"]
 mod reading_public_block;
-#[path = "support/tournaments/reading_public_commentaries.rs"]
+#[path = "support/tournaments/public_pages/reading_public_commentaries.rs"]
 mod reading_public_commentaries;
-#[path = "support/tournaments/reading_public_commentary.rs"]
+#[path = "support/tournaments/public_pages/reading_public_commentary.rs"]
 mod reading_public_commentary;
-#[path = "support/tournaments/reading_public_games.rs"]
+#[path = "support/tournaments/its_competitions/reading_public_games.rs"]
 mod reading_public_games;
-#[path = "support/tournaments/reading_public_group.rs"]
+#[path = "support/tournaments/public_pages/reading_public_group.rs"]
 mod reading_public_group;
-#[path = "support/tournaments/reading_public_knockout.rs"]
+#[path = "support/tournaments/public_pages/reading_public_knockout.rs"]
 mod reading_public_knockout;
-#[path = "support/tournaments/reading_public_manager_note.rs"]
+#[path = "support/tournaments/public_pages/reading_public_manager_note.rs"]
 mod reading_public_manager_note;
-#[path = "support/tournaments/reading_public_manager_notes.rs"]
+#[path = "support/tournaments/public_pages/reading_public_manager_notes.rs"]
 mod reading_public_manager_notes;
-#[path = "support/tournaments/reading_public_player.rs"]
+#[path = "support/tournaments/public_pages/reading_public_player.rs"]
 mod reading_public_player;
-#[path = "support/tournaments/reading_public_players.rs"]
+#[path = "support/tournaments/public_pages/reading_public_players.rs"]
 mod reading_public_players;
-#[path = "support/tournaments/reading_public_rankings.rs"]
+#[path = "support/tournaments/public_pages/reading_public_rankings.rs"]
 mod reading_public_rankings;
-#[path = "support/tournaments/reading_public_swiss.rs"]
+#[path = "support/tournaments/public_pages/reading_public_swiss.rs"]
 mod reading_public_swiss;
-#[path = "support/tournaments/reading_public_team_summary.rs"]
+#[path = "support/tournaments/public_pages/reading_public_team_summary.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod reading_public_team_summary;
-#[path = "support/tournaments/reading_public_test.rs"]
+#[path = "support/tournaments/public_pages/reading_public_test.rs"]
 mod reading_public_test;
-#[path = "support/tournaments/reading_standings_for_apps.rs"]
+#[path = "support/tournaments/for_apps/reading_standings_for_apps.rs"]
 mod reading_standings_for_apps;
 #[path = "support/logs/reading_the_log.rs"]
 mod reading_the_log;
-#[path = "support/tournaments/reading_tournament_events.rs"]
+#[path = "support/tournaments/itself/reading_tournament_events.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod reading_tournament_events;
-#[path = "support/tournaments/reading_tournament_pages.rs"]
+#[path = "support/tournaments/public_pages/reading_tournament_pages.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod reading_tournament_pages;
 #[path = "support/world_rankings/refreshing_world_ranking_player_names.rs"]
@@ -395,35 +395,35 @@ mod registering;
 #[path = "support/competitions/removing_competition_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod removing_competition_players;
-#[path = "support/tournaments/removing_notable_status.rs"]
+#[path = "support/tournaments/itself/removing_notable_status.rs"]
 mod removing_notable_status;
 #[path = "support/accounts/reporting.rs"]
 mod reporting;
 #[path = "support/accounts/resetting.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod resetting;
-#[path = "support/tournaments/restoring_competitions.rs"]
+#[path = "support/tournaments/its_competitions/restoring_competitions.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod restoring_competitions;
 #[path = "support/competitions/restoring_games.rs"]
 mod restoring_games;
-#[path = "support/tournaments/restoring_players.rs"]
+#[path = "support/tournaments/its_players/restoring_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod restoring_players;
-#[path = "support/tournaments/restoring_team_players.rs"]
+#[path = "support/tournaments/its_teams/restoring_team_players.rs"]
 mod restoring_team_players;
-#[path = "support/tournaments/restoring_teams.rs"]
+#[path = "support/tournaments/its_teams/restoring_teams.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod restoring_teams;
-#[path = "support/tournaments/restoring_tournaments.rs"]
+#[path = "support/tournaments/itself/restoring_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod restoring_tournaments;
 #[path = "support/competitions/reversing_game_withdrawals.rs"]
 mod reversing_game_withdrawals;
-#[path = "support/tournaments/searching.rs"]
+#[path = "support/tournaments/websites/searching.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod searching;
-#[path = "support/tournaments/searching_players_of_websites.rs"]
+#[path = "support/tournaments/websites/searching_players_of_websites.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod searching_players_of_websites;
 #[path = "support/accounts/sending_again.rs"]
@@ -432,7 +432,7 @@ mod sending_again;
 #[path = "support/accounts/setting_new_password.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod setting_new_password;
-#[path = "support/tournaments/showing_competition_pages.rs"]
+#[path = "support/tournaments/public_pages/showing_competition_pages.rs"]
 mod showing_competition_pages;
 #[path = "support/accounts/signing_in.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
@@ -440,17 +440,17 @@ mod signing_in;
 #[path = "support/accounts/signing_in_with_google.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod signing_in_with_google;
-#[path = "support/tournaments/starting_commentaries.rs"]
+#[path = "support/tournaments/its_commentaries/starting_commentaries.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod starting_commentaries;
-#[path = "support/tournaments/taking_managers_off.rs"]
+#[path = "support/tournaments/its_people/taking_managers_off.rs"]
 mod taking_managers_off;
-#[path = "support/tournaments/taking_scorers_off.rs"]
+#[path = "support/tournaments/its_people/taking_scorers_off.rs"]
 mod taking_scorers_off;
-#[path = "support/tournaments/team_player_requests.rs"]
+#[path = "support/tournaments/its_teams/team_player_requests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod team_player_requests;
-#[path = "support/tournaments/team_requests.rs"]
+#[path = "support/tournaments/its_teams/team_requests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod team_requests;
 #[path = "support/things.rs"]
@@ -458,29 +458,29 @@ mod things;
 #[path = "support/tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod tournaments;
-#[path = "support/tournaments/updating_blocks.rs"]
+#[path = "support/tournaments/its_competitions/updating_blocks.rs"]
 mod updating_blocks;
 #[path = "support/competitions/updating_competitions.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_competitions;
-#[path = "support/tournaments/updating_knockouts.rs"]
+#[path = "support/tournaments/its_competitions/updating_knockouts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_knockouts;
-#[path = "support/tournaments/updating_players.rs"]
+#[path = "support/tournaments/its_players/updating_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_players;
-#[path = "support/tournaments/updating_swisses.rs"]
+#[path = "support/tournaments/its_competitions/updating_swisses.rs"]
 mod updating_swisses;
-#[path = "support/tournaments/updating_team_players.rs"]
+#[path = "support/tournaments/its_teams/updating_team_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_team_players;
-#[path = "support/tournaments/updating_teams.rs"]
+#[path = "support/tournaments/its_teams/updating_teams.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_teams;
-#[path = "support/tournaments/updating_tests.rs"]
+#[path = "support/tournaments/its_competitions/updating_tests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_tests;
-#[path = "support/tournaments/updating_tournaments.rs"]
+#[path = "support/tournaments/itself/updating_tournaments.rs"]
 mod updating_tournaments;
 #[path = "support/competitions/withdrawing_competition_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]

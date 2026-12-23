@@ -4,8 +4,8 @@
 //! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Asking for
 //! a competition as an app is told of it has its own steps in
-//! `application/support/tournaments/asking_for_competitions_for_apps.rs`. Beside them are adding
-//! blocks' in `adding_blocks.rs`, knockouts' in `adding_knockouts.rs`, Swisses' in
+//! `application/support/tournaments/for_apps/asking_for_competitions_for_apps.rs`. Beside them are
+//! adding blocks' in `adding_blocks.rs`, knockouts' in `adding_knockouts.rs`, Swisses' in
 //! `adding_swisses.rs`, teams' in `adding_teams.rs` and tests' in `adding_tests.rs`, and what every
 //! feature about adding a competition shares in `adding_competitions.rs`; archiving competitions'
 //! in `archiving_competitions.rs` and restoring them in `restoring_competitions.rs`; the

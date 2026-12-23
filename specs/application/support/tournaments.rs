@@ -2,8 +2,8 @@
 //! about accounts, since a tournament is run by accounts: what the scenario says the next
 //! tournament is to be, tournaments made before the request the scenario is about, and what a
 //! tournament is afterwards, read back from where it is kept through `KeepsTournaments`. Each
-//! operation's own steps are beside this, in `support/tournaments/creating_tournaments.rs` and the
-//! rest. Included by the steps of every feature of the application about tournaments.
+//! operation's own steps are beside this, in `support/tournaments/itself/creating_tournaments.rs`
+//! and the rest. Included by the steps of every feature of the application about tournaments.
 use std::sync::Arc;
 
 use croquetscores_application::mediator::command::Command;

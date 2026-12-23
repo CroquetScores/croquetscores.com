@@ -3,7 +3,7 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
 //! this puts the two together and defines no steps of its own. Reading the events' own steps are in
-//! `application/support/tournaments/reading_tournament_events.rs`; what was done to the
+//! `application/support/tournaments/itself/reading_tournament_events.rs`; what was done to the
 //! tournament's competitions is done through the domain, by the steps of asking the games
 //! (`application/support/ports/asking_games.rs`, which ask `adding_competitions.rs` which round is
 //! which), and commentaries and manager notes are started and added by their own operations' steps,

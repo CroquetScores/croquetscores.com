@@ -3,13 +3,13 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
 //! this puts the two together and defines no steps of its own. Adding a knockout has its own steps
-//! in `application/support/tournaments/adding_knockouts.rs`, and shares those of adding any
-//! competition in `adding_competitions.rs`. Beside them are adding blocks' in `adding_blocks.rs`;
-//! adding a tournament's players' in `adding_players.rs`; archiving tournaments' in
-//! `archiving_tournaments.rs`; the tournament a request asks about, in `team_requests.rs`; and what
-//! every feature about tournaments shares in `application/support/tournaments.rs`. Not a harness of
-//! cargo's: cucumber reads the feature and calls them, and there are no tests besides (`AI.md`
-//! section 1).
+//! in `application/support/tournaments/its_competitions/adding_knockouts.rs`, and shares those of
+//! adding any competition in `adding_competitions.rs`. Beside them are adding blocks' in
+//! `adding_blocks.rs`; adding a tournament's players' in `adding_players.rs`; archiving
+//! tournaments' in `archiving_tournaments.rs`; the tournament a request asks about, in
+//! `team_requests.rs`; and what every feature about tournaments shares in
+//! `application/support/tournaments.rs`. Not a harness of cargo's: cucumber reads the feature and
+//! calls them, and there are no tests besides (`AI.md` section 1).
 
 /// What the runner carries out of these steps: `add_knockout.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).

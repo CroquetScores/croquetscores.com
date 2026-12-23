@@ -3,8 +3,8 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
 //! this puts the two together and defines no steps of its own. Asking for the upcoming tournaments
-//! has its own steps in `application/support/tournaments/listing_upcoming_tournaments.rs`, and what
-//! was answered is said in those every list of a website's tournaments shares, in
+//! has its own steps in `application/support/tournaments/websites/listing_upcoming_tournaments.rs`,
+//! and what was answered is said in those every list of a website's tournaments shares, in
 //! `listing_tournaments_of_website.rs`; archiving and restoring a tournament are in
 //! `archiving_tournaments.rs` and `restoring_tournaments.rs`, and those every feature about
 //! tournaments shares are in `tournaments.rs`. Not a harness of cargo's: cucumber reads the feature

@@ -4,11 +4,11 @@
 //! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Reading a
 //! tournament's commentaries has its own steps in
-//! `application/support/tournaments/reading_public_commentaries.rs`, and what every public page
-//! says of its tournament is in `reading_tournament_pages.rs`. Beside them are registering and
-//! confirming accounts' in `registering.rs` and `confirming.rs`, which forgets them too; changing
-//! an account's name in `changing_name.rs`; starting commentaries and adding comments in
-//! `commentaries.rs`; adding and editing manager notes in `manager_notes.rs`; adding blocks' in
+//! `application/support/tournaments/public_pages/reading_public_commentaries.rs`, and what every
+//! public page says of its tournament is in `reading_tournament_pages.rs`. Beside them are
+//! registering and confirming accounts' in `registering.rs` and `confirming.rs`, which forgets them
+//! too; changing an account's name in `changing_name.rs`; starting commentaries and adding comments
+//! in `commentaries.rs`; adding and editing manager notes in `manager_notes.rs`; adding blocks' in
 //! `adding_blocks.rs`, with what every competition added shares in `adding_competitions.rs`;
 //! archiving tournaments' in `archiving_tournaments.rs`; and what every feature about tournaments
 //! shares in `application/support/tournaments.rs`. The rest are there because those name them. Not

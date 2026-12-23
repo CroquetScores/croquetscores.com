@@ -241,7 +241,7 @@ pub struct Accounts {
     pub tournaments: Tournaments,
     /// Commentaries', in `support/commentaries/commentaries.rs` and beside it.
     pub commentaries: Commentaries,
-    /// Manager notes', in `support/tournaments/manager_notes.rs` and beside it.
+    /// Manager notes', in `support/tournaments/its_notes/manager_notes.rs` and beside it.
     pub manager_notes: ManagerNotes,
     /// World rankings', in `support/world_rankings/world_rankings.rs` and beside it.
     pub world_rankings: WorldRankings,

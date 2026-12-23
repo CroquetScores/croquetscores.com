@@ -3,9 +3,9 @@
 //! are stood up in, of the game the scenario names, in the test it names, in the tournament it asks
 //! about; and which game the test has first, and which second, read back as entering a player reads
 //! the competition, in `support/competitions/entering_players.rs`. The way to move, where the
-//! scenario writes it, is moving a team's step, in `support/tournaments/moving_teams.rs`; the game
-//! a request names is `game_requests.rs`'s, and the ids its players play it by are adding a game's,
-//! in `support/competitions/adding_games.rs`; the tournament a request asks about is
+//! scenario writes it, is moving a team's step, in `support/tournaments/its_teams/moving_teams.rs`;
+//! the game a request names is `game_requests.rs`'s, and the ids its players play it by are adding
+//! a game's, in `support/competitions/adding_games.rs`; the tournament a request asks about is
 //! `team_requests.rs`'s; the competition a request asks about is found as correcting a competition
 //! finds it, in `support/competitions/updating_competitions.rs`; and what the competition recorded
 //! before is counted as `competition_requests.rs` counts it. Included by the steps of each feature

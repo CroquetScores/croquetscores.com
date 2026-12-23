@@ -3,9 +3,9 @@
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
 //! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
 //! this puts the two together and defines no steps of its own. Reading a tournament's games has its
-//! own steps in `application/support/tournaments/reading_public_games.rs`, and what every public
-//! page says of its tournament is in `reading_tournament_pages.rs`. Beside them are having an
-//! account confirmed in `registering.rs`; the moment and what was refused in
+//! own steps in `application/support/tournaments/its_competitions/reading_public_games.rs`, and
+//! what every public page says of its tournament is in `reading_tournament_pages.rs`. Beside them
+//! are having an account confirmed in `registering.rs`; the moment and what was refused in
 //! `application/support/accounts.rs`; adding a tournament's players', and saying what the player
 //! added is to represent, their handicap and their flag, in `adding_players.rs`; adding blocks' in
 //! `adding_blocks.rs`, knockouts' in `adding_knockouts.rs` and Swisses' in `adding_swisses.rs`,
