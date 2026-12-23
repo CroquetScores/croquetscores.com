@@ -410,20 +410,52 @@ fn stems(folder: &Path) -> Vec<String> {
 
 /// The names of the Rust files in `folder` and in the folders beneath it, which is where support
 /// keeps its files, each area's in a folder of its own and a part of an area in a folder of its
-/// own again. The parts of a file, in the folder named as the file is, are not among them.
+/// own again. The parts a file is split into are not among them: they are found by the folders the
+/// files beneath `folder` include them from (`parts_folders`).
 ///
 /// # Panics
 ///
-/// Where `folder`, a folder in it, or an entry in either cannot be read.
+/// Where `folder`, a folder in it, an entry in either, or a file in them cannot be read.
 fn support_stems(folder: &Path) -> Vec<String> {
-    let mut found = stems(folder);
-    for entry in fs::read_dir(folder).expect("a folder of steps") {
-        let path = entry.expect("an entry").path();
-        if path.is_dir() && !path.with_extension("rs").is_file() {
-            found.extend(support_stems(&path));
+    let parts = parts_folders(folder);
+    let mut found = Vec::new();
+    let mut folders = vec![folder.to_path_buf()];
+    while let Some(next) = folders.pop() {
+        found.extend(stems(&next));
+        for entry in fs::read_dir(&next).expect("a folder of steps") {
+            let path = entry.expect("an entry").path();
+            if path.is_dir() && !parts.contains(&path) {
+                folders.push(path);
+            }
         }
     }
     found
+}
+
+/// Every folder under `folder` that a file there includes its parts from, by the `#[path]` it
+/// gives each: a file is loaded by its path, so the paths it gives are from its own folder.
+///
+/// # Panics
+///
+/// Where `folder`, a folder in it, an entry in either, or a file in them cannot be read.
+fn parts_folders(folder: &Path) -> Vec<PathBuf> {
+    let mut parts = Vec::new();
+    for file in every_file(folder, ".rs") {
+        let text = fs::read_to_string(&file).expect("a support file");
+        let beside = file.parent().expect("a folder");
+        // Only a path down into a folder of its own: one up and out, or to a file beside it, is
+        // not a part.
+        for given in text.split("#[path = \"").skip(1) {
+            if let Some((path, _)) = given.split_once('"')
+                && path.contains('/')
+                && !path.starts_with("..")
+                && let Some(part) = beside.join(path).parent()
+            {
+                parts.push(part.to_path_buf());
+            }
+        }
+    }
+    parts
 }
 
 /// The names the application's steps have files of, which a file of the infrastructure's must not
