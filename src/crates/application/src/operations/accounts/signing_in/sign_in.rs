@@ -30,8 +30,8 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::profile::accounts_by_address::{
     FindsAccountByAddress, HoldsAccount,
 };
-use crate::ports::event_store::EventStore;
-use crate::ports::password_hasher::PasswordHasher;
+use crate::ports::accounts::password_hasher::PasswordHasher;
+use crate::ports::events::event_store::EventStore;
 
 /// Signing in as `email_address` with `password`. Its `Debug` leaves the password out, since it
 /// must not be written anywhere a request is, and the email address, which is the person's own.

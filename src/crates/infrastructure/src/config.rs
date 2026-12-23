@@ -22,8 +22,8 @@ use std::num::NonZeroU32;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use croquetscores_application::ports::server_log::Severity;
-use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::logs::server_log::Severity;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::text::trim;
 use percent_encoding::percent_decode_str;

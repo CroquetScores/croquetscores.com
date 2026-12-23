@@ -19,7 +19,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::ports::email_sender::OutgoingEmail;
+use croquetscores_application::ports::email::email_sender::OutgoingEmail;
 use croquetscores_web::serving::errors::Failed;
 use cucumber::{World, given, then, when};
 use example_requests::{

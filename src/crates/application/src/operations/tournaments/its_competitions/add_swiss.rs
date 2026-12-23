@@ -22,7 +22,7 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::itself::tournament_operations::{
     asked_by, broken_as, tournament_for,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// What a request says a Swiss is, each as it was sent.
 #[derive(Debug, Clone, Default)]

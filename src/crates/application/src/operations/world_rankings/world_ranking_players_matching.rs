@@ -10,8 +10,10 @@ use croquetscores_domain::text::trim;
 use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::ports::world_ranking_lists::WorldRankingSport;
-use crate::ports::world_ranking_players::{WorldRankingPlayerNames, WorldRankingPlayerOffered};
+use crate::ports::world_rankings::world_ranking_lists::WorldRankingSport;
+use crate::ports::world_rankings::world_ranking_players::{
+    WorldRankingPlayerNames, WorldRankingPlayerOffered,
+};
 
 /// One letter begins the names of thousands of players, so nobody is found for less than two.
 const FEWEST_CHARACTERS: usize = 2;

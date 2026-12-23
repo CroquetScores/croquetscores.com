@@ -18,7 +18,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The part an account has in one tournament.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

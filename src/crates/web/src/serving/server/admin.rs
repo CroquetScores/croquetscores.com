@@ -87,10 +87,10 @@ use croquetscores_application::operations::tournaments::itself::update_tournamen
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
-use croquetscores_application::ports::email_sender::EmailSender;
-use croquetscores_application::ports::email_writer::EmailWriter;
-use croquetscores_application::ports::games::{Games, GamesKeptByCompetitions};
-use croquetscores_application::ports::world_ranking_countries::WorldRankingCountries;
+use croquetscores_application::ports::email::email_sender::EmailSender;
+use croquetscores_application::ports::email::email_writer::EmailWriter;
+use croquetscores_application::ports::tournaments::games::{Games, GamesKeptByCompetitions};
+use croquetscores_application::ports::world_rankings::world_ranking_countries::WorldRankingCountries;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::anonymisings::anonymising::{
     Anonymising, AnonymisingId, AnonymisingState,

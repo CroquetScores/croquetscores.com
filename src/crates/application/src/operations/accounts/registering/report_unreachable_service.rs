@@ -16,8 +16,8 @@ use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::Failure;
 use crate::moments::{AN_HOUR, shifted_by};
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
-use crate::ports::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::email::emails_written::{EmailsWritten, WrittenTo};
 
 const REGISTRATIONS_SUSPENDED: &str = "Email.RegistrationsSuspended";
 

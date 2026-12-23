@@ -23,7 +23,7 @@ use crate::operations::tournaments::its_competitions::add_knockout::name_of;
 use crate::operations::tournaments::itself::tournament_operations::{
     asked_by, broken_as, tournament_for,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Adding a knockout that takes the losers of a round of another.
 #[derive(Debug)]

@@ -18,7 +18,7 @@ use crate::mediator::failure::Failure;
 use crate::operations::world_rankings::importing_world_ranking_players::{
     Asked, ImportParts, import_world_ranking_players,
 };
-use crate::ports::world_ranking_lists::WorldRankingSport;
+use crate::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 
 /// An hour, in milliseconds.
 const AN_HOUR: i64 = 60 * 60 * 1000;

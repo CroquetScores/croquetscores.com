@@ -24,8 +24,8 @@ use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
-use crate::ports::api_keys::ApiKeys;
-use crate::ports::event_store::EventStore;
+use crate::ports::accounts::api_keys::ApiKeys;
+use crate::ports::events::event_store::EventStore;
 
 /// Making a key for `account`.
 #[derive(Debug)]

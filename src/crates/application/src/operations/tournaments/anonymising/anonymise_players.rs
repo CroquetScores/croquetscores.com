@@ -29,7 +29,7 @@ use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::roles::role_operations::administrator_asking;
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// A player chosen to be anonymised: a tournament's own player, or a player of one of its teams,
 /// each as its id is written.

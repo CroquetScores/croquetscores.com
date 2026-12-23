@@ -17,7 +17,7 @@ use crate::operations::tournaments::itself::tournament_operations::{
     DetailsGiven, TournamentRequest, TournamentsWith, asked_by, broken_by_tournament, taken_for,
     tournament_for,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Changing what a tournament is.
 #[derive(Debug)]

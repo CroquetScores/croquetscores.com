@@ -5,11 +5,11 @@
 //! this puts the two together and defines no steps of its own. Reading the events' own steps are in
 //! `application/support/tournaments/itself/reading_tournament_events.rs`; what was done to the
 //! tournament's competitions is done through the domain, by the steps of asking the games
-//! (`application/support/ports/asking_games.rs`, which ask `adding_competitions.rs` which round is
-//! which), and commentaries and manager notes are started and added by their own operations' steps,
-//! which ask `starting_commentaries.rs` and `adding_manager_notes.rs` to make their requests. Not a
-//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-//! (`AI.md` section 1).
+//! (`application/support/ports/tournaments/asking_games.rs`, which ask `adding_competitions.rs`
+//! which round is which), and commentaries and manager notes are started and added by their own
+//! operations' steps, which ask `starting_commentaries.rs` and `adding_manager_notes.rs` to make
+//! their requests. Not a harness of cargo's: cucumber reads the feature and calls them, and there
+//! are no tests besides (`AI.md` section 1).
 
 /// What the runner carries out of these steps: `events_of_tournament.feature`, over Postgres, as every steps file of the
 /// accounts' world's is (`over_postgres.rs`).

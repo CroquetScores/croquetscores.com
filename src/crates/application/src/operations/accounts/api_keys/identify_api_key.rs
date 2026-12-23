@@ -10,7 +10,7 @@ use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::api_keys::api_key_operations::FindsApiKeys;
-use crate::ports::api_keys::ApiKeys;
+use crate::ports::accounts::api_keys::ApiKeys;
 
 /// Who `key` belongs to. Its `Debug` leaves the key out, since it is a way in.
 pub struct IdentifyApiKey {

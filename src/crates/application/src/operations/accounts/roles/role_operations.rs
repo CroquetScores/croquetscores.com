@@ -11,7 +11,7 @@ use croquetscores_domain::refused::Refused;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Where the accounts holding each role are found.
 #[async_trait]

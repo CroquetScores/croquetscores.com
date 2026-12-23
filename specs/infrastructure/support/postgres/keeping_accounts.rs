@@ -38,9 +38,9 @@ use std::sync::Arc;
 
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::accounts::api_keys::api_key_operations::ApiKeyFound;
-use croquetscores_application::ports::email_queue::{EmailQueue, EmailToQueue};
-use croquetscores_application::ports::email_sender::OutgoingEmail;
-use croquetscores_application::ports::email_writer::EmailToWrite;
+use croquetscores_application::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use croquetscores_application::ports::email::email_sender::OutgoingEmail;
+use croquetscores_application::ports::email::email_writer::EmailToWrite;
 use croquetscores_domain::accounts::account::{Account, AccountId, ApiKeyId};
 use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;

@@ -21,7 +21,7 @@ use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::api_keys::api_key_operations::FindsApiKeys;
 use crate::operations::accounts::roles::role_operations::administrator_asking;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Changing the limits of the key `key_id`, as the administrator `account` asks.
 #[derive(Debug)]

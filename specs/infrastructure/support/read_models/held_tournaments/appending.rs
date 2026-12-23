@@ -6,7 +6,7 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::events::Event;

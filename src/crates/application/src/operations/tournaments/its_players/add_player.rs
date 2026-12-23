@@ -18,7 +18,7 @@ use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// What a request says a player is, each as it was typed: their name, and what they represent,
 /// their handicap, the flag they fly and their world ranking name. With them, the world ranking

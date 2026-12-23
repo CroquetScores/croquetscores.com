@@ -16,7 +16,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::Tournament;
 
 use crate::mediator::failure::Failure;
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
 
 /// What a change to a notable tournament was, as the email says it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

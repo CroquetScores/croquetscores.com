@@ -20,7 +20,7 @@ use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::registering::confirmation_links::{
     ConfirmationLinkWorth, worth_of_confirmation_link,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::Links;
 
 /// What `link` is worth, followed at `followed_at`.

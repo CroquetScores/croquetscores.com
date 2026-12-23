@@ -36,7 +36,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::command::Stamp;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_infrastructure::database::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::database::transaction_behaviour::TransactionBehaviour;

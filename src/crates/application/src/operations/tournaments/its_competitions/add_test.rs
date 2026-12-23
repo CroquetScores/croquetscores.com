@@ -21,7 +21,7 @@ use crate::operations::tournaments::its_competitions::test_operations::{
     TeamsMissing, TestRequest, broken_by_test, test_values,
 };
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// `AddTest`'s own codes for a team not chosen.
 const MISSING: TeamsMissing = TeamsMissing {

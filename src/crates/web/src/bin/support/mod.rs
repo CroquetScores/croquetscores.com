@@ -12,7 +12,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::ports::email::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::EmailToSend;

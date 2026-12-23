@@ -21,7 +21,7 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_or_scored_by, game_written,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Moving one of a test's scores up or down a place.
 #[derive(Debug)]

@@ -19,7 +19,7 @@ use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::its_players::add_player::{PlayerRequest, broken_by_player};
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Correcting one of a tournament's players.
 #[derive(Debug)]

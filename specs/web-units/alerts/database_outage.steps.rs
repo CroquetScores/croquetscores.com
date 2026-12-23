@@ -20,7 +20,7 @@ use axum::extract::Request;
 use axum::http::header::HOST;
 use axum::routing::get;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::ports::email::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_web::alerts::database_outage::{
     COULD_NOT_TELL, DatabaseOutage, Log, TellingTheAdministrator,

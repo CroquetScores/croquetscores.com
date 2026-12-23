@@ -1,8 +1,8 @@
 //! What stands behind the handled requests' feature and the Postgres record's, and the steps the
 //! second adds to the first: "a record of handled requests" is the one kept in Postgres, on a
 //! database of the scenario's own. The world and the steps every record is held to are the
-//! application's (`specs/application/support/ports/claiming.rs`). Included by the steps of both
-//! features.
+//! application's (`specs/application/support/ports/database/claiming.rs`). Included by the steps of
+//! both features.
 use std::sync::Arc;
 
 use croquetscores_application::mediator::failure::Failure;

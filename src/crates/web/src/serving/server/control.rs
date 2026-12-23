@@ -3,10 +3,10 @@
 //! (docs/SETUP.md section 8.3). Laid only over a site given a token.
 
 use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::TournamentManagerNotes;
-use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;
-use croquetscores_application::ports::emails_written::EmailsWritten;
-use croquetscores_application::ports::password_hasher::PasswordHasher;
-use croquetscores_application::ports::sessions::Sessions;
+use croquetscores_application::ports::accounts::password_hasher::PasswordHasher;
+use croquetscores_application::ports::accounts::sessions::Sessions;
+use croquetscores_application::ports::email::email_address_hasher::EmailAddressHasher;
+use croquetscores_application::ports::email::emails_written::EmailsWritten;
 use std::str::FromStr;
 use std::sync::Arc;
 
@@ -15,10 +15,10 @@ use async_trait::async_trait;
 use croquetscores_application::aggregate_repository::AggregateRepository;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::ports::email_sender::EmailSender;
-use croquetscores_application::ports::email_writer::EmailWriter;
-use croquetscores_application::ports::emails_written::WrittenTo;
-use croquetscores_application::ports::password_hasher::PasswordCheck;
+use croquetscores_application::ports::accounts::password_hasher::PasswordCheck;
+use croquetscores_application::ports::email::email_sender::EmailSender;
+use croquetscores_application::ports::email::email_writer::EmailWriter;
+use croquetscores_application::ports::email::emails_written::WrittenTo;
 use croquetscores_domain::accounts::account::{Account, AccountError, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;

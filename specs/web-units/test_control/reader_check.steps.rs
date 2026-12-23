@@ -17,7 +17,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Method, Request};
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::breached_passwords::BreachedPasswords;
+use croquetscores_application::ports::accounts::breached_passwords::BreachedPasswords;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::events::site_events::SiteEvents;
 use croquetscores_web::readers::reader_check::{Judgement, ReaderCheck};

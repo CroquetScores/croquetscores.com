@@ -20,8 +20,8 @@ use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::Failure;
 use crate::moments::shifted_by;
 use crate::operations::accounts::forgetting::forgetting_links::FORGETTING_LINK_WORKS_FOR_MINUTES;
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
-use crate::ports::event_store::EventStore;
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::{LinkPurpose, Links};
 
 const CONFIRM_FORGETTING: &str = "Email.ConfirmForgetting";

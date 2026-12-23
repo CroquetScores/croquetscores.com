@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::email_sender::EmailSender;
+use croquetscores_application::ports::email::email_sender::EmailSender;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::tournaments_added::{

@@ -22,7 +22,7 @@ use crate::operations::competitions::competition_operations::{competition_of, to
 use crate::operations::tournaments::itself::tournament_operations::{
     asked_by, refuse_unless_managed_or_scored_by, tournament_for,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The players of the competition `competition` of the tournament `tournament`, the withdrawn
 /// among them, in the competition's order, as the account the reader is signed in to lists them.

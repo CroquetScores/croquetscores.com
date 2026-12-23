@@ -19,7 +19,7 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_by,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Withdrawing a competition's player.
 #[derive(Debug)]

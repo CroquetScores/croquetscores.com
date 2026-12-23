@@ -18,7 +18,7 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::roles::role_operations::{
     AccountsByRole, administrator_asking, not_an_administrator, role_named,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Taking the role `role` from `holder`.
 #[derive(Debug)]

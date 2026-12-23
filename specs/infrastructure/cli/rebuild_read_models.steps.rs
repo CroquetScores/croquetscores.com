@@ -12,7 +12,9 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};
+use croquetscores_application::ports::database::database_access::{
+    DatabaseAccess, DatabaseAccessState,
+};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::rebuild_read_models::{

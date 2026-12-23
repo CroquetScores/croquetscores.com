@@ -13,7 +13,7 @@ use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::itself::tournament_operations::{accounts_of, managed_by};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The scorers of the tournament `tournament`, as the account the reader is signed in to lists
 /// them. It names that account and never one the reader chose.

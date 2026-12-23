@@ -23,7 +23,7 @@ use crate::operations::tournaments::its_teams::add_team_player::{
     TeamPlayerRequest, broken_by_team_player,
 };
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Correcting a player in one of a tournament's teams.
 #[derive(Debug)]

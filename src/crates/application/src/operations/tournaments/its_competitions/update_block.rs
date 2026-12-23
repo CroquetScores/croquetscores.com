@@ -23,8 +23,8 @@ use crate::operations::tournaments::its_competitions::add_block::{
     BlockRequest, block_values, broken_by_block,
 };
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
-use crate::ports::games::Games;
+use crate::ports::events::event_store::EventStore;
+use crate::ports::tournaments::games::Games;
 
 /// Correcting one of a tournament's blocks.
 #[derive(Debug)]

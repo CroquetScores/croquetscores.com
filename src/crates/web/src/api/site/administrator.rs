@@ -36,7 +36,7 @@ use croquetscores_application::operations::tournaments::anonymising::players_to_
 use croquetscores_application::operations::tournaments::itself::delete_tournament::DeleteTournament;
 use croquetscores_application::operations::tournaments::itself::remove_notable_status::RemoveNotableStatus;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountries;
-use croquetscores_application::ports::database_access::{
+use croquetscores_application::ports::database::database_access::{
     DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

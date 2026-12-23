@@ -29,12 +29,12 @@ use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::accounts::email_address::moving_links::MOVING_LINK_WORKS_FOR_HOURS;
 use crate::operations::accounts::profile::accounts_by_address::FindsAccountByAddress;
 use crate::operations::accounts::registering::emails_an_hour::inboxes_are_full;
-use crate::ports::email_address_hasher::EmailAddressHasher;
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
-use crate::ports::emails_written::{EmailsWritten, WrittenTo};
-use crate::ports::event_store::EventStore;
+use crate::ports::accounts::password_hasher::PasswordHasher;
+use crate::ports::email::email_address_hasher::EmailAddressHasher;
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::email::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::{LinkPurpose, Links};
-use crate::ports::password_hasher::PasswordHasher;
 
 // The emails asking sends to the new address: a link to confirm the move, or word that the address
 // has an account already.

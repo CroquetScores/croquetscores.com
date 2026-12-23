@@ -16,7 +16,7 @@ use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::itself::tournament_operations::{
     TournamentAddresses, reader_as, tournament_at_address, unless_archived,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The team found at `slug` in the tournament found at `address`, now or before, as its page in
 /// the admin shows it to the account the reader is signed in to. It names that account and never

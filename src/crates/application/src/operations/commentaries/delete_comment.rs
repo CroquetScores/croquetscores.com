@@ -15,7 +15,7 @@ use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::commentaries::commentary_operations::commentary_asked_by;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Deleting a comment from a commentary.
 #[derive(Debug)]

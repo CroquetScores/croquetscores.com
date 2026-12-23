@@ -20,7 +20,7 @@ use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::itself::tournament_operations::{
     TournamentAddresses, refuse_unless_it_may_be_changed, tournament_for, tournament_of_website_at,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The tournament found at `address`, now or before, as the account the reader is signed in to
 /// would change it. It names that account and never one the reader chose.

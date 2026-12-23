@@ -19,10 +19,10 @@ use croquetscores_application::operations::world_rankings::importing_world_ranki
 use croquetscores_application::operations::world_rankings::refresh_world_ranking_player_names::RefreshWorldRankingPlayerNamesHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::WorldRankingPlayersMatchingHandler;
-use croquetscores_application::ports::email_queue::{EmailQueue, EmailToQueue};
-use croquetscores_application::ports::error_log::ErrorLog;
-use croquetscores_application::ports::transactions::Transactions;
-use croquetscores_application::ports::world_ranking_lists::{
+use croquetscores_application::ports::database::transactions::Transactions;
+use croquetscores_application::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use croquetscores_application::ports::logs::error_log::ErrorLog;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::{
     ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
 use croquetscores_infrastructure::database::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;

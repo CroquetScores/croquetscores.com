@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 use sqlx::{AssertSqlSafe, PgConnection};
 
 use crate::world_rankings::countries_of_lists::{country_named_in_list, country_of_letters};

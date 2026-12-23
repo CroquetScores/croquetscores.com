@@ -32,7 +32,7 @@ impl Accounts {
 
     // Taken, not read, so that what a scenario says of the next test is not said of every one
     // after it. Its expected matches and best-of are said as a test given to the tournament through
-    // the domain is, in support/ports/asking_games.rs.
+    // the domain is, in support/ports/tournaments/asking_games.rs.
     /// The test the scenario describes, as an adding asks for it.
     ///
     /// # Panics

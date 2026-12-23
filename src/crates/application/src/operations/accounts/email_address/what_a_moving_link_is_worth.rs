@@ -18,7 +18,7 @@ use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::email_address::moving_links::{
     MovingLinkJudged, worth_of_moving_link,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::Links;
 
 /// What `link` is worth to the reader signed in to `reader`, followed at `followed_at`, which it

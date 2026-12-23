@@ -17,7 +17,7 @@ use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::roles::role_operations::administrator_asking;
 use crate::operations::tournaments::websites::searching::{Limited, MOST_FOUND, words_of_search};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The players of every tournament whose world ranking names the words of `text` are found in, as
 /// the account `account` asks for them to choose whom to anonymise.

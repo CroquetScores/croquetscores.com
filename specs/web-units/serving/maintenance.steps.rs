@@ -40,9 +40,11 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::accounts::signing_in::signed_in_account::{
     SignedInAccount, SignedInAccountHandler,
 };
-use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};
-use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::ports::handled_requests::HandledRequests;
+use croquetscores_application::ports::database::database_access::{
+    DatabaseAccess, DatabaseAccessState,
+};
+use croquetscores_application::ports::database::handled_requests::HandledRequests;
+use croquetscores_application::ports::email::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::accounts::account::{Account, AccountId, AccountState};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;

@@ -2,8 +2,8 @@
 //! and the steps the last two add to it. "A password hasher" is the application's own, which takes
 //! the imported hashes as well as today's, with the SHA-1 hasher given the site-wide salt
 //! the scenarios' old hashes were made with. The world and the steps every hasher is held to are
-//! the application's (`specs/application/support/ports/hashing.rs`). Included by the steps of all
-//! three features.
+//! the application's (`specs/application/support/ports/accounts/hashing.rs`). Included by the steps
+//! of all three features.
 use std::sync::{Arc, Mutex};
 
 use argon2::password_hash::PasswordHasher as _;
@@ -11,7 +11,7 @@ use argon2::password_hash::phc::PasswordHash;
 use argon2::{Algorithm, Argon2, Params, Version};
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::password_hasher::{PasswordCheck, PasswordHasher};
+use croquetscores_application::ports::accounts::password_hasher::{PasswordCheck, PasswordHasher};
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::passwords::argon2_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::passwords::argon2id::Argon2id;

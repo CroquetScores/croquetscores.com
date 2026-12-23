@@ -253,7 +253,7 @@ The site is in production and holds real data, so `0001-initial.sql` is never re
 
 Each step is finished when its `.feature` files pass. Write the feature first, have it accepted, then the steps, then the code under `src/crates/`.
 
-This is the order the site was built in. A type is named as Rust names it, and its file is the type's name in snake case in its crate: `AggregateRoot` is `aggregate_root.rs` in the domain's crate, `EventStore` is `ports/event_store.rs` in the application's, and `PostgresEventStore` is `postgres/event_store.rs` in the infrastructure's. The public API's tokens (§7.7) are not built.
+This is the order the site was built in. A type is named as Rust names it, and its file is the type's name in snake case in its crate: `AggregateRoot` is `aggregate_root.rs` in the domain's crate, `EventStore` is `ports/events/event_store.rs` in the application's, and `PostgresEventStore` is `postgres/event_store.rs` in the infrastructure's. The public API's tokens (§7.7) are not built.
 
 ### 7.1 Domain foundations
 
@@ -338,9 +338,9 @@ Every command carries `requestedAt`: the moment the request was made, decided on
 
 ### 7.5 The event store
 
-`EventStore` is a trait of the application's crate (`ports/event_store.rs`), one of the ports it names for the infrastructure to implement, saying what the application wants of the place events are kept: append to a stream, and read one back. It cannot read across streams, because no command or query has any business doing so. `PostgresEventStore` in the infrastructure's crate implements it.
+`EventStore` is a trait of the application's crate (`ports/events/event_store.rs`), one of the ports it names for the infrastructure to implement, saying what the application wants of the place events are kept: append to a stream, and read one back. It cannot read across streams, because no command or query has any business doing so. `PostgresEventStore` in the infrastructure's crate implements it.
 
-What the store must do is specified in `specs/application/ports/event_store.feature`, and both the trait and every implementation are held to those scenarios. So those scenarios run against Postgres, and need a database, because that is the store the application keeps its events in. What keeping them in Postgres adds is specified beside the store, in `specs/infrastructure/postgres/event_store.feature`. Nothing about either — the shape of a call, what is refused and when, or what any of it looks like in a table — is written down here, because a second description is a second thing to keep true and this one cannot go red when it stops being.
+What the store must do is specified in `specs/application/ports/events/event_store.feature`, and both the trait and every implementation are held to those scenarios. So those scenarios run against Postgres, and need a database, because that is the store the application keeps its events in. What keeping them in Postgres adds is specified beside the store, in `specs/infrastructure/postgres/event_store.feature`. Nothing about either — the shape of a call, what is refused and when, or what any of it looks like in a table — is written down here, because a second description is a second thing to keep true and this one cannot go red when it stops being.
 
 Projections are not checkpointed and do not chase the log. A projection runs **in the same transaction as the append that produced the events**, so a command either records what happened and updates every read model it touches, or does neither. That trades throughput for two things worth more here: a read model is never stale, and there is no half-applied middle state to reason about, no catch-up worker to supervise, and no checkpoint to drift.
 
@@ -416,7 +416,7 @@ The features of `specs/application` are carried out by two runners, from the sam
 
 ```bash
 cargo test --locked --test application -- --input specs/application/mediator.feature
-cargo test --locked --test application_over_postgres -- --input specs/application/ports/sessions.feature
+cargo test --locked --test application_over_postgres -- --input specs/application/ports/accounts/sessions.feature
 ```
 
 The features of `specs/infrastructure` are carried out by one runner too, `specs/infrastructure/infrastructure.rs`, a test target of the infrastructure's crate, run by `cargo test --locked --test infrastructure` in `src/` and told features, scenarios and a share as the others are. As the runner over Postgres does, it loads what its steps files share once and runs every world that needs a runtime on one, so that the template their scenarios' databases are made from is made once for the run, and each of CI's shards, and of `npm run test:without-web`'s, carries out a share of its steps files. Before anything is run it fails where a steps file under `specs/infrastructure` is not carried out, or a feature there by no steps but one with steps of Cucumber.js's beside it, a `.steps.ts` file, which is the tooling's. Each steps file keeps its world, so no step is defined twice for one world among what the runner loads, steps files included, and no two of its worlds have one name, since steps are told apart by the name of their world (`infrastructure.feature`).

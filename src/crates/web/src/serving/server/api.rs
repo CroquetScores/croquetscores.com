@@ -107,10 +107,10 @@ use croquetscores_application::operations::world_rankings::refresh_world_ranking
 use croquetscores_application::operations::world_rankings::world_ranking_player_games_for_apps::WorldRankingPlayerGamesForAppsHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsHandler;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::WorldRankingPlayersMatchingHandler;
-use croquetscores_application::ports::email_sender::EmailSender;
-use croquetscores_application::ports::email_writer::EmailWriter;
-use croquetscores_application::ports::error_log::ErrorLog;
-use croquetscores_application::ports::games::{Games, GamesKeptByCompetitions};
+use croquetscores_application::ports::email::email_sender::EmailSender;
+use croquetscores_application::ports::email::email_writer::EmailWriter;
+use croquetscores_application::ports::logs::error_log::ErrorLog;
+use croquetscores_application::ports::tournaments::games::{Games, GamesKeptByCompetitions};
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::keys::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::keys::keyed_email_address_hasher::KeyedEmailAddressHasher;

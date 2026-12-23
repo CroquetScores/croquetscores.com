@@ -7,7 +7,7 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 use cucumber::{given, then};
 
 use crate::accounts::{Accounts, KeepsWorldRankings, ListAnswer, Rankings};

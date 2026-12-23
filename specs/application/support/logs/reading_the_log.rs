@@ -2,7 +2,7 @@
 //! accounts: reads sent through the mediator the server log is stood up in, as an administrator
 //! sends them from the logs page. Included by the steps of reading the log.
 use croquetscores_application::operations::logs::log_entries::{LogEntries, LogPage};
-use croquetscores_application::ports::server_log::{LogEntry, Starting};
+use croquetscores_application::ports::logs::server_log::{LogEntry, Starting};
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, moment};

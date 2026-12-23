@@ -22,7 +22,7 @@ use crate::operations::accounts::forgetting::forgetting_links::{
     ForgettingLinkJudged, worth_of_forgetting_link,
 };
 use crate::operations::accounts::roles::role_operations::AccountsByRole;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::Links;
 
 /// Forgetting the account the reader is signed in to, with `link`.

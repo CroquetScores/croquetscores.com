@@ -22,9 +22,9 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::email_address::moving_links::{
     MovingLinkJudged, worth_of_moving_link,
 };
-use crate::ports::email_address_hasher::EmailAddressHasher;
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
-use crate::ports::event_store::EventStore;
+use crate::ports::email::email_address_hasher::EmailAddressHasher;
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::Links;
 
 // The email the old address is sent once the account has moved, so that an owner who did not move

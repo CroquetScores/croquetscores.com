@@ -41,8 +41,8 @@ use croquetscores_application::operations::accounts::signing_in::sign_in_with_go
 use croquetscores_application::operations::accounts::registering::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::email_address::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::passwords::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
-use croquetscores_application::ports::password_hasher::PasswordHasher;
-use croquetscores_application::ports::transactions::Transactions;
+use croquetscores_application::ports::accounts::password_hasher::PasswordHasher;
+use croquetscores_application::ports::database::transactions::Transactions;
 use croquetscores_infrastructure::database::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::passwords::argon2_hasher::Argon2PasswordHasher;
 use croquetscores_infrastructure::passwords::argon2id::Argon2id;

@@ -20,7 +20,7 @@ use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::its_teams::add_team::{TeamRequest, broken_by_team};
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Correcting one of a tournament's teams.
 #[derive(Debug)]

@@ -19,8 +19,8 @@ use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::passwords::set_new_password_links::{
     SetNewPasswordLinkWorth, worth_of_set_new_password_link,
 };
-use crate::ports::event_store::EventStore;
-use crate::ports::handled_requests::HandledRequests;
+use crate::ports::database::handled_requests::HandledRequests;
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::Links;
 
 /// What `link` is worth, followed at `followed_at`, which it carries for the reason asking what a

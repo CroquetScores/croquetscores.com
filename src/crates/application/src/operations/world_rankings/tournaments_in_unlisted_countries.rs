@@ -15,9 +15,9 @@ use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::roles::role_operations::administrator_asking;
 use crate::operations::tournaments::websites::tournaments_of_website::TournamentsByWebsite;
-use crate::ports::event_store::EventStore;
-use crate::ports::world_ranking_countries::WorldRankingCountries;
-use crate::ports::world_ranking_lists::WorldRankingSport;
+use crate::ports::events::event_store::EventStore;
+use crate::ports::world_rankings::world_ranking_countries::WorldRankingCountries;
+use crate::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 
 /// The tournaments played in a country the list of their sport does not name, in order of the
 /// country's name, those of one country by the day they started and then by name, as the account

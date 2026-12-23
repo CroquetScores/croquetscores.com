@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::breached_passwords::BreachedPasswords;
+use croquetscores_application::ports::accounts::breached_passwords::BreachedPasswords;
 
 use crate::opaque::Opaque;
 

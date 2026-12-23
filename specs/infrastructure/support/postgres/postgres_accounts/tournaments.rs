@@ -26,7 +26,7 @@ use croquetscores_application::operations::tournaments::itself::what_a_key_may_d
     WhatAKeyMayDoInTournamentHandler, WhatAReaderMayDoInTournamentHandler,
 };
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;
-use croquetscores_application::ports::games::{Games, GamesKeptByCompetitions};
+use croquetscores_application::ports::tournaments::games::{Games, GamesKeptByCompetitions};
 use croquetscores_infrastructure::database::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;
 use croquetscores_infrastructure::keys::crypto_api_keys::CryptoApiKeys;
 use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;

@@ -60,7 +60,7 @@ use croquetscores_application::operations::tournaments::its_people::managers_of_
     ManagersListed, ManagersOfTournament,
 };
 use croquetscores_application::operations::tournaments::its_players::players_of_tournament::PlayersOfTournament;
-use croquetscores_application::ports::database_access::DatabaseAccess;
+use croquetscores_application::ports::database::database_access::DatabaseAccess;
 use croquetscores_domain::accounts::account::AccountId;
 use serde_json::{Value, json};
 use url::form_urlencoded;

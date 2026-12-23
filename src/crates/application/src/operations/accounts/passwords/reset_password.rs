@@ -33,11 +33,11 @@ use crate::operations::accounts::registering::confirmation_links::{
     CONFIRM_ADDRESS_AGAIN, CONFIRMATION_LINK_WORKS_FOR_HOURS,
 };
 use crate::operations::accounts::registering::emails_an_hour::inboxes_are_full;
-use crate::ports::email_address_hasher::EmailAddressHasher;
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
-use crate::ports::emails_written::{EmailsWritten, WrittenTo};
-use crate::ports::event_store::EventStore;
-use crate::ports::handled_requests::HandledRequests;
+use crate::ports::database::handled_requests::HandledRequests;
+use crate::ports::email::email_address_hasher::EmailAddressHasher;
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::email::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::{LinkPurpose, Links};
 
 /// Asking for a way back in to the account at `email_address`.

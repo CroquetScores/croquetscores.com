@@ -26,7 +26,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::events::event_store::EventStore;
 use croquetscores_domain::events::Event;
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::events::site_events::SiteEvents;

@@ -24,7 +24,7 @@ use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_or_scored_by, game_player_written,
     keep_losers_knockouts_in_step,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// What a game says as it was chosen and typed: one to be added, or what a correction is to leave
 /// one as, where a player not given is the game's own.

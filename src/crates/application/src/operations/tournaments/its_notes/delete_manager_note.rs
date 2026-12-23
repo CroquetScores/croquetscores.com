@@ -15,7 +15,7 @@ use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::its_notes::manager_note_operations::manager_note_of;
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Deleting one of a tournament's notes.
 #[derive(Debug)]

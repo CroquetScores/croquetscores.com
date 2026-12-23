@@ -7,7 +7,7 @@ use std::sync::Arc;
 use axum::extract::Request;
 use axum::http::header::CONTENT_TYPE;
 use axum::response::Response;
-use croquetscores_application::ports::database_access::{
+use croquetscores_application::ports::database::database_access::{
     DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,
 };
 use serde_json::Value;

@@ -3,8 +3,8 @@
 //! in, with nobody signed in, of the website the request came to, and what it found, each
 //! tournament, player and competition by its name. The names a limit is filled with are put in
 //! here too: the tournaments created as any is, and the players and the blocks through the domain,
-//! as `support/ports/asking_games.rs` puts them in, a hundred at a time in one change. Included by
-//! the steps of searching a website.
+//! as `support/ports/tournaments/asking_games.rs` puts them in, a hundred at a time in one change.
+//! Included by the steps of searching a website.
 use std::str::FromStr;
 
 use croquetscores_application::operations::tournaments::websites::search::Search;

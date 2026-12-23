@@ -23,9 +23,9 @@ use std::sync::Arc;
 
 use axum::Router;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::ports::email_sender::EmailSender;
-use croquetscores_application::ports::email_writer::EmailWriter;
-use croquetscores_application::ports::server_log::Severity;
+use croquetscores_application::ports::email::email_sender::EmailSender;
+use croquetscores_application::ports::email::email_writer::EmailWriter;
+use croquetscores_application::ports::logs::server_log::Severity;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::build_version::read_built_version;

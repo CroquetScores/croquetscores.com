@@ -18,7 +18,7 @@ use croquetscores_domain::validation::Code;
 use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::broken_rule::BrokenRule;
 use crate::mediator::failure::Failure;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Every rule of its own a note's `title` and `description` break, the title's before the
 /// description's, as the panel asks them.

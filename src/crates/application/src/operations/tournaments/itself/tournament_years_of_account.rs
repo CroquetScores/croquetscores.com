@@ -16,7 +16,7 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::itself::tournaments_of_account::TournamentsByAccount;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The years the account the reader is signed in to has a tournament starting in on the website
 /// being read, the newest first, each once. It names that account and never one the reader chose,
