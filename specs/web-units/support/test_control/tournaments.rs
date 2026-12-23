@@ -7,8 +7,6 @@
 mod in_the_block;
 #[path = "tournaments/knockouts_and_swisses.rs"]
 mod knockouts_and_swisses;
-#[path = "tournaments/made.rs"]
-mod made;
 #[path = "tournaments/managers.rs"]
 mod managers;
 #[path = "tournaments/page_and_notes.rs"]
@@ -17,5 +15,7 @@ mod page_and_notes;
 mod players;
 #[path = "tournaments/teams.rs"]
 mod teams;
-#[path = "tournaments/told.rs"]
-mod told;
+#[path = "tournaments/tournaments_made.rs"]
+mod tournaments_made;
+#[path = "tournaments/what_the_control_tells.rs"]
+mod what_the_control_tells;
