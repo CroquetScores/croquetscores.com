@@ -498,61 +498,61 @@ mod world_rankings;
 mod account_profile;
 #[path = "operations/accounts/accounts_with_role.steps.rs"]
 mod accounts_with_role;
-#[path = "operations/tournaments/add_block.steps.rs"]
+#[path = "operations/tournaments/its_competitions/add_block.steps.rs"]
 mod add_block;
 #[path = "operations/commentaries/add_comment.steps.rs"]
 mod add_comment;
 #[path = "operations/competitions/add_game.steps.rs"]
 mod add_game;
-#[path = "operations/tournaments/add_knockout.steps.rs"]
+#[path = "operations/tournaments/its_competitions/add_knockout.steps.rs"]
 mod add_knockout;
-#[path = "operations/tournaments/add_losers_knockout.steps.rs"]
+#[path = "operations/tournaments/its_competitions/add_losers_knockout.steps.rs"]
 mod add_losers_knockout;
-#[path = "operations/tournaments/add_manager.steps.rs"]
+#[path = "operations/tournaments/its_people/add_manager.steps.rs"]
 mod add_manager;
-#[path = "operations/tournaments/add_manager_note.steps.rs"]
+#[path = "operations/tournaments/its_notes/add_manager_note.steps.rs"]
 mod add_manager_note;
-#[path = "operations/tournaments/add_pair.steps.rs"]
+#[path = "operations/tournaments/its_players/add_pair.steps.rs"]
 mod add_pair;
-#[path = "operations/tournaments/add_player.steps.rs"]
+#[path = "operations/tournaments/its_players/add_player.steps.rs"]
 mod add_player;
-#[path = "operations/tournaments/add_players.steps.rs"]
+#[path = "operations/tournaments/its_players/add_players.steps.rs"]
 mod add_players;
 #[path = "operations/accounts/add_role.steps.rs"]
 mod add_role;
-#[path = "operations/tournaments/add_scorer.steps.rs"]
+#[path = "operations/tournaments/its_people/add_scorer.steps.rs"]
 mod add_scorer;
-#[path = "operations/tournaments/add_swiss.steps.rs"]
+#[path = "operations/tournaments/its_competitions/add_swiss.steps.rs"]
 mod add_swiss;
-#[path = "operations/tournaments/add_team.steps.rs"]
+#[path = "operations/tournaments/its_teams/add_team.steps.rs"]
 mod add_team;
-#[path = "operations/tournaments/add_team_player.steps.rs"]
+#[path = "operations/tournaments/its_teams/add_team_player.steps.rs"]
 mod add_team_player;
-#[path = "operations/tournaments/add_test.steps.rs"]
+#[path = "operations/tournaments/its_competitions/add_test.steps.rs"]
 mod add_test;
-#[path = "operations/tournaments/addresses_of_website.steps.rs"]
+#[path = "operations/tournaments/websites/addresses_of_website.steps.rs"]
 mod addresses_of_website;
-#[path = "operations/tournaments/administrators.steps.rs"]
+#[path = "operations/tournaments/itself/administrators.steps.rs"]
 mod administrators;
 #[path = "aggregate_repository.steps.rs"]
 mod aggregate_repository;
-#[path = "operations/tournaments/anonymise_players.steps.rs"]
+#[path = "operations/tournaments/anonymising/anonymise_players.steps.rs"]
 mod anonymise_players;
-#[path = "operations/tournaments/anonymisings_done.steps.rs"]
+#[path = "operations/tournaments/anonymising/anonymisings_done.steps.rs"]
 mod anonymisings_done;
 #[path = "operations/accounts/api_keys_of_every_account.steps.rs"]
 mod api_keys_of_every_account;
-#[path = "operations/tournaments/archive_competition.steps.rs"]
+#[path = "operations/tournaments/its_competitions/archive_competition.steps.rs"]
 mod archive_competition;
 #[path = "operations/competitions/archive_game.steps.rs"]
 mod archive_game;
-#[path = "operations/tournaments/archive_player.steps.rs"]
+#[path = "operations/tournaments/its_players/archive_player.steps.rs"]
 mod archive_player;
-#[path = "operations/tournaments/archive_team.steps.rs"]
+#[path = "operations/tournaments/its_teams/archive_team.steps.rs"]
 mod archive_team;
-#[path = "operations/tournaments/archive_team_player.steps.rs"]
+#[path = "operations/tournaments/its_teams/archive_team_player.steps.rs"]
 mod archive_team_player;
-#[path = "operations/tournaments/archive_tournament.steps.rs"]
+#[path = "operations/tournaments/itself/archive_tournament.steps.rs"]
 mod archive_tournament;
 #[path = "operations/emergency/ask_for_emergency_access.steps.rs"]
 mod ask_for_emergency_access;
@@ -564,9 +564,9 @@ mod breached_passwords;
 mod change_api_key_limits;
 #[path = "operations/competitions/change_carry_forward.steps.rs"]
 mod change_carry_forward;
-#[path = "operations/tournaments/change_commentary_title.steps.rs"]
+#[path = "operations/tournaments/its_commentaries/change_commentary_title.steps.rs"]
 mod change_commentary_title;
-#[path = "operations/tournaments/change_competition_kind.steps.rs"]
+#[path = "operations/tournaments/its_competitions/change_competition_kind.steps.rs"]
 mod change_competition_kind;
 #[path = "operations/accounts/change_email_address.steps.rs"]
 mod change_email_address;
@@ -574,17 +574,17 @@ mod change_email_address;
 mod change_name;
 #[path = "operations/accounts/change_password.steps.rs"]
 mod change_password;
-#[path = "operations/tournaments/change_player_world_ranking_name.steps.rs"]
+#[path = "operations/tournaments/its_players/change_player_world_ranking_name.steps.rs"]
 mod change_player_world_ranking_name;
-#[path = "operations/tournaments/change_team_player_world_ranking_name.steps.rs"]
+#[path = "operations/tournaments/its_teams/change_team_player_world_ranking_name.steps.rs"]
 mod change_team_player_world_ranking_name;
-#[path = "operations/tournaments/competition_names_of_website.steps.rs"]
+#[path = "operations/tournaments/websites/competition_names_of_website.steps.rs"]
 mod competition_names_of_website;
-#[path = "operations/tournaments/competition_of_tournament_for_apps.steps.rs"]
+#[path = "operations/tournaments/for_apps/competition_of_tournament_for_apps.steps.rs"]
 mod competition_of_tournament_for_apps;
-#[path = "operations/tournaments/competition_page.steps.rs"]
+#[path = "operations/tournaments/public_pages/competition_page.steps.rs"]
 mod competition_page;
-#[path = "operations/tournaments/competitions_of_tournament.steps.rs"]
+#[path = "operations/tournaments/its_competitions/competitions_of_tournament.steps.rs"]
 mod competitions_of_tournament;
 #[path = "operations/accounts/confirm_email_address.steps.rs"]
 mod confirm_email_address;
@@ -592,17 +592,17 @@ mod confirm_email_address;
 mod correct_game;
 #[path = "operations/accounts/create_api_key.steps.rs"]
 mod create_api_key;
-#[path = "operations/tournaments/create_tournament.steps.rs"]
+#[path = "operations/tournaments/itself/create_tournament.steps.rs"]
 mod create_tournament;
 #[path = "operations/commentaries/delete_comment.steps.rs"]
 mod delete_comment;
-#[path = "operations/tournaments/delete_manager_note.steps.rs"]
+#[path = "operations/tournaments/its_notes/delete_manager_note.steps.rs"]
 mod delete_manager_note;
-#[path = "operations/tournaments/delete_tournament.steps.rs"]
+#[path = "operations/tournaments/itself/delete_tournament.steps.rs"]
 mod delete_tournament;
 #[path = "operations/commentaries/edit_comment.steps.rs"]
 mod edit_comment;
-#[path = "operations/tournaments/edit_manager_note.steps.rs"]
+#[path = "operations/tournaments/its_notes/edit_manager_note.steps.rs"]
 mod edit_manager_note;
 #[path = "operations/competitions/enter_player.steps.rs"]
 mod enter_player;
@@ -610,7 +610,7 @@ mod enter_player;
 mod enter_players;
 #[path = "ports/event_store.steps.rs"]
 mod event_store;
-#[path = "operations/tournaments/events_of_tournament.steps.rs"]
+#[path = "operations/tournaments/itself/events_of_tournament.steps.rs"]
 mod events_of_tournament;
 #[path = "ports/failed_sign_ins.steps.rs"]
 mod failed_sign_ins;
@@ -618,11 +618,11 @@ mod failed_sign_ins;
 mod forget_account;
 #[path = "ports/games.steps.rs"]
 mod games;
-#[path = "operations/tournaments/games_for_apps.steps.rs"]
+#[path = "operations/tournaments/for_apps/games_for_apps.steps.rs"]
 mod games_for_apps;
 #[path = "operations/competitions/games_of_competition.steps.rs"]
 mod games_of_competition;
-#[path = "operations/tournaments/games_of_tournament.steps.rs"]
+#[path = "operations/tournaments/its_competitions/games_of_tournament.steps.rs"]
 mod games_of_tournament;
 #[path = "ports/handled_requests.steps.rs"]
 mod handled_requests;
@@ -632,113 +632,113 @@ mod identify_api_key;
 mod import_world_ranking_players;
 #[path = "operations/logs/log_entries.steps.rs"]
 mod log_entries;
-#[path = "operations/tournaments/manager_note_to_edit.steps.rs"]
+#[path = "operations/tournaments/its_notes/manager_note_to_edit.steps.rs"]
 mod manager_note_to_edit;
-#[path = "operations/tournaments/manager_notes_of_tournament.steps.rs"]
+#[path = "operations/tournaments/its_notes/manager_notes_of_tournament.steps.rs"]
 mod manager_notes_of_tournament;
-#[path = "operations/tournaments/managers_of_tournament.steps.rs"]
+#[path = "operations/tournaments/its_people/managers_of_tournament.steps.rs"]
 mod managers_of_tournament;
-#[path = "operations/tournaments/move_competition.steps.rs"]
+#[path = "operations/tournaments/its_competitions/move_competition.steps.rs"]
 mod move_competition;
 #[path = "operations/competitions/move_competition_player.steps.rs"]
 mod move_competition_player;
 #[path = "operations/competitions/move_game.steps.rs"]
 mod move_game;
-#[path = "operations/tournaments/move_player.steps.rs"]
+#[path = "operations/tournaments/its_players/move_player.steps.rs"]
 mod move_player;
-#[path = "operations/tournaments/move_team.steps.rs"]
+#[path = "operations/tournaments/its_teams/move_team.steps.rs"]
 mod move_team;
-#[path = "operations/tournaments/move_team_player.steps.rs"]
+#[path = "operations/tournaments/its_teams/move_team_player.steps.rs"]
 mod move_team_player;
 #[path = "ports/password_hasher.steps.rs"]
 mod password_hasher;
 #[path = "ports/password_reset_askings.steps.rs"]
 mod password_reset_askings;
-#[path = "operations/tournaments/player_of_website.steps.rs"]
+#[path = "operations/tournaments/websites/player_of_website.steps.rs"]
 mod player_of_website;
-#[path = "operations/tournaments/players_for_apps.steps.rs"]
+#[path = "operations/tournaments/for_apps/players_for_apps.steps.rs"]
 mod players_for_apps;
 #[path = "operations/competitions/players_of_competition.steps.rs"]
 mod players_of_competition;
-#[path = "operations/tournaments/players_of_team.steps.rs"]
+#[path = "operations/tournaments/its_teams/players_of_team.steps.rs"]
 mod players_of_team;
 #[path = "operations/competitions/players_of_test.steps.rs"]
 mod players_of_test;
-#[path = "operations/tournaments/players_of_tournament.steps.rs"]
+#[path = "operations/tournaments/its_players/players_of_tournament.steps.rs"]
 mod players_of_tournament;
-#[path = "operations/tournaments/players_to_anonymise.steps.rs"]
+#[path = "operations/tournaments/anonymising/players_to_anonymise.steps.rs"]
 mod players_to_anonymise;
 #[path = "projecting_event_store.steps.rs"]
 mod projecting_event_store;
-#[path = "operations/tournaments/public_block_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_block_of_tournament.steps.rs"]
 mod public_block_of_tournament;
-#[path = "operations/tournaments/public_commentaries_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_commentaries_of_tournament.steps.rs"]
 mod public_commentaries_of_tournament;
-#[path = "operations/tournaments/public_commentary_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_commentary_of_tournament.steps.rs"]
 mod public_commentary_of_tournament;
-#[path = "operations/tournaments/public_group_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_group_of_tournament.steps.rs"]
 mod public_group_of_tournament;
-#[path = "operations/tournaments/public_knockout_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_knockout_of_tournament.steps.rs"]
 mod public_knockout_of_tournament;
-#[path = "operations/tournaments/public_manager_note_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_manager_note_of_tournament.steps.rs"]
 mod public_manager_note_of_tournament;
-#[path = "operations/tournaments/public_manager_notes_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_manager_notes_of_tournament.steps.rs"]
 mod public_manager_notes_of_tournament;
-#[path = "operations/tournaments/public_player_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_player_of_tournament.steps.rs"]
 mod public_player_of_tournament;
-#[path = "operations/tournaments/public_players_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_players_of_tournament.steps.rs"]
 mod public_players_of_tournament;
-#[path = "operations/tournaments/public_rankings_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_rankings_of_tournament.steps.rs"]
 mod public_rankings_of_tournament;
-#[path = "operations/tournaments/public_swiss_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_swiss_of_tournament.steps.rs"]
 mod public_swiss_of_tournament;
-#[path = "operations/tournaments/public_team_summary_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_team_summary_of_tournament.steps.rs"]
 mod public_team_summary_of_tournament;
-#[path = "operations/tournaments/public_test_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_test_of_tournament.steps.rs"]
 mod public_test_of_tournament;
-#[path = "operations/tournaments/recent_results.steps.rs"]
+#[path = "operations/tournaments/websites/recent_results.steps.rs"]
 mod recent_results;
 #[path = "operations/world_rankings/refresh_world_ranking_player_names.steps.rs"]
 mod refresh_world_ranking_player_names;
 #[path = "operations/accounts/register_account.steps.rs"]
 mod register_account;
-#[path = "operations/tournaments/remove_manager.steps.rs"]
+#[path = "operations/tournaments/its_people/remove_manager.steps.rs"]
 mod remove_manager;
-#[path = "operations/tournaments/remove_notable_status.steps.rs"]
+#[path = "operations/tournaments/itself/remove_notable_status.steps.rs"]
 mod remove_notable_status;
 #[path = "operations/competitions/remove_player.steps.rs"]
 mod remove_player;
 #[path = "operations/accounts/remove_role.steps.rs"]
 mod remove_role;
-#[path = "operations/tournaments/remove_scorer.steps.rs"]
+#[path = "operations/tournaments/its_people/remove_scorer.steps.rs"]
 mod remove_scorer;
 #[path = "operations/accounts/report_unreachable_service.steps.rs"]
 mod report_unreachable_service;
-#[path = "operations/tournaments/representing_matching.steps.rs"]
+#[path = "operations/tournaments/its_players/representing_matching.steps.rs"]
 mod representing_matching;
 #[path = "operations/accounts/reset_password.steps.rs"]
 mod reset_password;
-#[path = "operations/tournaments/restore_competition.steps.rs"]
+#[path = "operations/tournaments/its_competitions/restore_competition.steps.rs"]
 mod restore_competition;
 #[path = "operations/competitions/restore_game.steps.rs"]
 mod restore_game;
-#[path = "operations/tournaments/restore_player.steps.rs"]
+#[path = "operations/tournaments/its_players/restore_player.steps.rs"]
 mod restore_player;
-#[path = "operations/tournaments/restore_team.steps.rs"]
+#[path = "operations/tournaments/its_teams/restore_team.steps.rs"]
 mod restore_team;
-#[path = "operations/tournaments/restore_team_player.steps.rs"]
+#[path = "operations/tournaments/its_teams/restore_team_player.steps.rs"]
 mod restore_team_player;
-#[path = "operations/tournaments/restore_tournament.steps.rs"]
+#[path = "operations/tournaments/itself/restore_tournament.steps.rs"]
 mod restore_tournament;
 #[path = "operations/competitions/reverse_game_withdrawal.steps.rs"]
 mod reverse_game_withdrawal;
 #[path = "operations/accounts/revoke_api_key.steps.rs"]
 mod revoke_api_key;
-#[path = "operations/tournaments/scorers_of_tournament.steps.rs"]
+#[path = "operations/tournaments/its_people/scorers_of_tournament.steps.rs"]
 mod scorers_of_tournament;
-#[path = "operations/tournaments/search.steps.rs"]
+#[path = "operations/tournaments/websites/search.steps.rs"]
 mod search;
-#[path = "operations/tournaments/search_players_of_website.steps.rs"]
+#[path = "operations/tournaments/websites/search_players_of_website.steps.rs"]
 mod search_players_of_website;
 #[path = "operations/accounts/send_confirmation_link_again.steps.rs"]
 mod send_confirmation_link_again;
@@ -752,69 +752,69 @@ mod sign_in;
 mod sign_in_with_google;
 #[path = "operations/accounts/signed_in_account.steps.rs"]
 mod signed_in_account;
-#[path = "operations/tournaments/standings_for_apps.steps.rs"]
+#[path = "operations/tournaments/for_apps/standings_for_apps.steps.rs"]
 mod standings_for_apps;
-#[path = "operations/tournaments/start_commentary.steps.rs"]
+#[path = "operations/tournaments/its_commentaries/start_commentary.steps.rs"]
 mod start_commentary;
-#[path = "operations/tournaments/team_page.steps.rs"]
+#[path = "operations/tournaments/public_pages/team_page.steps.rs"]
 mod team_page;
-#[path = "operations/tournaments/teams_of_tournament.steps.rs"]
+#[path = "operations/tournaments/its_teams/teams_of_tournament.steps.rs"]
 mod teams_of_tournament;
-#[path = "operations/tournaments/tournament_fingerprints.steps.rs"]
+#[path = "operations/tournaments/itself/tournament_fingerprints.steps.rs"]
 mod tournament_fingerprints;
-#[path = "operations/tournaments/tournament_for_apps.steps.rs"]
+#[path = "operations/tournaments/for_apps/tournament_for_apps.steps.rs"]
 mod tournament_for_apps;
-#[path = "operations/tournaments/tournament_names_of_website.steps.rs"]
+#[path = "operations/tournaments/websites/tournament_names_of_website.steps.rs"]
 mod tournament_names_of_website;
-#[path = "operations/tournaments/tournament_page.steps.rs"]
+#[path = "operations/tournaments/public_pages/tournament_page.steps.rs"]
 mod tournament_page;
-#[path = "operations/tournaments/tournament_to_change.steps.rs"]
+#[path = "operations/tournaments/itself/tournament_to_change.steps.rs"]
 mod tournament_to_change;
-#[path = "operations/tournaments/tournament_years.steps.rs"]
+#[path = "operations/tournaments/itself/tournament_years.steps.rs"]
 mod tournament_years;
-#[path = "operations/tournaments/tournament_years_of_account.steps.rs"]
+#[path = "operations/tournaments/itself/tournament_years_of_account.steps.rs"]
 mod tournament_years_of_account;
-#[path = "operations/tournaments/tournaments_archived.steps.rs"]
+#[path = "operations/tournaments/itself/tournaments_archived.steps.rs"]
 mod tournaments_archived;
-#[path = "operations/tournaments/tournaments_at_addresses.steps.rs"]
+#[path = "operations/tournaments/websites/tournaments_at_addresses.steps.rs"]
 mod tournaments_at_addresses;
-#[path = "operations/tournaments/tournaments_changed_year.steps.rs"]
+#[path = "operations/tournaments/itself/tournaments_changed_year.steps.rs"]
 mod tournaments_changed_year;
-#[path = "operations/tournaments/tournaments_for_apps.steps.rs"]
+#[path = "operations/tournaments/for_apps/tournaments_for_apps.steps.rs"]
 mod tournaments_for_apps;
-#[path = "operations/tournaments/tournaments_in_days.steps.rs"]
+#[path = "operations/tournaments/websites/tournaments_in_days.steps.rs"]
 mod tournaments_in_days;
 #[path = "operations/world_rankings/tournaments_in_unlisted_countries.steps.rs"]
 mod tournaments_in_unlisted_countries;
-#[path = "operations/tournaments/tournaments_in_year.steps.rs"]
+#[path = "operations/tournaments/websites/tournaments_in_year.steps.rs"]
 mod tournaments_in_year;
-#[path = "operations/tournaments/tournaments_named.steps.rs"]
+#[path = "operations/tournaments/websites/tournaments_named.steps.rs"]
 mod tournaments_named;
-#[path = "operations/tournaments/tournaments_of_account.steps.rs"]
+#[path = "operations/tournaments/itself/tournaments_of_account.steps.rs"]
 mod tournaments_of_account;
-#[path = "operations/tournaments/upcoming_tournaments.steps.rs"]
+#[path = "operations/tournaments/websites/upcoming_tournaments.steps.rs"]
 mod upcoming_tournaments;
-#[path = "operations/tournaments/update_block.steps.rs"]
+#[path = "operations/tournaments/its_competitions/update_block.steps.rs"]
 mod update_block;
-#[path = "operations/tournaments/update_knockout.steps.rs"]
+#[path = "operations/tournaments/its_competitions/update_knockout.steps.rs"]
 mod update_knockout;
-#[path = "operations/tournaments/update_player.steps.rs"]
+#[path = "operations/tournaments/its_players/update_player.steps.rs"]
 mod update_player;
-#[path = "operations/tournaments/update_swiss.steps.rs"]
+#[path = "operations/tournaments/its_competitions/update_swiss.steps.rs"]
 mod update_swiss;
-#[path = "operations/tournaments/update_team.steps.rs"]
+#[path = "operations/tournaments/its_teams/update_team.steps.rs"]
 mod update_team;
-#[path = "operations/tournaments/update_team_player.steps.rs"]
+#[path = "operations/tournaments/its_teams/update_team_player.steps.rs"]
 mod update_team_player;
-#[path = "operations/tournaments/update_test.steps.rs"]
+#[path = "operations/tournaments/its_competitions/update_test.steps.rs"]
 mod update_test;
-#[path = "operations/tournaments/update_tournament.steps.rs"]
+#[path = "operations/tournaments/itself/update_tournament.steps.rs"]
 mod update_tournament;
 #[path = "operations/accounts/what_a_confirmation_link_is_worth.steps.rs"]
 mod what_a_confirmation_link_is_worth;
 #[path = "operations/accounts/what_a_forgetting_link_is_worth.steps.rs"]
 mod what_a_forgetting_link_is_worth;
-#[path = "operations/tournaments/what_a_key_may_do_in_tournament.steps.rs"]
+#[path = "operations/tournaments/itself/what_a_key_may_do_in_tournament.steps.rs"]
 mod what_a_key_may_do_in_tournament;
 #[path = "operations/accounts/what_a_set_new_password_link_is_worth.steps.rs"]
 mod what_a_set_new_password_link_is_worth;
@@ -954,110 +954,110 @@ every! {
     "operations/emergency/ask_for_emergency_access.steps.rs" => ask_for_emergency_access,
     "operations/emergency/when_emergency_access_may_be_asked_again.steps.rs" => when_emergency_access_may_be_asked_again,
     "operations/logs/log_entries.steps.rs" => log_entries,
-    "operations/tournaments/add_block.steps.rs" => add_block,
-    "operations/tournaments/add_knockout.steps.rs" => add_knockout,
-    "operations/tournaments/add_losers_knockout.steps.rs" => add_losers_knockout,
-    "operations/tournaments/add_manager.steps.rs" => add_manager,
-    "operations/tournaments/add_manager_note.steps.rs" => add_manager_note,
-    "operations/tournaments/add_pair.steps.rs" => add_pair,
-    "operations/tournaments/add_player.steps.rs" => add_player,
-    "operations/tournaments/add_players.steps.rs" => add_players,
-    "operations/tournaments/add_scorer.steps.rs" => add_scorer,
-    "operations/tournaments/add_swiss.steps.rs" => add_swiss,
-    "operations/tournaments/add_team.steps.rs" => add_team,
-    "operations/tournaments/add_team_player.steps.rs" => add_team_player,
-    "operations/tournaments/add_test.steps.rs" => add_test,
-    "operations/tournaments/addresses_of_website.steps.rs" => addresses_of_website,
-    "operations/tournaments/administrators.steps.rs" => administrators,
-    "operations/tournaments/anonymise_players.steps.rs" => anonymise_players,
-    "operations/tournaments/anonymisings_done.steps.rs" => anonymisings_done,
-    "operations/tournaments/archive_competition.steps.rs" => archive_competition,
-    "operations/tournaments/archive_player.steps.rs" => archive_player,
-    "operations/tournaments/archive_team.steps.rs" => archive_team,
-    "operations/tournaments/archive_team_player.steps.rs" => archive_team_player,
-    "operations/tournaments/archive_tournament.steps.rs" => archive_tournament,
-    "operations/tournaments/change_commentary_title.steps.rs" => change_commentary_title,
-    "operations/tournaments/change_competition_kind.steps.rs" => change_competition_kind,
-    "operations/tournaments/change_player_world_ranking_name.steps.rs" => change_player_world_ranking_name,
-    "operations/tournaments/change_team_player_world_ranking_name.steps.rs" => change_team_player_world_ranking_name,
-    "operations/tournaments/competition_names_of_website.steps.rs" => competition_names_of_website,
-    "operations/tournaments/competition_of_tournament_for_apps.steps.rs" => competition_of_tournament_for_apps,
-    "operations/tournaments/competition_page.steps.rs" => competition_page,
-    "operations/tournaments/competitions_of_tournament.steps.rs" => competitions_of_tournament,
-    "operations/tournaments/create_tournament.steps.rs" => create_tournament,
-    "operations/tournaments/delete_manager_note.steps.rs" => delete_manager_note,
-    "operations/tournaments/delete_tournament.steps.rs" => delete_tournament,
-    "operations/tournaments/edit_manager_note.steps.rs" => edit_manager_note,
-    "operations/tournaments/events_of_tournament.steps.rs" => events_of_tournament,
-    "operations/tournaments/games_for_apps.steps.rs" => games_for_apps,
-    "operations/tournaments/games_of_tournament.steps.rs" => games_of_tournament,
-    "operations/tournaments/manager_note_to_edit.steps.rs" => manager_note_to_edit,
-    "operations/tournaments/manager_notes_of_tournament.steps.rs" => manager_notes_of_tournament,
-    "operations/tournaments/managers_of_tournament.steps.rs" => managers_of_tournament,
-    "operations/tournaments/move_competition.steps.rs" => move_competition,
-    "operations/tournaments/move_player.steps.rs" => move_player,
-    "operations/tournaments/move_team.steps.rs" => move_team,
-    "operations/tournaments/move_team_player.steps.rs" => move_team_player,
-    "operations/tournaments/player_of_website.steps.rs" => player_of_website,
-    "operations/tournaments/players_for_apps.steps.rs" => players_for_apps,
-    "operations/tournaments/players_of_team.steps.rs" => players_of_team,
-    "operations/tournaments/players_of_tournament.steps.rs" => players_of_tournament,
-    "operations/tournaments/players_to_anonymise.steps.rs" => players_to_anonymise,
-    "operations/tournaments/public_block_of_tournament.steps.rs" => public_block_of_tournament,
-    "operations/tournaments/public_commentaries_of_tournament.steps.rs" => public_commentaries_of_tournament,
-    "operations/tournaments/public_commentary_of_tournament.steps.rs" => public_commentary_of_tournament,
-    "operations/tournaments/public_group_of_tournament.steps.rs" => public_group_of_tournament,
-    "operations/tournaments/public_knockout_of_tournament.steps.rs" => public_knockout_of_tournament,
-    "operations/tournaments/public_manager_note_of_tournament.steps.rs" => public_manager_note_of_tournament,
-    "operations/tournaments/public_manager_notes_of_tournament.steps.rs" => public_manager_notes_of_tournament,
-    "operations/tournaments/public_player_of_tournament.steps.rs" => public_player_of_tournament,
-    "operations/tournaments/public_players_of_tournament.steps.rs" => public_players_of_tournament,
-    "operations/tournaments/public_rankings_of_tournament.steps.rs" => public_rankings_of_tournament,
-    "operations/tournaments/public_swiss_of_tournament.steps.rs" => public_swiss_of_tournament,
-    "operations/tournaments/public_team_summary_of_tournament.steps.rs" => public_team_summary_of_tournament,
-    "operations/tournaments/public_test_of_tournament.steps.rs" => public_test_of_tournament,
-    "operations/tournaments/recent_results.steps.rs" => recent_results,
-    "operations/tournaments/remove_manager.steps.rs" => remove_manager,
-    "operations/tournaments/remove_notable_status.steps.rs" => remove_notable_status,
-    "operations/tournaments/remove_scorer.steps.rs" => remove_scorer,
-    "operations/tournaments/representing_matching.steps.rs" => representing_matching,
-    "operations/tournaments/restore_competition.steps.rs" => restore_competition,
-    "operations/tournaments/restore_player.steps.rs" => restore_player,
-    "operations/tournaments/restore_team.steps.rs" => restore_team,
-    "operations/tournaments/restore_team_player.steps.rs" => restore_team_player,
-    "operations/tournaments/restore_tournament.steps.rs" => restore_tournament,
-    "operations/tournaments/scorers_of_tournament.steps.rs" => scorers_of_tournament,
-    "operations/tournaments/search.steps.rs" => search,
-    "operations/tournaments/search_players_of_website.steps.rs" => search_players_of_website,
-    "operations/tournaments/standings_for_apps.steps.rs" => standings_for_apps,
-    "operations/tournaments/start_commentary.steps.rs" => start_commentary,
-    "operations/tournaments/team_page.steps.rs" => team_page,
-    "operations/tournaments/teams_of_tournament.steps.rs" => teams_of_tournament,
-    "operations/tournaments/tournament_fingerprints.steps.rs" => tournament_fingerprints,
-    "operations/tournaments/tournament_for_apps.steps.rs" => tournament_for_apps,
-    "operations/tournaments/tournament_names_of_website.steps.rs" => tournament_names_of_website,
-    "operations/tournaments/tournament_page.steps.rs" => tournament_page,
-    "operations/tournaments/tournament_to_change.steps.rs" => tournament_to_change,
-    "operations/tournaments/tournament_years.steps.rs" => tournament_years,
-    "operations/tournaments/tournament_years_of_account.steps.rs" => tournament_years_of_account,
-    "operations/tournaments/tournaments_archived.steps.rs" => tournaments_archived,
-    "operations/tournaments/tournaments_at_addresses.steps.rs" => tournaments_at_addresses,
-    "operations/tournaments/tournaments_changed_year.steps.rs" => tournaments_changed_year,
-    "operations/tournaments/tournaments_for_apps.steps.rs" => tournaments_for_apps,
-    "operations/tournaments/tournaments_in_days.steps.rs" => tournaments_in_days,
-    "operations/tournaments/tournaments_in_year.steps.rs" => tournaments_in_year,
-    "operations/tournaments/tournaments_named.steps.rs" => tournaments_named,
-    "operations/tournaments/tournaments_of_account.steps.rs" => tournaments_of_account,
-    "operations/tournaments/upcoming_tournaments.steps.rs" => upcoming_tournaments,
-    "operations/tournaments/update_block.steps.rs" => update_block,
-    "operations/tournaments/update_knockout.steps.rs" => update_knockout,
-    "operations/tournaments/update_player.steps.rs" => update_player,
-    "operations/tournaments/update_swiss.steps.rs" => update_swiss,
-    "operations/tournaments/update_team.steps.rs" => update_team,
-    "operations/tournaments/update_team_player.steps.rs" => update_team_player,
-    "operations/tournaments/update_test.steps.rs" => update_test,
-    "operations/tournaments/update_tournament.steps.rs" => update_tournament,
-    "operations/tournaments/what_a_key_may_do_in_tournament.steps.rs" => what_a_key_may_do_in_tournament,
+    "operations/tournaments/its_competitions/add_block.steps.rs" => add_block,
+    "operations/tournaments/its_competitions/add_knockout.steps.rs" => add_knockout,
+    "operations/tournaments/its_competitions/add_losers_knockout.steps.rs" => add_losers_knockout,
+    "operations/tournaments/its_people/add_manager.steps.rs" => add_manager,
+    "operations/tournaments/its_notes/add_manager_note.steps.rs" => add_manager_note,
+    "operations/tournaments/its_players/add_pair.steps.rs" => add_pair,
+    "operations/tournaments/its_players/add_player.steps.rs" => add_player,
+    "operations/tournaments/its_players/add_players.steps.rs" => add_players,
+    "operations/tournaments/its_people/add_scorer.steps.rs" => add_scorer,
+    "operations/tournaments/its_competitions/add_swiss.steps.rs" => add_swiss,
+    "operations/tournaments/its_teams/add_team.steps.rs" => add_team,
+    "operations/tournaments/its_teams/add_team_player.steps.rs" => add_team_player,
+    "operations/tournaments/its_competitions/add_test.steps.rs" => add_test,
+    "operations/tournaments/websites/addresses_of_website.steps.rs" => addresses_of_website,
+    "operations/tournaments/itself/administrators.steps.rs" => administrators,
+    "operations/tournaments/anonymising/anonymise_players.steps.rs" => anonymise_players,
+    "operations/tournaments/anonymising/anonymisings_done.steps.rs" => anonymisings_done,
+    "operations/tournaments/its_competitions/archive_competition.steps.rs" => archive_competition,
+    "operations/tournaments/its_players/archive_player.steps.rs" => archive_player,
+    "operations/tournaments/its_teams/archive_team.steps.rs" => archive_team,
+    "operations/tournaments/its_teams/archive_team_player.steps.rs" => archive_team_player,
+    "operations/tournaments/itself/archive_tournament.steps.rs" => archive_tournament,
+    "operations/tournaments/its_commentaries/change_commentary_title.steps.rs" => change_commentary_title,
+    "operations/tournaments/its_competitions/change_competition_kind.steps.rs" => change_competition_kind,
+    "operations/tournaments/its_players/change_player_world_ranking_name.steps.rs" => change_player_world_ranking_name,
+    "operations/tournaments/its_teams/change_team_player_world_ranking_name.steps.rs" => change_team_player_world_ranking_name,
+    "operations/tournaments/websites/competition_names_of_website.steps.rs" => competition_names_of_website,
+    "operations/tournaments/for_apps/competition_of_tournament_for_apps.steps.rs" => competition_of_tournament_for_apps,
+    "operations/tournaments/public_pages/competition_page.steps.rs" => competition_page,
+    "operations/tournaments/its_competitions/competitions_of_tournament.steps.rs" => competitions_of_tournament,
+    "operations/tournaments/itself/create_tournament.steps.rs" => create_tournament,
+    "operations/tournaments/its_notes/delete_manager_note.steps.rs" => delete_manager_note,
+    "operations/tournaments/itself/delete_tournament.steps.rs" => delete_tournament,
+    "operations/tournaments/its_notes/edit_manager_note.steps.rs" => edit_manager_note,
+    "operations/tournaments/itself/events_of_tournament.steps.rs" => events_of_tournament,
+    "operations/tournaments/for_apps/games_for_apps.steps.rs" => games_for_apps,
+    "operations/tournaments/its_competitions/games_of_tournament.steps.rs" => games_of_tournament,
+    "operations/tournaments/its_notes/manager_note_to_edit.steps.rs" => manager_note_to_edit,
+    "operations/tournaments/its_notes/manager_notes_of_tournament.steps.rs" => manager_notes_of_tournament,
+    "operations/tournaments/its_people/managers_of_tournament.steps.rs" => managers_of_tournament,
+    "operations/tournaments/its_competitions/move_competition.steps.rs" => move_competition,
+    "operations/tournaments/its_players/move_player.steps.rs" => move_player,
+    "operations/tournaments/its_teams/move_team.steps.rs" => move_team,
+    "operations/tournaments/its_teams/move_team_player.steps.rs" => move_team_player,
+    "operations/tournaments/websites/player_of_website.steps.rs" => player_of_website,
+    "operations/tournaments/for_apps/players_for_apps.steps.rs" => players_for_apps,
+    "operations/tournaments/its_teams/players_of_team.steps.rs" => players_of_team,
+    "operations/tournaments/its_players/players_of_tournament.steps.rs" => players_of_tournament,
+    "operations/tournaments/anonymising/players_to_anonymise.steps.rs" => players_to_anonymise,
+    "operations/tournaments/public_pages/public_block_of_tournament.steps.rs" => public_block_of_tournament,
+    "operations/tournaments/public_pages/public_commentaries_of_tournament.steps.rs" => public_commentaries_of_tournament,
+    "operations/tournaments/public_pages/public_commentary_of_tournament.steps.rs" => public_commentary_of_tournament,
+    "operations/tournaments/public_pages/public_group_of_tournament.steps.rs" => public_group_of_tournament,
+    "operations/tournaments/public_pages/public_knockout_of_tournament.steps.rs" => public_knockout_of_tournament,
+    "operations/tournaments/public_pages/public_manager_note_of_tournament.steps.rs" => public_manager_note_of_tournament,
+    "operations/tournaments/public_pages/public_manager_notes_of_tournament.steps.rs" => public_manager_notes_of_tournament,
+    "operations/tournaments/public_pages/public_player_of_tournament.steps.rs" => public_player_of_tournament,
+    "operations/tournaments/public_pages/public_players_of_tournament.steps.rs" => public_players_of_tournament,
+    "operations/tournaments/public_pages/public_rankings_of_tournament.steps.rs" => public_rankings_of_tournament,
+    "operations/tournaments/public_pages/public_swiss_of_tournament.steps.rs" => public_swiss_of_tournament,
+    "operations/tournaments/public_pages/public_team_summary_of_tournament.steps.rs" => public_team_summary_of_tournament,
+    "operations/tournaments/public_pages/public_test_of_tournament.steps.rs" => public_test_of_tournament,
+    "operations/tournaments/websites/recent_results.steps.rs" => recent_results,
+    "operations/tournaments/its_people/remove_manager.steps.rs" => remove_manager,
+    "operations/tournaments/itself/remove_notable_status.steps.rs" => remove_notable_status,
+    "operations/tournaments/its_people/remove_scorer.steps.rs" => remove_scorer,
+    "operations/tournaments/its_players/representing_matching.steps.rs" => representing_matching,
+    "operations/tournaments/its_competitions/restore_competition.steps.rs" => restore_competition,
+    "operations/tournaments/its_players/restore_player.steps.rs" => restore_player,
+    "operations/tournaments/its_teams/restore_team.steps.rs" => restore_team,
+    "operations/tournaments/its_teams/restore_team_player.steps.rs" => restore_team_player,
+    "operations/tournaments/itself/restore_tournament.steps.rs" => restore_tournament,
+    "operations/tournaments/its_people/scorers_of_tournament.steps.rs" => scorers_of_tournament,
+    "operations/tournaments/websites/search.steps.rs" => search,
+    "operations/tournaments/websites/search_players_of_website.steps.rs" => search_players_of_website,
+    "operations/tournaments/for_apps/standings_for_apps.steps.rs" => standings_for_apps,
+    "operations/tournaments/its_commentaries/start_commentary.steps.rs" => start_commentary,
+    "operations/tournaments/public_pages/team_page.steps.rs" => team_page,
+    "operations/tournaments/its_teams/teams_of_tournament.steps.rs" => teams_of_tournament,
+    "operations/tournaments/itself/tournament_fingerprints.steps.rs" => tournament_fingerprints,
+    "operations/tournaments/for_apps/tournament_for_apps.steps.rs" => tournament_for_apps,
+    "operations/tournaments/websites/tournament_names_of_website.steps.rs" => tournament_names_of_website,
+    "operations/tournaments/public_pages/tournament_page.steps.rs" => tournament_page,
+    "operations/tournaments/itself/tournament_to_change.steps.rs" => tournament_to_change,
+    "operations/tournaments/itself/tournament_years.steps.rs" => tournament_years,
+    "operations/tournaments/itself/tournament_years_of_account.steps.rs" => tournament_years_of_account,
+    "operations/tournaments/itself/tournaments_archived.steps.rs" => tournaments_archived,
+    "operations/tournaments/websites/tournaments_at_addresses.steps.rs" => tournaments_at_addresses,
+    "operations/tournaments/itself/tournaments_changed_year.steps.rs" => tournaments_changed_year,
+    "operations/tournaments/for_apps/tournaments_for_apps.steps.rs" => tournaments_for_apps,
+    "operations/tournaments/websites/tournaments_in_days.steps.rs" => tournaments_in_days,
+    "operations/tournaments/websites/tournaments_in_year.steps.rs" => tournaments_in_year,
+    "operations/tournaments/websites/tournaments_named.steps.rs" => tournaments_named,
+    "operations/tournaments/itself/tournaments_of_account.steps.rs" => tournaments_of_account,
+    "operations/tournaments/websites/upcoming_tournaments.steps.rs" => upcoming_tournaments,
+    "operations/tournaments/its_competitions/update_block.steps.rs" => update_block,
+    "operations/tournaments/its_competitions/update_knockout.steps.rs" => update_knockout,
+    "operations/tournaments/its_players/update_player.steps.rs" => update_player,
+    "operations/tournaments/its_competitions/update_swiss.steps.rs" => update_swiss,
+    "operations/tournaments/its_teams/update_team.steps.rs" => update_team,
+    "operations/tournaments/its_teams/update_team_player.steps.rs" => update_team_player,
+    "operations/tournaments/its_competitions/update_test.steps.rs" => update_test,
+    "operations/tournaments/itself/update_tournament.steps.rs" => update_tournament,
+    "operations/tournaments/itself/what_a_key_may_do_in_tournament.steps.rs" => what_a_key_may_do_in_tournament,
     "operations/world_rankings/import_world_ranking_players.steps.rs" => import_world_ranking_players,
     "operations/world_rankings/refresh_world_ranking_player_names.steps.rs" => refresh_world_ranking_player_names,
     "operations/world_rankings/tournaments_in_unlisted_countries.steps.rs" => tournaments_in_unlisted_countries,

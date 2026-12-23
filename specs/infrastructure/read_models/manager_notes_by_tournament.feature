@@ -26,7 +26,7 @@ Feature: Finding a tournament's notes without reading what they say
   last changed, and not when it was written or its slug. A note deleted is not
   found among the tournament's notes; but its slug stays taken, so that a note
   added after it is never found where it was
-  (`application/operations/tournaments/add_manager_note.feature`), and
+  (`application/operations/tournaments/its_notes/add_manager_note.feature`), and
   so it is kept for that.
 
   The read model is asked for a tournament's notes, and answers them the most

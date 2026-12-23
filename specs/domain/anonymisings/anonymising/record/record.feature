@@ -1,7 +1,7 @@
 Feature: Recording an anonymising
 
   An administrator anonymises the players a person asked to have their name
-  taken off (`application/operations/tournaments/anonymise_players.feature`).
+  taken off (`application/operations/tournaments/anonymising/anonymise_players.feature`).
   What the site keeps of each tournament says only that its player was
   anonymised, and nothing of the person (`anonymise_player.feature`). So the
   administrator's own account of it is kept as well, as a thing of its own: an

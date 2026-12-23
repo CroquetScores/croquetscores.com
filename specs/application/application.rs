@@ -48,7 +48,7 @@ mod command_validator;
 mod layers;
 #[path = "mediator.steps.rs"]
 mod mediator;
-#[path = "operations/tournaments/placings_of_block.steps.rs"]
+#[path = "operations/tournaments/its_competitions/placings_of_block.steps.rs"]
 mod placings_of_block;
 #[path = "mediator/query_handler.steps.rs"]
 mod query_handler;
@@ -80,7 +80,7 @@ every! {
     "layers.steps.rs" => layers,
     "mediator.steps.rs" => mediator,
     "operations/help/search_help.steps.rs" => search_help,
-    "operations/tournaments/placings_of_block.steps.rs" => placings_of_block,
+    "operations/tournaments/its_competitions/placings_of_block.steps.rs" => placings_of_block,
     "operations/world_rankings/world_ranking_player_games_for_apps.steps.rs" => world_ranking_player_games_for_apps,
     "mediator/query_handler.steps.rs" => query_handler,
     "mediator/query_validator.steps.rs" => query_validator,
