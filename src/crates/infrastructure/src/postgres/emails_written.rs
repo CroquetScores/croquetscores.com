@@ -32,6 +32,17 @@ impl PostgresEmailsWritten {
     pub fn new(unit_of_work: Arc<UnitOfWork>) -> Self {
         Self { unit_of_work }
     }
+
+    // Locked by whom it counts for, for the rest of the request, so that a second request counting
+    // for the same whoever waits until the first has written, and counts what it wrote. Asked first
+    // and written after without it, both would find room for one more.
+    async fn hold(&self, named: &str) -> Result<(), Failure> {
+        sqlx::query("select pg_advisory_xact_lock(hashtextextended($1, 0))")
+            .bind(format!("emails_written:{named}"))
+            .execute(self.unit_of_work.connection()?.get())
+            .await?;
+        Ok(())
+    }
 }
 
 #[async_trait]
@@ -47,21 +58,36 @@ impl EmailsWritten for PostgresEmailsWritten {
         Ok(())
     }
 
-    // Locked by whom it counts for, for the rest of the request, so that a second request counting
-    // for the same whoever waits until the first has written, and counts what it wrote. Asked first
-    // and written after without it, both would find room for one more.
     /// How many emails were written to `whom` after `since`.
     async fn count_since(&self, whom: &WrittenTo, since: ReadOnlyDate) -> Result<u64, Failure> {
         let named = named(whom);
-        sqlx::query("select pg_advisory_xact_lock(hashtextextended($1, 0))")
-            .bind(format!("emails_written:{named}"))
-            .execute(self.unit_of_work.connection()?.get())
-            .await?;
+        self.hold(&named).await?;
         let written: i64 = sqlx::query_scalar(
             "select count(*) from emails_written where written_to = $1 and written_at > to_timestamp($2 / 1000.0)",
         )
         .bind(named)
         .bind(since.to_millis())
+        .fetch_one(self.unit_of_work.connection()?.get())
+        .await?;
+        Ok(u64::try_from(written)?)
+    }
+
+    /// How many emails of `kind` were written to `whom` after `since`, or in all.
+    async fn count_of_kind(
+        &self,
+        whom: &WrittenTo,
+        kind: &str,
+        since: Option<ReadOnlyDate>,
+    ) -> Result<u64, Failure> {
+        let named = named(whom);
+        self.hold(&named).await?;
+        let written: i64 = sqlx::query_scalar(
+            "select count(*) from emails_written where written_to = $1 and kind = $2
+             and ($3::bigint is null or written_at > to_timestamp($3 / 1000.0))",
+        )
+        .bind(named)
+        .bind(kind)
+        .bind(since.map(ReadOnlyDate::to_millis))
         .fetch_one(self.unit_of_work.connection()?.get())
         .await?;
         Ok(u64::try_from(written)?)

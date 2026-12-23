@@ -27,7 +27,8 @@ Feature: Asking for a way back in to an account
   whichever it is: an account is looked up and loaded, counted, linked to, and
   one email queued and counted, an address with no account having an account
   nobody has to stand in for its own. What is left to tell them apart is
-  reading an account's events where it has some.
+  reading an account's events where it has some, and queuing nothing for an
+  address that has been sent the link to register as often as it may be.
 
   The address's own rules are asked on the way in, as every command's are. An
   address that is not one cannot be emailed at all, and whoever typed it is
@@ -43,6 +44,9 @@ Feature: Asking for a way back in to an account
   has one, since it is the same inbox. Past the limit nothing is sent, and the
   asking answers exactly as it always does: a limit that said it had been
   reached would say the address was worth asking about.
+
+  The link to register is held to less: an address is sent it at most twice a
+  day, and 10 times in all.
 
   An asking sent twice — because an answer was lost on its way back — carries
   the same request id both times, and the second finds the first and answers
@@ -200,6 +204,102 @@ Feature: Asking for a way back in to an account
       Given "someone@example.com" has an account, confirmed
       And "someone@example.com" has been registered 3 times in the last hour
       And an hour and a minute have passed
+      When a way back in is asked for "someone@example.com"
+      Then the email "Email.SetNewPassword" is queued for "someone@example.com"
+
+  Rule: An address with no account is sent the link to register at most twice a day, and 10 times in all
+
+    The hourly limit alone lets an address be sent 72 emails a day, and the
+    person who reads them may never have asked: anybody can type an address
+    that is not theirs. The link to register says the same thing every time
+    and does not stop working, so a second is for the first having been lost,
+    and more than a few tell their reader nothing. Emails nobody asked for are
+    marked as spam, which harms the delivery of every email the site sends.
+
+    The day is the 24 hours before the asking, and not a day of the calendar.
+    The 10 are counted over all the time there has been, so an address that
+    has had them is never sent another; its owner can still register. Both
+    limits are over all the websites together, since they fill the same inbox.
+    Only the link to register is held to them: whoever registers after being
+    sent it has an account, and is sent what an account is sent.
+
+    Scenario Outline: The first asking is sent a link to register
+      Given the asking is from "<website>"
+      When a way back in is asked for "nobody@example.com"
+      Then the email "Email.RegisterInstead" is queued for "nobody@example.com"
+
+      Examples:
+        | website            |
+        | croquetscores.com  |
+        | gateballscores.com |
+
+    Scenario: A second asking the same day is sent it again
+      Given a way back in is asked for "nobody@example.com"
+      When a way back in is asked for "nobody@example.com"
+      Then 2 emails are queued for "nobody@example.com"
+
+    Scenario Outline: A third asking the same day is sent nothing
+      Given the asking is from "<website>"
+      And a way back in has been asked for "nobody@example.com" 2 times
+      And 23 hours have passed
+      When a way back in is asked for "nobody@example.com"
+      Then 2 emails are queued for "nobody@example.com"
+
+      Examples:
+        | website            |
+        | croquetscores.com  |
+        | gateballscores.com |
+
+    Scenario: Askings from one website count on the other
+      Given the asking is from "gateballscores.com"
+      And a way back in has been asked for "nobody@example.com" 2 times
+      And the asking is from "croquetscores.com"
+      When a way back in is asked for "nobody@example.com"
+      Then 2 emails are queued for "nobody@example.com"
+
+    Scenario: The address written another way counts as the same address
+      Given "nobody@example.com" has been written to 2 times in the last hour
+      When a way back in is asked for "NOBODY@Example.com"
+      Then nothing more is queued to be sent, to any address
+
+    Scenario: Another address is still sent its own
+      Given a way back in has been asked for "nobody@example.com" 2 times
+      When a way back in is asked for "nobody.else@example.com"
+      Then the email "Email.RegisterInstead" is queued for "nobody.else@example.com"
+
+    Scenario: Past the day's limit, asking answers as it always does
+      Given a way back in has been asked for "nobody@example.com" 2 times
+      When a way back in is asked for "nobody@example.com"
+      Then the two askings answer the same
+
+    Scenario: More than a day later, the link to register is sent again
+      Given a way back in has been asked for "nobody@example.com" 2 times
+      And 25 hours have passed
+      When a way back in is asked for "nobody@example.com"
+      Then 3 emails are queued for "nobody@example.com"
+
+    Scenario: An address sent it 9 times is sent it a tenth
+      Given "nobody@example.com" has been written to 9 times in the last hour
+      And 1000 hours have passed
+      When a way back in is asked for "nobody@example.com"
+      Then the email "Email.RegisterInstead" is queued for "nobody@example.com"
+
+    Scenario: An address sent it 10 times is never sent it again
+      Given "nobody@example.com" has been written to 10 times in the last hour
+      And 1000 hours have passed
+      When a way back in is asked for "nobody@example.com"
+      Then nothing more is queued for "nobody@example.com"
+
+    Scenario: Whoever registers after 2 in a day is sent a link to set a new password
+      Given "someone@example.com" has been written to 2 times in the last hour
+      And "someone@example.com" has an account, confirmed
+      When a way back in is asked for "someone@example.com"
+      Then the email "Email.SetNewPassword" is queued for "someone@example.com"
+
+    Scenario: Whoever registers after 10 in all is sent a link to set a new password
+      Given "someone@example.com" has been written to 10 times in the last hour
+      And 1000 hours have passed
+      And "someone@example.com" has an account, confirmed
       When a way back in is asked for "someone@example.com"
       Then the email "Email.SetNewPassword" is queued for "someone@example.com"
 

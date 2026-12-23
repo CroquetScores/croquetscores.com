@@ -26,7 +26,7 @@ use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
-use crate::moments::{AN_HOUR, shifted_by};
+use crate::moments::{A_DAY, AN_HOUR, shifted_by};
 use crate::operations::accounts::passwords::set_new_password_links::SET_NEW_PASSWORD_LINK_HOURS;
 use crate::operations::accounts::profile::accounts_by_address::FindsAccountByAddress;
 use crate::operations::accounts::registering::confirmation_links::{
@@ -128,6 +128,12 @@ impl CommandValidator for ResetPasswordValidator {
 const SET_NEW_PASSWORD: &str = "Email.SetNewPassword";
 const REGISTER_INSTEAD: &str = "Email.RegisterInstead";
 
+// The most an address with no account is sent the link to register, a day and in all. Less than any
+// inbox is sent an hour, because the person who reads it may never have asked, it says the same
+// every time, and its link does not stop working.
+const REGISTER_INSTEAD_A_DAY: u64 = 2;
+const REGISTER_INSTEAD_IN_ALL: u64 = 10;
+
 fn link_of(kind: &str) -> Option<(LinkPurpose, i64)> {
     match kind {
         SET_NEW_PASSWORD => Some((LinkPurpose::SetNewPassword, SET_NEW_PASSWORD_LINK_HOURS)),
@@ -199,6 +205,24 @@ impl<E: EventStore<Event = Event>> ResetPasswordHandler<E> {
         }
     }
 
+    // Whether `whom` has been sent the link to register as often as it may be, at `at`.
+    async fn told_to_register_enough(
+        &self,
+        whom: &WrittenTo,
+        at: ReadOnlyDate,
+    ) -> Result<bool, Failure> {
+        let a_day_ago = shifted_by(at, -A_DAY);
+        let lately = self
+            .written
+            .count_of_kind(whom, REGISTER_INSTEAD, Some(a_day_ago))
+            .await?;
+        let in_all = self
+            .written
+            .count_of_kind(whom, REGISTER_INSTEAD, None)
+            .await?;
+        Ok(lately >= REGISTER_INSTEAD_A_DAY || in_all >= REGISTER_INSTEAD_IN_ALL)
+    }
+
     // Queues `kind` to `to`, about `account` where there is one, and counts it against `whom`. A link
     // is made whatever the kind, for `looked_up`, and dropped where the kind carries none, so that
     // an asking about no account does the work one about an account does.
@@ -252,7 +276,8 @@ impl<E: EventStore<Event = Event>> ResetPasswordHandler<E> {
 /// The shape of the work is the same whoever the address belongs to, because the answer must not
 /// say: an account is looked up and loaded, counted, linked to and one email queued and counted,
 /// whether the address has an account, has one that is waiting to be confirmed, or has none at all.
-/// What is left to tell them apart is reading an account's events where it has some.
+/// What is left to tell them apart is reading an account's events where it has some, and queuing
+/// nothing for an address that has been sent the link to register as often as it may be.
 ///
 /// A link to set a new password lasts an hour. It is shorter than the day a link to confirm an
 /// address lasts because of what it does: whoever follows it chooses the password the account is
@@ -315,11 +340,17 @@ impl<E: EventStore<Event = Event>> CommandHandler for ResetPasswordHandler<E> {
         if inboxes_are_full(self.written.as_ref(), &[&by_account, &by_address], at).await? {
             return Ok(());
         }
+        // Counted whoever the address belongs to, so that an address with an account does the same
+        // work, though only one without is held to it.
+        let told_enough = self.told_to_register_enough(&by_address, at).await?;
 
         // To the address the account holds where there is one, never the one this asking typed:
         // an address differing only in case is the same address, and not every mail host thinks
         // so.
         let Some(account) = account else {
+            if told_enough {
+                return Ok(());
+            }
             return self
                 .write(
                     command,
