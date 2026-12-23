@@ -10,7 +10,7 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::german::GERMAN;
-use croquetscores_web::languages::language::{Language, words};
+use croquetscores_web::languages::page_words::{Language, words};
 use cucumber::{World, given, then, when};
 use regex::Regex;
 

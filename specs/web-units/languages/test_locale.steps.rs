@@ -6,7 +6,7 @@
 //! them should fail these scenarios and not follow them, as the scenarios of the website alone
 //! write them again (`specs/web/support/languages.rs`).
 use croquetscores_web::languages::english::ENGLISH;
-use croquetscores_web::languages::language::Language;
+use croquetscores_web::languages::page_words::Language;
 use croquetscores_web::languages::test_locale::{TEST_LOCALE, marked};
 use cucumber::{World, then, when};
 

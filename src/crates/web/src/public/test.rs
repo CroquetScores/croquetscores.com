@@ -11,7 +11,7 @@ use croquetscores_application::operations::tournaments::public_test_of_tournamen
     GameOfTestMatch, MatchOfTest, TeamOfTest, TestToRead,
 };
 
-use crate::languages::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::writing::escape::escape;
 use crate::writing::numbers::number_in;
 

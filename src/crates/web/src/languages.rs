@@ -2,7 +2,7 @@
 //! `specs/web-units/languages.feature` says which there are, and each language's own
 //! feature, in `specs/web-units/languages/`, holds its catalogue to English's. The words
 //! readers use that the help does not are kept beside them, in `help_synonyms`; how a page finds
-//! the words of its reader's language, in `language`; and the language the specs find words by
+//! the words of its reader's language, in `page_words`; and the language the specs find words by
 //! that did not come from a catalogue, in `test_locale`.
 
 pub mod afrikaans;
@@ -12,9 +12,9 @@ pub mod english;
 pub mod german;
 pub mod greek;
 pub mod help_synonyms;
-pub mod language;
 pub mod latvian;
 pub mod norwegian;
+pub mod page_words;
 pub mod portuguese;
 pub mod spanish;
 pub mod swedish;

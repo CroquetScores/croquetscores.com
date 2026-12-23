@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 
-use crate::languages::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::writing::escape::escape;
 
 /// Which accounts an item is offered to, where it is not offered to all.

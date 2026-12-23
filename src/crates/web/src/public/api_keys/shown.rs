@@ -2,7 +2,7 @@
 //! own, drawn and answered with.
 
 use crate::errors::Failed;
-use crate::languages::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::page::dialog::{Dialog, Modal, render_dialog, render_modal_dialog};
 use crate::page::form::Typed;
 use crate::page::layout::{Frame, Shell, render};

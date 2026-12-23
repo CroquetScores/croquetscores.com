@@ -43,7 +43,7 @@ use url::form_urlencoded;
 
 use crate::assets::Assets;
 use crate::errors::Failed;
-use crate::languages::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::tournament_lists::{
     Asked, Listing, Page, Sorting, asked_of, chosen_of, drawn, filter, keeping_filter,
     refused_with, send_to_days_chosen, sent_page, sent_refused, settled_when_pressed, table,

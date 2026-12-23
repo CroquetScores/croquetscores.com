@@ -26,7 +26,7 @@ use croquetscores_application::operations::accounts::ask_to_set_password::AskToS
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::{Failed, not_there};
-use crate::languages::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, render_dialog};
 use crate::page::layout::{Frame, Shell, encoded_component, render};
 use crate::page::theme::theme_of;

@@ -38,7 +38,7 @@ use croquetscores_domain::refused::Refused;
 use serde_json::json;
 
 use crate::errors::Failed;
-use crate::languages::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::page::dialog::{Dialog, Elsewhere, render_dialog};
 use crate::page::form::{Typed, refused_form, typed_in};
 use crate::page::layout::Frame;

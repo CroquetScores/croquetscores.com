@@ -20,7 +20,7 @@ use croquetscores_application::operations::tournaments::public_group_of_tourname
 use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
 
 use crate::errors::{Failed, not_there};
-use crate::languages::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::public::PublicPages;
 use crate::public::team_summary::team_summary_table;
 use crate::public::tournament_lists::sent_page;

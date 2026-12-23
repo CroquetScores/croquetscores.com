@@ -1,7 +1,7 @@
 //! The pages of a reader's API keys, in `public/api_keys.rs`: the form a key is added with, and
 //! the limits it asks for.
 
-use crate::languages::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::page::dialog::{Dialog, Field, Kind, OnlyWhen, SelectOption};
 use crate::page::form::Typed;
 use croquetscores_application::operations::tournaments::tournaments_named::TournamentNamed;

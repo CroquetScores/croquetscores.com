@@ -162,7 +162,7 @@ use crate::discovery::security_txt::register_security_file;
 use crate::discovery::web_app_manifest::link_the_manifest;
 use crate::email::email_queue_sending::QueueToSend;
 use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
-use crate::languages::language::{Language, speak_to_requests};
+use crate::languages::page_words::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
 use crate::page::page_preview::preview_pages;
 use crate::page::theme::read_themes;
@@ -862,9 +862,9 @@ impl fmt::Debug for Serving {
 /// it is on, and nothing else of the application, with an address nothing answers answered as not
 /// there. Every request is stamped with the moment the clock read as it arrived
 /// (`requests/requested_at.rs`), placed on the website it was sent to (site.rs), spoken to in its language
-/// (language.rs), read for its theme (theme.rs), refused while database access is off but for an
-/// administrator turning it on again, before its reader is asked (maintenance.rs), read for its
-/// reader (reader.rs), counted against the pages its address may ask for in a minute where
+/// (`languages/page_words.rs`), read for its theme (theme.rs), refused while database access is off
+/// but for an administrator turning it on again, before its reader is asked (maintenance.rs), read
+/// for its reader (reader.rs), counted against the pages its address may ask for in a minute where
 /// `serving` gives an allowance (`requests/page_limit.rs`), and refused where it would change something and
 /// came from another site (`requests/cross_site.rs`); every page a reader is sent to is given its canonical
 /// link and its preview as it leaves all of those (`page_preview.rs`); every failure is answered as

@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use crate::languages::english::ENGLISH;
-use crate::languages::language::{Language, words};
+use crate::languages::page_words::{Language, words};
 
 /// Its tag, which no browser asks for unless it is a scenario's.
 pub const TEST_LOCALE_TAG: &str = "en-XA";

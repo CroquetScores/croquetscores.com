@@ -1,7 +1,7 @@
 //! The pages of a reader's API keys, in `public/api_keys.rs`: what scripting adds to the list and
 //! to the form on a page of its own.
 
-use crate::languages::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::writing::escape::escape;
 
 use super::form::said;

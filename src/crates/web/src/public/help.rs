@@ -43,7 +43,7 @@ use crate::help::pages::{HELP_IMAGES_PATH, HELP_PATH};
 use crate::help::search::{
     answer_help_question, help_address, is_javascript_space, question_asked,
 };
-use crate::languages::language::{direction_attribute, speaking_of};
+use crate::languages::page_words::{direction_attribute, speaking_of};
 use crate::public::help_search_panel::{HelpSearched, help_search_panel};
 use crate::public::{PublicPages, words_in_the_shell};
 use crate::site::site_name_of;

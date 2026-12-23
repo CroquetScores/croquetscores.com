@@ -32,7 +32,7 @@ use croquetscores_application::operations::tournaments::tournaments_in_year::Tou
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 
 use crate::errors::{Failed, not_there};
-use crate::languages::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::fields_of;
 use crate::public::tournament_lists::{

@@ -54,7 +54,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
-use crate::languages::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::block::grid;
 use crate::public::block_summary::summary;

@@ -19,7 +19,7 @@ use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
 use crate::errors::Failed;
-use crate::languages::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::layout::{Frame, PageName, Shell, render};
 use crate::page::theme::theme_of;
 use crate::public::tournament_lists::{

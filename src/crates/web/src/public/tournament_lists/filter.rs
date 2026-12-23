@@ -9,7 +9,7 @@ use croquetscores_domain::tournaments::value_objects::country::Country;
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::languages::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::readers::remembered_filter::FILTER_LIST;
 use crate::readers::remembered_sorting::KEEP;
 use crate::writing::country_order::CountryToChoose;

@@ -38,7 +38,7 @@ use croquetscores_application::operations::accounts::what_a_confirmation_link_is
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::Failed;
-use crate::languages::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::page::form::{Form, Submitted, Typed, submit_form, typed_in};
 use crate::page::layout::{Frame, Shell, encoded_component, render};

@@ -29,7 +29,7 @@ use croquetscores_application::operations::accounts::account_profile::AccountPro
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::Failed;
-use crate::languages::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::page::account_menu::{OfferedTo, offered_to};
 use crate::page::layout::{Frame, Shell, encoded_component, render};
 use crate::page::theme::theme_of;

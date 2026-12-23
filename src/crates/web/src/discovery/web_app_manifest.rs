@@ -25,7 +25,7 @@ use serde_json::json;
 use crate::assets::Assets;
 use crate::discovery::search_engines::vary_by_host;
 use crate::errors::not_there;
-use crate::languages::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::site::{Placed, site_name_for, website_of};
 use crate::writing::escape::escape;
 

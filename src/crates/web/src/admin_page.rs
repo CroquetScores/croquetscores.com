@@ -34,7 +34,7 @@ use sha2::{Digest, Sha256};
 use crate::assets::content_type_of;
 use crate::errors::{Failed, WithStatus, not_there};
 use crate::help::library::HelpLibrary;
-use crate::languages::language::{Speaking, direction_attribute, speaking_of};
+use crate::languages::page_words::{Speaking, direction_attribute, speaking_of};
 use crate::page::account_menu::AccountMenu;
 use crate::page::layout::{SiteBar, SiteFooter, site_bar, site_footer, try_website_banner};
 use crate::page::text_size_script::TEXT_SIZE_SCRIPT;

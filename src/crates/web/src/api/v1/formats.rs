@@ -18,7 +18,7 @@ use crate::api::v1::conditional::{object, send_conditionally, text};
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::tournaments::asked_in;
 use crate::api::v1::{refusal, with_headers};
-use crate::languages::language::{offered_as, speaking_in, speaking_of};
+use crate::languages::page_words::{offered_as, speaking_in, speaking_of};
 use crate::site::website_of;
 
 /// The formats the website asked offers, each by the name it is made by, its name in the reader's

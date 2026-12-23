@@ -13,9 +13,9 @@
 //! placed on no website, the health check's, since there is no website for it to name.
 //!
 //! It is laid over the placing, and reads the website and the language from what the answer
-//! carries of them (site.rs, language.rs), so that it sees the answer as it leaves every part
-//! that draws a page and the address it names is the website's own, worked out from what the
-//! request was placed on and never from the host it was sent with.
+//! carries of them (site.rs, `languages/page_words.rs`), so that it sees the answer as it leaves
+//! every part that draws a page and the address it names is the website's own, worked out from what
+//! the request was placed on and never from the host it was sent with.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -29,7 +29,7 @@ use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 
 use crate::errors::Failed;
-use crate::languages::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::site::{Placed, site_name_for};
 use crate::writing::escape::escape;
 

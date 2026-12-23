@@ -33,7 +33,7 @@ use croquetscores_application::operations::tournaments::public_commentary_of_tou
 };
 
 use crate::errors::{Failed, not_there};
-use crate::languages::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::page::form::typed_in;
 use crate::public::PublicPages;
 use crate::public::commentary::{

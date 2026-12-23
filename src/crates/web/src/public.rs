@@ -16,7 +16,7 @@ use uuid::Uuid;
 use crate::assets::Assets;
 use crate::discovery::web_app_manifest::register_web_app_manifest;
 use crate::help::library::HelpLibrary;
-use crate::languages::language::speaking_of;
+use crate::languages::page_words::speaking_of;
 use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;
 use crate::readers::reader::{has_password, reader_known, signed_in};

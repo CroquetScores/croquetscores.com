@@ -1,7 +1,7 @@
 //! The pages of a reader's API keys, in `public/api_keys.rs`: a key as its owner sees it, and the
 //! question asked before one is revoked.
 
-use crate::languages::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::page::layout::encoded_component;
 use crate::writing::escape::escape;
 use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown;

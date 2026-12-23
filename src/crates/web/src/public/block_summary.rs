@@ -11,7 +11,7 @@ use croquetscores_application::operations::tournaments::public_block_of_tourname
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_sides;
 
 use crate::assets::Assets;
-use crate::languages::language::Speaking;
+use crate::languages::page_words::Speaking;
 use crate::public::block::{a_word_to_a_line, place_shown, tie_break_said};
 use crate::public::tournament_pages::{Marking, PlayerShown, player_shown};
 use crate::writing::escape::escape;

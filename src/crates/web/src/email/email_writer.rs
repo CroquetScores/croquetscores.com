@@ -10,7 +10,7 @@ use croquetscores_application::ports::email_writer::{EmailToWrite, EmailWriter, 
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::languages::language::{Language, direction_attribute, speaking_in};
+use crate::languages::page_words::{Language, direction_attribute, speaking_in};
 use crate::site::site_name_for;
 use crate::writing::escape::escape;
 

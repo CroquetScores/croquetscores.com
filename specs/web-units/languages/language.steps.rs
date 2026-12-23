@@ -1,8 +1,8 @@
 //! The steps of `language.feature`, carried out in a browser against
-//! `src/crates/web/src/languages/language.rs`, by way of the example form `form.feature` is carried
-//! out against and the two example pages that fail beside it, served on a socket of their own. Not
-//! a harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
-//! (`AI.md` section 1).
+//! `src/crates/web/src/languages/page_words.rs`, by way of the example form `form.feature` is
+//! carried out against and the two example pages that fail beside it, served on a socket of their
+//! own. Not a harness of cargo's: cucumber reads the feature and calls these, and there are no
+//! tests besides (`AI.md` section 1).
 use crate::browser;
 use crate::example_failures;
 use crate::example_form;

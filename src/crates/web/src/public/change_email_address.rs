@@ -46,7 +46,7 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::{Failed, not_there};
-use crate::languages::language::{Speaking, speaking_of};
+use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::page::form::{Typed, refused_form, typed_in};
 use crate::page::layout::{Frame, Shell, render};
