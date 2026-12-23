@@ -33,6 +33,15 @@ const kinds: readonly Kind[] = ["block", "knockout", "swiss"];
 // other could not be drawn, so is not offered to be refused.
 const placesOffered = [2, 4, 8, 16, 32, 64, 128] as const;
 
+// The rounds a block is offered, and what each is called. More are hardly ever
+// wanted, so are not offered, but a block may already have them, and it is then
+// shown with none of these chosen.
+const roundRobinsOffered = [
+  { rounds: "1", words: "admin.competition.rounds.single" },
+  { rounds: "2", words: "admin.competition.rounds.double" },
+  { rounds: "3", words: "admin.competition.rounds.triple" },
+] as const;
+
 // The ways a block's players level on matches won can be told apart, in the
 // order they are offered, the first being what a block goes by unless it is
 // told otherwise. Taken from the tie breaks there are rather than written out
@@ -611,19 +620,30 @@ export const CompetitionDialog = ({
                 name="rounds"
                 label={say("admin.competition.rounds")}
                 refused={refusedFor("playedIn")}
+                lifted
               >
                 {(tied) => (
-                  <input
+                  <select
                     {...tied}
-                    type="text"
-                    inputMode="numeric"
-                    placeholder=" "
-                    autoComplete="off"
                     value={playedIn}
                     onChange={(event) => {
                       setPlayedIn(event.target.value);
                     }}
-                  />
+                  >
+                    {/* A block of more rounds than are offered shows none
+                      chosen. Without an option of its own the list would show
+                      the first, which is not what the block is played in. */}
+                    {roundRobinsOffered.some(
+                      ({ rounds: offered }) => offered === playedIn,
+                    ) ? null : (
+                      <option value={playedIn} hidden disabled />
+                    )}
+                    {roundRobinsOffered.map(({ rounds: offered, words }) => (
+                      <option key={offered} value={offered}>
+                        {say(words)}
+                      </option>
+                    ))}
+                  </select>
                 )}
               </Field>
             ) : null}

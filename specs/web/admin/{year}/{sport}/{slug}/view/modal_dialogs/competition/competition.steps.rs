@@ -8,6 +8,8 @@
 mod dialogs_over_it;
 #[path = "support/competition/its_kind.rs"]
 mod its_kind;
+#[path = "support/competition/its_round_robin.rs"]
+mod its_round_robin;
 #[path = "support/competition/its_tie_break.rs"]
 mod its_tie_break;
 #[path = "support/competition/places_and_rounds.rs"]
