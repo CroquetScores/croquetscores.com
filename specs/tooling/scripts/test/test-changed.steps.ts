@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import type { SpecWorld } from "../support/world.js";
+import type { SpecWorld } from "../../support/world.js";
 
 // The script is run over a repository of the scenario's own, made with git and
 // holding a copy of the script, and of what it imports, because it finds the repository it is in from
@@ -46,7 +46,7 @@ const git = (folder: string, ...args: string[]): void => {
 Given("a repository with a main branch", function (this: SpecWorld) {
   const folder = mkdtempSync(join(tmpdir(), "test-changed-"));
   mkdirSync(join(folder, "scripts", "test"), { recursive: true });
-  for (const script of ["test-changed.mjs", "toolingSpecs.mjs"]) {
+  for (const script of ["test-changed.mjs", "tooling-specs.mjs"]) {
     copyFileSync(
       join(process.cwd(), "scripts", "test", script),
       join(folder, "scripts", "test", script),

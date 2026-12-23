@@ -17,8 +17,8 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::help_search_index::{HelpPageToSearch, HelpPagesToSearch};
 use serde_json::Value;
 
+use crate::alerts::whats_new::alert_kind_of_page;
 use crate::help::search_configurations::help_search_rules_of;
-use crate::whats_new::alert_kind_of_page;
 
 /// The pages of the languages `tags` names, as `directory` holds them. `tags` is asked each time
 /// the pages are listed, as the site's languages are.

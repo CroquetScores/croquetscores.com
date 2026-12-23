@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import "./newerBuild.css";
 import { say } from "./words.js";
 
-// Written again here rather than imported from the server (admin_page.rs),
+// Written again here rather than imported from the server (serving/admin_page.rs),
 // which the admin's bundle cannot take in.
 const buildId = "admin-build";
 const buildHeader = "x-admin-build";

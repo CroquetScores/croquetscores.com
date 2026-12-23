@@ -105,8 +105,8 @@ use self::tournaments::{
     what_a_tournament_holds,
 };
 use self::world_ranking_countries::ListedCountries;
-use crate::admin_page::AdminBuild;
 use crate::requests::requested_at::{Clock, moment_of};
+use crate::serving::admin_page::AdminBuild;
 use crate::serving::errors::Failed;
 
 /// The header a call to the test control carries its token in.

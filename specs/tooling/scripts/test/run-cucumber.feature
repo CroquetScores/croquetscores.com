@@ -57,15 +57,15 @@ Feature: Handing the feature files named to Cucumber, all but the site's
       And the runner ran 1 scenario
 
       Examples:
-        | feature                                    |
-        | specs/tooling/scripts/stallWatch.feature   |
-        | ./specs/tooling/scripts/stallWatch.feature |
-        | specs/tooling/claude/claude-guard.feature  |
+        | feature                                          |
+        | specs/tooling/scripts/test/stall-watch.feature   |
+        | ./specs/tooling/scripts/test/stall-watch.feature |
+        | specs/tooling/claude/claude-guard.feature        |
 
     Scenario: A feature file named with the lines of two scenarios
       Given the runner only tries the scenarios
       And a changed run
-      When the runner is asked for the first two scenarios of "specs/tooling/scripts/stallWatch.feature"
+      When the runner is asked for the first two scenarios of "specs/tooling/scripts/test/stall-watch.feature"
       Then the runner passes
       And the runner ran 2 scenarios
 
@@ -74,6 +74,6 @@ Feature: Handing the feature files named to Cucumber, all but the site's
     Scenario: A feature file named whole
       Given the runner only tries the scenarios
       And a changed run
-      When the runner is asked for the whole of "specs/tooling/scripts/stallWatch.feature"
+      When the runner is asked for the whole of "specs/tooling/scripts/test/stall-watch.feature"
       Then the runner passes
       And the runner ran more than 2 scenarios

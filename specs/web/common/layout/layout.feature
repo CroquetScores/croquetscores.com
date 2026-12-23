@@ -581,7 +581,7 @@ Feature: What every page is set in
     The admin is the one place it is not. Those who use it are the site's own
     managers at their work, so counting them would only add their visits to
     the readers', and what they open there is theirs and not the public's.
-    The admin draws its own page and not the shell's (`admin_page.rs`), which
+    The admin draws its own page and not the shell's (`serving/admin_page.rs`), which
     is what keeps it out.
 
     Scenario: A page carries the web analytics

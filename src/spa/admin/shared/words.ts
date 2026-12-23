@@ -9,7 +9,7 @@
 // page to look at rather than a page that failed to draw.
 
 // Where the server puts them. Written again here rather than imported from the
-// server (admin_page.rs), which the admin's bundle cannot take in.
+// server (serving/admin_page.rs), which the admin's bundle cannot take in.
 const wordsId = "admin-words";
 
 const words: Readonly<Record<string, string>> = (() => {

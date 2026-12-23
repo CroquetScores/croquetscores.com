@@ -276,115 +276,115 @@ mod common_web_app_manifest_web_app_manifest;
 mod common_whats_new_whats_new;
 #[path = "help_screenshots/help_screenshots.steps.rs"]
 mod help_screenshots_help_screenshots;
-#[path = "public/api_keys/api_keys.steps.rs"]
+#[path = "public/accounts/api_keys/api_keys.steps.rs"]
 mod public_api_keys_api_keys;
-#[path = "public/block/block.steps.rs"]
+#[path = "public/tournaments/block/block.steps.rs"]
 mod public_block_block;
-#[path = "public/block_summary/block_summary.steps.rs"]
+#[path = "public/tournaments/block_summary/block_summary.steps.rs"]
 mod public_block_summary_block_summary;
-#[path = "public/change_commentary_title/change_commentary_title.steps.rs"]
+#[path = "public/tournaments/change_commentary_title/change_commentary_title.steps.rs"]
 mod public_change_commentary_title_change_commentary_title;
-#[path = "public/change_email_address/change_email_address.steps.rs"]
+#[path = "public/accounts/change_email_address/change_email_address.steps.rs"]
 mod public_change_email_address_change_email_address;
-#[path = "public/change_name/change_name.steps.rs"]
+#[path = "public/accounts/change_name/change_name.steps.rs"]
 mod public_change_name_change_name;
-#[path = "public/change_password/change_password.steps.rs"]
+#[path = "public/accounts/change_password/change_password.steps.rs"]
 mod public_change_password_change_password;
-#[path = "public/commentaries/commentaries.steps.rs"]
+#[path = "public/tournaments/commentaries/commentaries.steps.rs"]
 mod public_commentaries_commentaries;
-#[path = "public/commentary/commentary.steps.rs"]
+#[path = "public/tournaments/commentary/commentary.steps.rs"]
 mod public_commentary_commentary;
-#[path = "public/competition_print/competition_print.steps.rs"]
+#[path = "public/tournaments/competition_print/competition_print.steps.rs"]
 mod public_competition_print_competition_print;
-#[path = "public/confirm_email_address/confirm_email_address.steps.rs"]
+#[path = "public/accounts/confirm_email_address/confirm_email_address.steps.rs"]
 mod public_confirm_email_address_confirm_email_address;
-#[path = "public/data_deletion_policy/data_deletion_policy.steps.rs"]
+#[path = "public/site_pages/data_deletion_policy/data_deletion_policy.steps.rs"]
 mod public_data_deletion_policy_data_deletion_policy;
-#[path = "public/edit_comment/edit_comment.steps.rs"]
+#[path = "public/tournaments/edit_comment/edit_comment.steps.rs"]
 mod public_edit_comment_edit_comment;
-#[path = "public/forget_account/forget_account.steps.rs"]
+#[path = "public/accounts/forget_account/forget_account.steps.rs"]
 mod public_forget_account_forget_account;
-#[path = "public/forgot_password/forgot_password.steps.rs"]
+#[path = "public/accounts/forgot_password/forgot_password.steps.rs"]
 mod public_forgot_password_forgot_password;
-#[path = "public/group/group.steps.rs"]
+#[path = "public/tournaments/group/group.steps.rs"]
 mod public_group_group;
-#[path = "public/help/help.steps.rs"]
+#[path = "public/site_pages/help/help.steps.rs"]
 mod public_help_help;
-#[path = "public/help_in_english/help_in_english.steps.rs"]
+#[path = "public/site_pages/help_in_english/help_in_english.steps.rs"]
 mod public_help_in_english_help_in_english;
-#[path = "public/help_landing_page/help_landing_page.steps.rs"]
+#[path = "public/site_pages/help_landing_page/help_landing_page.steps.rs"]
 mod public_help_landing_page_help_landing_page;
-#[path = "public/home/home.steps.rs"]
+#[path = "public/lists/home/home.steps.rs"]
 mod public_home_home;
-#[path = "public/java_script_required/java_script_required.steps.rs"]
+#[path = "public/site_pages/java_script_required/java_script_required.steps.rs"]
 mod public_java_script_required_java_script_required;
-#[path = "public/knockout/knockout.steps.rs"]
+#[path = "public/tournaments/knockout/knockout.steps.rs"]
 mod public_knockout_knockout;
-#[path = "public/navigation/navigation.steps.rs"]
+#[path = "public/site_pages/navigation/navigation.steps.rs"]
 mod public_navigation_navigation;
-#[path = "public/new_confirmation_link/new_confirmation_link.steps.rs"]
+#[path = "public/accounts/new_confirmation_link/new_confirmation_link.steps.rs"]
 mod public_new_confirmation_link_new_confirmation_link;
-#[path = "public/note/note.steps.rs"]
+#[path = "public/tournaments/note/note.steps.rs"]
 mod public_note_note;
-#[path = "public/notes/notes.steps.rs"]
+#[path = "public/tournaments/notes/notes.steps.rs"]
 mod public_notes_notes;
-#[path = "public/order_of_play/order_of_play.steps.rs"]
+#[path = "public/tournaments/order_of_play/order_of_play.steps.rs"]
 mod public_order_of_play_order_of_play;
-#[path = "public/player/player.steps.rs"]
+#[path = "public/tournaments/player/player.steps.rs"]
 mod public_player_player;
-#[path = "public/players/players.steps.rs"]
+#[path = "public/tournaments/players/players.steps.rs"]
 mod public_players_players;
-#[path = "public/privacy/privacy.steps.rs"]
+#[path = "public/site_pages/privacy/privacy.steps.rs"]
 mod public_privacy_privacy;
-#[path = "public/profile/profile.steps.rs"]
+#[path = "public/accounts/profile/profile.steps.rs"]
 mod public_profile_profile;
-#[path = "public/rankings/rankings.steps.rs"]
+#[path = "public/tournaments/rankings/rankings.steps.rs"]
 mod public_rankings_rankings;
-#[path = "public/rankings_text_file/rankings_text_file.steps.rs"]
+#[path = "public/tournaments/rankings_text_file/rankings_text_file.steps.rs"]
 mod public_rankings_text_file_rankings_text_file;
-#[path = "public/rankings/the_file.rs"]
+#[path = "public/tournaments/rankings/the_file.rs"]
 mod public_rankings_the_file;
-#[path = "public/rankings_workbook/rankings_workbook.steps.rs"]
+#[path = "public/tournaments/rankings_workbook/rankings_workbook.steps.rs"]
 mod public_rankings_workbook_rankings_workbook;
-#[path = "public/register/register.steps.rs"]
+#[path = "public/accounts/register/register.steps.rs"]
 mod public_register_register;
-#[path = "public/registrations_suspended/registrations_suspended.steps.rs"]
+#[path = "public/accounts/registrations_suspended/registrations_suspended.steps.rs"]
 mod public_registrations_suspended_registrations_suspended;
-#[path = "public/search/search.steps.rs"]
+#[path = "public/lists/search/search.steps.rs"]
 mod public_search_search;
-#[path = "public/set_password/set_password.steps.rs"]
+#[path = "public/accounts/set_password/set_password.steps.rs"]
 mod public_set_password_set_password;
-#[path = "public/sign_in/sign_in.steps.rs"]
+#[path = "public/accounts/sign_in/sign_in.steps.rs"]
 mod public_sign_in_sign_in;
-#[path = "public/start_commentary/start_commentary.steps.rs"]
+#[path = "public/tournaments/start_commentary/start_commentary.steps.rs"]
 mod public_start_commentary_start_commentary;
-#[path = "public/swiss/swiss.steps.rs"]
+#[path = "public/tournaments/swiss/swiss.steps.rs"]
 mod public_swiss_swiss;
-#[path = "public/team_summary/team_summary.steps.rs"]
+#[path = "public/tournaments/team_summary/team_summary.steps.rs"]
 mod public_team_summary_team_summary;
-#[path = "public/terms_of_use/terms_of_use.steps.rs"]
+#[path = "public/site_pages/terms_of_use/terms_of_use.steps.rs"]
 mod public_terms_of_use_terms_of_use;
-#[path = "public/test/test.steps.rs"]
+#[path = "public/tournaments/test/test.steps.rs"]
 mod public_test_test;
-#[path = "public/theme/theme.steps.rs"]
+#[path = "public/site_pages/theme/theme.steps.rs"]
 mod public_theme_theme;
-#[path = "public/tournament/tournament.steps.rs"]
+#[path = "public/tournaments/tournament/tournament.steps.rs"]
 mod public_tournament_tournament;
-#[path = "public/tournaments_in_days/tournaments_in_days.steps.rs"]
+#[path = "public/lists/tournaments_in_days/tournaments_in_days.steps.rs"]
 mod public_tournaments_in_days_tournaments_in_days;
-#[path = "public/website_player/website_player.steps.rs"]
+#[path = "public/lists/website_player/website_player.steps.rs"]
 mod public_website_player_website_player;
-#[path = "public/website_players/website_players.steps.rs"]
+#[path = "public/lists/website_players/website_players.steps.rs"]
 mod public_website_players_website_players;
-#[path = "public/welcome/welcome.steps.rs"]
+#[path = "public/site_pages/welcome/welcome.steps.rs"]
 mod public_welcome_welcome;
-#[path = "public/year_months/year_months.steps.rs"]
+#[path = "public/lists/year_months/year_months.steps.rs"]
 mod public_year_months_year_months;
-#[path = "public/year_sport/year_sport.steps.rs"]
+#[path = "public/lists/year_sport/year_sport.steps.rs"]
 mod public_year_sport_year_sport;
-#[path = "public/year/year.steps.rs"]
+#[path = "public/lists/year/year.steps.rs"]
 mod public_year_year;
-#[path = "public/years_fitted/years_fitted.steps.rs"]
+#[path = "public/lists/years_fitted/years_fitted.steps.rs"]
 mod public_years_fitted_years_fitted;
 #[path = "web.steps.rs"]
 mod web_steps;

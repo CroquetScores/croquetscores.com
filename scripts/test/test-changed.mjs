@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { howToRunSiteFeatures, isToolingFeature } from "./toolingSpecs.mjs";
+import { howToRunSiteFeatures, isToolingFeature } from "./tooling-specs.mjs";
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
@@ -177,7 +177,7 @@ const changed = new Set([
 // which has no steps for them and would fail on every scenario. They are left
 // out of what is sent on, and said so, with the one command that does run them:
 // this script does not start cargo, so each kind of run stays one tool's. Every
-// feature is the site's but the tooling's (scripts/test/toolingSpecs.mjs).
+// feature is the site's but the tooling's (scripts/test/tooling-specs.mjs).
 const isSites = (feature) => !isToolingFeature(fromRoot(feature));
 const siteFeatures = [...changed].filter(isSites);
 for (const feature of siteFeatures) changed.delete(feature);

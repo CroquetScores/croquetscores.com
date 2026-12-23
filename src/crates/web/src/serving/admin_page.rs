@@ -31,6 +31,7 @@ use axum::routing::get;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use sha2::{Digest, Sha256};
 
+use crate::alerts::whats_new::{AlertKind, release_of, whats_new_alert};
 use crate::help::library::HelpLibrary;
 use crate::languages::page_words::{Speaking, direction_attribute, speaking_of};
 use crate::page::account_menu::AccountMenu;
@@ -42,7 +43,6 @@ use crate::readers::reader::{has_password, is_administrator, reader_known, signe
 use crate::serving::assets::content_type_of;
 use crate::serving::errors::{Failed, WithStatus, not_there};
 use crate::serving::site::{site_name_of, website_of};
-use crate::whats_new::{AlertKind, release_of, whats_new_alert};
 use crate::writing::escape::escape;
 
 /// Where the admin finds its words, in the page it is served in.

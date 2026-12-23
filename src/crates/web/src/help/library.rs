@@ -12,7 +12,8 @@
 //! where the build puts them, the screenshots showing the site in that language.
 //!
 //! Of each page what a page of the help is drawn with is read, its title and its markup, and when a
-//! page of what's new says it was released, which the alert announcing it goes by (`whats_new.rs`).
+//! page of what's new says it was released, which the alert announcing it goes by
+//! (`alerts/whats_new.rs`).
 
 use std::ffi::OsStr;
 use std::io::ErrorKind;

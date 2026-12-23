@@ -13,7 +13,7 @@ use super::clock::SettableClock;
 use super::event_store::ReadsRefusable;
 use super::reader_check::StandInReaderCheck;
 use super::world_ranking_countries::ListedCountries;
-use crate::admin_page::AdminBuild;
+use crate::serving::admin_page::AdminBuild;
 use crate::serving::errors::Failed;
 
 // Forgets what the site kept, then puts the clock back, the stand-in for the services back as it

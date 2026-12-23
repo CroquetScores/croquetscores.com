@@ -2,7 +2,6 @@
 //! The outermost layer, so nothing of the domain, the application or the infrastructure names
 //! anything here.
 
-pub mod admin_page;
 pub mod alerts;
 pub mod api;
 pub mod auth;
@@ -17,5 +16,4 @@ pub mod readers;
 pub mod requests;
 pub mod serving;
 pub mod test_control;
-pub mod whats_new;
 pub mod writing;

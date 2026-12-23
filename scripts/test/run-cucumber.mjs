@@ -1,7 +1,7 @@
 // Runs the scenarios of the repository's own tooling with Cucumber for
 // JavaScript, which are the only ones it carries out: every other feature under
 // specs/ is the site's, and cargo carries it out
-// (scripts/test/toolingSpecs.mjs).
+// (scripts/test/tooling-specs.mjs).
 //
 //   node scripts/test/run-cucumber.mjs default --parallel 2
 //
@@ -13,8 +13,8 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { startMinutes, stallMinutes } from "./stallLimit.mjs";
-import { howToRunSiteFeatures, isToolingFeature } from "./toolingSpecs.mjs";
+import { startMinutes, stallMinutes } from "./stall-limit.mjs";
+import { howToRunSiteFeatures, isToolingFeature } from "./tooling-specs.mjs";
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 // Where the reports go, as scripts/test/cucumber.mjs says.
