@@ -39,10 +39,13 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::Value;
 
+use super::PREFIX;
 use super::accounts::AccountsToControl;
+use super::answering::{
+    asked_in, body_of, made_as, manager_named, needed, not_carried_out, stamped,
+};
 use super::clock::SettableClock;
 use super::tournaments::TournamentsToControl;
-use super::{PREFIX, asked_in, body_of, made_as, manager_named, needed, not_carried_out, stamped};
 use crate::requests::requested_at::Clock;
 use crate::serving::errors::Failed;
 
@@ -293,9 +296,9 @@ pub(super) async fn change_a_test(
 }
 
 // What `{"test": {…}}` says a test is, in the dialog's own words: its `firstTeam` and `secondTeam`
-// by their whole ids, the days it `starts` and `finishes`, its `expectedMatches` and what each match
-// is the `bestOf`, where it is said its `group`, and its `rules` ([`rules_said`]). What is not said
-// is refused by the command's own rules where they ask for it.
+// by their whole ids, the days it `starts` and `finishes`, its `expectedMatches` and what each
+// match is the `bestOf`, where it is said its `group`, and its `rules` ([`rules_said`]). What is
+// not said is refused by the command's own rules where they ask for it.
 fn test_said(test: &Value) -> TestRequest {
     let words = |name: &str| test.get(name).and_then(Value::as_str).map(str::to_owned);
     let number = |name: &str| test.get(name).and_then(Value::as_f64).unwrap_or(f64::NAN);

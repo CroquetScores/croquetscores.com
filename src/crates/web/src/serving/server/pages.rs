@@ -61,7 +61,8 @@ use croquetscores_infrastructure::read_models::tournament_rankings::TournamentRa
 use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
 
-use super::{Application, accounts_of, tournaments_of};
+use super::Application;
+use super::operations::{accounts_of, tournaments_of};
 use crate::help::pages_to_search::help_pages_to_search_in;
 
 /// Gives the sitemap (sitemap.rs) what it asks: the addresses of a website's tournaments,

@@ -21,7 +21,7 @@ use croquetscores_application::ports::world_rankings::world_ranking_lists::World
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use serde_json::Value;
 
-use crate::test_control::{body_of, refused};
+use super::answering::{body_of, refused};
 
 /// The countries a scenario has said the lists name, by the code of each, for each sport.
 ///

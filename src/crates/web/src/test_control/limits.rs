@@ -1,5 +1,6 @@
 //! The failed attempts at signing in and the askings for a way back in, written and counted by the
-//! test control, so that a scenario can stand at a limit without making every request that reaches it.
+//! test control, so that a scenario can stand at a limit without making every request that reaches
+//! it.
 
 use axum::extract::Request;
 use axum::http::StatusCode;
@@ -12,7 +13,7 @@ use jiff::SignedDuration;
 use serde_json::Value;
 use sqlx::PgPool;
 
-use super::{asked_in, body_of, refused};
+use super::answering::{asked_in, body_of, refused};
 use crate::requests::requested_at::Clock;
 use crate::serving::errors::Failed;
 
@@ -146,7 +147,8 @@ pub(super) async fn count_failed_sign_ins(pool: PgPool, request: Request) -> Res
     }
 }
 
-// The address `?emailAddress=…` names, as a form's field is written, or nothing where it names none.
+// The address `?emailAddress=…` names, as a form's field is written, or nothing where it names
+// none.
 pub(super) fn address_asked(request: &Request) -> String {
     asked_in(request, "emailAddress")
 }

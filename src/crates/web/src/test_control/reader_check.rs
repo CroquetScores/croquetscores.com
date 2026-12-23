@@ -22,8 +22,8 @@ use croquetscores_application::ports::accounts::breached_passwords::BreachedPass
 use croquetscores_domain::refused::Refused;
 use serde_json::Value;
 
+use super::answering::{body_of, refused};
 use crate::readers::reader_check::{Judgement, ReaderCheck};
-use crate::test_control::{body_of, refused};
 
 /// A key of the scenarios' own, so that a page asks for Google's script as it would with
 /// reCAPTCHA's, and a scenario can tell the stand-in is what judges.
@@ -171,8 +171,8 @@ impl BreachedPasswords for StandInReaderCheck {
 }
 
 /// The control's routes that tell the stand-in, and ask what it was asked, beneath the control's
-/// prefix, which the control puts among its own (`test_control.rs`), so that they answer only to its
-/// token.
+/// prefix, which the control puts among its own (`test_control.rs`), so that they answer only to
+/// its token.
 ///
 /// # Panics
 ///

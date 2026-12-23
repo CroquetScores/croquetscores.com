@@ -20,11 +20,14 @@ use croquetscores_application::operations::tournaments::its_notes::delete_manage
 use croquetscores_application::operations::tournaments::its_notes::edit_manager_note::EditManagerNote;
 use serde_json::Value;
 
+use super::PREFIX;
 use super::accounts::AccountsToControl;
+use super::answering::{
+    asked_in, body_of, made_as, manager_named, needed, not_carried_out, stamped,
+};
 use super::clock::SettableClock;
 use super::competitions::{add_a_test, archive_a_competition, change_a_test, competition_contents};
 use super::tournaments::{TournamentsToControl, archive_a_player};
-use super::{PREFIX, asked_in, body_of, made_as, manager_named, needed, not_carried_out, stamped};
 use crate::requests::requested_at::Clock;
 use crate::serving::errors::Failed;
 
@@ -162,7 +165,8 @@ pub(super) async fn delete_a_comment(
     }
 }
 
-// A tournament's tests and its managers' notes, and archiving its players and competitions, as `tournament_contents` says.
+// A tournament's tests and its managers' notes, and archiving its players and competitions, as
+// `tournament_contents` says.
 pub(super) fn tournament_tests_and_notes(
     mediator: &Arc<Mediator>,
     accounts: &Arc<dyn AccountsToControl>,

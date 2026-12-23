@@ -130,7 +130,8 @@ use croquetscores_infrastructure::read_models::tournaments_tied_to::PostgresTour
 use croquetscores_infrastructure::world_rankings::player_games::WorldRankingPlayerGames;
 use croquetscores_infrastructure::world_rankings::website::WorldRankingWebsite;
 
-use super::{Application, accounts_of, competitions_of, tournaments_of};
+use super::Application;
+use super::operations::{accounts_of, competitions_of, tournaments_of};
 
 // What `/api/v1` reads for apps beside the year's tournaments, registered apart from what it
 // changes and called first by `give_the_api_its_operations`: what a key may do in a tournament,
@@ -343,11 +344,11 @@ impl ErrorLog for ServerErrorLog {
 
 // The games of a tournament's competitions, added, corrected, moved, archived, restored, withdrawn
 // and taken back through `/api/v1`, over the tournaments, the accounts and the competitions of the
-// event store. They are listed by the admin's routes ([`super::admin::give_the_admin_its_competitions`]). Adding,
-// archiving and withdrawing one are here and not with the control, which does all three through
-// them, since every site answers the routes that send them. Adding and correcting one have
-// validators, of the scores and the players, and moving one, of its direction: what the other
-// four carry is read where they are handled.
+// event store. They are listed by the admin's routes
+// ([`super::admin::give_the_admin_its_competitions`]). Adding, archiving and withdrawing one are
+// here and not with the control, which does all three through them, since every site answers the
+// routes that send them. Adding and correcting one have validators, of the scores and the players,
+// and moving one, of its direction: what the other four carry is read where they are handled.
 fn give_the_api_its_games(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);
@@ -497,10 +498,10 @@ fn give_the_api_its_competitions(application: &mut Application) -> Result<(), Re
 
 // The players of a tournament's competitions, entered, moved, withdrawn, taken back and removed
 // through `/api/v1`, over the tournaments, the accounts and the competitions of the event store.
-// They are listed by the admin's routes ([`super::admin::give_the_admin_its_competitions`]). Entering and
-// withdrawing one are here and not with the control, which enters and withdraws a player through
-// them, since every site answers the routes that send them. Entering one has no validator, since
-// what it carries is read where it is handled.
+// They are listed by the admin's routes ([`super::admin::give_the_admin_its_competitions`]).
+// Entering and withdrawing one are here and not with the control, which enters and withdraws a
+// player through them, since every site answers the routes that send them. Entering one has no
+// validator, since what it carries is read where it is handled.
 fn give_the_api_its_entrants(application: &mut Application) -> Result<(), Refused> {
     let tournaments = tournaments_of(&application.event_store);
     let accounts = accounts_of(&application.event_store);

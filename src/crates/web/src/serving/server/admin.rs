@@ -118,10 +118,8 @@ use croquetscores_infrastructure::world_rankings::file_countries::{
     FileWorldRankingCountries, WorldRankingCountryFiles,
 };
 
-use super::{
-    Application, ApplicationEventStore, accounts_of, competitions_of, notes_of, repository_root,
-    tournaments_of,
-};
+use super::operations::{accounts_of, competitions_of, notes_of, tournaments_of};
+use super::{Application, ApplicationEventStore, repository_root};
 use crate::test_control::world_ranking_countries::ListedCountries;
 
 /// Gives the admin's first page what it asks of `/api/site` (api/site.rs): the tournaments and the
@@ -387,15 +385,15 @@ pub fn give_the_admin_its_notes(application: &mut Application) -> Result<(), Ref
 /// Gives the admin what an administrator reads (api/site/administrator.rs): every key that works,
 /// over the keys of the read model; the server's log, read from the site's journal with the program
 /// the settings name, or `journalctl`; and the tournaments played in countries the world rankings'
-/// lists do not name (administrator.feature). The lists are the test control's on a site given a token, which
-/// name none until a scenario says which, and on any other those the repository keeps, read once as
-/// the site starts. On every site, since the routes are on every site.
+/// lists do not name (administrator.feature). The lists are the test control's on a site given a
+/// token, which name none until a scenario says which, and on any other those the repository keeps,
+/// read once as the site starts. On every site, since the routes are on every site.
 ///
 /// # Errors
 ///
-/// When any of the three operations already has a handler, or the mediator has been shared and takes
-/// no more, and `WorldRankingCountries.UnreadableRow` or `WorldRankingCountries.Unreadable` where
-/// the repository's lists cannot be read.
+/// When any of the three operations already has a handler, or the mediator has been shared and
+/// takes no more, and `WorldRankingCountries.UnreadableRow` or `WorldRankingCountries.Unreadable`
+/// where the repository's lists cannot be read.
 ///
 /// # Panics
 ///
@@ -661,8 +659,8 @@ pub fn give_the_admin_its_tournaments(
 /// several at once, pairing two, correcting one and changing their world ranking name alone, each
 /// with its validator, registered with the application's mediator over its event store
 /// (`tournament_players.feature`). Listing them, and archiving one, which the test control sends,
-/// are the API's ([`super::api::give_the_api_its_operations`]). On every site, since the routes are on every
-/// site.
+/// are the API's ([`super::api::give_the_api_its_operations`]). On every site, since the routes are
+/// on every site.
 ///
 /// # Errors
 ///
