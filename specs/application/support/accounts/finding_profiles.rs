@@ -1,7 +1,9 @@
 //! The steps of finding an account's profile, over the world of the application's features about
 //! accounts: askings sent through the mediator finding profiles is stood up in. Included by the
 //! steps of finding a profile.
-use croquetscores_application::operations::accounts::account_profile::{AccountProfile, Profile};
+use croquetscores_application::operations::accounts::profile::account_profile::{
+    AccountProfile, Profile,
+};
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::{Event, NameChanged};
 use cucumber::{given, then, when};

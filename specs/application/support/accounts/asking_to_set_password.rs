@@ -1,7 +1,7 @@
 //! The steps of asking for a link to set a password, over the world of the application's features
 //! about accounts: askings sent through the mediator asking is stood up in. Included by the steps
 //! of asking to set a password.
-use croquetscores_application::operations::accounts::ask_to_set_password::AskToSetPassword;
+use croquetscores_application::operations::accounts::passwords::ask_to_set_password::AskToSetPassword;
 use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{given, then, when};
 

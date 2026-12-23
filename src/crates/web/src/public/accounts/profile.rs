@@ -25,7 +25,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::account_profile::AccountProfile;
+use croquetscores_application::operations::accounts::profile::account_profile::AccountProfile;
 use croquetscores_domain::refused::Refused;
 
 use crate::languages::page_words::speaking_of;

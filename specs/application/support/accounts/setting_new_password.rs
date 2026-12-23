@@ -6,8 +6,8 @@
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::moments::{AN_HOUR, shifted_by};
-use croquetscores_application::operations::accounts::set_new_password::SetNewPassword;
-use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
+use croquetscores_application::operations::accounts::passwords::set_new_password::SetNewPassword;
+use croquetscores_application::operations::accounts::passwords::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
 use croquetscores_application::ports::links::LinkPurpose;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use cucumber::{given, then, when};

@@ -45,7 +45,7 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::identify_api_key::{
+use croquetscores_application::operations::accounts::api_keys::identify_api_key::{
     ApiKeyIdentified, IdentifyApiKey,
 };
 

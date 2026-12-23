@@ -20,7 +20,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::{Failure, as_refusal};
-use crate::operations::accounts::accounts_by_address::{HoldsAccount, ReservesAddress};
+use crate::operations::accounts::profile::accounts_by_address::{HoldsAccount, ReservesAddress};
 use crate::ports::email_address_hasher::EmailAddressHasher;
 use crate::ports::event_store::EventStore;
 

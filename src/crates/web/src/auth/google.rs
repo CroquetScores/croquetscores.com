@@ -29,7 +29,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::sign_in_with_google::SignInWithGoogle;
+use croquetscores_application::operations::accounts::signing_in::sign_in_with_google::SignInWithGoogle;
 use croquetscores_application::ports::sessions::Sessions;
 use croquetscores_application::ports::transactions::Transactions;
 use croquetscores_domain::read_only_date::ReadOnlyDate;

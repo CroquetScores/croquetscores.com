@@ -21,7 +21,7 @@ use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::reset_password::ResetPassword;
+use croquetscores_application::operations::accounts::passwords::reset_password::ResetPassword;
 
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};

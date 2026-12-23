@@ -19,7 +19,9 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::{Failure, as_refusal};
-use crate::operations::accounts::moving_links::{MovingLinkJudged, worth_of_moving_link};
+use crate::operations::accounts::email_address::moving_links::{
+    MovingLinkJudged, worth_of_moving_link,
+};
 use crate::ports::email_address_hasher::EmailAddressHasher;
 use crate::ports::email_queue::{EmailQueue, EmailToQueue};
 use crate::ports::event_store::EventStore;

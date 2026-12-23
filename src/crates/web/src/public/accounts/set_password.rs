@@ -21,8 +21,8 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::account_profile::AccountProfile;
-use croquetscores_application::operations::accounts::ask_to_set_password::AskToSetPassword;
+use croquetscores_application::operations::accounts::passwords::ask_to_set_password::AskToSetPassword;
+use croquetscores_application::operations::accounts::profile::account_profile::AccountProfile;
 use croquetscores_domain::refused::Refused;
 
 use crate::languages::page_words::{Speaking, speaking_of};

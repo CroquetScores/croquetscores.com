@@ -37,7 +37,7 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::api_key_operations::ApiKeyFound;
+use croquetscores_application::operations::accounts::api_keys::api_key_operations::ApiKeyFound;
 use croquetscores_application::ports::email_queue::{EmailQueue, EmailToQueue};
 use croquetscores_application::ports::email_sender::OutgoingEmail;
 use croquetscores_application::ports::email_writer::EmailToWrite;
@@ -137,7 +137,7 @@ pub struct KeepingAccounts {
     // What was found of an account among those confirmed, and the rows of their table noted, in
     // support/read_models/confirmed.rs.
     pub confirmed_found: Lookup<
-        croquetscores_application::operations::accounts::signed_in_account::AccountSignedInTo,
+        croquetscores_application::operations::accounts::signing_in::signed_in_account::AccountSignedInTo,
     >,
     pub confirmed_noted: Vec<String>,
     pub noted: Vec<(i32, String, Value)>,

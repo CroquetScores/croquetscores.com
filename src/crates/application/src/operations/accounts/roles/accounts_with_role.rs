@@ -13,7 +13,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::operations::accounts::role_operations::{
+use crate::operations::accounts::roles::role_operations::{
     AccountsByRole, administrator_asking, role_named,
 };
 use crate::ports::event_store::EventStore;

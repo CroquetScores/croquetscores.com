@@ -54,7 +54,7 @@ use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
+use croquetscores_application::operations::accounts::api_keys::change_api_key_limits::ChangeApiKeyLimits;
 use croquetscores_application::operations::help::search_help::SearchHelp;
 use croquetscores_application::operations::tournaments::its_people::managers_of_tournament::{
     ManagersListed, ManagersOfTournament,

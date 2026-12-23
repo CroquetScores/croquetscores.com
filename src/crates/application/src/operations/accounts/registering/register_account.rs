@@ -27,11 +27,11 @@ use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::moments::{AN_HOUR, shifted_by};
-use crate::operations::accounts::accounts_by_address::ReservesAddress;
-use crate::operations::accounts::confirmation_links::{
+use crate::operations::accounts::profile::accounts_by_address::ReservesAddress;
+use crate::operations::accounts::registering::confirmation_links::{
     CONFIRM_ADDRESS_AGAIN, CONFIRMATION_LINK_WORKS_FOR_HOURS,
 };
-use crate::operations::accounts::emails_an_hour::inbox_is_full;
+use crate::operations::accounts::registering::emails_an_hour::inbox_is_full;
 use crate::ports::email_address_hasher::EmailAddressHasher;
 use crate::ports::email_queue::{EmailQueue, EmailToQueue};
 use crate::ports::emails_written::{EmailsWritten, WrittenTo};

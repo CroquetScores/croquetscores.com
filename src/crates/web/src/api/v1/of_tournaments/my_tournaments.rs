@@ -17,7 +17,7 @@ use axum::http::StatusCode;
 use axum::response::Response;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::account_profile::AccountProfile;
+use croquetscores_application::operations::accounts::profile::account_profile::AccountProfile;
 use croquetscores_application::operations::tournaments::itself::tournament_years_of_account::TournamentYearsOfAccount;
 use croquetscores_application::operations::tournaments::itself::tournaments_of_account::{
     TournamentOfAccount, TournamentsOfAccount,

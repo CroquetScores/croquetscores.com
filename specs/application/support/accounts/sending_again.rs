@@ -2,7 +2,7 @@
 //! application's features about accounts and registering's steps: its handler is put in the
 //! mediator registering is stood up in, so that confirming, stood up beside it, reads the links it
 //! sends. Included by the steps of sending the link again.
-use croquetscores_application::operations::accounts::send_confirmation_link_again::SendConfirmationLinkAgain;
+use croquetscores_application::operations::accounts::registering::send_confirmation_link_again::SendConfirmationLinkAgain;
 use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{given, when};
 

@@ -4,9 +4,9 @@
 //! gives, in `support/accounts/changing_password.rs`, and the link is read out of the email the
 //! queue holds, as confirming reads one. Included by the steps of moving an account.
 use croquetscores_application::mediator::validation_behaviour::broken_by;
-use croquetscores_application::operations::accounts::ask_to_change_email_address::AskToChangeEmailAddress;
-use croquetscores_application::operations::accounts::change_email_address::ChangeEmailAddress;
-use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::{
+use croquetscores_application::operations::accounts::email_address::ask_to_change_email_address::AskToChangeEmailAddress;
+use croquetscores_application::operations::accounts::email_address::change_email_address::ChangeEmailAddress;
+use croquetscores_application::operations::accounts::email_address::what_a_moving_link_is_worth::{
     MovingLinkWorth, WhatAMovingLinkIsWorth,
 };
 use croquetscores_application::ports::links::LinkPurpose;

@@ -4,8 +4,8 @@
 //! Included by the steps of knowing who a key belongs to and of changing a key's limits.
 use std::str::FromStr;
 
-use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
-use croquetscores_application::operations::accounts::identify_api_key::{
+use croquetscores_application::operations::accounts::api_keys::change_api_key_limits::ChangeApiKeyLimits;
+use croquetscores_application::operations::accounts::api_keys::identify_api_key::{
     ApiKeyIdentified, IdentifyApiKey,
 };
 use croquetscores_domain::accounts::account::{AccountId, ApiKeyId};

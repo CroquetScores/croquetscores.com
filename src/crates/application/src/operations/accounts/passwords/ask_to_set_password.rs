@@ -1,13 +1,12 @@
-//! Asking for the link that confirms an account's email address to be sent again: which account,
-//! and the language and website to write to it from.
+//! Asking for a link to set a password on an account that has none: the account the reader is
+//! signed in to, and the language and website to write to it from.
 //!
-//! It names the account rather than an address, and the link goes to the address the account
-//! holds, so that nothing anybody asks with can send the link anywhere else. Whoever may ask is the
-//! web layer's to see to: they hold a link the site made for that account, which is what says the
-//! account is theirs to ask about.
+//! It names the account the reader is signed in to, never one they chose, so nothing anybody asks
+//! with can have another account's owner sent the link. The link goes to the account's own address,
+//! and setting the password with it is setting a new password.
 //!
-//! It carries a request id, as registering does, so that an asking sent twice because its answer
-//! was lost sends one email rather than two.
+//! It carries a request id, as sending the confirmation link again does, so that an asking sent
+//! twice because its answer was lost sends one email rather than two.
 
 use std::collections::BTreeMap;
 use std::str::FromStr;
@@ -25,36 +24,38 @@ use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::Failure;
 use crate::moments::{AN_HOUR, shifted_by};
-use crate::operations::accounts::confirmation_links::{
-    CONFIRM_ADDRESS_AGAIN, CONFIRMATION_LINK_WORKS_FOR_HOURS,
-};
-use crate::operations::accounts::emails_an_hour::inbox_is_full;
+use crate::operations::accounts::passwords::set_new_password_links::SET_NEW_PASSWORD_LINK_HOURS;
+use crate::operations::accounts::registering::emails_an_hour::inbox_is_full;
 use crate::ports::email_queue::{EmailQueue, EmailToQueue};
 use crate::ports::emails_written::{EmailsWritten, WrittenTo};
 use crate::ports::event_store::EventStore;
 use crate::ports::handled_requests::HandledRequests;
 use crate::ports::links::{LinkPurpose, Links};
 
-/// Asking for the link to be sent again to `account`.
+// The email sent: its own, saying the account has no password and that the link sets one, rather
+// than the forgot password email, which says a password was forgotten.
+const SET_PASSWORD: &str = "Email.SetPassword";
+
+/// Asking for a link to set a password on `account`.
 #[derive(Debug)]
-pub struct SendConfirmationLinkAgain {
+pub struct AskToSetPassword {
     stamp: Stamp,
     request_id: String,
-    /// The account, as its id is written.
+    /// The account the reader is signed in to, as its id is written.
     pub account: String,
     /// The language to write to it in: one the site speaks, chosen by the web layer from what the
-    /// reader's page is in, as registering's is, and never typed.
+    /// reader's page is in, and never typed.
     pub language: String,
     /// The host of the website it was asked from.
     pub website: String,
 }
 
-impl SendConfirmationLinkAgain {
+impl AskToSetPassword {
     /// An asking with the id `request_id` whoever asked gave it, asked for at `requested_at`.
     ///
     /// # Errors
     ///
-    /// `SendConfirmationLinkAgain.RequestIdMissing` where there is no request id, for the reason a
+    /// `AskToSetPassword.RequestIdMissing` where there is no request id, for the reason a
     /// registration without one is refused.
     pub fn new(
         request_id: &str,
@@ -66,8 +67,8 @@ impl SendConfirmationLinkAgain {
         let stamp = Stamp::new(requested_at, None);
         if request_id.trim().is_empty() {
             return Err(Refused::new(
-                "SendConfirmationLinkAgain.RequestIdMissing",
-                "Asking for the link again has to carry the id of the request it was sent in.",
+                "AskToSetPassword.RequestIdMissing",
+                "Asking to set a password has to carry the id of the request it was sent in.",
             ));
         }
         Ok(Self {
@@ -86,7 +87,7 @@ impl SendConfirmationLinkAgain {
     }
 }
 
-impl Command for SendConfirmationLinkAgain {
+impl Command for AskToSetPassword {
     type Answer = ();
 
     fn stamp(&self) -> &Stamp {
@@ -94,8 +95,8 @@ impl Command for SendConfirmationLinkAgain {
     }
 }
 
-/// What sending the link again is done by.
-pub struct SendConfirmationLinkAgainHandler<E: EventStore<Event = Event>> {
+/// What asking to set a password is done by.
+pub struct AskToSetPasswordHandler<E: EventStore<Event = Event>> {
     accounts: Arc<AggregateRepository<AccountState, E>>,
     queue: Arc<dyn EmailQueue>,
     written: Arc<dyn EmailsWritten>,
@@ -103,16 +104,16 @@ pub struct SendConfirmationLinkAgainHandler<E: EventStore<Event = Event>> {
     links: Arc<dyn Links>,
 }
 
-impl<E: EventStore<Event = Event>> std::fmt::Debug for SendConfirmationLinkAgainHandler<E> {
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AskToSetPasswordHandler<E> {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter
-            .debug_struct("SendConfirmationLinkAgainHandler")
+            .debug_struct("AskToSetPasswordHandler")
             .finish_non_exhaustive()
     }
 }
 
-/// What sending the link again is done with.
-pub struct SendingAgainWith<E: EventStore<Event = Event>> {
+/// What asking to set a password is done with.
+pub struct AskingToSetPasswordWith<E: EventStore<Event = Event>> {
     /// The accounts.
     pub accounts: Arc<AggregateRepository<AccountState, E>>,
     /// Where emails wait to be sent.
@@ -125,18 +126,18 @@ pub struct SendingAgainWith<E: EventStore<Event = Event>> {
     pub links: Arc<dyn Links>,
 }
 
-impl<E: EventStore<Event = Event>> std::fmt::Debug for SendingAgainWith<E> {
+impl<E: EventStore<Event = Event>> std::fmt::Debug for AskingToSetPasswordWith<E> {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter
-            .debug_struct("SendingAgainWith")
+            .debug_struct("AskingToSetPasswordWith")
             .finish_non_exhaustive()
     }
 }
 
-impl<E: EventStore<Event = Event>> SendConfirmationLinkAgainHandler<E> {
-    /// Sending the link again, done with `with`.
+impl<E: EventStore<Event = Event>> AskToSetPasswordHandler<E> {
+    /// Asking to set a password, done with `with`.
     #[must_use]
-    pub fn new(with: SendingAgainWith<E>) -> Self {
+    pub fn new(with: AskingToSetPasswordWith<E>) -> Self {
         Self {
             accounts: with.accounts,
             queue: with.queue,
@@ -151,18 +152,21 @@ fn refused(code: &'static str, message: &str) -> Failure {
     Box::new(Refused::new(code, message))
 }
 
-/// Sending the link that confirms an account's email address again.
+/// Asking for a link to set a password: an email of its own, carrying the link a way back in
+/// carries, to the account's own address.
 ///
-/// Nothing about the account changes: a link sent is not something the account records, since an
-/// email written to an address by somebody who is not its owner is not a fact about the person. So
-/// this queues an email and counts it, and that is all.
+/// Nothing about the account changes. An account that has a password is refused, since what its
+/// reader wants is to change it. An account already forgotten, or one the store has never heard
+/// of, is sent nothing: the reader signed in to it is signed in to nothing, and there is no address
+/// to write to. Nor is one whose address nobody has confirmed, which nobody can be signed in to,
+/// and which the link would give a password before anybody had shown its address is theirs.
 ///
-/// The limit is counted with registering's, because both fill the one inbox, and counting holds the
-/// account until this transaction ends, so that two askings at once are counted one after the
-/// other rather than both finding the account under its limit.
+/// It counts toward the emails an address may be sent in an hour, with every other email asked for
+/// with an address, since all of them fill the same inbox; past the limit it sends nothing, and
+/// answers as it always does.
 #[async_trait]
-impl<E: EventStore<Event = Event>> CommandHandler for SendConfirmationLinkAgainHandler<E> {
-    type Command = SendConfirmationLinkAgain;
+impl<E: EventStore<Event = Event>> CommandHandler for AskToSetPasswordHandler<E> {
+    type Command = AskToSetPassword;
 
     /// Carries out the command.
     ///
@@ -172,12 +176,12 @@ impl<E: EventStore<Event = Event>> CommandHandler for SendConfirmationLinkAgainH
     /// moment it moves is moved further from the start of 1970 than a moment can be, as
     /// `shifted_by` says, which no length the application moves by comes near. Otherwise never in
     /// practice: only where `Account::email_address` does, and it says why it does not.
-    async fn handle(&self, command: &SendConfirmationLinkAgain) -> Result<(), Failure> {
+    async fn handle(&self, command: &AskToSetPassword) -> Result<(), Failure> {
         // Asked first, since the email is written from the website and its link points there.
         let website = Website::addressed_to(&command.website).map_err(|failure| {
             refused(
                 failure.code(),
-                "Sending the link again was asked from a website that is not the site's.",
+                "Setting a password was asked from a website that is not the site's.",
             )
         })?;
         let id = AccountId::from_str(&command.account).map_err(|failure| {
@@ -186,56 +190,49 @@ impl<E: EventStore<Event = Event>> CommandHandler for SendConfirmationLinkAgainH
                 "The account asked about is not an account's id.",
             )
         })?;
-        // Claimed before anything else is done, so that an asking sent twice because its answer
-        // was lost sends one email rather than two. Remembered as the request id together with the
-        // account, so that it is a retry only of an asking for that same account: the id is
-        // whatever the address the button was pressed on says, and one claimed by an asking for
-        // another account must not pass for this one. The account is read first so that what is
-        // remembered is an account's id and nothing longer.
+        let Some(account) = self
+            .accounts
+            .load(&id)
+            .await?
+            .filter(|account| account.confirmed() && !account.forgotten())
+        else {
+            return Ok(());
+        };
+        if account.password_hash().is_some() {
+            return Err(refused(
+                "AskToSetPassword.HasPassword",
+                "The account has a password already.",
+            ));
+        }
+
+        // Claimed once the asking is known to be one that sends, so that an asking sent twice
+        // because its answer was lost sends one email rather than two. Remembered together with
+        // the account, as sending the link to confirm an address again is, so that an id another
+        // kind of request claimed, or one claimed for another account, is not taken for this
+        // asking: the id is whatever the address the form was sent to says.
         let at = command.stamp().requested_at();
         let asked = format!(
-            "send-confirmation-link-again:{}#{}",
+            "ask-to-set-password:{}#{}",
             id.value(),
             command.request_id()
         );
         if !self.handled.claim(&asked, at).await? {
             return Ok(());
         }
-        let Some(account) = self.accounts.load(&id).await? else {
-            return Err(refused(
-                "Account.NotFound",
-                "There is no account of that id.",
-            ));
-        };
-        if account.forgotten() {
-            return Err(refused(
-                "Account.Forgotten",
-                "The account has been forgotten.",
-            ));
-        }
-        if account.confirmed() {
-            return Err(refused(
-                "Account.AlreadyConfirmed",
-                "The account's email address is already confirmed.",
-            ));
-        }
 
+        // Counting holds the account until this transaction ends.
         let whom = WrittenTo::Account(id.clone());
         if inbox_is_full(self.written.as_ref(), &whom, at).await? {
-            return Err(refused(
-                "EmailsWritten.TooManyLately",
-                "The account has been written to as often as it is to be this hour.",
-            ));
+            return Ok(());
         }
 
-        let until = shifted_by(at, CONFIRMATION_LINK_WORKS_FOR_HOURS * AN_HOUR);
+        let until = shifted_by(at, SET_NEW_PASSWORD_LINK_HOURS * AN_HOUR);
         let link = self
             .links
-            .make(website, LinkPurpose::ConfirmEmailAddress, &id, until, None)?;
-        // To the address the account holds, and never one given with the asking.
+            .make(website, LinkPurpose::SetNewPassword, &id, until, None)?;
         self.queue
             .queue(EmailToQueue {
-                kind: CONFIRM_ADDRESS_AGAIN.to_owned(),
+                kind: SET_PASSWORD.to_owned(),
                 to: account.email_address().as_str().to_owned(),
                 account: Some(id),
                 reply_to: None,
@@ -248,6 +245,6 @@ impl<E: EventStore<Event = Event>> CommandHandler for SendConfirmationLinkAgainH
                 queued_at: at,
             })
             .await?;
-        self.written.record(&whom, CONFIRM_ADDRESS_AGAIN, at).await
+        self.written.record(&whom, SET_PASSWORD, at).await
     }
 }

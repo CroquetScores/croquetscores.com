@@ -4,43 +4,43 @@
 
 use super::wrapped::{Interrupting, Paired, Refusing, WatchedAddress, WatchedGoogle};
 use crate::accounts::Accounts;
-use croquetscores_application::operations::accounts::ask_to_change_email_address::{
+use croquetscores_application::operations::accounts::email_address::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
-use croquetscores_application::operations::accounts::ask_to_set_password::{
+use croquetscores_application::operations::accounts::passwords::ask_to_set_password::{
     AskToSetPasswordHandler, AskingToSetPasswordWith,
 };
-use croquetscores_application::operations::accounts::change_email_address::{
+use croquetscores_application::operations::accounts::email_address::change_email_address::{
     ChangeEmailAddressHandler, MovingWith,
 };
-use croquetscores_application::operations::accounts::change_name::{
+use croquetscores_application::operations::accounts::profile::change_name::{
     ChangeNameHandler, ChangeNameValidator,
 };
-use croquetscores_application::operations::accounts::change_password::{
+use croquetscores_application::operations::accounts::passwords::change_password::{
     ChangePasswordHandler, ChangePasswordValidator, ChangingWith,
 };
-use croquetscores_application::operations::accounts::confirm_email_address::{
+use croquetscores_application::operations::accounts::registering::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
-use croquetscores_application::operations::accounts::register_account::{
+use croquetscores_application::operations::accounts::registering::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
-use croquetscores_application::operations::accounts::reset_password::{
+use croquetscores_application::operations::accounts::passwords::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
-use croquetscores_application::operations::accounts::send_confirmation_link_again::{
+use croquetscores_application::operations::accounts::registering::send_confirmation_link_again::{
     SendConfirmationLinkAgainHandler, SendingAgainWith,
 };
-use croquetscores_application::operations::accounts::set_new_password::{
+use croquetscores_application::operations::accounts::passwords::set_new_password::{
     SetNewPasswordHandler, SetNewPasswordValidator, SettingWith,
 };
-use croquetscores_application::operations::accounts::sign_in::SignInHandler;
-use croquetscores_application::operations::accounts::sign_in_with_google::{
+use croquetscores_application::operations::accounts::signing_in::sign_in::SignInHandler;
+use croquetscores_application::operations::accounts::signing_in::sign_in_with_google::{
     SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
-use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
-use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
-use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::registering::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::email_address::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::passwords::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
 use croquetscores_application::ports::password_hasher::PasswordHasher;
 use croquetscores_application::ports::transactions::Transactions;
 use croquetscores_infrastructure::database::read_only_transaction_behaviour::ReadOnlyTransactionBehaviour;

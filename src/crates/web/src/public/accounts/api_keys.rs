@@ -32,8 +32,8 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::broken_rule::BrokenRule;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
-use croquetscores_application::operations::accounts::create_api_key::CreateApiKey;
-use croquetscores_application::operations::accounts::revoke_api_key::RevokeApiKey;
+use croquetscores_application::operations::accounts::api_keys::create_api_key::CreateApiKey;
+use croquetscores_application::operations::accounts::api_keys::revoke_api_key::RevokeApiKey;
 use croquetscores_domain::refused::Refused;
 use serde_json::json;
 

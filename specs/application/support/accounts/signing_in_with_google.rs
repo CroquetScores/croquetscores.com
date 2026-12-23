@@ -3,7 +3,7 @@
 //! application has the two, over accounts found by their Google account, which the scenario can
 //! have look too early or find an account about to be forgotten. Included by the steps of signing
 //! in and of signing in with Google.
-use croquetscores_application::operations::accounts::sign_in_with_google::SignInWithGoogle;
+use croquetscores_application::operations::accounts::signing_in::sign_in_with_google::SignInWithGoogle;
 use croquetscores_domain::accounts::account::Account;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use cucumber::{given, then, when};

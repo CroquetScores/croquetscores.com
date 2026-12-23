@@ -41,7 +41,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
-use croquetscores_application::operations::accounts::register_account::RegisterAccount;
+use croquetscores_application::operations::accounts::registering::register_account::RegisterAccount;
 
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Agreeing, Alternative, Dialog, Field, Kind, Problems, render_dialog};

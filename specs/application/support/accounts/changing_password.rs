@@ -3,8 +3,8 @@
 //! asking for a way back in is stood up in. Included by the steps of changing a password.
 use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::moments::shifted_by;
-use croquetscores_application::operations::accounts::change_password::ChangePassword;
-use croquetscores_application::operations::accounts::create_api_key::CreateApiKey;
+use croquetscores_application::operations::accounts::api_keys::create_api_key::CreateApiKey;
+use croquetscores_application::operations::accounts::passwords::change_password::ChangePassword;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, code_of};

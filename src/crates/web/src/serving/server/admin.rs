@@ -4,11 +4,11 @@
 use std::sync::Arc;
 
 use croquetscores_application::aggregate_repository::AggregateRepository;
-use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
-use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRoleHandler;
-use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
-use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccountHandler;
-use croquetscores_application::operations::accounts::remove_role::RemoveRoleHandler;
+use croquetscores_application::operations::accounts::profile::accounts_by_address::FindsConfirmedAccountByAddress;
+use croquetscores_application::operations::accounts::roles::accounts_with_role::AccountsWithRoleHandler;
+use croquetscores_application::operations::accounts::roles::add_role::{AddRoleHandler, AddRoleValidator};
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_every_account::ApiKeysOfEveryAccountHandler;
+use croquetscores_application::operations::accounts::roles::remove_role::RemoveRoleHandler;
 use croquetscores_application::operations::competitions::change_carry_forward::{
     ChangeCarryForwardHandler, ChangeCarryForwardValidator,
 };

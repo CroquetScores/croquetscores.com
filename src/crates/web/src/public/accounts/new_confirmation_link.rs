@@ -22,9 +22,9 @@ use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::confirmation_links::ConfirmationLinkWorth;
-use croquetscores_application::operations::accounts::send_confirmation_link_again::SendConfirmationLinkAgain;
-use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
+use croquetscores_application::operations::accounts::registering::confirmation_links::ConfirmationLinkWorth;
+use croquetscores_application::operations::accounts::registering::send_confirmation_link_again::SendConfirmationLinkAgain;
+use croquetscores_application::operations::accounts::registering::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
 use croquetscores_domain::refused::Refused;
 
 use crate::languages::page_words::{Speaking, speaking_of};

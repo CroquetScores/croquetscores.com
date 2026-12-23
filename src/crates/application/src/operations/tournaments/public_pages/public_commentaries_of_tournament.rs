@@ -10,7 +10,7 @@ use croquetscores_domain::tournaments::tournament::TournamentId;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::operations::accounts::account_names::AccountNames;
+use crate::operations::accounts::profile::account_names::AccountNames;
 use crate::operations::tournaments::its_notes::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::itself::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::public_pages::tournament_for_readers::TournamentCommentaries;

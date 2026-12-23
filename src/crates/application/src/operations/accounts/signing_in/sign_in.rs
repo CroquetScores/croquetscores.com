@@ -27,7 +27,9 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::{Failure, as_refusal};
-use crate::operations::accounts::accounts_by_address::{FindsAccountByAddress, HoldsAccount};
+use crate::operations::accounts::profile::accounts_by_address::{
+    FindsAccountByAddress, HoldsAccount,
+};
 use crate::ports::event_store::EventStore;
 use crate::ports::password_hasher::PasswordHasher;
 

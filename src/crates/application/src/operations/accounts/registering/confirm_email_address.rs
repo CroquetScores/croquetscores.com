@@ -26,10 +26,10 @@ use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
-use crate::operations::accounts::confirmation_links::{
+use crate::operations::accounts::passwords::unless_breached::unless_breached;
+use crate::operations::accounts::registering::confirmation_links::{
     ConfirmationLinkJudged, ConfirmationLinkRefusal, worth_of_confirmation_link,
 };
-use crate::operations::accounts::unless_breached::unless_breached;
 use crate::ports::breached_passwords::BreachedPasswords;
 use crate::ports::event_store::EventStore;
 use crate::ports::handled_requests::HandledRequests;

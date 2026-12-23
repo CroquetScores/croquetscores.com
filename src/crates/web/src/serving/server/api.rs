@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
-use croquetscores_application::operations::accounts::change_api_key_limits::{
+use croquetscores_application::operations::accounts::profile::accounts_by_address::FindsConfirmedAccountByAddress;
+use croquetscores_application::operations::accounts::api_keys::change_api_key_limits::{
     ChangeApiKeyLimitsHandler, ChangeApiKeyLimitsValidator,
 };
-use croquetscores_application::operations::accounts::identify_api_key::IdentifyApiKeyHandler;
+use croquetscores_application::operations::accounts::api_keys::identify_api_key::IdentifyApiKeyHandler;
 use croquetscores_application::operations::competitions::add_game::{
     AddGameHandler, AddGameValidator,
 };

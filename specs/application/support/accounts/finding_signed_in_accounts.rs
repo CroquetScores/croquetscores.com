@@ -1,7 +1,7 @@
 //! The steps of finding what every page needs to know of the account signed in to, over the world of
 //! the application's features about accounts: askings sent through the mediator it is stood up in.
 //! Included by the steps of finding a signed in account.
-use croquetscores_application::operations::accounts::signed_in_account::{
+use croquetscores_application::operations::accounts::signing_in::signed_in_account::{
     AccountSignedInTo, SignedInAccount,
 };
 use croquetscores_domain::accounts::account::AccountId;

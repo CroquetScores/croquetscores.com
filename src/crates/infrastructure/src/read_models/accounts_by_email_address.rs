@@ -324,7 +324,7 @@ impl Projection<Event> for AccountsByEmailAddress {
 }
 
 #[async_trait]
-impl croquetscores_application::operations::accounts::accounts_by_address::ReservesAddress
+impl croquetscores_application::operations::accounts::profile::accounts_by_address::ReservesAddress
     for AccountsByEmailAddress
 {
     /// Reserves `address` for `account` unless another account holds it, and says which account
@@ -339,7 +339,7 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Reser
 }
 
 #[async_trait]
-impl croquetscores_application::operations::accounts::accounts_by_address::FindsAccountByAddress
+impl croquetscores_application::operations::accounts::profile::accounts_by_address::FindsAccountByAddress
     for AccountsByEmailAddress
 {
     /// The account `address` belongs to, where it has one: an account forgotten has none.
@@ -349,7 +349,7 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Finds
 }
 
 #[async_trait]
-impl croquetscores_application::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress
+impl croquetscores_application::operations::accounts::profile::accounts_by_address::FindsConfirmedAccountByAddress
     for AccountsByEmailAddress
 {
     /// The account `address` belongs to, where it is confirmed and not forgotten.
@@ -359,7 +359,7 @@ impl croquetscores_application::operations::accounts::accounts_by_address::Finds
 }
 
 #[async_trait]
-impl croquetscores_application::operations::accounts::accounts_by_address::HoldsAccount
+impl croquetscores_application::operations::accounts::profile::accounts_by_address::HoldsAccount
     for AccountsByEmailAddress
 {
     /// Holds `account` until the request is kept, so that whatever else is done to it at once waits

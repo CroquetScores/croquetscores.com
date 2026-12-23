@@ -22,11 +22,11 @@ use axum::http::{Extensions, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::set_new_password::{
+use croquetscores_application::operations::accounts::passwords::set_new_password::{
     NewPasswordSet, SetNewPassword,
 };
-use croquetscores_application::operations::accounts::set_new_password_links::SetNewPasswordLinkWorth;
-use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
+use croquetscores_application::operations::accounts::passwords::set_new_password_links::SetNewPasswordLinkWorth;
+use croquetscores_application::operations::accounts::passwords::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
 use croquetscores_domain::refused::Refused;
 
 use crate::languages::page_words::{Speaking, speaking_of};

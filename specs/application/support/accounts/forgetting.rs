@@ -5,9 +5,9 @@
 use std::str::FromStr;
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
-use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
-use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorth;
+use croquetscores_application::operations::accounts::forgetting::ask_to_forget_account::AskToForgetAccount;
+use croquetscores_application::operations::accounts::forgetting::forget_account::ForgetAccount;
+use croquetscores_application::operations::accounts::forgetting::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorth;
 use croquetscores_domain::accounts::account::AccountId;
 use cucumber::{given, then, when};
 

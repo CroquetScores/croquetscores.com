@@ -21,10 +21,10 @@ use axum::response::Response;
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRole;
-use croquetscores_application::operations::accounts::add_role::AddRole;
-use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccount;
-use croquetscores_application::operations::accounts::remove_role::RemoveRole;
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_every_account::ApiKeysOfEveryAccount;
+use croquetscores_application::operations::accounts::roles::accounts_with_role::AccountsWithRole;
+use croquetscores_application::operations::accounts::roles::add_role::AddRole;
+use croquetscores_application::operations::accounts::roles::remove_role::RemoveRole;
 use croquetscores_application::operations::logs::log_entries::LogEntries;
 use croquetscores_application::operations::tournaments::anonymising::anonymise_players::{
     AnonymisePlayers, ChosenPlayer,

@@ -16,7 +16,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::operations::accounts::set_new_password_links::{
+use crate::operations::accounts::passwords::set_new_password_links::{
     SetNewPasswordLinkWorth, worth_of_set_new_password_link,
 };
 use crate::ports::event_store::EventStore;

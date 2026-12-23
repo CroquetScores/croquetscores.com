@@ -3,7 +3,7 @@
 //! address, which the scenario can have forget an account just after finding it. Included by the
 //! steps of asking for a way back in.
 use croquetscores_application::moments::shifted_by;
-use croquetscores_application::operations::accounts::reset_password::ResetPassword;
+use croquetscores_application::operations::accounts::passwords::reset_password::ResetPassword;
 use croquetscores_application::ports::emails_written::WrittenTo;
 use croquetscores_domain::accounts::account::Account;
 use cucumber::{given, then, when};

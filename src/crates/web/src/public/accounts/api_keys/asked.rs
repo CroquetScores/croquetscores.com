@@ -6,7 +6,7 @@ use crate::serving::errors::Failed;
 use crate::serving::site::website_of;
 use axum::http::Extensions;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::api_keys_of_account::{
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_account::{
     ApiKeyShown, ApiKeysOfAccount,
 };
 use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYears;

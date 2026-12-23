@@ -15,7 +15,9 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::operations::accounts::moving_links::{MovingLinkJudged, worth_of_moving_link};
+use crate::operations::accounts::email_address::moving_links::{
+    MovingLinkJudged, worth_of_moving_link,
+};
 use crate::ports::event_store::EventStore;
 use crate::ports::links::Links;
 

@@ -3,11 +3,11 @@
 //! as an administrator sends them from the accounts page. Included by the steps of giving, of
 //! taking and of listing a role.
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::accounts_with_role::{
+use croquetscores_application::operations::accounts::roles::accounts_with_role::{
     AccountWithRole, AccountsWithRole,
 };
-use croquetscores_application::operations::accounts::add_role::AddRole;
-use croquetscores_application::operations::accounts::remove_role::RemoveRole;
+use croquetscores_application::operations::accounts::roles::add_role::AddRole;
+use croquetscores_application::operations::accounts::roles::remove_role::RemoveRole;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::role::Role;
 use cucumber::{given, then, when};

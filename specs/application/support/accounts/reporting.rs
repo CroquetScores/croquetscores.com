@@ -2,7 +2,7 @@
 //! world of the application's features about accounts: reports sent through the mediator reporting
 //! is stood up in, and what was sent read out of the email queue. Included by the steps of
 //! reporting.
-use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableService;
+use croquetscores_application::operations::accounts::registering::report_unreachable_service::ReportUnreachableService;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, SeenEmail};

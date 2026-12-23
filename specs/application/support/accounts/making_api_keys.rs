@@ -2,14 +2,14 @@
 //! world of the application's features about accounts: keys made, listed and revoked through the
 //! mediator making, revoking or listing them is stood up in. Included by the steps of making, of
 //! revoking and of listing keys.
-use croquetscores_application::operations::accounts::api_keys_of_account::{
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_account::{
     ApiKeyShown, ApiKeysOfAccount,
 };
-use croquetscores_application::operations::accounts::api_keys_of_every_account::{
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_every_account::{
     ApiKeyOfAnAccount, ApiKeysOfEveryAccount,
 };
-use croquetscores_application::operations::accounts::create_api_key::CreateApiKey;
-use croquetscores_application::operations::accounts::revoke_api_key::RevokeApiKey;
+use croquetscores_application::operations::accounts::api_keys::create_api_key::CreateApiKey;
+use croquetscores_application::operations::accounts::api_keys::revoke_api_key::RevokeApiKey;
 use croquetscores_domain::accounts::account::{AccountId, ApiKeyId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then, when};

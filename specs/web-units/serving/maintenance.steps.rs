@@ -37,7 +37,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::command::Stamp;
 use croquetscores_application::mediator::command_handler::CommandHandler;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::signed_in_account::{
+use croquetscores_application::operations::accounts::signing_in::signed_in_account::{
     SignedInAccount, SignedInAccountHandler,
 };
 use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};

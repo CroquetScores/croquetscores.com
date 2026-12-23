@@ -8,56 +8,56 @@ use async_trait::async_trait;
 
 use croquetscores_application::aggregate_repository::AggregateRepository;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
-use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
-use croquetscores_application::operations::accounts::ask_to_change_email_address::{
+use croquetscores_application::operations::accounts::profile::account_profile::AccountProfileHandler;
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_account::ApiKeysOfAccountHandler;
+use croquetscores_application::operations::accounts::email_address::ask_to_change_email_address::{
     AskToChangeEmailAddressHandler, AskToChangeEmailAddressValidator, AskingToMoveWith,
 };
-use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
-use croquetscores_application::operations::accounts::ask_to_set_password::{
+use croquetscores_application::operations::accounts::forgetting::ask_to_forget_account::AskToForgetAccountHandler;
+use croquetscores_application::operations::accounts::passwords::ask_to_set_password::{
     AskToSetPasswordHandler, AskingToSetPasswordWith,
 };
-use croquetscores_application::operations::accounts::change_email_address::{
+use croquetscores_application::operations::accounts::email_address::change_email_address::{
     ChangeEmailAddressHandler, MovingWith,
 };
-use croquetscores_application::operations::accounts::change_name::{
+use croquetscores_application::operations::accounts::profile::change_name::{
     ChangeNameHandler, ChangeNameValidator,
 };
-use croquetscores_application::operations::accounts::change_password::{
+use croquetscores_application::operations::accounts::passwords::change_password::{
     ChangePasswordHandler, ChangePasswordValidator, ChangingWith,
 };
-use croquetscores_application::operations::accounts::confirm_email_address::{
+use croquetscores_application::operations::accounts::registering::confirm_email_address::{
     ConfirmEmailAddressHandler, ConfirmEmailAddressValidator, ConfirmingWith,
 };
-use croquetscores_application::operations::accounts::create_api_key::{
+use croquetscores_application::operations::accounts::api_keys::create_api_key::{
     CreateApiKeyHandler, CreateApiKeyValidator,
 };
-use croquetscores_application::operations::accounts::forget_account::ForgetAccountHandler;
-use croquetscores_application::operations::accounts::register_account::{
+use croquetscores_application::operations::accounts::forgetting::forget_account::ForgetAccountHandler;
+use croquetscores_application::operations::accounts::registering::register_account::{
     RegisterAccountHandler, RegisterAccountValidator, RegisteringWith,
 };
-use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableServiceHandler;
-use croquetscores_application::operations::accounts::reset_password::{
+use croquetscores_application::operations::accounts::registering::report_unreachable_service::ReportUnreachableServiceHandler;
+use croquetscores_application::operations::accounts::passwords::reset_password::{
     ResetPasswordHandler, ResetPasswordValidator, ResettingWith,
 };
-use croquetscores_application::operations::accounts::revoke_api_key::{
+use croquetscores_application::operations::accounts::api_keys::revoke_api_key::{
     RevokeApiKeyHandler, RevokeApiKeyValidator,
 };
-use croquetscores_application::operations::accounts::send_confirmation_link_again::{
+use croquetscores_application::operations::accounts::registering::send_confirmation_link_again::{
     SendConfirmationLinkAgainHandler, SendingAgainWith,
 };
-use croquetscores_application::operations::accounts::set_new_password::{
+use croquetscores_application::operations::accounts::passwords::set_new_password::{
     SetNewPasswordHandler, SetNewPasswordValidator, SettingWith,
 };
-use croquetscores_application::operations::accounts::sign_in::SignInHandler;
-use croquetscores_application::operations::accounts::sign_in_with_google::{
+use croquetscores_application::operations::accounts::signing_in::sign_in::SignInHandler;
+use croquetscores_application::operations::accounts::signing_in::sign_in_with_google::{
     SignInWithGoogleHandler, SigningInWithGoogleWith,
 };
-use croquetscores_application::operations::accounts::signed_in_account::SignedInAccountHandler;
-use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
-use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
-use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
-use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::signing_in::signed_in_account::SignedInAccountHandler;
+use croquetscores_application::operations::accounts::registering::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::forgetting::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::email_address::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::passwords::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
 use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::websites::tournaments_in_year::TournamentsInYearHandler;
 use croquetscores_application::operations::tournaments::websites::tournaments_named::TournamentsNamedHandler;

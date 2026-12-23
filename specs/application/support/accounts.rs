@@ -177,15 +177,15 @@ pub struct Accounts {
     // Moving an account's, in support/accounts/changing_email_address.rs: the address the scenario
     // gave, and what asking what a link is worth answered.
     pub new_address: Option<String>,
-    pub moving_worth: Option<croquetscores_application::operations::accounts::what_a_moving_link_is_worth::MovingLinkWorth>,
+    pub moving_worth: Option<croquetscores_application::operations::accounts::email_address::what_a_moving_link_is_worth::MovingLinkWorth>,
     // Giving and taking roles', in support/accounts/giving_roles.rs: the address to give a role to,
     // the role, and the account to take one from, as the scenario gave them; the takings waiting to
     // be sent at once; and the accounts the last listing answered with.
     pub role_to: Option<String>,
     pub role: Option<String>,
     pub role_from: Option<String>,
-    pub takings: Opaque<Vec<croquetscores_application::operations::accounts::remove_role::RemoveRole>>,
-    pub listed: Option<Vec<croquetscores_application::operations::accounts::accounts_with_role::AccountWithRole>>,
+    pub takings: Opaque<Vec<croquetscores_application::operations::accounts::roles::remove_role::RemoveRole>>,
+    pub listed: Option<Vec<croquetscores_application::operations::accounts::roles::accounts_with_role::AccountWithRole>>,
     // Making API keys', in support/accounts/making_api_keys.rs: what the next key is given, the
     // keys made, by their ids, and the keys the last listing of an account's, or of every
     // account's, answered with.
@@ -195,9 +195,9 @@ pub struct Accounts {
     // Not shown when the world is, since a key is a way in.
     pub keys_made: Opaque<Vec<(String, String)>>,
     pub every_key: Option<
-        Vec<croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeyOfAnAccount>,
+        Vec<croquetscores_application::operations::accounts::api_keys::api_keys_of_every_account::ApiKeyOfAnAccount>,
     >,
-    pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown>>,
+    pub keys_listed: Option<Vec<croquetscores_application::operations::accounts::api_keys::api_keys_of_account::ApiKeyShown>>,
     /// Reading the log's, in `support/logs/reading_the_log.rs`: the page the last reading answered,
     /// who read it, and the id of each entry kept, by what it says, from
     /// `support/logs/kept_log.rs`.
@@ -210,19 +210,19 @@ pub struct Accounts {
     // Knowing who a key belongs to's, in support/accounts/identifying_api_keys.rs: what presenting
     // the last key answered, and the limits that key is to be changed to.
     pub identified:
-        Lookup<croquetscores_application::operations::accounts::identify_api_key::ApiKeyIdentified>,
+        Lookup<croquetscores_application::operations::accounts::api_keys::identify_api_key::ApiKeyIdentified>,
     pub new_per_minute: Option<f64>,
     pub new_per_day: Option<f64>,
     /// Forgetting's, in `support/accounts/forgetting.rs`: the forgettings waiting to be sent at
     /// once.
-    pub forgettings: Opaque<Vec<croquetscores_application::operations::accounts::forget_account::ForgetAccount>>,
+    pub forgettings: Opaque<Vec<croquetscores_application::operations::accounts::forgetting::forget_account::ForgetAccount>>,
     /// Finding a profile's, in `support/accounts/finding_profiles.rs`: what the last asking
     /// answered.
-    pub profile: Lookup<croquetscores_application::operations::accounts::account_profile::Profile>,
+    pub profile: Lookup<croquetscores_application::operations::accounts::profile::account_profile::Profile>,
     /// Finding a signed in account's, in `support/accounts/finding_signed_in_accounts.rs`: what the
     /// last asking answered.
     pub signed_in_account:
-        Lookup<croquetscores_application::operations::accounts::signed_in_account::AccountSignedInTo>,
+        Lookup<croquetscores_application::operations::accounts::signing_in::signed_in_account::AccountSignedInTo>,
     // Signing in with Google's, in support/accounts/signing_in_with_google.rs: what Google says
     // about the reader, how many signings in with Google wait to be sent at once, and what the next
     // finding of a Google account does besides.

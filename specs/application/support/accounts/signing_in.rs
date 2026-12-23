@@ -6,7 +6,7 @@
 use std::sync::{Arc, Mutex};
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::sign_in::SignIn;
+use croquetscores_application::operations::accounts::signing_in::sign_in::SignIn;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
