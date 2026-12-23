@@ -65,18 +65,35 @@ impl Written {
         WrittenTo::Account(self.account.clone().expect("There is no account."))
     }
 
-    /// Records that an email was written to `whom` at `at`.
+    /// Records that an email of `kind` was written to `whom` at `at`.
     ///
     /// # Panics
     ///
     /// Where the scenario has not yet said there is a record of emails written, or the database
     /// does not take what is recorded.
-    async fn write_to(&self, whom: &WrittenTo, at: ReadOnlyDate) {
+    async fn write_to(&self, whom: &WrittenTo, kind: &str, at: ReadOnlyDate) {
         let record = self.record();
         self.unit_of_work()
-            .in_transaction(|| async { record.record(whom, "Email.AlreadyRegistered", at).await })
+            .in_transaction(|| async { record.record(whom, kind, at).await })
             .await
             .expect("recorded");
+    }
+
+    /// Counts the emails of `kind` written to the scenario's account since `since`, or in all, and
+    /// keeps the count.
+    ///
+    /// # Panics
+    ///
+    /// Where there is no record or no account yet, or where the database does not answer.
+    async fn count_of_kind(&mut self, kind: &str, since: Option<ReadOnlyDate>) {
+        let record = self.record();
+        let whom = self.the_account();
+        let counted = self
+            .unit_of_work()
+            .in_transaction(|| async { record.count_of_kind(&whom, kind, since).await })
+            .await
+            .expect("counted");
+        self.counted = Some(counted);
     }
 }
 
@@ -117,7 +134,22 @@ fn the_moment(world: &mut Written, written: String) {
 /// yet, or where the database does not take what is recorded.
 #[given(expr = "an email was written to the account at {string}")]
 async fn written_to_the_account(world: &mut Written, at: String) {
-    world.write_to(&world.the_account(), moment(&at)).await;
+    world
+        .write_to(&world.the_account(), "Email.AlreadyRegistered", moment(&at))
+        .await;
+}
+
+/// Records an email of `kind` written to the scenario's account at `at`.
+///
+/// # Panics
+///
+/// Where `at` is not a moment as the features write one, where there is no record or no account
+/// yet, or where the database does not take what is recorded.
+#[given(expr = "an email of the kind {string} was written to the account at {string}")]
+async fn of_a_kind_written_to_the_account(world: &mut Written, kind: String, at: String) {
+    world
+        .write_to(&world.the_account(), &kind, moment(&at))
+        .await;
 }
 
 /// Records an email written to an account of its own at `at`.
@@ -129,7 +161,11 @@ async fn written_to_the_account(world: &mut Written, at: String) {
 #[given(expr = "an email was written to another account at {string}")]
 async fn written_to_another(world: &mut Written, at: String) {
     world
-        .write_to(&WrittenTo::Account(AccountId::mint()), moment(&at))
+        .write_to(
+            &WrittenTo::Account(AccountId::mint()),
+            "Email.AlreadyRegistered",
+            moment(&at),
+        )
         .await;
 }
 
@@ -149,6 +185,27 @@ async fn counted_since(world: &mut Written, since: String) {
         .await
         .expect("counted");
     world.counted = Some(counted);
+}
+
+/// Counts the emails of `kind` written to the scenario's account since `since`.
+///
+/// # Panics
+///
+/// Where `since` is not a moment as the features write one, where there is no record or no account
+/// yet, or where the database does not answer.
+#[when(expr = "the emails of the kind {string} written to the account since {string} are counted")]
+async fn of_a_kind_counted_since(world: &mut Written, kind: String, since: String) {
+    world.count_of_kind(&kind, Some(moment(&since))).await;
+}
+
+/// Counts every email of `kind` ever written to the scenario's account.
+///
+/// # Panics
+///
+/// Where there is no record or no account yet, or where the database does not answer.
+#[when(expr = "all the emails of the kind {string} written to the account are counted")]
+async fn all_of_a_kind_counted(world: &mut Written, kind: String) {
+    world.count_of_kind(&kind, None).await;
 }
 
 /// Checks `count` emails were counted.

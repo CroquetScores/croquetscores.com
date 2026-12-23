@@ -38,6 +38,20 @@ pub trait EmailsWritten: Send + Sync + 'static {
     /// The record's own failure.
     async fn count_since(&self, whom: &WrittenTo, since: ReadOnlyDate) -> Result<u64, Failure>;
 
+    /// How many emails of `kind` were written to `whom` after `since`, or in all where there is no
+    /// `since`. Two requests counting for one whoever at once count one after the other, as they do
+    /// for `count_since`.
+    ///
+    /// # Errors
+    ///
+    /// The record's own failure.
+    async fn count_of_kind(
+        &self,
+        whom: &WrittenTo,
+        kind: &str,
+        since: Option<ReadOnlyDate>,
+    ) -> Result<u64, Failure>;
+
     /// When the latest email to `whom` was written, where one was.
     ///
     /// # Errors

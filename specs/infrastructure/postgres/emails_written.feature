@@ -38,6 +38,31 @@ Feature: Keeping what has been written to whom, in Postgres
       When when the latest email was written to the account is asked
       Then it was written at "2026-09-19T09:30:00Z"
 
+  Rule: What was written to whom can be counted for one kind of email alone
+
+    Some kinds are held to a limit of their own, so the others written to the
+    same inbox must not use it up.
+
+    Scenario: An email of the kind is counted
+      Given an email of the kind "Email.RegisterInstead" was written to the account at "2026-09-19T09:30:00Z"
+      When the emails of the kind "Email.RegisterInstead" written to the account since "2026-09-19T09:00:00Z" are counted
+      Then 1 email is counted
+
+    Scenario: An email of another kind is not counted
+      Given an email of the kind "Email.SetNewPassword" was written to the account at "2026-09-19T09:30:00Z"
+      When the emails of the kind "Email.RegisterInstead" written to the account since "2026-09-19T09:00:00Z" are counted
+      Then 0 emails are counted
+
+    Scenario: An email of the kind written before the moment is not counted
+      Given an email of the kind "Email.RegisterInstead" was written to the account at "2026-09-19T08:30:00Z"
+      When the emails of the kind "Email.RegisterInstead" written to the account since "2026-09-19T09:00:00Z" are counted
+      Then 0 emails are counted
+
+    Scenario: However long ago it was written, an email of the kind is counted in all
+      Given an email of the kind "Email.RegisterInstead" was written to the account at "2020-01-01T00:00:00Z"
+      When all the emails of the kind "Email.RegisterInstead" written to the account are counted
+      Then 1 email is counted
+
   Rule: Two requests counting for the same whoever at once count one after the other
 
     Scenario: The second of two counting at once counts what the first wrote
