@@ -37,7 +37,6 @@ use croquetscores_application::operations::accounts::revoke_api_key::RevokeApiKe
 use croquetscores_domain::refused::Refused;
 use serde_json::json;
 
-use crate::errors::Failed;
 use crate::languages::page_words::speaking_of;
 use crate::page::dialog::{Dialog, Elsewhere, render_dialog};
 use crate::page::form::{Typed, refused_form, typed_in};
@@ -47,6 +46,7 @@ use crate::public::{PublicPages, given_once};
 use crate::readers::reader::reader_of;
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
+use crate::serving::errors::Failed;
 use asked::{keys_of, tournament_said, tournaments_in, years_of};
 use drawn::revoke_question;
 use form::{form_for, said};

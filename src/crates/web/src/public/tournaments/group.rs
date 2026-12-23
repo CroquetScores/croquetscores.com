@@ -19,7 +19,6 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_pages::public_group_of_tournament::PublicGroupOfTournament;
 use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::CompetitionOfTournament;
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::speaking_of;
 use crate::public::PublicPages;
 use crate::public::lists::tournament_lists::sent_page;
@@ -28,7 +27,8 @@ use crate::public::tournaments::tournament_pages::{
     TournamentPage, group_address, group_links, is_a_year, moved_on, refused_as,
     tournament_page_drawn,
 };
-use crate::site::website_of;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 
 // The page, by the tournament's year, sport and name, and the group's slug. The year is not held
 // to being one by the route, so the page says so itself.

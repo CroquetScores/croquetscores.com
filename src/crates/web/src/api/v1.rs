@@ -76,9 +76,9 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodRouter, any, get, post};
 use croquetscores_application::mediator::Mediator;
 
-use crate::advantage_golf_croquet::AdvantageOffered;
-use crate::assets::Assets;
-use crate::errors::{api_error, not_there};
+use crate::serving::advantage_golf_croquet::AdvantageOffered;
+use crate::serving::assets::Assets;
+use crate::serving::errors::{api_error, not_there};
 use actions::Action;
 use competition_game_actions::GameAction;
 use competition_player_actions::CompetitionPlayerAction;

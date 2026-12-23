@@ -1,7 +1,7 @@
 //! The steps of `error_report.feature`, carried out against
 //! `src/crates/web/src/alerts/error_report.rs`, as the site the composition root serves
-//! (`src/crates/web/src/server.rs`) tells it of its failures, over Postgres. Not a harness of
-//! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
+//! (`src/crates/web/src/serving/server.rs`) tells it of its failures, over Postgres. Not a harness
+//! of cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
 //! section 1).
 //!
 //! The example routes are those of `errors.feature`, and the example requests and the example
@@ -20,7 +20,7 @@ use axum::http::{Method, Request, StatusCode};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::ports::email_sender::OutgoingEmail;
-use croquetscores_web::errors::Failed;
+use croquetscores_web::serving::errors::Failed;
 use cucumber::{World, given, then, when};
 use example_requests::{
     ExampleCommand, ExampleCommandValidator, ExampleHandler, ExampleRange, SharedTrace,

@@ -35,9 +35,9 @@ use tokio::runtime::Handle;
 use tokio::sync::watch;
 
 use crate::alerts::database_outage::{Log, Sending};
-use crate::errors::{ErrorReport, FailedRequest};
 use crate::requests::requested_at::RequestedAt;
-use crate::site::Placed;
+use crate::serving::errors::{ErrorReport, FailedRequest};
+use crate::serving::site::Placed;
 
 /// How many emails the administrator is sent about failures in an hour.
 const MOST_IN_AN_HOUR: usize = 4;

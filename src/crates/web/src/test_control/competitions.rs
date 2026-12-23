@@ -43,8 +43,8 @@ use super::accounts::AccountsToControl;
 use super::clock::SettableClock;
 use super::tournaments::TournamentsToControl;
 use super::{PREFIX, asked_in, body_of, made_as, manager_named, needed, not_carried_out, stamped};
-use crate::errors::Failed;
 use crate::requests::requested_at::Clock;
+use crate::serving::errors::Failed;
 
 // What a competition holds, made and changed by the routes beneath, as `tournament_contents` says.
 pub(super) fn competition_contents(

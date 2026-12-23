@@ -26,7 +26,6 @@ use croquetscores_application::operations::tournaments::public_pages::public_ran
     PublicRankingsOfTournament, Rankings, RankingsToRead, WhyNoRankings,
 };
 
-use crate::errors::{Failed, encode_uri_component, not_there};
 use crate::languages::page_words::speaking_of;
 use crate::page::layout::{Frame, Shell, Tournament, render};
 use crate::page::theme::theme_of;
@@ -36,7 +35,8 @@ use crate::public::tournaments::rankings_text_file::rankings_text_file;
 use crate::public::tournaments::rankings_workbook::rankings_workbook;
 use crate::public::tournaments::tournament_pages::{is_a_year, refused_as};
 use crate::readers::reader::{has_password, reader_known, signed_in};
-use crate::site::{site_name_of, website_of};
+use crate::serving::errors::{Failed, encode_uri_component, not_there};
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::escape::{encode_uri, escape};
 
 // The file, by the tournament's year, sport and name. The year is not held to being one by the

@@ -28,13 +28,13 @@ use croquetscores_application::operations::tournaments::its_competitions::add_sw
 };
 use serde_json::Value;
 
-use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, made};
 use crate::api::v1::{refusal, with_headers};
-use crate::errors::Failed;
 use crate::requests::body::{number_of, numbers_of, optional_text_of, rules_of, text_of};
 use crate::requests::requested_at::RequestedAt;
+use crate::serving::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
+use crate::serving::errors::Failed;
 
 /// A competition added, of the kind the body names, a block where it names none of the others, as
 /// whoever the request is for adds one, and answered with its id.

@@ -21,7 +21,6 @@ use croquetscores_application::operations::tournaments::public_pages::public_pla
     PublicPlayersOfTournament, TournamentPlayersToRead,
 };
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::lists::tournament_lists::sent_page;
@@ -29,7 +28,8 @@ use crate::public::tournaments::tournament_pages::{
     Marking, PlayerShown, TournamentPage, is_a_year, moved_on, player_shown, refused_as,
     tournament_page_drawn,
 };
-use crate::site::website_of;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 use crate::writing::escape::escape;
 
 // The page, by the tournament's year, sport and name. The year is not held to being one by the

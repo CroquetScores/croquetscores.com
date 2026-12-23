@@ -17,14 +17,14 @@ use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::its_competitions::add_test::AddTest;
 
-use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
 use crate::api::v1::of_competitions::add_competition::not_offered;
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::{asked_to_change, made};
-use crate::errors::Failed;
 use crate::requests::body::test_from;
 use crate::requests::requested_at::RequestedAt;
+use crate::serving::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
+use crate::serving::errors::Failed;
 
 /// A test added, as whoever the request is for adds one, and answered with its id, which is a
 /// competition's.

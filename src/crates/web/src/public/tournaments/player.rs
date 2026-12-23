@@ -23,14 +23,14 @@ use croquetscores_application::operations::tournaments::public_pages::public_pla
     GameOfPlayer, GameResult, PublicPlayerOfTournament,
 };
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::lists::tournament_lists::sent_page;
 use crate::public::tournaments::tournament_pages::{
     TournamentPage, competition_named, is_a_year, moved_on, refused_as, tournament_page_drawn,
 };
-use crate::site::website_of;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 use crate::writing::escape::escape;
 
 // The page, by the tournament's year, sport and name, and the player's slug. The year is not held

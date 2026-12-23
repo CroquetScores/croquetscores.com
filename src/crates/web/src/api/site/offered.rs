@@ -20,9 +20,9 @@ use croquetscores_domain::tournaments::value_objects::flags::Flags;
 
 use super::{asked_once, flag_as_seen, listed_as, signed_in_or_refused};
 use crate::api::v1::conditional::{object, or_null, text};
-use crate::assets::Assets;
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::speaking_of;
+use crate::serving::assets::Assets;
+use crate::serving::errors::{Failed, not_there};
 use crate::writing::country_order::{CountryToChoose, in_country_groups};
 
 /// The router given, with the routes that offer what a player dialog offers on it. A flag is

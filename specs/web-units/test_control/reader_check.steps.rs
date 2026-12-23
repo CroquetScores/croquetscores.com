@@ -1,9 +1,9 @@
 //! The steps of `test_control/reader_check.feature`, carried out against the test control's
 //! stand-in for reCAPTCHA and Have I Been Pwned
 //! (`src/crates/web/src/test_control/reader_check.rs`), asked alone, and against the application
-//! as the composition root builds it (`src/crates/web/src/server.rs`), over Postgres, for which
-//! the site judges its readers and asks about passwords with, and whether its control tells that
-//! one. Not a harness of cargo's: cucumber reads the feature and calls these, and there are no
+//! as the composition root builds it (`src/crates/web/src/serving/server.rs`), over Postgres, for
+//! which the site judges its readers and asks about passwords with, and whether its control tells
+//! that one. Not a harness of cargo's: cucumber reads the feature and calls these, and there are no
 //! tests besides (`AI.md` section 1).
 //!
 //! The site is asked in process, as `test_control.steps.rs` asks it, so that no socket is opened,
@@ -21,7 +21,7 @@ use croquetscores_application::ports::breached_passwords::BreachedPasswords;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::events::site_events::SiteEvents;
 use croquetscores_web::readers::reader_check::{Judgement, ReaderCheck};
-use croquetscores_web::server::Application;
+use croquetscores_web::serving::server::Application;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use croquetscores_web::test_control::reader_check::{
     STAND_IN_SITE_KEY, Service, StandInReaderCheck,

@@ -24,10 +24,10 @@ use axum::middleware::{Next, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::failure::Failure;
 
-use crate::assets::Counts;
-use crate::errors::{Failed, WithStatus};
 use crate::help::search::{QUESTIONS_A_MINUTE, asks_a_question};
 use crate::requests::trusted_proxy::{Believed, counted_by, forwarded_for};
+use crate::serving::assets::Counts;
+use crate::serving::errors::{Failed, WithStatus};
 
 /// Which requests an allowance counts, and how many of them one address may make in a minute.
 struct Allowance {

@@ -39,7 +39,6 @@ use hmac::{Hmac, KeyInit, Mac};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::errors::{Failed, WithStatus};
 use crate::page::layout::encoded_component;
 use crate::public::accounts::google_offer::{GOOGLE_PATH, SentFrom};
 use crate::public::accounts::register::REGISTER_PATH;
@@ -49,7 +48,8 @@ use crate::public::{given_at_all, given_once};
 use crate::readers::cookies::cookie_of;
 use crate::readers::session::start_session;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::served_as_of;
+use crate::serving::errors::{Failed, WithStatus};
+use crate::serving::site::served_as_of;
 
 /// Where Google sends the reader back to.
 pub const CALLBACK_PATH: &str = "/auth/google/callback";

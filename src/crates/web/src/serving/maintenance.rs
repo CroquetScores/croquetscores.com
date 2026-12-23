@@ -29,13 +29,13 @@ use croquetscores_application::ports::database_access::{DatabaseAccess, Database
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use serde_json::{Map, Value};
 
-use crate::assets::{ASSETS_PATH, Assets};
 use crate::languages::page_words::speaking_of;
 use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;
 use crate::readers::reader::Reader;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::{site_name_of, website_of};
+use crate::serving::assets::{ASSETS_PATH, Assets};
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::escape::escape;
 
 const A_MINUTE: u64 = 60 * 1000;

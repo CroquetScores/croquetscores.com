@@ -3,24 +3,19 @@
 //! anything here.
 
 pub mod admin_page;
-pub mod advantage_golf_croquet;
 pub mod alerts;
 pub mod api;
-pub mod assets;
 pub mod auth;
 pub mod discovery;
 pub mod email;
-pub mod errors;
 pub mod help;
 pub mod languages;
-pub mod maintenance;
 pub mod page;
+pub mod programs;
 pub mod public;
 pub mod readers;
 pub mod requests;
-pub mod route_check;
-pub mod server;
-pub mod site;
+pub mod serving;
 pub mod test_control;
 pub mod whats_new;
 pub mod writing;

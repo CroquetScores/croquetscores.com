@@ -27,8 +27,8 @@ use crate::api::v1::conditional::{marked, object, or_null, send_conditionally_by
 use crate::api::v1::hrefs::{competition_href, tournament_href, uri_of};
 use crate::api::v1::rate_limit::{Allowances, Asks, Caller, Counted};
 use crate::api::v1::{admitted, refusal, with_headers};
-use crate::errors::Failed;
-use crate::site::website_of;
+use crate::serving::errors::Failed;
+use crate::serving::site::website_of;
 
 /// The tournament named by the part of its id after `tournament/`. A key that was sent and does
 /// not work is refused, and having none is not, as the list's is. A key made for one tournament

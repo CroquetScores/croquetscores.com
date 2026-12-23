@@ -37,7 +37,6 @@ use croquetscores_application::operations::accounts::confirmation_links::Confirm
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
 use croquetscores_domain::refused::Refused;
 
-use crate::errors::Failed;
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::page::form::{Form, Submitted, Typed, submit_form, typed_in};
@@ -51,7 +50,8 @@ use crate::public::{
 use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::{site_name_of, website_of};
+use crate::serving::errors::Failed;
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::escape::escape;
 
 /// Where the page is.

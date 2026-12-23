@@ -1,6 +1,6 @@
 //! The steps of `assets.feature`, carried out against the serving of the files in
-//! `src/crates/web/src/assets.rs`. Not a harness of cargo's: cucumber reads the feature and calls
-//! these, and there are no tests besides (`AI.md` section 1).
+//! `src/crates/web/src/serving/assets.rs`. Not a harness of cargo's: cucumber reads the feature and
+//! calls these, and there are no tests besides (`AI.md` section 1).
 use crate::scenario_folders;
 
 use std::net::{IpAddr, SocketAddr};
@@ -14,7 +14,7 @@ use axum::http::header::{CACHE_CONTROL, RETRY_AFTER};
 use axum::http::{HeaderMap, Request, StatusCode};
 use axum::response::Html;
 use axum::routing::get;
-use croquetscores_web::assets::{read_assets, register_assets};
+use croquetscores_web::serving::assets::{read_assets, register_assets};
 use cucumber::{World, given, then, when};
 use scenario_folders::an_empty_folder_of_its_own;
 use tower::ServiceExt;

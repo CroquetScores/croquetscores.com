@@ -6,7 +6,7 @@ names for the administrator's page of the tournaments played in countries the
 lists do not name
 (`src/crates/infrastructure/src/world_rankings/file_countries.rs`,
 `file_countries.feature`, `countries.feature`). The path is written in
-`src/crates/web/src/server/admin.rs`.
+`src/crates/web/src/serving/server/admin.rs`.
 
 - `ac-world-ranking-events.csv`: Association Croquet. Column 4 the name, column
   5 the days it was played as text, column 10 the country, as a number into

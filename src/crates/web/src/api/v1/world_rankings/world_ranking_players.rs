@@ -27,9 +27,9 @@ use crate::api::v1::of_tournaments::tournaments::{
 };
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::{refusal, with_headers};
-use crate::errors::Failed;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::website_of;
+use crate::serving::errors::Failed;
+use crate::serving::site::website_of;
 
 /// What a sport's list answers as, where the two differ: its own codes, so that an app is told
 /// which of the two lists it asked, and what it is called in the log when its names could not be

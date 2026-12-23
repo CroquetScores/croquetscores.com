@@ -35,8 +35,8 @@ use super::{
     asked_in, body_of, by_the_machine, field_in, hand_on, not_carried_out, refused, request_id,
     said_in, wrong_request,
 };
-use crate::errors::Failed;
 use crate::requests::requested_at::Clock;
+use crate::serving::errors::Failed;
 
 /// What the test control finds of accounts and their readers, which the composition root answers
 /// from what the site keeps (server.rs), so that nothing here names where that is. The server's log

@@ -18,7 +18,6 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_pages::public_commentaries_of_tournament::PublicCommentariesOfTournament;
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::speaking_of;
 use crate::page::layout::new_mark;
 use crate::public::PublicPages;
@@ -27,7 +26,8 @@ use crate::public::site_pages::read::reads_of;
 use crate::public::tournaments::tournament_pages::{
     TournamentPage, is_a_year, moved_on, refused_as, tournament_page_drawn,
 };
-use crate::site::website_of;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 use crate::writing::escape::escape;
 
 // The page, by the tournament's year, sport and name. The year is not held to being one by the

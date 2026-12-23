@@ -1,7 +1,7 @@
 //! The steps of `requests/requested_at.feature`, carried out against the application as the composition
-//! root builds it (`src/crates/web/src/server.rs`), over Postgres, with the server's clock set as
-//! each scenario says. Not a harness of cargo's: cucumber reads the feature and calls these, and
-//! there are no tests besides (`AI.md` section 1).
+//! root builds it (`src/crates/web/src/serving/server.rs`), over Postgres, with the server's clock
+//! set as each scenario says. Not a harness of cargo's: cucumber reads the feature and calls these,
+//! and there are no tests besides (`AI.md` section 1).
 //!
 //! The example command is the application's own example, so that "the example command" means here
 //! what it means in the mediator's features. Its handler is this feature's, since what it keeps is

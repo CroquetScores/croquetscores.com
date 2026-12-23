@@ -118,7 +118,7 @@ fn answered(status: StatusCode, told: &Value) -> Response {
 }
 
 fn failed(failure: impl Into<Failure>) -> Response {
-    crate::errors::Failed(failure.into()).into_response()
+    crate::serving::errors::Failed(failure.into()).into_response()
 }
 
 // The players a sport's table holds, the sport `?sport=…` names by its code, as `{"names": ["…"],

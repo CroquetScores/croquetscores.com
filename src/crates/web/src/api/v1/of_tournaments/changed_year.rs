@@ -24,8 +24,8 @@ use crate::api::v1::of_tournaments::tournaments::{
 };
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::{refusal, with_headers};
-use crate::errors::Failed;
-use crate::site::website_of;
+use crate::serving::errors::Failed;
+use crate::serving::site::website_of;
 
 // What the application refuses of what was asked, by its code, said as the list of a year's says
 // the same: the code the API answers, the field it is about, and a sentence.

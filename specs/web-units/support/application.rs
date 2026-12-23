@@ -1,11 +1,11 @@
-//! The application as the composition root builds it (`src/crates/web/src/server.rs`), for the
-//! scenarios about what the web tier puts together, and what they need of it: the example events
-//! or the site's own, a database of the scenario's own, the settings it is told besides what every
-//! scenario's is, the test control's token where it is given one, the projections it adds once the
-//! application is built, the routes it mounts, the server's clock and the zone it is in, what the
-//! site logged, the site started again with a setting changed, and a way to ask the site as a
-//! reader would. What a later feature needs beyond these comes with that feature and the scenarios
-//! that hold it.
+//! The application as the composition root builds it (`src/crates/web/src/serving/server.rs`), for
+//! the scenarios about what the web tier puts together, and what they need of it: the example
+//! events or the site's own, a database of the scenario's own, the settings it is told besides what
+//! every scenario's is, the test control's token where it is given one, the projections it adds
+//! once the application is built, the routes it mounts, the server's clock and the zone it is in,
+//! what the site logged, the site started again with a setting changed, and a way to ask the site
+//! as a reader would. What a later feature needs beyond these comes with that feature and the
+//! scenarios that hold it.
 //!
 //! The site is served as the composition root serves it, errors and all, in English, to a reader
 //! nobody has signed in as, unless the scenario serves the public pages, when the reader is told by
@@ -54,16 +54,16 @@ use croquetscores_infrastructure::events::event_registry::{EventRegistry, KeptEv
 use croquetscores_infrastructure::events::site_events::SiteEvents;
 use croquetscores_web::alerts::database_outage::DatabaseOutage;
 use croquetscores_web::alerts::error_report::EmailedErrorReport;
-use croquetscores_web::assets::{Assets, read_assets};
 use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
-use croquetscores_web::errors::{ErrorMapping, Logger};
 use croquetscores_web::help::library::HelpLibrary;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::test_locale::offered_with;
 use croquetscores_web::public::{PublicPages, register_public_pages};
 use croquetscores_web::readers::reader::{NobodySignedIn, Reader};
 use croquetscores_web::readers::session::ReaderFromSessions;
-use croquetscores_web::server::{
+use croquetscores_web::serving::assets::{Assets, read_assets};
+use croquetscores_web::serving::errors::{ErrorMapping, Logger};
+use croquetscores_web::serving::server::{
     Application, Serving, accounts::give_the_accounts_their_operations,
     accounts::give_the_api_keys_their_operations, accounts::signed_links, accounts::signing_in,
     admin::give_the_admin_its_administration, admin::give_the_admin_its_competitions,

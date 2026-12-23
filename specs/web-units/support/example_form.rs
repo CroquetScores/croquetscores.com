@@ -44,8 +44,6 @@ use croquetscores_application::mediator::validation_behaviour::ValidationBehavio
 use croquetscores_domain::validation::{
     Code, Field as RuleField, FieldRule, SpanningRule, Validator,
 };
-use croquetscores_web::assets::{ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets};
-use croquetscores_web::errors::{Failed, map_errors};
 use croquetscores_web::languages::page_words::{speak_to_requests, speaking_of};
 use croquetscores_web::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use croquetscores_web::page::form::{Form, Submitted, submit_form, typed_from};
@@ -56,7 +54,11 @@ use croquetscores_web::readers::reader::{
 };
 use croquetscores_web::requests::requested_at::{RequestedAt, machine_clock, stamp_requests};
 use croquetscores_web::requests::security_headers::register_security_headers;
-use croquetscores_web::site::{place_requests, site_name_of, website_of};
+use croquetscores_web::serving::assets::{
+    ASSET_REQUESTS_A_MINUTE, Assets, read_assets, register_assets,
+};
+use croquetscores_web::serving::errors::{Failed, map_errors};
+use croquetscores_web::serving::site::{place_requests, site_name_of, website_of};
 use cucumber::{given, when};
 
 use crate::browser::Browsing;

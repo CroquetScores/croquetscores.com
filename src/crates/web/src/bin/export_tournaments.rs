@@ -20,7 +20,7 @@ use croquetscores_infrastructure::cli::export_tournaments::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
 };
 use croquetscores_infrastructure::maintenance::Exit;
-use croquetscores_web::server::{
+use croquetscores_web::serving::server::{
     build_application, give_the_export_its_operations, give_the_site_its_operations,
 };
 

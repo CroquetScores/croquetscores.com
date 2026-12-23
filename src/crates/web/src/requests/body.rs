@@ -29,7 +29,7 @@ use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::{Map, Value};
 use url::form_urlencoded;
 
-use crate::errors::{Failed, WithStatus};
+use crate::serving::errors::{Failed, WithStatus};
 
 /// The most a body may hold: a megabyte, the API's limit.
 pub const BODY_LIMIT: usize = 1024 * 1024;

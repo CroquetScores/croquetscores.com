@@ -31,7 +31,6 @@ use croquetscores_application::operations::tournaments::itself::tournament_years
 use croquetscores_application::operations::tournaments::websites::tournaments_in_year::TournamentsInYear;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::fields_of;
@@ -40,7 +39,8 @@ use crate::public::lists::tournament_lists::{
     keeping_filter, one_of, refused_with, send_to_days_chosen, sent_page, sent_refused_alone,
     settled_when_pressed, shown_on_year_page, sorting_read, table, years_of,
 };
-use crate::site::website_of;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 use crate::writing::dates::month_named;
 use crate::writing::escape::escape;
 

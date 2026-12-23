@@ -33,7 +33,7 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use jiff::ZonedDateTime;
 
-use crate::errors::Failed;
+use crate::serving::errors::Failed;
 
 /// What the server reads the time from: the moment it is now, in the zone the server is in. The
 /// machine's own, unless a scenario says otherwise.

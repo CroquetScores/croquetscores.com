@@ -30,7 +30,7 @@ use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::german::GERMAN;
 use croquetscores_web::languages::page_words::Words;
 use croquetscores_web::requests::requested_at::stamp_requests;
-use croquetscores_web::site::place_requests;
+use croquetscores_web::serving::site::place_requests;
 use cucumber::{World, given, then, when};
 use scenario_clock::ScenarioClock;
 use tokio::sync::watch;

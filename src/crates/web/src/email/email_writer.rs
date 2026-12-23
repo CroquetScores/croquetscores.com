@@ -11,7 +11,7 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::languages::page_words::{Language, direction_attribute, speaking_in};
-use crate::site::site_name_for;
+use crate::serving::site::site_name_for;
 use crate::writing::escape::escape;
 
 /// An email of a kind this does not write.

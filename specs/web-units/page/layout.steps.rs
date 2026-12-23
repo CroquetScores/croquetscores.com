@@ -24,7 +24,6 @@ mod layout_of_sections;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
-use croquetscores_web::assets::{Assets, read_assets};
 use croquetscores_web::languages::page_words::{Language, Speaking, speaking_in};
 use croquetscores_web::languages::{
     afrikaans::AFRIKAANS, czech::CZECH, egyptian::EGYPTIAN, english::ENGLISH, german::GERMAN,
@@ -37,6 +36,7 @@ use croquetscores_web::page::layout::{
     site_footer,
 };
 use croquetscores_web::page::theme::Theme;
+use croquetscores_web::serving::assets::{Assets, read_assets};
 use cucumber::{World, given, when};
 use drawn::{selector, words_of};
 use scraper::{ElementRef, Html};

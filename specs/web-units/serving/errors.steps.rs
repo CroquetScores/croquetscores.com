@@ -1,6 +1,6 @@
 //! The steps of `errors.feature`, carried out against the site as the composition root serves it
-//! (`src/crates/web/src/server.rs`), over Postgres. Not a harness of cargo's: cucumber reads the
-//! feature and calls these, and there are no tests besides (`AI.md` section 1).
+//! (`src/crates/web/src/serving/server.rs`), over Postgres. Not a harness of cargo's: cucumber
+//! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features.
@@ -19,7 +19,7 @@ use axum::http::{HeaderMap, Method, Request, StatusCode};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::ports::server_log::Severity;
-use croquetscores_web::errors::{Failed, WithStatus};
+use croquetscores_web::serving::errors::{Failed, WithStatus};
 use cucumber::{World, given, then, when};
 use example_requests::{
     ExampleCommand, ExampleCommandValidator, ExampleHandler, ExampleQuery, ExampleQueryValidator,

@@ -11,12 +11,12 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
-use crate::assets::Assets;
 use crate::discovery::web_app_manifest::install_offer;
 use crate::languages::page_words::{Speaking, direction_attribute, name_direction_attribute};
 use crate::page::account_menu::{AccountMenu, account_items, account_menu};
 use crate::page::text_size_script::TEXT_SIZE_SCRIPT;
 use crate::page::theme::{THEMES, Theme};
+use crate::serving::assets::Assets;
 use crate::writing::escape::escape;
 use crate::writing::markdown::markdown_without_html;
 

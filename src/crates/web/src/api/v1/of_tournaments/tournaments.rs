@@ -24,8 +24,8 @@ use crate::api::v1::conditional::{marked, object, or_null, send_conditionally, t
 use crate::api::v1::hrefs::{tournament_href, uri_of};
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::{refusal, with_headers};
-use crate::errors::Failed;
-use crate::site::website_of;
+use crate::serving::errors::Failed;
+use crate::serving::site::website_of;
 
 // Said of a sport there is not and of a sport of the other website alike, since to an app asking
 // this website the two are the same mistake.

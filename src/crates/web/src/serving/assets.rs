@@ -21,8 +21,8 @@ use axum::routing::get;
 use croquetscores_application::mediator::failure::Failure;
 use sha2::{Digest, Sha256};
 
-use crate::errors::{Failed, not_there};
 use crate::requests::trusted_proxy::{Believed, counted_by, forwarded_for};
+use crate::serving::errors::{Failed, not_there};
 
 /// Where the site's own files are served from. Named here, where the addresses are made, rather
 /// than spelled again wherever something has to know whether a request is for one.

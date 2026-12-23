@@ -24,11 +24,11 @@ use axum::middleware::{Next, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::failure::Failure;
 
-use crate::assets::ASSETS_PATH;
-use crate::errors::{Failed, WithStatus};
 use crate::readers::reader::signed_in;
 use crate::requests::requested_at::Clock;
 use crate::requests::trusted_proxy::{Believed, counted_by, forwarded_for};
+use crate::serving::assets::ASSETS_PATH;
+use crate::serving::errors::{Failed, WithStatus};
 
 /// What a refusal is named by, for a program to tell it from any other.
 pub const PAGES_PER_MINUTE: &str = "RateLimit.PagesPerMinute";

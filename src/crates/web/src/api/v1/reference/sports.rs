@@ -19,7 +19,7 @@ use crate::api::v1::of_tournaments::tournaments::asked_in;
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::{refusal, with_headers};
 use crate::languages::page_words::{language_named, offered_as, speaking_in, speaking_of};
-use crate::site::website_of;
+use crate::serving::site::website_of;
 
 /// The sports the website asked offers, each by its code and its name in the language the address
 /// asks for.

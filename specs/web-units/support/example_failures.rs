@@ -23,11 +23,13 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_web::alerts::database_outage::{DatabaseOutage, Log, TellingTheAdministrator};
-use croquetscores_web::assets::Assets;
 use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
-use croquetscores_web::errors::{ErrorMapping, ErrorReport, Failed, FailedRequest, ServerLogger};
 use croquetscores_web::readers::reader::reader_of;
 use croquetscores_web::requests::requested_at::RequestedAt;
+use croquetscores_web::serving::assets::Assets;
+use croquetscores_web::serving::errors::{
+    ErrorMapping, ErrorReport, Failed, FailedRequest, ServerLogger,
+};
 
 use crate::example_form::ExampleFormCommand;
 use crate::scenario_languages::scenario_languages;

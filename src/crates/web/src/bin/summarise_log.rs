@@ -22,7 +22,7 @@ use croquetscores_domain::text::trim;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::summarise_log::{SummaryWorld, run_summarise_log};
 use croquetscores_infrastructure::logs::journal_server_log::{JOURNALCTL, JournalServerLog};
-use croquetscores_web::server::build_application;
+use croquetscores_web::serving::server::build_application;
 use serde_json::Value;
 
 #[path = "support/mod.rs"]

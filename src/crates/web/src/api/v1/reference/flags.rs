@@ -7,8 +7,8 @@ use axum::http::Extensions;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 
 use crate::api::v1::conditional::{object, text};
-use crate::assets::Assets;
 use crate::languages::page_words::speaking_of;
+use crate::serving::assets::Assets;
 
 /// A flag, as a reader sees it: its picture among `assets`, and the name of the place it is the
 /// flag of, in the language of the reader the request's `extensions` say. Nothing where there is

@@ -41,8 +41,6 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use serde_json::Value;
 use url::form_urlencoded;
 
-use crate::assets::Assets;
-use crate::errors::Failed;
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::lists::tournament_lists::{
     Asked, Listing, Page, Sorting, asked_of, chosen_of, drawn, filter, keeping_filter,
@@ -54,7 +52,9 @@ use crate::public::{PublicPages, fields_of};
 use crate::readers::visited_tournaments::{visit_forgotten, visited_of};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::{site_name_of, website_of};
+use crate::serving::assets::Assets;
+use crate::serving::errors::Failed;
+use crate::serving::site::{site_name_of, website_of};
 use crate::whats_new::{AlertKind, release_of, whats_new_alert};
 use crate::writing::escape::escape;
 

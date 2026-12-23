@@ -25,17 +25,17 @@ use croquetscores_application::operations::tournaments::its_teams::teams_of_tour
 use croquetscores_application::operations::tournaments::its_teams::update_team::UpdateTeam;
 use croquetscores_application::operations::tournaments::its_teams::update_team_player::UpdateTeamPlayer;
 
-use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
 use crate::api::v1::conditional::{object, text};
 use crate::api::v1::of_competitions::add_competition::not_offered;
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::reference::flags::flag_as_seen;
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::{asked_to_change, asked_to_read, changed, read_for};
-use crate::assets::Assets;
-use crate::errors::Failed;
 use crate::requests::body::{team_from, team_player_from, test_from};
 use crate::requests::requested_at::RequestedAt;
+use crate::serving::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
+use crate::serving::assets::Assets;
+use crate::serving::errors::Failed;
 
 /// A tournament's teams, as its manager lists them, in the tournament's order, the archived among
 /// them, each with the flag it flies as the reader sees it, last and only where it flies one.

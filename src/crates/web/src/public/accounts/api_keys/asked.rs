@@ -1,9 +1,9 @@
 //! The pages of a reader's API keys, in `public/accounts/api_keys.rs`: what is asked of the site
 //! for them: the years and tournaments a key can be limited to, and the keys an account has.
 
-use crate::errors::Failed;
 use crate::page::form::Typed;
-use crate::site::website_of;
+use crate::serving::errors::Failed;
+use crate::serving::site::website_of;
 use axum::http::Extensions;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::api_keys_of_account::{

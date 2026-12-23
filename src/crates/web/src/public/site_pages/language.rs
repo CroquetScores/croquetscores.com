@@ -9,10 +9,10 @@ use axum::response::Response;
 use axum::routing::post;
 use serde_json::Value;
 
-use crate::errors::Failed;
 use crate::languages::page_words::{LANGUAGE_COOKIE, offered_as, speaking_of};
 use crate::public::site_pages::theme::{A_YEAR, KEPT_BY_THE_SERVER, sent_back, unrecognised};
 use crate::requests::body::said_in;
+use crate::serving::errors::Failed;
 
 /// Where the choice is posted.
 pub const LANGUAGE_PATH: &str = "/language";

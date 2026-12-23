@@ -15,10 +15,10 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use croquetscores_web::route_check::{
+use croquetscores_web::programs::route_check::{
     check_routes, excuses_written, requests_kept, routes_of_the_site,
 };
-use croquetscores_web::server::repository_root;
+use croquetscores_web::serving::server::repository_root;
 
 fn main() -> ExitCode {
     let root = repository_root();

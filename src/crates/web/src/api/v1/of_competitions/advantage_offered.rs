@@ -14,10 +14,10 @@ use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
 use serde_json::json;
 
-use crate::advantage_golf_croquet::AdvantageOffered;
 use crate::api::v1::api_key::refuse_key;
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::with_headers;
+use crate::serving::advantage_golf_croquet::AdvantageOffered;
 
 /// Whether the website the request was served as offers Advantage Golf Croquet, as
 /// `{"offered": true}` or `false`, kept by nobody, since it changes as the site's setting does.
