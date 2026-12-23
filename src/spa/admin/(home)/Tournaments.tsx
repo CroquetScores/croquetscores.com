@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { HelpLink } from "./HelpLink.js";
-import { standardHelp } from "./helpAddress.js";
-import { inCountryGroups } from "./shared/countryOrder.js";
-import { dated } from "./shared/dates.js";
-import { say } from "./words.js";
-import { GroupedOptions } from "./GroupedOptions.js";
+import { HelpLink } from "../shared/HelpLink.js";
+import { standardHelp } from "../shared/helpAddress.js";
+import { inCountryGroups } from "../shared/countryOrder.js";
+import { dated } from "../shared/dates.js";
+import { say } from "../shared/words.js";
+import { GroupedOptions } from "../shared/GroupedOptions.js";
 import { Years } from "./Years.js";
-import { idInAddress } from "./api.js";
-import { askedWhatIsNamed, type Offered } from "./offered.js";
+import { idInAddress } from "../shared/api.js";
+import { askedWhatIsNamed, type Offered } from "../shared/offered.js";
 import "./tournaments.css";
-import { Pencil } from "./Pencil.js";
-import { TrashCan } from "./TrashCan.js";
+import { Pencil } from "../shared/Pencil.js";
+import { TrashCan } from "../shared/TrashCan.js";
 
 // The admin's front door: the tournaments the reader manages or scores on this
 // website, one year at a time, and what they can do with each. The months are

@@ -1,5 +1,5 @@
-import { say } from "../../words.js";
-import { People, type Person } from "../../people.js";
+import { say } from "../../shared/words.js";
+import { People, type Person } from "../../shared/people.js";
 
 // The accounts page (accounts.feature): a section for each role, each listing
 // the accounts holding it with Remove beside each, and beneath the list a

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { say } from "../../../words.js";
-import { idInAddress } from "../../../api.js";
+import { say } from "../../../shared/words.js";
+import { idInAddress } from "../../../shared/api.js";
 import { whenSectionsChange } from "./sectionsChanged.js";
 import "./tournamentSections.css";
 

@@ -1,4 +1,4 @@
-import { trashCanPath } from "./shared/iconPaths.js";
+import { trashCanPath } from "./iconPaths.js";
 
 // The trash can an Archive or Delete button is drawn as, the same outline the
 // public pages draw for a comment (commentary.ts). Hidden from a screen reader:

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { idInAddress, refusalOf } from "../../api.js";
-import { ModalDialog } from "../../ModalDialog.js";
-import { knows, say } from "../../words.js";
+import { idInAddress, refusalOf } from "../../shared/api.js";
+import { ModalDialog } from "../../shared/ModalDialog.js";
+import { knows, say } from "../../shared/words.js";
 
 // The page where an administrator judges a national or an international
 // tournament (notable_tournament.feature), which the email telling them of it

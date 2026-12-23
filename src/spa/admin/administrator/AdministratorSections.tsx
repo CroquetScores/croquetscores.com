@@ -1,4 +1,4 @@
-import { say } from "../words.js";
+import { say } from "../shared/words.js";
 
 // The section bar of the administrator's pages (administrator_sections.feature):
 // back to the tournaments, and on to the accounts, to the page where the

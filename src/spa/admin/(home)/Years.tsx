@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { say } from "./words.js";
+import { say } from "../shared/words.js";
 
 // The years to choose from, in the section bar. The newest are tabs, as many
 // as fit on one row of it, and the rest are in a drop-down list at the end of

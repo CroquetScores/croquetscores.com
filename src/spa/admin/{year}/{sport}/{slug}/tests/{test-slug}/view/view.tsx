@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { go } from "../../../../../../navigation.js";
-import { say } from "../../../../../../words.js";
+import { go } from "../../../../../../shared/navigation.js";
+import { say } from "../../../../../../shared/words.js";
 import { ScoresTab } from "../../../competitions/{competition-slug}/view/tabs/scores/scores.js";
 import { HeldPage } from "../../../HeldPage.js";
 import { TournamentSections } from "../../../TournamentSections.js";
 import { TestPlayed } from "../../../view/tabs/tests/tests.js";
-import { idInAddress, refusalOf } from "../../../../../../api.js";
+import { idInAddress, refusalOf } from "../../../../../../shared/api.js";
 import "../../../teams/{team-slug}/view/view.css";
 import { RefusedPage } from "../../../RefusedPage.js";
 

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../ModalDialog.js";
-import { teamsHelp } from "../../../../../../helpAddress.js";
-import { GroupedOptions } from "../../../../../../GroupedOptions.js";
-import { knows, say } from "../../../../../../words.js";
-import { idInAddress } from "../../../../../../api.js";
-import { DialogProblems } from "../../../../../../DialogProblems.js";
-import { DialogStatus } from "../../../../../../DialogStatus.js";
-import { useFocusFirstRefused } from "../../../../../../useFocusFirstRefused.js";
+import { Field, type Refusal } from "../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
+import { teamsHelp } from "../../../../../../shared/helpAddress.js";
+import { GroupedOptions } from "../../../../../../shared/GroupedOptions.js";
+import { knows, say } from "../../../../../../shared/words.js";
+import { idInAddress } from "../../../../../../shared/api.js";
+import { DialogProblems } from "../../../../../../shared/DialogProblems.js";
+import { DialogStatus } from "../../../../../../shared/DialogStatus.js";
+import { useFocusFirstRefused } from "../../../../../../shared/useFocusFirstRefused.js";
 
 // The team dialog (team.feature), over a tournament's Teams tab: opened by Add
 // Team to add teams a few at a time, and by a team's name or Edit to change

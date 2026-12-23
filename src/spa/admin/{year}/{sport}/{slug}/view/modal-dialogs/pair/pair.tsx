@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
-import { DialogProblems } from "../../../../../../DialogProblems.js";
-import { DialogStatus } from "../../../../../../DialogStatus.js";
-import { Field, type Refusal } from "../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../ModalDialog.js";
-import { standardHelp } from "../../../../../../helpAddress.js";
-import { knows, say } from "../../../../../../words.js";
-import { idInAddress } from "../../../../../../api.js";
+import { DialogProblems } from "../../../../../../shared/DialogProblems.js";
+import { DialogStatus } from "../../../../../../shared/DialogStatus.js";
+import { Field, type Refusal } from "../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
+import { standardHelp } from "../../../../../../shared/helpAddress.js";
+import { knows, say } from "../../../../../../shared/words.js";
+import { idInAddress } from "../../../../../../shared/api.js";
 
 // The pair dialog (pair.feature), over a tournament's Players tab: a first
 // player and a second player, each chosen from the tournament's players in use,

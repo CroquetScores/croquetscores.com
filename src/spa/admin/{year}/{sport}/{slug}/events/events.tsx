@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { refusalOf } from "../../../../api.js";
-import { say } from "../../../../words.js";
+import { refusalOf } from "../../../../shared/api.js";
+import { say } from "../../../../shared/words.js";
 import { HeldPage } from "../HeldPage.js";
 import { RefusedPage } from "../RefusedPage.js";
 import "./events.css";

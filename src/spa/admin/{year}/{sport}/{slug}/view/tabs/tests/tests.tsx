@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
-import { useAdvantageOffered } from "../../../../../../useAdvantageOffered.js";
+import { useAdvantageOffered } from "../../../../../../shared/useAdvantageOffered.js";
 import { dayWritten } from "../../../../../../shared/dates.js";
-import { knows, say } from "../../../../../../words.js";
+import { knows, say } from "../../../../../../shared/words.js";
 import { TestDialog, type TestAsItIs } from "../../modal-dialogs/test/test.js";
-import { noOption, optionFace } from "../../../../../../optionFace.js";
-import { idInAddress, refusalOf } from "../../../../../../api.js";
-import "../../../../../../listed.css";
-import { Pencil } from "../../../../../../Pencil.js";
+import { noOption, optionFace } from "../../../../../../shared/optionFace.js";
+import { idInAddress, refusalOf } from "../../../../../../shared/api.js";
+import "../../../../../../shared/listed.css";
+import { Pencil } from "../../../../../../shared/Pencil.js";
 import { sectionsChanged } from "../../../sectionsChanged.js";
 
 // The Tests tab (tests_tab.feature) of a tournament played by teams, which

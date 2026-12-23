@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { go } from "../../../../navigation.js";
+import { go } from "../../../../shared/navigation.js";
 import {
   type Begins,
   TournamentForm,
 } from "../../../../tournaments/TournamentForm.js";
-import { say } from "../../../../words.js";
-import { idInAddress, refusalOf } from "../../../../api.js";
+import { say } from "../../../../shared/words.js";
+import { idInAddress, refusalOf } from "../../../../shared/api.js";
 import { RefusedPage } from "../RefusedPage.js";
 
 // Where a manager changes a tournament (edit.feature): the form every

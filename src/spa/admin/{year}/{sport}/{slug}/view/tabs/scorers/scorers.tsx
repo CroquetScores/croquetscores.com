@@ -1,7 +1,10 @@
-import { say } from "../../../../../../words.js";
-import { People } from "../../../../../../people.js";
-import { standardHelp, teamsHelp } from "../../../../../../helpAddress.js";
-import { idInAddress } from "../../../../../../api.js";
+import { say } from "../../../../../../shared/words.js";
+import { People } from "../../../../../../shared/people.js";
+import {
+  standardHelp,
+  teamsHelp,
+} from "../../../../../../shared/helpAddress.js";
+import { idInAddress } from "../../../../../../shared/api.js";
 
 // The Scorers tab (scorers_tab.feature): the Managers tab for scorers, but
 // that a tournament needs no scorer, so every one is offered Remove, and the

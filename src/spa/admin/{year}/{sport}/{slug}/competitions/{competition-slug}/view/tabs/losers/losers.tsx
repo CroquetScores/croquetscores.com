@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { say } from "../../../../../../../../words.js";
-import { idInAddress } from "../../../../../../../../api.js";
-import { useListed } from "../../../../../../../../useListed.js";
+import { say } from "../../../../../../../../shared/words.js";
+import { idInAddress } from "../../../../../../../../shared/api.js";
+import { useListed } from "../../../../../../../../shared/useListed.js";
 import { LosersDialog } from "../../modal-dialogs/losers/losers.js";
-import "../../../../../../../../listed.css";
+import "../../../../../../../../shared/listed.css";
 
 // A knockout's Losers tab (losers_tab.feature): the knockouts that take the
 // losers of this one's rounds, each a link to its page, with Add Losers

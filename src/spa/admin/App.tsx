@@ -17,9 +17,9 @@ import { ViewTournament } from "./{year}/{sport}/{slug}/view/view.js";
 import { ViewTeam } from "./{year}/{sport}/{slug}/teams/{team-slug}/view/view.js";
 import { ViewTest } from "./{year}/{sport}/{slug}/tests/{test-slug}/view/view.js";
 import { InCaseOfEmergency } from "./in-case-of-emergency/inCaseOfEmergency.js";
-import { go, here, inPlace } from "./navigation.js";
-import { Tournaments } from "./Tournaments.js";
-import { say } from "./words.js";
+import { go, here, inPlace } from "./shared/navigation.js";
+import { Tournaments } from "./(home)/Tournaments.js";
+import { say } from "./shared/words.js";
 
 // What goes between the public pages' header and footer, which the server
 // says in around the mount point (adminPage.ts). Which screen that is is read

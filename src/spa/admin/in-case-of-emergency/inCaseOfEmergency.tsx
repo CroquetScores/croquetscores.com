@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-import { refusalOf } from "../api.js";
-import { Field, type Refusal } from "../Field.js";
-import { ModalDialog } from "../ModalDialog.js";
-import { knows, say } from "../words.js";
+import { refusalOf } from "../shared/api.js";
+import { Field, type Refusal } from "../shared/Field.js";
+import { ModalDialog } from "../shared/ModalDialog.js";
+import { knows, say } from "../shared/words.js";
 
 // The page where somebody who has come to take the site over asks the people
 // who hold its passwords for them (in_case_of_emergency.feature). Any signed-in

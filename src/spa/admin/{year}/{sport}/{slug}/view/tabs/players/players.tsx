@@ -1,20 +1,20 @@
 import { useRef, useState } from "react";
 
-import { ModalDialog } from "../../../../../../ModalDialog.js";
-import { standardHelp } from "../../../../../../helpAddress.js";
-import { say } from "../../../../../../words.js";
-import { aboutPlayer } from "../../../../../../aboutPlayer.js";
+import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
+import { standardHelp } from "../../../../../../shared/helpAddress.js";
+import { say } from "../../../../../../shared/words.js";
+import { aboutPlayer } from "../../../../../../shared/aboutPlayer.js";
 import { PairDialog } from "../../modal-dialogs/pair/pair.js";
 import { PlayersDialog } from "../../modal-dialogs/players/players.js";
 import {
   PlayerDialog,
   type PlayerAsTheyAre,
 } from "../../modal-dialogs/player/player.js";
-import { noOption, optionFace } from "../../../../../../optionFace.js";
-import { idInAddress } from "../../../../../../api.js";
-import "../../../../../../listed.css";
-import { useListed } from "../../../../../../useListed.js";
-import { useDragToPlace } from "../../../../../../useDragToPlace.js";
+import { noOption, optionFace } from "../../../../../../shared/optionFace.js";
+import { idInAddress } from "../../../../../../shared/api.js";
+import "../../../../../../shared/listed.css";
+import { useListed } from "../../../../../../shared/useListed.js";
+import { useDragToPlace } from "../../../../../../shared/useDragToPlace.js";
 
 // The Players tab (players_tab.feature): the players in use in the
 // tournament's order, each with what they represent and the flag they fly,

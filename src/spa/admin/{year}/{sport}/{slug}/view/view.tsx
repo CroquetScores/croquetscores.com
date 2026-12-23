@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
-import { go } from "../../../../navigation.js";
-import { TabControl } from "../../../../TabControl.js";
+import { go } from "../../../../shared/navigation.js";
+import { TabControl } from "../../../../shared/TabControl.js";
 import { HeldPage } from "../HeldPage.js";
 import { TournamentSections } from "../TournamentSections.js";
-import { say } from "../../../../words.js";
+import { say } from "../../../../shared/words.js";
 import { CompetitionsTab } from "./tabs/competitions/competitions.js";
 import { ManagersTab } from "./tabs/managers/managers.js";
 import { NotesTab } from "./tabs/notes/notes.js";
@@ -13,12 +13,12 @@ import { RankingsTab } from "./tabs/rankings/rankings.js";
 import { ScorersTab } from "./tabs/scorers/scorers.js";
 import { TeamsTab } from "./tabs/teams/teams.js";
 import { TestsTab } from "./tabs/tests/tests.js";
-import { refusalOf } from "../../../../api.js";
+import { refusalOf } from "../../../../shared/api.js";
 import { RefusedPage } from "../RefusedPage.js";
-import { Pencil } from "../../../../Pencil.js";
-import { TrashCan } from "../../../../TrashCan.js";
+import { Pencil } from "../../../../shared/Pencil.js";
+import { TrashCan } from "../../../../shared/TrashCan.js";
 import { DeleteTournamentDialog } from "./modal-dialogs/delete/delete.js";
-import { standardHelp, teamsHelp } from "../../../../helpAddress.js";
+import { standardHelp, teamsHelp } from "../../../../shared/helpAddress.js";
 
 // A tournament's page (view.feature): headed by its name, with what there is
 // to run in six tabs beneath it, and the section bar leading to its

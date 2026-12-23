@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../../../ModalDialog.js";
-import { standardHelp } from "../../../../../../../../helpAddress.js";
-import { knows, say } from "../../../../../../../../words.js";
-import { idInAddress } from "../../../../../../../../api.js";
+import { Field, type Refusal } from "../../../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
+import { standardHelp } from "../../../../../../../../shared/helpAddress.js";
+import { knows, say } from "../../../../../../../../shared/words.js";
+import { idInAddress } from "../../../../../../../../shared/api.js";
 import "./carry-forward.css";
-import { DialogProblems } from "../../../../../../../../DialogProblems.js";
+import { DialogProblems } from "../../../../../../../../shared/DialogProblems.js";
 
 // The carry forward dialog (carry_forward.feature), over a competition's
 // Players tab: the counts a player brings into the competition from play it

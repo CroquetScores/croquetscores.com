@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { refusalOf } from "../../api.js";
-import { knows, say } from "../../words.js";
+import { refusalOf } from "../../shared/api.js";
+import { knows, say } from "../../shared/words.js";
 import "./logs.css";
 
 // The server's log (logs.feature), as the site's journal keeps it: the newest

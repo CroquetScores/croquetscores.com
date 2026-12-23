@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { idInAddress } from "../../api.js";
-import { Field, type Refusal } from "../../Field.js";
-import { knows, say } from "../../words.js";
+import { idInAddress } from "../../shared/api.js";
+import { Field, type Refusal } from "../../shared/Field.js";
+import { knows, say } from "../../shared/words.js";
 import "./apiKeys.css";
 
 // The page where an administrator sees the keys that work, of every account,

@@ -1,8 +1,11 @@
-import { go } from "../../../../../../navigation.js";
-import { say } from "../../../../../../words.js";
-import { People } from "../../../../../../people.js";
-import { standardHelp, teamsHelp } from "../../../../../../helpAddress.js";
-import { idInAddress } from "../../../../../../api.js";
+import { go } from "../../../../../../shared/navigation.js";
+import { say } from "../../../../../../shared/words.js";
+import { People } from "../../../../../../shared/people.js";
+import {
+  standardHelp,
+  teamsHelp,
+} from "../../../../../../shared/helpAddress.js";
+import { idInAddress } from "../../../../../../shared/api.js";
 
 // The subject of the message the link opens, which is the site's name for the
 // world rankings' mail to a tournament's managers (managers_tab.feature).

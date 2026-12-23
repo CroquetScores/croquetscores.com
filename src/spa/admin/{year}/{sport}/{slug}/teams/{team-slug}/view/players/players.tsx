@@ -1,14 +1,17 @@
 import { useState } from "react";
 
-import { say } from "../../../../../../../words.js";
-import { noOption, optionFace } from "../../../../../../../optionFace.js";
+import { say } from "../../../../../../../shared/words.js";
+import {
+  noOption,
+  optionFace,
+} from "../../../../../../../shared/optionFace.js";
 import {
   TeamPlayerDialog,
   type TeamPlayerAsTheyAre,
 } from "../modal-dialogs/team-player/team-player.js";
-import { idInAddress } from "../../../../../../../api.js";
-import { useListed } from "../../../../../../../useListed.js";
-import "../../../../../../../listed.css";
+import { idInAddress } from "../../../../../../../shared/api.js";
+import { useListed } from "../../../../../../../shared/useListed.js";
+import "../../../../../../../shared/listed.css";
 
 // A team's players (team_players.feature), which are its page: those in use in
 // the team's order, each by their name alone, offering Edit, Archive, Up and

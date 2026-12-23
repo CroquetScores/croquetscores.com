@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { refusalOf } from "../../api.js";
-import { knows, say } from "../../words.js";
+import { refusalOf } from "../../shared/api.js";
+import { knows, say } from "../../shared/words.js";
 import "./countries.css";
 
 // The tournaments played in a country the world rankings' list of their sport

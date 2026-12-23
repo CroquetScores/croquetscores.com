@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../../../ModalDialog.js";
-import { teamsHelp } from "../../../../../../../../helpAddress.js";
-import { knows, say } from "../../../../../../../../words.js";
+import { Field, type Refusal } from "../../../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
+import { teamsHelp } from "../../../../../../../../shared/helpAddress.js";
+import { knows, say } from "../../../../../../../../shared/words.js";
 import {
   Mark,
   useFollowingWhileChanged,
@@ -11,9 +11,9 @@ import {
   useTie,
   useWorldRankingOffers,
 } from "../../../../../WorldRankingPlayers.js";
-import { idInAddress } from "../../../../../../../../api.js";
-import { DialogProblems } from "../../../../../../../../DialogProblems.js";
-import { DialogStatus } from "../../../../../../../../DialogStatus.js";
+import { idInAddress } from "../../../../../../../../shared/api.js";
+import { DialogProblems } from "../../../../../../../../shared/DialogProblems.js";
+import { DialogStatus } from "../../../../../../../../shared/DialogStatus.js";
 
 // The team player dialog (team_player.feature), over a team's page: the player
 // dialog of a Standard tournament without its Representing and its Flag, since
