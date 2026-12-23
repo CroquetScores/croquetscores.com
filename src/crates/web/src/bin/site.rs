@@ -48,18 +48,19 @@ use croquetscores_web::email::email_queue_sending::{QueueToSend, start_sending};
 use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::errors::{ErrorMapping, ServerLogger};
 use croquetscores_web::help::library::HelpLibrary;
-use croquetscores_web::language::Language;
 use croquetscores_web::languages::afrikaans::AFRIKAANS;
 use croquetscores_web::languages::czech::CZECH;
 use croquetscores_web::languages::egyptian::EGYPTIAN;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::german::GERMAN;
 use croquetscores_web::languages::greek::GREEK;
+use croquetscores_web::languages::language::Language;
 use croquetscores_web::languages::latvian::LATVIAN;
 use croquetscores_web::languages::norwegian::NORWEGIAN;
 use croquetscores_web::languages::portuguese::PORTUGUESE;
 use croquetscores_web::languages::spanish::SPANISH;
 use croquetscores_web::languages::swedish::SWEDISH;
+use croquetscores_web::languages::test_locale::offered_with;
 use croquetscores_web::languages::welsh::WELSH;
 use croquetscores_web::maintenance::Maintenance;
 use croquetscores_web::public::{PublicPages, register_public_pages};
@@ -76,7 +77,6 @@ use croquetscores_web::server::{
     pages::make_the_help_searchable, report_failures, repository_root, router, tell_of_outages,
     the_email_queue_to_send,
 };
-use croquetscores_web::test_locale::offered_with;
 use sqlx::PgPool;
 use tokio::net::TcpListener;
 use tracing_subscriber::layer::SubscriberExt;

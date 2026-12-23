@@ -24,7 +24,7 @@ use croquetscores_application::operations::tournaments::public_player_of_tournam
 };
 
 use crate::errors::{Failed, not_there};
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{

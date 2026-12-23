@@ -11,8 +11,8 @@
 //! shows one.
 use std::sync::LazyLock;
 
-use croquetscores_web::language::Language;
 use croquetscores_web::languages::english::ENGLISH;
+use croquetscores_web::languages::language::Language;
 
 /// The tag the test locale goes by.
 pub const TEST_LOCALE_TAG: &str = "en-XA";

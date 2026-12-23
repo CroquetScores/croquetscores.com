@@ -18,7 +18,7 @@ use crate::api::v1::conditional::{object, send_conditionally, text};
 use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::tournaments::asked_in;
 use crate::api::v1::{refusal, with_headers};
-use crate::language::{Speaking, offered_as, speaking_in, speaking_of};
+use crate::languages::language::{Speaking, offered_as, speaking_in, speaking_of};
 
 /// Every country, named in the language the address asks for, with its regions. A key that was
 /// sent and does not work is refused, and having none is not, as the list of tournaments does.

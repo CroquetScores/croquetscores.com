@@ -162,7 +162,7 @@ use crate::discovery::security_txt::register_security_file;
 use crate::discovery::web_app_manifest::link_the_manifest;
 use crate::email::email_queue_sending::QueueToSend;
 use crate::errors::{ErrorMapping, map_errors, not_there, not_there_with_null_characters};
-use crate::language::{Language, speak_to_requests};
+use crate::languages::language::{Language, speak_to_requests};
 use crate::maintenance::{Maintenance, refuse_while_database_access_is_off};
 use crate::page::page_preview::preview_pages;
 use crate::page::theme::read_themes;

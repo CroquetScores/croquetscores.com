@@ -51,7 +51,7 @@ use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
 use serde_json::json;
 
 use crate::errors::Failed;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::page::dialog::{
     Dialog, Elsewhere, Field, Kind, Modal, OnlyWhen, SelectOption, render_dialog,
     render_modal_dialog,

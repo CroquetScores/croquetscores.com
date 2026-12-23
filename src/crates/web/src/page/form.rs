@@ -27,7 +27,7 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
 use serde_json::Value;
 
-use crate::language::Speaking;
+use crate::languages::language::Speaking;
 use crate::page::dialog::{Dialog, Kind, Problems};
 
 /// What was typed into each field, by the field's name.

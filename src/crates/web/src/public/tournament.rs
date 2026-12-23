@@ -29,7 +29,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{

@@ -1,13 +1,13 @@
-//! The steps of `test_locale.feature`, carried out against `src/crates/web/src/test_locale.rs`.
-//! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
-//! besides (`AI.md` section 1).
+//! The steps of `test_locale.feature`, carried out against
+//! `src/crates/web/src/languages/test_locale.rs`. Not a harness of cargo's: cucumber reads the
+//! feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
 //! The marks are written here again rather than read from the site, since a site that changed
 //! them should fail these scenarios and not follow them, as the scenarios of the website alone
 //! write them again (`specs/web/support/languages.rs`).
-use croquetscores_web::language::Language;
 use croquetscores_web::languages::english::ENGLISH;
-use croquetscores_web::test_locale::{TEST_LOCALE, marked};
+use croquetscores_web::languages::language::Language;
+use croquetscores_web::languages::test_locale::{TEST_LOCALE, marked};
 use cucumber::{World, then, when};
 
 const OPENS: &str = "⟦";
@@ -131,5 +131,5 @@ fn it_reads(world: &mut Marking, expected: String) {
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Marking>("specs/web-units/test_locale.feature")
+    crate::runner::Carried::of::<Marking>("specs/web-units/languages/test_locale.feature")
 }

@@ -18,7 +18,7 @@ use croquetscores_application::operations::tournaments::public_test_of_tournamen
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;
-use crate::language::Speaking;
+use crate::languages::language::Speaking;
 use crate::public::fields_of;
 use crate::public::games_sorting::{Column, LIST, Order, sorted_games, sorting_of};
 use crate::public::tournament_pages::{GameShown, game_shown};

@@ -7,7 +7,7 @@
 //! and the words of the terms-of-use link) stay as English says them.
 use std::sync::LazyLock;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::language::{Direction, Language, words};
 
 /// Welsh, and its catalogue.
 ///

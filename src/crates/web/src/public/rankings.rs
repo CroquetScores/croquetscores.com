@@ -27,7 +27,7 @@ use croquetscores_application::operations::tournaments::public_rankings_of_tourn
 };
 
 use crate::errors::{Failed, encode_uri_component, not_there};
-use crate::language::speaking_of;
+use crate::languages::language::speaking_of;
 use crate::page::layout::{Frame, Shell, Tournament, render};
 use crate::page::theme::theme_of;
 use crate::public::PublicPages;

@@ -8,7 +8,7 @@
 //! countries are named as Brazilian Portuguese usually names them.
 use std::sync::LazyLock;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::language::{Direction, Language, words};
 
 /// Portuguese, and its catalogue.
 ///

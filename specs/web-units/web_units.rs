@@ -142,7 +142,7 @@ mod help_search;
 mod help_search_configurations;
 #[path = "help/synonyms.steps.rs"]
 mod help_synonyms;
-#[path = "language.steps.rs"]
+#[path = "languages/language.steps.rs"]
 mod language;
 #[path = "language_and_theme.steps.rs"]
 mod language_and_theme;
@@ -192,7 +192,7 @@ mod test_control;
 mod test_control_event_store;
 #[path = "test_control/reader_check.steps.rs"]
 mod test_control_reader_check;
-#[path = "test_locale.steps.rs"]
+#[path = "languages/test_locale.steps.rs"]
 mod test_locale;
 #[path = "page/theme.steps.rs"]
 mod theme;
@@ -263,7 +263,7 @@ every! {
     "help/search.steps.rs" => help_search,
     "help/search_configurations.steps.rs" => help_search_configurations,
     "help/synonyms.steps.rs" => help_synonyms,
-    "language.steps.rs" => language,
+    "languages/language.steps.rs" => language,
     "language_and_theme.steps.rs" => language_and_theme,
     "languages.steps.rs" => languages,
     "languages/afrikaans.steps.rs" => afrikaans,
@@ -294,7 +294,7 @@ every! {
     "test_control.steps.rs" => test_control,
     "test_control/event_store.steps.rs" => test_control_event_store,
     "test_control/reader_check.steps.rs" => test_control_reader_check,
-    "test_locale.steps.rs" => test_locale,
+    "languages/test_locale.steps.rs" => test_locale,
     "page/theme.steps.rs" => theme,
     "requests/trusted_proxy.steps.rs" => trusted_proxy,
     "web_units.steps.rs" => web_units_steps,

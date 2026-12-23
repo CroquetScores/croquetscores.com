@@ -44,7 +44,7 @@ use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 
 use crate::errors::Failed;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::page::dialog::{Agreeing, Alternative, Dialog, Field, Kind, Problems, render_dialog};
 use crate::page::form::{Typed, refused_form, typed_in};
 use crate::page::layout::{Frame, Shell, encoded_component, render};

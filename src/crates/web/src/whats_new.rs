@@ -17,7 +17,7 @@ use std::str::FromStr;
 use axum::http::HeaderMap;
 
 use crate::help::library::HelpLibrary;
-use crate::language::Speaking;
+use crate::languages::language::Speaking;
 use crate::public::help::help_address_of;
 use crate::public::theme::{A_YEAR, KEPT_BY_THE_SERVER};
 use crate::readers::cookies::decoded_cookie_of;

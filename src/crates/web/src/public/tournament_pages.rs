@@ -24,7 +24,7 @@ use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 
 use crate::assets::Assets;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::page::layout::{Frame, Section, Shell, Tournament, render};
 use crate::page::theme::theme_of;
 use crate::public::PublicPages;

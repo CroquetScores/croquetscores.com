@@ -12,7 +12,7 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::refused::Refused;
 use sha2::{Digest, Sha256};
 
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;
 use crate::public::PublicPages;

@@ -11,7 +11,7 @@ use axum::routing::post;
 use serde_json::Value;
 
 use crate::errors::Failed;
-use crate::language::speaking_of;
+use crate::languages::language::speaking_of;
 use crate::public::PublicPages;
 use crate::public::theme::{sent_back_keeping, unrecognised};
 use crate::requests::body::said_in;

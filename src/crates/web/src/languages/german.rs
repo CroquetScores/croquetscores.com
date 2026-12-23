@@ -10,7 +10,7 @@
 //! vorgibt).
 use std::sync::LazyLock;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::language::{Direction, Language, words};
 
 /// German, and its catalogue.
 ///

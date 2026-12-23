@@ -7,7 +7,7 @@
 //! på engelska, eftersom webbplatsen själv känner igen det ordet.
 use std::sync::LazyLock;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::language::{Direction, Language, words};
 
 /// Swedish, and its catalogue.
 ///

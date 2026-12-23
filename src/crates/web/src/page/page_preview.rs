@@ -29,7 +29,7 @@ use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 
 use crate::errors::Failed;
-use crate::language::speaking_of;
+use crate::languages::language::speaking_of;
 use crate::site::{Placed, site_name_for};
 use crate::writing::escape::escape;
 

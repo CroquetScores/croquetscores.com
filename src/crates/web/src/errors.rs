@@ -41,7 +41,7 @@ use uuid::Uuid;
 
 use crate::alerts::database_outage::{DatabaseOutage, Log};
 use crate::assets::Assets;
-use crate::language::speaking_of;
+use crate::languages::language::speaking_of;
 use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;
 use crate::readers::reader::{ReaderNotFound, has_password, reader_known, signed_in};

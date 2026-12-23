@@ -9,7 +9,7 @@ use std::collections::HashMap;
 
 use croquetscores_application::mediator::broken_rule::BrokenRule;
 
-use crate::language::Speaking;
+use crate::languages::language::Speaking;
 use crate::page::dialog::{Field, Kind, Link};
 use crate::page::form::Typed;
 

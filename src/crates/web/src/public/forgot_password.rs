@@ -24,7 +24,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::reset_password::ResetPassword;
 
 use crate::errors::Failed;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::page::form::{Form, Submitted, Typed, submit_form, typed_in};
 use crate::page::layout::{Frame, Shell, encoded_component, render};

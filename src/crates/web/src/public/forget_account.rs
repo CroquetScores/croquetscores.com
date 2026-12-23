@@ -36,7 +36,7 @@ use croquetscores_application::operations::accounts::what_a_forgetting_link_is_w
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::Failed;
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, render_dialog};
 use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;

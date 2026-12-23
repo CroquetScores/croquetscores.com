@@ -39,7 +39,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::{Failed, not_there};
-use crate::language::{Speaking, speaking_of};
+use crate::languages::language::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Elsewhere, Field, Kind, Problems, render_dialog};
 use crate::page::form::{refused_form, typed_in};
 use crate::page::layout::{Frame, Shell, render};

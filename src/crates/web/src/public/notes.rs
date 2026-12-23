@@ -18,7 +18,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_manager_notes_of_tournament::PublicManagerNotesOfTournament;
 
 use crate::errors::{Failed, not_there};
-use crate::language::speaking_of;
+use crate::languages::language::speaking_of;
 use crate::page::layout::new_mark;
 use crate::public::PublicPages;
 use crate::public::read::reads_of;

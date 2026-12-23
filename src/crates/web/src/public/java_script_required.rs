@@ -9,7 +9,7 @@ use axum::Router;
 use axum::extract::Request;
 use axum::routing::get;
 
-use crate::language::speaking_of;
+use crate::languages::language::speaking_of;
 use crate::public::register::REGISTER_PATH;
 use crate::public::{PublicPages, words_in_the_shell};
 use crate::site::site_name_of;

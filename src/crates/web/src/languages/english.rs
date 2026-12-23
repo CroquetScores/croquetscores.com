@@ -7,7 +7,7 @@ use croquetscores_domain::tournaments::value_objects::country_names::COUNTRY_NAM
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::tournament_format::TournamentFormat;
 
-use crate::language::{Direction, Language, words};
+use crate::languages::language::{Direction, Language, words};
 
 /// English, and its catalogue.
 ///
