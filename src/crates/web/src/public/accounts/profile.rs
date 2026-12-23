@@ -25,10 +25,9 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::account_profile::AccountProfile;
+use croquetscores_application::operations::accounts::profile::account_profile::AccountProfile;
 use croquetscores_domain::refused::Refused;
 
-use crate::errors::Failed;
 use crate::languages::page_words::speaking_of;
 use crate::page::account_menu::{OfferedTo, offered_to};
 use crate::page::layout::{Frame, Shell, encoded_component, render};
@@ -36,7 +35,8 @@ use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::accounts::sign_in::SIGN_IN_PATH;
 use crate::readers::reader::{has_password, reader_known, reader_of};
-use crate::site::{site_name_of, website_of};
+use crate::serving::errors::Failed;
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::escape::escape;
 
 /// Where the page is.

@@ -1,19 +1,19 @@
 import { useRef, useState } from "react";
 
-import { useAdvantageOffered } from "../../../../../../useAdvantageOffered.js";
-import { knows, say } from "../../../../../../words.js";
-import { DialogProblems } from "../../../../../../DialogProblems.js";
+import { useAdvantageOffered } from "../../../../../../shared/useAdvantageOffered.js";
+import { knows, say } from "../../../../../../shared/words.js";
+import { DialogProblems } from "../../../../../../shared/DialogProblems.js";
 import {
   CompetitionDialog,
   type CompetitionAsItIs,
 } from "../../modal-dialogs/competition/competition.js";
-import { noOption, optionFace } from "../../../../../../optionFace.js";
-import { idInAddress } from "../../../../../../api.js";
-import "../../../../../../listed.css";
+import { noOption, optionFace } from "../../../../../../shared/optionFace.js";
+import { idInAddress } from "../../../../../../shared/api.js";
+import "../../../../../../shared/listed.css";
 import { sectionsChanged } from "../../../sectionsChanged.js";
-import { useListed } from "../../../../../../useListed.js";
-import { useDragToPlace } from "../../../../../../useDragToPlace.js";
-import { Pencil } from "../../../../../../Pencil.js";
+import { useListed } from "../../../../../../shared/useListed.js";
+import { useDragToPlace } from "../../../../../../shared/useDragToPlace.js";
+import { Pencil } from "../../../../../../shared/Pencil.js";
 
 // The Competitions tab (competitions_tab.feature): the competitions in use in
 // the tournament's order, each offering Edit, View, Archive, Up and Down, and

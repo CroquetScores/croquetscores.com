@@ -21,9 +21,9 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use url::form_urlencoded;
 
-use crate::errors::encode_uri_component;
 use crate::public::site_pages::theme::{A_YEAR, KEPT_BY_THE_SERVER};
 use crate::readers::cookies::decoded_cookie_of;
+use crate::serving::errors::encode_uri_component;
 
 /// The name of the cookie the sortings are kept in.
 pub const SORTING_COOKIE: &str = "sorting";

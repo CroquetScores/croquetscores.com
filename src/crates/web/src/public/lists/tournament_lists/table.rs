@@ -8,10 +8,10 @@ use croquetscores_application::operations::tournaments::websites::tournaments_of
 use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 
-use crate::assets::Assets;
 use crate::languages::page_words::Speaking;
 use crate::readers::remembered_filter::{FILTER_LIST, Filter};
 use crate::readers::remembered_sorting::{FORGET, KEEP};
+use crate::serving::assets::Assets;
 use crate::writing::dates::{dated, dated_with_year, day_written};
 use crate::writing::escape::escape;
 

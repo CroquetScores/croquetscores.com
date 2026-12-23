@@ -19,7 +19,7 @@ use croquetscores_infrastructure::cli::tournaments_added::{
 };
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::read_models::tournaments::{TournamentAdded, Tournaments};
-use croquetscores_web::server::build_application;
+use croquetscores_web::serving::server::build_application;
 
 #[path = "support/mod.rs"]
 mod support;

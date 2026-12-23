@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
-import { ModalDialog } from "../../../../../../../../ModalDialog.js";
-import { standardHelp } from "../../../../../../../../helpAddress.js";
-import { knows, say } from "../../../../../../../../words.js";
+import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
+import { standardHelp } from "../../../../../../../../shared/helpAddress.js";
+import { knows, say } from "../../../../../../../../shared/words.js";
 import { AddPlayersDialog } from "../../modal-dialogs/add-players/add-players.js";
 import { CarryForwardDialog } from "../../modal-dialogs/carry-forward/carry-forward.js";
-import { noOption, optionFace } from "../../../../../../../../optionFace.js";
-import { idInAddress } from "../../../../../../../../api.js";
-import { aboutPlayer } from "../../../../../../../../aboutPlayer.js";
-import { useDragToPlace } from "../../../../../../../../useDragToPlace.js";
-import "../../../../../../../../listed.css";
+import {
+  noOption,
+  optionFace,
+} from "../../../../../../../../shared/optionFace.js";
+import { idInAddress } from "../../../../../../../../shared/api.js";
+import { aboutPlayer } from "../../../../../../../../shared/aboutPlayer.js";
+import { useDragToPlace } from "../../../../../../../../shared/useDragToPlace.js";
+import "../../../../../../../../shared/listed.css";
 
 // A competition's Players tab (competition_players_tab.feature): a drop-down
 // of the tournament's players not in the competition, with Add Player, above

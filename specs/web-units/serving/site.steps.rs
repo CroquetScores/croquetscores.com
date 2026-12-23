@@ -1,5 +1,5 @@
-//! The steps of `site.feature`, carried out against `src/crates/web/src/site.rs`. Not a harness
-//! of cargo's: cucumber reads the feature and calls these, and there are no tests besides
+//! The steps of `site.feature`, carried out against `src/crates/web/src/serving/site.rs`. Not a
+//! harness of cargo's: cucumber reads the feature and calls these, and there are no tests besides
 //! (`AI.md` section 1).
 use std::net::{IpAddr, SocketAddr};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -13,7 +13,9 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, HOST};
 use axum::http::{Extensions, HeaderMap, HeaderValue, StatusCode};
 use axum::routing::any;
 use croquetscores_domain::tournaments::value_objects::website::Website;
-use croquetscores_web::site::{Placed, place_requests, served_as_of, site_name_of, website_of};
+use croquetscores_web::serving::site::{
+    Placed, place_requests, served_as_of, site_name_of, website_of,
+};
 use cucumber::{World, given, then, when};
 use tower::ServiceExt;
 

@@ -10,9 +10,9 @@ use axum::http::header::CONTENT_TYPE;
 use axum::http::{Method, Request};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::command::Stamp;
-use croquetscores_web::errors::Failed;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::requests::requested_at::RequestedAt;
+use croquetscores_web::serving::errors::Failed;
 
 use crate::example_requests::{ExampleCommand, ExampleRange};
 

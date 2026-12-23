@@ -8,7 +8,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::accounts::signed_in_account::{
+use croquetscores_application::operations::accounts::signing_in::signed_in_account::{
     AccountSignedInTo, ConfirmedAccounts as Asked,
 };
 use croquetscores_application::ports::projection::Projection;

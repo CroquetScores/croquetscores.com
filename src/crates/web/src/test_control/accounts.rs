@@ -15,12 +15,12 @@ use axum::http::header::CONTENT_TYPE;
 use axum::response::Response;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::{Failure, as_refusal};
-use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccount;
-use croquetscores_application::operations::accounts::confirm_email_address::ConfirmEmailAddress;
-use croquetscores_application::operations::accounts::forget_account::ForgetAccount;
-use croquetscores_application::operations::accounts::register_account::RegisterAccount;
-use croquetscores_application::operations::accounts::reset_password::ResetPassword;
-use croquetscores_application::operations::accounts::sign_in_with_google::SignInWithGoogle;
+use croquetscores_application::operations::accounts::forgetting::ask_to_forget_account::AskToForgetAccount;
+use croquetscores_application::operations::accounts::forgetting::forget_account::ForgetAccount;
+use croquetscores_application::operations::accounts::passwords::reset_password::ResetPassword;
+use croquetscores_application::operations::accounts::registering::confirm_email_address::ConfirmEmailAddress;
+use croquetscores_application::operations::accounts::registering::register_account::RegisterAccount;
+use croquetscores_application::operations::accounts::signing_in::sign_in_with_google::SignInWithGoogle;
 use croquetscores_application::ports::password_hasher::PasswordCheck;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
@@ -35,8 +35,8 @@ use super::{
     asked_in, body_of, by_the_machine, field_in, hand_on, not_carried_out, refused, request_id,
     said_in, wrong_request,
 };
-use crate::errors::Failed;
 use crate::requests::requested_at::Clock;
+use crate::serving::errors::Failed;
 
 /// What the test control finds of accounts and their readers, which the composition root answers
 /// from what the site keeps (server.rs), so that nothing here names where that is. The server's log

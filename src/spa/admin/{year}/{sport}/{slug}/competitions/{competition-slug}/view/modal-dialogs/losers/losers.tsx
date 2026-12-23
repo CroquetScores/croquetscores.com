@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../../../ModalDialog.js";
-import { DialogProblems } from "../../../../../../../../DialogProblems.js";
-import { useFocusFirstRefused } from "../../../../../../../../useFocusFirstRefused.js";
-import { idInAddress } from "../../../../../../../../api.js";
-import { knows, say } from "../../../../../../../../words.js";
+import { Field, type Refusal } from "../../../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
+import { DialogProblems } from "../../../../../../../../shared/DialogProblems.js";
+import { useFocusFirstRefused } from "../../../../../../../../shared/useFocusFirstRefused.js";
+import { idInAddress } from "../../../../../../../../shared/api.js";
+import { knows, say } from "../../../../../../../../shared/words.js";
 
 // The losers knockout dialog (losers.feature), over a knockout's Losers tab:
 // the round whose losers play on, from the rounds that are not the final, and

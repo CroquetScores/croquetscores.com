@@ -12,7 +12,7 @@ use axum::routing::get;
 use crate::languages::page_words::speaking_of;
 use crate::public::accounts::register::REGISTER_PATH;
 use crate::public::{PublicPages, words_in_the_shell};
-use crate::site::site_name_of;
+use crate::serving::site::site_name_of;
 use crate::writing::escape::escape;
 
 /// Where the page is.

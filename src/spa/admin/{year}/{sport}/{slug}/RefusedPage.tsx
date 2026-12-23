@@ -1,4 +1,4 @@
-import { knows, say } from "../../../words.js";
+import { knows, say } from "../../../shared/words.js";
 
 // What a page draws in place of what it shows when the API refused it: the
 // page's heading, and the refusal's words by its code, or the words for any

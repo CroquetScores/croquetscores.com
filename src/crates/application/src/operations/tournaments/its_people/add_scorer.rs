@@ -15,7 +15,7 @@ use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
-use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
+use crate::operations::accounts::profile::accounts_by_address::FindsConfirmedAccountByAddress;
 use crate::operations::tournaments::itself::tournament_operations::{
     account_that_can_be_given, asked_by, broken_by_email_address, refuse_unless_it_may_be_changed,
     tournament_for,

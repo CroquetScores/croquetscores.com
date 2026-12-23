@@ -1,7 +1,7 @@
 //! The steps of `test_control.feature`, carried out against the site's test control
 //! (`src/crates/web/src/test_control.rs`) on the application as the composition root builds it
-//! (`src/crates/web/src/server.rs`), over Postgres. Not a harness of cargo's: cucumber reads the
-//! feature and calls these, and there are no tests besides (`AI.md` section 1).
+//! (`src/crates/web/src/serving/server.rs`), over Postgres. Not a harness of cargo's: cucumber
+//! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
 //! The site is asked in process, as a reader would ask it, so that no socket is opened. It is built
 //! as the site runs, with the site's own events and read models, since what the control makes of an

@@ -15,7 +15,6 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::websites::search_players_of_website::SearchPlayersOfWebsite;
 use croquetscores_application::operations::tournaments::websites::searching::PlayersFound;
 
-use crate::errors::Failed;
 use crate::languages::page_words::speaking_of;
 use crate::page::layout::{Frame, PageName, Shell, render};
 use crate::page::theme::theme_of;
@@ -23,7 +22,8 @@ use crate::public::lists::search::{more, named, typed_in};
 use crate::public::lists::tournament_lists::sent_page;
 use crate::public::{PublicPages, fields_of};
 use crate::readers::reader::{has_password, reader_known, signed_in};
-use crate::site::{site_name_of, website_of};
+use crate::serving::errors::Failed;
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::escape::escape;
 
 /// Where the page is.

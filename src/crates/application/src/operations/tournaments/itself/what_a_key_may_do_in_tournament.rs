@@ -13,7 +13,9 @@ use croquetscores_domain::refused::Refused;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::operations::accounts::identify_api_key::{IdentifyApiKey, IdentifyApiKeyHandler};
+use crate::operations::accounts::api_keys::identify_api_key::{
+    IdentifyApiKey, IdentifyApiKeyHandler,
+};
 use crate::operations::tournaments::itself::tournaments_of_account::{
     PartInTournament, TournamentsByAccount,
 };

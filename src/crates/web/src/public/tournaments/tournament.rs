@@ -27,8 +27,6 @@ use croquetscores_application::operations::tournaments::its_competitions::games_
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::assets::Assets;
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::lists::tournament_lists::sent_page;
@@ -37,7 +35,9 @@ use crate::public::tournaments::tournament_pages::{
 };
 use crate::readers::visited_tournaments::visit_remembered;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::website_of;
+use crate::serving::assets::Assets;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 use crate::writing::dates::dated_with_year;
 use crate::writing::escape::escape;
 

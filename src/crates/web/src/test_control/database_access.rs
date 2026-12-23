@@ -13,8 +13,8 @@ use croquetscores_application::ports::database_access::{
 use serde_json::Value;
 
 use super::{body_of, refused};
-use crate::errors::Failed;
 use crate::requests::requested_at::{Clock, moment_of};
+use crate::serving::errors::Failed;
 
 // Whether the site may use its database: `{"off": false}`, or `{"off": true}` with when it is
 // expected back and the words readers are told, where there are any.

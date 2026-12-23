@@ -19,8 +19,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use sha2::{Digest, Sha256};
 
-use crate::assets::{KEPT_FOR_A_MINUTE, KEPT_FOR_A_YEAR};
-use crate::errors::not_there;
+use crate::serving::assets::{KEPT_FOR_A_MINUTE, KEPT_FOR_A_YEAR};
+use crate::serving::errors::not_there;
 
 const YEARS_FITTED_PATH: &str = "/years-fitted/{name}";
 

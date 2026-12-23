@@ -22,7 +22,6 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_pages::public_manager_note_of_tournament::PublicManagerNoteOfTournament;
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::speaking_of;
 use crate::public::PublicPages;
 use crate::public::lists::tournament_lists::sent_page;
@@ -31,7 +30,8 @@ use crate::public::tournaments::tournament_pages::{
     TournamentPage, ago, is_a_year, refused_as, tournament_page_drawn_having_read,
 };
 use crate::requests::requested_at::RequestedAt;
-use crate::site::website_of;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 use crate::writing::escape::{encode_uri, escape};
 use crate::writing::markdown::markdown_without_html;
 

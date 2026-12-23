@@ -52,8 +52,6 @@ use croquetscores_application::operations::tournaments::public_pages::tournament
 use croquetscores_application::operations::tournaments::public_pages::tournament_of_page::TournamentHeading;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::assets::Assets;
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::fields_of;
@@ -75,7 +73,9 @@ use crate::public::tournaments::tournament_pages::{
 use crate::readers::cookies::decoded_cookie_of;
 use crate::readers::remembered_sorting::{kept_for_a_year, settle_what_was_pressed};
 use crate::requests::requested_at::RequestedAt;
-use crate::site::website_of;
+use crate::serving::assets::Assets;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 use crate::writing::escape::escape;
 
 // A competition's own address, by the tournament's year, sport and name, what the tournament keeps

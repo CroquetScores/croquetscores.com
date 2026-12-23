@@ -32,7 +32,6 @@ use croquetscores_application::operations::tournaments::public_pages::public_com
     PublicComment, TournamentCommentaryToRead,
 };
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::speaking_of;
 use crate::page::form::typed_in;
 use crate::public::PublicPages;
@@ -45,6 +44,7 @@ use crate::public::tournaments::tournament_pages::{TournamentPage, tournament_pa
 use crate::readers::reader::reader_of;
 use crate::requests::body::said_in_up_to;
 use crate::requests::requested_at::RequestedAt;
+use crate::serving::errors::{Failed, not_there};
 use crate::writing::escape::{encode_uri, escape};
 use crate::writing::markdown::comment_drawn;
 

@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { markdownWithoutHtml } from "../../../../../../shared/markdown.js";
-import { Field, type Refusal } from "../../../../../../Field.js";
-import { TabControl } from "../../../../../../TabControl.js";
-import { knows, say } from "../../../../../../words.js";
+import { Field, type Refusal } from "../../../../../../shared/Field.js";
+import { TabControl } from "../../../../../../shared/TabControl.js";
+import { knows, say } from "../../../../../../shared/words.js";
 import { type Tool, tools, written } from "./markdownTools.js";
-import { idInAddress } from "../../../../../../api.js";
+import { idInAddress } from "../../../../../../shared/api.js";
 import "./notePanel.css";
 
 // The note panel (note_panel.feature), in a tournament's Notes tab in place of

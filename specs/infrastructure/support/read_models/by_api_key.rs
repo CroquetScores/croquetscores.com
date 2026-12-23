@@ -4,7 +4,7 @@
 //! hash of a key. Included by the steps of the read model's feature.
 use std::sync::Arc;
 
-use croquetscores_application::operations::accounts::api_key_operations::{
+use croquetscores_application::operations::accounts::api_keys::api_key_operations::{
     ApiKeyFound, FindsApiKeys as _,
 };
 use croquetscores_application::ports::api_keys::ApiKeys;

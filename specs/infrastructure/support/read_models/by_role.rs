@@ -4,7 +4,7 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use croquetscores_application::operations::accounts::role_operations::AccountsByRole as _;
+use croquetscores_application::operations::accounts::roles::role_operations::AccountsByRole as _;
 use croquetscores_application::ports::event_store::EventStore;
 use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;

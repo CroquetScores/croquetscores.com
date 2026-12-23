@@ -28,9 +28,9 @@ use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
 
-use crate::errors::Failed;
 use crate::languages::page_words::speaking_of;
-use crate::site::{Placed, site_name_for};
+use crate::serving::errors::Failed;
+use crate::serving::site::{Placed, site_name_for};
 use crate::writing::escape::escape;
 
 // How each language is written in the places that read Open Graph, which want a language and a

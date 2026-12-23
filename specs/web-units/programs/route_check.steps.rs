@@ -1,14 +1,15 @@
-//! The steps of `route_check.feature`, carried out against `src/crates/web/src/route_check.rs`,
-//! with what a run asked kept as a run keeps it, in a folder of the scenario's own, and the site's
-//! own routes asked of the site program cargo built. Not a harness of cargo's: cucumber reads the
-//! feature and calls these, and there are no tests besides (`AI.md` section 1).
+//! The steps of `route_check.feature`, carried out against
+//! `src/crates/web/src/programs/route_check.rs`, with what a run asked kept as a run keeps it, in a
+//! folder of the scenario's own, and the site's own routes asked of the site program cargo built.
+//! Not a harness of cargo's: cucumber reads the feature and calls these, and there are no tests
+//! besides (`AI.md` section 1).
 use crate::scenario_folders;
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use croquetscores_web::route_check::{
+use croquetscores_web::programs::route_check::{
     Checked, Route, check_routes, requests_kept, routes_of_the_site,
 };
 use cucumber::{World, given, then, when};

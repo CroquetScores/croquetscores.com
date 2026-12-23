@@ -8,7 +8,7 @@
 use std::process::ExitCode;
 
 use croquetscores_web::help::build::build_help;
-use croquetscores_web::server::repository_root;
+use croquetscores_web::serving::server::repository_root;
 
 fn main() -> ExitCode {
     let root = repository_root();

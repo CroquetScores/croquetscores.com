@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../ModalDialog.js";
-import { teamsHelp } from "../../../../../../helpAddress.js";
-import { knows, say } from "../../../../../../words.js";
-import { idInAddress } from "../../../../../../api.js";
+import { Field, type Refusal } from "../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
+import { teamsHelp } from "../../../../../../shared/helpAddress.js";
+import { knows, say } from "../../../../../../shared/words.js";
+import { idInAddress } from "../../../../../../shared/api.js";
 import "./test.css";
-import { useRules } from "../../../../../../RulesTicks.js";
-import { DialogProblems } from "../../../../../../DialogProblems.js";
-import { DialogStatus } from "../../../../../../DialogStatus.js";
-import { useFocusFirstRefused } from "../../../../../../useFocusFirstRefused.js";
+import { useRules } from "../../../../../../shared/RulesTicks.js";
+import { DialogProblems } from "../../../../../../shared/DialogProblems.js";
+import { DialogStatus } from "../../../../../../shared/DialogStatus.js";
+import { useFocusFirstRefused } from "../../../../../../shared/useFocusFirstRefused.js";
 
 // The test dialog (test.feature), over a tournament's Tests tab: opened by Add
 // Test to add tests a round at a time, and by Edit to change one. It reads in

@@ -5,7 +5,7 @@
 //! read model's feature.
 use std::sync::Arc;
 
-use croquetscores_application::operations::accounts::sign_in_with_google::AccountsByGoogleAccount as _;
+use croquetscores_application::operations::accounts::signing_in::sign_in_with_google::AccountsByGoogleAccount as _;
 use croquetscores_application::ports::event_store::EventStore;
 use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;

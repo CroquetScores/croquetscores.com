@@ -22,11 +22,11 @@ use axum::routing::get;
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
 use serde_json::json;
 
-use crate::assets::Assets;
 use crate::discovery::search_engines::vary_by_host;
-use crate::errors::not_there;
 use crate::languages::page_words::Speaking;
-use crate::site::{Placed, site_name_for, website_of};
+use crate::serving::assets::Assets;
+use crate::serving::errors::not_there;
+use crate::serving::site::{Placed, site_name_for, website_of};
 use crate::writing::escape::escape;
 
 /// Where the manifest is asked for.

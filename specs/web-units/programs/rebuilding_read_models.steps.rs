@@ -1,7 +1,8 @@
 //! The steps of `rebuilding_read_models.feature`, carried out against the rebuild the site's own
-//! application runs (`src/crates/web/src/server.rs`), which makes every read model again with the
-//! infrastructure's rebuild (`read_models/rebuild.rs`), over Postgres. Not a harness of cargo's:
-//! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+//! application runs (`src/crates/web/src/serving/server.rs`), which makes every read model again
+//! with the infrastructure's rebuild (`read_models/rebuild.rs`), over Postgres. Not a harness of
+//! cargo's: cucumber reads the feature and calls these, and there are no tests besides (`AI.md`
+//! section 1).
 //!
 //! Each scenario has a site of its own, built as the site runs, with the site's own events and
 //! read models and the test control, over a database of its own, since what the scenario empties

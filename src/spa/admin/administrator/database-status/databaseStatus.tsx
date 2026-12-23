@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { refusalOf } from "../../api.js";
-import { Field, type Refusal } from "../../Field.js";
-import { knows, say } from "../../words.js";
+import { refusalOf } from "../../shared/api.js";
+import { Field, type Refusal } from "../../shared/Field.js";
+import { knows, say } from "../../shared/words.js";
 
 // The page where an administrator sees and sets whether the site may use its
 // database (database_status.feature): what it is now, and beneath that a form

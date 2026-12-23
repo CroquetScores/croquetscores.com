@@ -36,7 +36,6 @@ use croquetscores_application::operations::tournaments::its_commentaries::start_
 use croquetscores_application::operations::tournaments::public_pages::tournament_of_page::TournamentHeading;
 use croquetscores_domain::refused::Refused;
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Field, Kind, render_dialog};
 use crate::page::form::{Typed, refused_form, typed_in};
@@ -52,7 +51,8 @@ use crate::public::tournaments::tournament_pages::{is_a_year, refused_as};
 use crate::readers::reader::{has_password, reader_known, reader_of};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::{site_name_of, website_of};
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::escape::encode_uri;
 
 // What the commentary refuses of a title that is the title's to put right, said beneath the field

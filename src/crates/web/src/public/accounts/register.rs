@@ -41,9 +41,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
-use croquetscores_application::operations::accounts::register_account::RegisterAccount;
+use croquetscores_application::operations::accounts::registering::register_account::RegisterAccount;
 
-use crate::errors::Failed;
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Agreeing, Alternative, Dialog, Field, Kind, Problems, render_dialog};
 use crate::page::form::{Typed, refused_form, typed_in};
@@ -64,7 +63,8 @@ use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::readers::reader_check::Judgement;
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::{served_as_of, site_name_of, website_of};
+use crate::serving::errors::Failed;
+use crate::serving::site::{served_as_of, site_name_of, website_of};
 use crate::writing::escape::escape;
 
 /// Where the page is.

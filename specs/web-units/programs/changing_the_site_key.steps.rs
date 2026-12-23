@@ -1,5 +1,5 @@
 //! The steps of `changing_the_site_key.feature`, carried out against the composition root
-//! (`src/crates/web/src/server.rs`), which changes the key with the account keys of the
+//! (`src/crates/web/src/serving/server.rs`), which changes the key with the account keys of the
 //! infrastructure (`account_keys.rs`) in one transaction, built with the site's own events over
 //! Postgres. Not a harness of cargo's: cucumber reads the feature and calls these, and there are
 //! no tests besides (`AI.md` section 1).
@@ -24,7 +24,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::events::site_events::SiteEvents;
 use croquetscores_infrastructure::keys::account_keys::AccountKeys;
-use croquetscores_web::server::ApplicationEventStore;
+use croquetscores_web::serving::server::ApplicationEventStore;
 use cucumber::{World, given, then, when};
 
 /// The key a change is to, which is not the one the site has. Written out rather than made at

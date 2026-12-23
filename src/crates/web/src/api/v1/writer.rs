@@ -37,9 +37,9 @@ use std::fmt;
 use crate::api::v1::api_key::refuse_key;
 use crate::api::v1::rate_limit::{Allowances, Asks, Caller, Counted};
 use crate::api::v1::{admitted, refusal, with_headers};
-use crate::errors::Failed;
 use crate::readers::reader::reader_of;
 use crate::requests::body::{BODY_LIMIT, said_in_up_to};
+use crate::serving::errors::Failed;
 
 /// The account, as its id is written, that a request from `caller` changes things for, the
 /// reader signed in being in `extensions`. `tournament` is the id of the one the request is about,

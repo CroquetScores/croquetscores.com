@@ -13,8 +13,8 @@ use serde_json::Value;
 use sqlx::PgPool;
 
 use super::{asked_in, body_of, refused};
-use crate::errors::Failed;
 use crate::requests::requested_at::Clock;
+use crate::serving::errors::Failed;
 
 // Sign ins that failed, said to have happened, which the site counts against its limits on signing
 // in: `{"emailAddress": "…", "times": 2, "minutesAgo": 5}` writes that many, that many minutes

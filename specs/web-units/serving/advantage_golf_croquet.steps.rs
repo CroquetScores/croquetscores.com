@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_infrastructure::config::{Config, ConfigError, load_config};
-use croquetscores_web::advantage_golf_croquet::advantage_golf_croquet_is_offered;
+use croquetscores_web::serving::advantage_golf_croquet::advantage_golf_croquet_is_offered;
 use cucumber::{World, given, then, when};
 
 /// What the site is told of Advantage Golf Croquet, and what a website was answered.

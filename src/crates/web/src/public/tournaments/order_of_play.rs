@@ -17,12 +17,12 @@ use croquetscores_application::operations::tournaments::public_pages::public_swi
 use croquetscores_application::operations::tournaments::public_pages::public_test_of_tournament::TestToRead;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::assets::Assets;
 use crate::languages::page_words::Speaking;
 use crate::public::fields_of;
 use crate::public::tournaments::games_sorting::{Column, LIST, Order, sorted_games, sorting_of};
 use crate::public::tournaments::tournament_pages::{GameShown, game_shown};
 use crate::readers::remembered_sorting::{FORGET, KEEP};
+use crate::serving::assets::Assets;
 use crate::writing::escape::escape;
 
 // The page's own address, ending in the order of play even where the page was opened at the

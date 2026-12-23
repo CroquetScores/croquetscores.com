@@ -45,15 +45,15 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::identify_api_key::{
+use croquetscores_application::operations::accounts::api_keys::identify_api_key::{
     ApiKeyIdentified, IdentifyApiKey,
 };
 
 use crate::api::v1::api_key::key_of;
-use crate::assets::Counts;
-use crate::errors::{Failed, WithStatus};
 use crate::readers::reader::reader_of;
 use crate::requests::trusted_proxy::{Believed, address_of};
+use crate::serving::assets::Counts;
+use crate::serving::errors::{Failed, WithStatus};
 
 /// What a caller with no key may ask for in a minute.
 pub const REQUESTS_A_MINUTE_WITH_NO_KEY: u32 = 10;

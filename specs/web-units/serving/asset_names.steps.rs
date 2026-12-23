@@ -1,5 +1,5 @@
-//! The steps of `asset_names.feature`, carried out against `src/crates/web/src/assets.rs`. The
-//! files are real ones, in a folder of the scenario's own, because what is asked is what the
+//! The steps of `asset_names.feature`, carried out against `src/crates/web/src/serving/assets.rs`.
+//! The files are real ones, in a folder of the scenario's own, because what is asked is what the
 //! machine says of a file: its size and the time it was last changed. Not a harness of cargo's:
 //! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 use crate::scenario_folders;
@@ -9,7 +9,7 @@ use std::fs::File;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use croquetscores_web::assets::read_assets;
+use croquetscores_web::serving::assets::read_assets;
 use cucumber::{World, given, then, when};
 use scenario_folders::an_empty_folder_of_its_own;
 

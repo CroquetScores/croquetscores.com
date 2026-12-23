@@ -21,11 +21,10 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::account_profile::AccountProfile;
-use croquetscores_application::operations::accounts::ask_to_set_password::AskToSetPassword;
+use croquetscores_application::operations::accounts::passwords::ask_to_set_password::AskToSetPassword;
+use croquetscores_application::operations::accounts::profile::account_profile::AccountProfile;
 use croquetscores_domain::refused::Refused;
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, render_dialog};
 use crate::page::layout::{Frame, Shell, encoded_component, render};
@@ -34,7 +33,8 @@ use crate::public::accounts::profile::{PROFILE_PATH, to_sign_in};
 use crate::public::{PublicPages, minted_request_id, request_id_from};
 use crate::readers::reader::{has_password, reader_known, reader_of};
 use crate::requests::requested_at::RequestedAt;
-use crate::site::{served_as_of, site_name_of, website_of};
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::{served_as_of, site_name_of, website_of};
 use crate::writing::escape::escape;
 
 /// Where the page is.

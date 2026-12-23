@@ -106,8 +106,8 @@ use self::tournaments::{
 };
 use self::world_ranking_countries::ListedCountries;
 use crate::admin_page::AdminBuild;
-use crate::errors::Failed;
 use crate::requests::requested_at::{Clock, moment_of};
+use crate::serving::errors::Failed;
 
 /// The header a call to the test control carries its token in.
 pub const TEST_CONTROL_HEADER: &str = "x-test-control";

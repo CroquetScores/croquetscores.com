@@ -22,7 +22,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::site::{Placed, served_as_of};
+use crate::serving::site::{Placed, served_as_of};
 
 const X_ROBOTS_TAG: HeaderName = HeaderName::from_static("x-robots-tag");
 
@@ -78,7 +78,7 @@ pub fn vary_by_host(headers: &mut HeaderMap) {
 }
 
 /// The router given, with the robots file at `/robots.txt`. It reads the website from where the
-/// request was placed, so [`crate::site::place_requests`] is laid over it.
+/// request was placed, so [`crate::serving::site::place_requests`] is laid over it.
 ///
 /// # Panics
 ///

@@ -1,8 +1,8 @@
-//! The steps of `maintenance.feature`, carried out against `src/crates/web/src/maintenance.rs`
-//! laid over the application as the composition root builds it
-//! (`src/crates/web/src/server.rs`), with the site's own events, over Postgres, and asked in
-//! process. Not a harness of cargo's: cucumber reads the feature and calls these, and there are
-//! no tests besides (`AI.md` section 1).
+//! The steps of `maintenance.feature`, carried out against
+//! `src/crates/web/src/serving/maintenance.rs` laid over the application as the composition root
+//! builds it (`src/crates/web/src/serving/server.rs`), with the site's own events, over Postgres,
+//! and asked in process. Not a harness of cargo's: cucumber reads the feature and calls these, and
+//! there are no tests besides (`AI.md` section 1).
 //!
 //! The composition root does not yet lay what a request meets before the routes: the placing, the
 //! languages, the themes, what knows the reader and the switch for maintenance wait for whatever
@@ -37,7 +37,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::command::Stamp;
 use croquetscores_application::mediator::command_handler::CommandHandler;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::signed_in_account::{
+use croquetscores_application::operations::accounts::signing_in::signed_in_account::{
     SignedInAccount, SignedInAccountHandler,
 };
 use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};
@@ -54,16 +54,16 @@ use croquetscores_infrastructure::events::site_events::SiteEvents;
 use croquetscores_infrastructure::postgres::handled_requests::PostgresHandledRequests;
 use croquetscores_infrastructure::read_models::confirmed_accounts::ConfirmedAccounts;
 use croquetscores_web::alerts::database_outage::{DatabaseOutage, Log, TellingTheAdministrator};
-use croquetscores_web::assets::{Assets, read_assets};
 use croquetscores_web::email::email_writer::{SendingEmails, WebEmailWriter};
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::languages::page_words::{speak_to_requests, speaking_in};
-use croquetscores_web::maintenance::{Maintenance, refuse_while_database_access_is_off};
 use croquetscores_web::page::theme::read_themes;
 use croquetscores_web::readers::reader::{Reader, SignedInReader, know_the_reader};
 use croquetscores_web::requests::requested_at::RequestedAt;
-use croquetscores_web::server::ApplicationEventStore;
-use croquetscores_web::site::place_requests;
+use croquetscores_web::serving::assets::{Assets, read_assets};
+use croquetscores_web::serving::maintenance::{Maintenance, refuse_while_database_access_is_off};
+use croquetscores_web::serving::server::ApplicationEventStore;
+use croquetscores_web::serving::site::place_requests;
 use cucumber::{World, given, then, when};
 use example_requests::{ExampleCommand, ExampleCommandValidator, ExampleRange};
 use sqlx::postgres::PgConnectOptions;

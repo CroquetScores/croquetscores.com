@@ -8,7 +8,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::accounts::role_operations::AccountsByRole as Finding;
+use croquetscores_application::operations::accounts::roles::role_operations::AccountsByRole as Finding;
 use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::role::Role;

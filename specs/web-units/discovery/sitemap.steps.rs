@@ -1,7 +1,7 @@
 //! The steps of `sitemap.feature`, carried out against the application as the composition root
-//! builds it (`src/crates/web/src/server.rs`), over Postgres, with the sitemap mounted on it and
-//! asked in process. Not a harness of cargo's: cucumber reads the feature and calls these, and
-//! there are no tests besides (`AI.md` section 1).
+//! builds it (`src/crates/web/src/serving/server.rs`), over Postgres, with the sitemap mounted on
+//! it and asked in process. Not a harness of cargo's: cucumber reads the feature and calls these,
+//! and there are no tests besides (`AI.md` section 1).
 //!
 //! The composition root does not yet place requests on a website, since that needs the proxies the
 //! site believes and the address a connection came in on, which wait for whatever first serves the
@@ -27,7 +27,7 @@ use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::tournament_filter::TournamentFilter;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use croquetscores_web::discovery::sitemap::register_sitemap;
-use croquetscores_web::site::place_requests;
+use croquetscores_web::serving::site::place_requests;
 use cucumber::{World, given, then, when};
 
 /// The tournaments' addresses the sitemap is made from, made up rather than kept, so that there is

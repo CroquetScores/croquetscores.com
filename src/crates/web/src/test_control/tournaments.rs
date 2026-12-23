@@ -45,8 +45,8 @@ use super::{
     PREFIX, asked_in, body_of, made_as, manager_named, needed, not_carried_out, stamped,
     wrong_request,
 };
-use crate::errors::Failed;
 use crate::requests::requested_at::{Clock, moment_of};
+use crate::serving::errors::Failed;
 
 /// What the control says what a tournament holds by.
 #[async_trait]

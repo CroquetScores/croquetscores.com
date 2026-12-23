@@ -4,7 +4,7 @@
 use crate::languages::page_words::Speaking;
 use crate::page::layout::encoded_component;
 use crate::writing::escape::escape;
-use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeyShown;
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_account::ApiKeyShown;
 use croquetscores_application::operations::tournaments::websites::tournaments_named::TournamentNamed;
 use std::collections::HashMap;
 

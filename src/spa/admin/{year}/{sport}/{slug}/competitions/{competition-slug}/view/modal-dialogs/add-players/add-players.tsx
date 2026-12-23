@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 
-import { ModalDialog } from "../../../../../../../../ModalDialog.js";
-import { DialogProblems } from "../../../../../../../../DialogProblems.js";
-import { standardHelp } from "../../../../../../../../helpAddress.js";
-import { knows, say } from "../../../../../../../../words.js";
-import { idInAddress } from "../../../../../../../../api.js";
+import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
+import { DialogProblems } from "../../../../../../../../shared/DialogProblems.js";
+import { standardHelp } from "../../../../../../../../shared/helpAddress.js";
+import { knows, say } from "../../../../../../../../shared/words.js";
+import { idInAddress } from "../../../../../../../../shared/api.js";
 import "./add-players.css";
 
 // The add players dialog (add_players.feature), over a competition's Players

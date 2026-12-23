@@ -9,11 +9,10 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{Extensions, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableService;
+use croquetscores_application::operations::accounts::registering::report_unreachable_service::ReportUnreachableService;
 use croquetscores_application::ports::links::Links;
 use uuid::Uuid;
 
-use crate::assets::Assets;
 use crate::discovery::web_app_manifest::register_web_app_manifest;
 use crate::help::library::HelpLibrary;
 use crate::languages::page_words::speaking_of;
@@ -23,7 +22,8 @@ use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::readers::reader_check::ReaderCheck;
 use crate::readers::session::register_sign_out;
 use crate::requests::requested_at::RequestedAt;
-use crate::site::{served_as_of, site_name_of, website_of};
+use crate::serving::assets::Assets;
+use crate::serving::site::{served_as_of, site_name_of, website_of};
 
 pub mod accounts;
 pub mod lists;

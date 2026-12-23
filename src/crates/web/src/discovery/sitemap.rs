@@ -30,8 +30,8 @@ use croquetscores_application::operations::tournaments::websites::addresses_of_w
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::discovery::search_engines::{self, vary_by_host};
-use crate::errors::{Failed, not_there};
-use crate::site::{served_as_of, website_of};
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::{served_as_of, website_of};
 use crate::writing::escape::{encode_uri, escape};
 
 /// The most addresses a search engine reads from one sitemap.
@@ -68,7 +68,7 @@ pub fn pages_of(addresses: &[String]) -> Vec<String> {
 
 /// The router given, with the sitemap at `/sitemap.xml` and, where it is an index, the sitemaps
 /// it names at `/sitemap-1.xml` and on. Each reads the website from where the request was placed,
-/// so [`crate::site::place_requests`] is laid over it.
+/// so [`crate::serving::site::place_requests`] is laid over it.
 ///
 /// # Panics
 ///

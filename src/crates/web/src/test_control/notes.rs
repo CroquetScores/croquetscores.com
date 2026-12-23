@@ -25,8 +25,8 @@ use super::clock::SettableClock;
 use super::competitions::{add_a_test, archive_a_competition, change_a_test, competition_contents};
 use super::tournaments::{TournamentsToControl, archive_a_player};
 use super::{PREFIX, asked_in, body_of, made_as, manager_named, needed, not_carried_out, stamped};
-use crate::errors::Failed;
 use crate::requests::requested_at::Clock;
+use crate::serving::errors::Failed;
 
 // A commentary, started as the site's own dialog starts one, on the tournament `{"tournament":
 // "…"}` names by its id, called what `"title"` says, by the account `"manager"` names. Answered

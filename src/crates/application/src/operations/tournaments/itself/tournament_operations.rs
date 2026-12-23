@@ -31,7 +31,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::broken_rule::BrokenRule;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::moments::moment_written;
-use crate::operations::accounts::accounts_by_address::FindsConfirmedAccountByAddress;
+use crate::operations::accounts::profile::accounts_by_address::FindsConfirmedAccountByAddress;
 use crate::ports::email_queue::EmailQueue;
 use crate::ports::event_store::EventStore;
 

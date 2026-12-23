@@ -13,9 +13,9 @@ use croquetscores_application::operations::tournaments::public_pages::public_blo
 };
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 
-use crate::assets::Assets;
 use crate::languages::page_words::Speaking;
 use crate::public::tournaments::tournament_pages::{Marking, PlayerShown, player_shown};
+use crate::serving::assets::Assets;
 use crate::writing::escape::escape;
 
 fn initials_of_player(name: &str) -> String {

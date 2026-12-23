@@ -3,7 +3,7 @@
 //! the steps of the read model's feature.
 use std::sync::Arc;
 
-use croquetscores_application::operations::accounts::signed_in_account::{
+use croquetscores_application::operations::accounts::signing_in::signed_in_account::{
     AccountSignedInTo, ConfirmedAccounts as _,
 };
 use croquetscores_application::ports::event_store::EventStore;

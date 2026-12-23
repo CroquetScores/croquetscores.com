@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { idInAddress, refusalOf } from "../../../../../../api.js";
-import { Field, type Refusal } from "../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../ModalDialog.js";
-import { DialogProblems } from "../../../../../../DialogProblems.js";
-import { knows, say } from "../../../../../../words.js";
+import { idInAddress, refusalOf } from "../../../../../../shared/api.js";
+import { Field, type Refusal } from "../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
+import { DialogProblems } from "../../../../../../shared/DialogProblems.js";
+import { knows, say } from "../../../../../../shared/words.js";
 
 // The dialog an administrator deletes a tournament from (delete.feature): the
 // email its managers are to be sent, begun from words the administrator has

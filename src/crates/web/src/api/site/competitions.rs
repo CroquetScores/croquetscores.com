@@ -36,9 +36,9 @@ use serde_json::{Value, json};
 
 use super::{flag_as_seen, listed_as, not_to_keep, said_by, signed_in_or_refused};
 use crate::api::v1::conditional::{object, or_null, text};
-use crate::assets::Assets;
-use crate::errors::{Failed, not_there};
 use crate::requests::requested_at::RequestedAt;
+use crate::serving::assets::Assets;
+use crate::serving::errors::{Failed, not_there};
 
 const COMPETITIONS: &str = "/api/site/tournaments/{id}/competitions";
 

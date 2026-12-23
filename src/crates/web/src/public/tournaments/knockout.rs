@@ -29,9 +29,9 @@ use croquetscores_application::operations::tournaments::public_pages::public_kno
     KnockoutToRead, MatchOfKnockout, RoundOfKnockout, SideOfKnockout,
 };
 
-use crate::assets::Assets;
 use crate::languages::page_words::Speaking;
 use crate::public::tournaments::tournament_pages::{Marking, player_shown};
+use crate::serving::assets::Assets;
 use crate::writing::escape::escape;
 
 /// The name of the round at `at`, the first being 0, of a knockout of `rounds` rounds: counted

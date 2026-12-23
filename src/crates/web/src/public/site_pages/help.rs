@@ -38,7 +38,6 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::help::search_help::SearchHelp;
 use sha2::{Digest, Sha256};
 
-use crate::errors::{Failed, not_there};
 use crate::help::pages::{HELP_IMAGES_PATH, HELP_PATH};
 use crate::help::search::{
     answer_help_question, help_address, is_javascript_space, question_asked,
@@ -46,7 +45,8 @@ use crate::help::search::{
 use crate::languages::page_words::{direction_attribute, speaking_of};
 use crate::public::site_pages::help_search_panel::{HelpSearched, help_search_panel};
 use crate::public::{PublicPages, words_in_the_shell};
-use crate::site::site_name_of;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::site_name_of;
 use crate::whats_new::{alert_kind_of_page, release_of, remembering_read};
 use crate::writing::escape::escape;
 

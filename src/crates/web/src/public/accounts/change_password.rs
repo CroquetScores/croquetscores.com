@@ -31,14 +31,13 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::broken_rule::BrokenRule;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
-use croquetscores_application::operations::accounts::account_profile::AccountProfile;
-use croquetscores_application::operations::accounts::change_password::ChangePassword;
+use croquetscores_application::operations::accounts::passwords::change_password::ChangePassword;
+use croquetscores_application::operations::accounts::profile::account_profile::AccountProfile;
 use croquetscores_application::ports::failed_sign_ins::SignInAttempt;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 
-use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::dialog::{Dialog, Elsewhere, Field, Kind, Problems, render_dialog};
 use crate::page::form::{refused_form, typed_in};
@@ -53,7 +52,8 @@ use crate::readers::session::start_session;
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::requests::trusted_proxy::address_of;
-use crate::site::{served_as_of, site_name_of, website_of};
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::{served_as_of, site_name_of, website_of};
 
 /// Where the page is.
 pub const CHANGE_PASSWORD_PATH: &str = "/account/change-password";

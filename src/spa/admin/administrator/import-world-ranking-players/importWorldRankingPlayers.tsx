@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
-import { knows, say } from "../../words.js";
-import { refusalOf } from "../../api.js";
+import { knows, say } from "../../shared/words.js";
+import { refusalOf } from "../../shared/api.js";
 import "./importWorldRankingPlayers.css";
 
 // The page where an administrator imports the players the world rankings

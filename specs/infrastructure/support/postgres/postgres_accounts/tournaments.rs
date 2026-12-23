@@ -13,11 +13,11 @@ use super::tournament_parts::{
 use super::wrapped::{HeldAtOnce, NotesHeldAtOnce, WatchedAddress};
 use crate::accounts::Accounts;
 use crate::opaque::Opaque;
-use croquetscores_application::operations::accounts::create_api_key::{
+use croquetscores_application::operations::accounts::api_keys::create_api_key::{
     CreateApiKeyHandler, CreateApiKeyValidator,
 };
-use croquetscores_application::operations::accounts::identify_api_key::IdentifyApiKeyHandler;
-use croquetscores_application::operations::accounts::revoke_api_key::{
+use croquetscores_application::operations::accounts::api_keys::identify_api_key::IdentifyApiKeyHandler;
+use croquetscores_application::operations::accounts::api_keys::revoke_api_key::{
     RevokeApiKeyHandler, RevokeApiKeyValidator,
 };
 use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentsWith;

@@ -17,7 +17,7 @@
 use std::process::ExitCode;
 
 use croquetscores_domain::text::trim;
-use croquetscores_web::server::build_application;
+use croquetscores_web::serving::server::build_application;
 
 #[path = "support/mod.rs"]
 mod support;

@@ -23,14 +23,14 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;
 
-use crate::assets::Assets;
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::page::layout::{Frame, Section, Shell, Tournament, render};
 use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::site_pages::read::{Reads, reads_of};
 use crate::readers::reader::{has_password, reader_known, signed_in};
-use crate::site::{site_name_of, website_of};
+use crate::serving::assets::Assets;
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::dates::dated_with_year;
 use crate::writing::escape::{encode_uri, escape};
 use crate::writing::handicap_shown::handicap_shown;

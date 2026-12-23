@@ -1,16 +1,19 @@
 import { useState } from "react";
 
-import { ModalDialog } from "../../../../../../../../ModalDialog.js";
-import { standardHelp } from "../../../../../../../../helpAddress.js";
-import { knows, say } from "../../../../../../../../words.js";
-import { noOption, optionFace } from "../../../../../../../../optionFace.js";
+import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
+import { standardHelp } from "../../../../../../../../shared/helpAddress.js";
+import { knows, say } from "../../../../../../../../shared/words.js";
+import {
+  noOption,
+  optionFace,
+} from "../../../../../../../../shared/optionFace.js";
 import { ScoreDialog } from "../../modal-dialogs/score/score.js";
-import { idInAddress, refusalOf } from "../../../../../../../../api.js";
-import "../../../../../../../../listed.css";
+import { idInAddress, refusalOf } from "../../../../../../../../shared/api.js";
+import "../../../../../../../../shared/listed.css";
 import "./scores.css";
-import { useListed } from "../../../../../../../../useListed.js";
-import { Pencil } from "../../../../../../../../Pencil.js";
-import { TrashCan } from "../../../../../../../../TrashCan.js";
+import { useListed } from "../../../../../../../../shared/useListed.js";
+import { Pencil } from "../../../../../../../../shared/Pencil.js";
+import { TrashCan } from "../../../../../../../../shared/TrashCan.js";
 
 // A competition's Scores tab (scores_tab.feature): Add Score above the games
 // in use, in the order they were entered, a table with a row to each, saying

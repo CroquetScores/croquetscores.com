@@ -5,10 +5,10 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::accounts::accounts_by_address::{
+use croquetscores_application::operations::accounts::profile::accounts_by_address::{
     FindsAccountByAddress, FindsConfirmedAccountByAddress,
 };
-use croquetscores_application::operations::accounts::sign_in_with_google::AccountsByGoogleAccount;
+use croquetscores_application::operations::accounts::signing_in::sign_in_with_google::AccountsByGoogleAccount;
 use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::{
     ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes,
 };

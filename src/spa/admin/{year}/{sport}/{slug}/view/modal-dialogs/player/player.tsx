@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../ModalDialog.js";
-import { standardHelp } from "../../../../../../helpAddress.js";
-import { GroupedOptions } from "../../../../../../GroupedOptions.js";
-import { knows, say } from "../../../../../../words.js";
+import { Field, type Refusal } from "../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../shared/ModalDialog.js";
+import { standardHelp } from "../../../../../../shared/helpAddress.js";
+import { GroupedOptions } from "../../../../../../shared/GroupedOptions.js";
+import { knows, say } from "../../../../../../shared/words.js";
 import {
   Mark,
   Offers,
@@ -14,9 +14,9 @@ import {
   useWorldRankingOffers,
 } from "../../../WorldRankingPlayers.js";
 import { restOf, useRepresenting } from "../../../useRepresenting.js";
-import { idInAddress } from "../../../../../../api.js";
-import { DialogStatus } from "../../../../../../DialogStatus.js";
-import { useFlags } from "../../../../../../useFlags.js";
+import { idInAddress } from "../../../../../../shared/api.js";
+import { DialogStatus } from "../../../../../../shared/DialogStatus.js";
+import { useFlags } from "../../../../../../shared/useFlags.js";
 
 // The player dialog (player.feature), over a tournament's page: opened by Add
 // Player to add players one after another, and by a player's name to change

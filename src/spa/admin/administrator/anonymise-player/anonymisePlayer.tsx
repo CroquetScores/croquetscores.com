@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field } from "../../Field.js";
-import { ModalDialog } from "../../ModalDialog.js";
-import { refusalOf } from "../../api.js";
-import { knows, say } from "../../words.js";
+import { Field } from "../../shared/Field.js";
+import { ModalDialog } from "../../shared/ModalDialog.js";
+import { refusalOf } from "../../shared/api.js";
+import { knows, say } from "../../shared/words.js";
 import "./anonymisePlayer.css";
 
 // The page where an administrator anonymises the players a person asked to

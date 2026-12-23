@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Field, type Refusal } from "../../../../../../../../Field.js";
-import { ModalDialog } from "../../../../../../../../ModalDialog.js";
+import { Field, type Refusal } from "../../../../../../../../shared/Field.js";
+import { ModalDialog } from "../../../../../../../../shared/ModalDialog.js";
 import {
   standardHelp,
   teamsHelp,
-} from "../../../../../../../../helpAddress.js";
-import { knows, say } from "../../../../../../../../words.js";
-import { idInAddress } from "../../../../../../../../api.js";
+} from "../../../../../../../../shared/helpAddress.js";
+import { knows, say } from "../../../../../../../../shared/words.js";
+import { idInAddress } from "../../../../../../../../shared/api.js";
 import "./score.css";
-import { DialogProblems } from "../../../../../../../../DialogProblems.js";
-import { DialogStatus } from "../../../../../../../../DialogStatus.js";
+import { DialogProblems } from "../../../../../../../../shared/DialogProblems.js";
+import { DialogStatus } from "../../../../../../../../shared/DialogStatus.js";
 
 // The score dialog (score_modal_dialog.feature), over a competition's Scores
 // tab: the winner and their score, "beat", the loser and theirs, as the result

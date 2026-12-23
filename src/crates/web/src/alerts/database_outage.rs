@@ -30,7 +30,7 @@ use tokio::runtime::Handle;
 use tokio::sync::watch;
 
 use crate::requests::requested_at::RequestedAt;
-use crate::site::Placed;
+use crate::serving::site::Placed;
 
 const A_MINUTE_IN_MILLISECONDS: u64 = 60 * 1000;
 

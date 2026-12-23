@@ -1,7 +1,6 @@
 //! The pages of a reader's API keys, in `public/accounts/api_keys.rs`: the list and the form on a
 //! page of its own, drawn and answered with.
 
-use crate::errors::Failed;
 use crate::languages::page_words::speaking_of;
 use crate::page::dialog::{Dialog, Modal, render_dialog, render_modal_dialog};
 use crate::page::form::Typed;
@@ -9,7 +8,8 @@ use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::readers::reader::{has_password, reader_known};
-use crate::site::{site_name_of, website_of};
+use crate::serving::errors::Failed;
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::escape::escape;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{Extensions, StatusCode};

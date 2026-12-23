@@ -13,8 +13,8 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::operations::accounts::account_names::AccountNames;
-use crate::operations::accounts::role_operations::administrator_asking;
+use crate::operations::accounts::profile::account_names::AccountNames;
+use crate::operations::accounts::roles::role_operations::administrator_asking;
 use crate::ports::event_store::EventStore;
 
 /// Every anonymising done, as the account `account` reads them.

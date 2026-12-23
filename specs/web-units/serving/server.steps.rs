@@ -1,6 +1,6 @@
 //! The steps of `server.feature`, carried out against the application as the composition root
-//! builds it (`src/crates/web/src/server.rs`), over Postgres. Not a harness of cargo's: cucumber
-//! reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
+//! builds it (`src/crates/web/src/serving/server.rs`), over Postgres. Not a harness of cargo's:
+//! cucumber reads the feature and calls these, and there are no tests besides (`AI.md` section 1).
 //!
 //! The example requests and the example range are the application's own examples, so that "the
 //! example command" means here what it means in the mediator's features. The handlers are this

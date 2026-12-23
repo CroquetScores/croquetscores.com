@@ -4,27 +4,29 @@
 
 use super::wrapped::WatchedAddress;
 use crate::accounts::Accounts;
-use croquetscores_application::operations::accounts::account_profile::AccountProfileHandler;
-use croquetscores_application::operations::accounts::accounts_with_role::AccountsWithRoleHandler;
-use croquetscores_application::operations::accounts::add_role::{AddRoleHandler, AddRoleValidator};
-use croquetscores_application::operations::accounts::api_keys_of_account::ApiKeysOfAccountHandler;
-use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccountHandler;
-use croquetscores_application::operations::accounts::ask_to_forget_account::AskToForgetAccountHandler;
-use croquetscores_application::operations::accounts::change_api_key_limits::{
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_account::ApiKeysOfAccountHandler;
+use croquetscores_application::operations::accounts::api_keys::api_keys_of_every_account::ApiKeysOfEveryAccountHandler;
+use croquetscores_application::operations::accounts::api_keys::change_api_key_limits::{
     ChangeApiKeyLimitsHandler, ChangeApiKeyLimitsValidator,
 };
-use croquetscores_application::operations::accounts::create_api_key::{
+use croquetscores_application::operations::accounts::api_keys::create_api_key::{
     CreateApiKeyHandler, CreateApiKeyValidator,
 };
-use croquetscores_application::operations::accounts::forget_account::ForgetAccountHandler;
-use croquetscores_application::operations::accounts::identify_api_key::IdentifyApiKeyHandler;
-use croquetscores_application::operations::accounts::remove_role::RemoveRoleHandler;
-use croquetscores_application::operations::accounts::report_unreachable_service::ReportUnreachableServiceHandler;
-use croquetscores_application::operations::accounts::revoke_api_key::{
+use croquetscores_application::operations::accounts::api_keys::identify_api_key::IdentifyApiKeyHandler;
+use croquetscores_application::operations::accounts::api_keys::revoke_api_key::{
     RevokeApiKeyHandler, RevokeApiKeyValidator,
 };
-use croquetscores_application::operations::accounts::signed_in_account::SignedInAccountHandler;
-use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::forgetting::ask_to_forget_account::AskToForgetAccountHandler;
+use croquetscores_application::operations::accounts::forgetting::forget_account::ForgetAccountHandler;
+use croquetscores_application::operations::accounts::forgetting::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
+use croquetscores_application::operations::accounts::profile::account_profile::AccountProfileHandler;
+use croquetscores_application::operations::accounts::registering::report_unreachable_service::ReportUnreachableServiceHandler;
+use croquetscores_application::operations::accounts::roles::accounts_with_role::AccountsWithRoleHandler;
+use croquetscores_application::operations::accounts::roles::add_role::{
+    AddRoleHandler, AddRoleValidator,
+};
+use croquetscores_application::operations::accounts::roles::remove_role::RemoveRoleHandler;
+use croquetscores_application::operations::accounts::signing_in::signed_in_account::SignedInAccountHandler;
 use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
 use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;

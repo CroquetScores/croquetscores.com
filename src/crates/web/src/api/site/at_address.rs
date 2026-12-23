@@ -34,9 +34,9 @@ use croquetscores_application::operations::tournaments::public_pages::tournament
 use serde_json::{Map, Value, json};
 
 use super::{flag_as_seen, not_to_keep, signed_in_or_refused};
-use crate::assets::Assets;
-use crate::errors::{Failed, not_there};
-use crate::site::website_of;
+use crate::serving::assets::Assets;
+use crate::serving::errors::{Failed, not_there};
+use crate::serving::site::website_of;
 
 const AT: &str = "/api/site/tournaments/at/{year}/{sport}/{slug}";
 

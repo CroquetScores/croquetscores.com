@@ -21,7 +21,7 @@ use axum::response::Response;
 
 use crate::requests::address_to_log::address_to_log;
 use crate::requests::trusted_proxy::{Believed, counted_from, forwarded_for};
-use crate::site::host_of;
+use crate::serving::site::host_of;
 
 /// The name the lines a request writes call it by, as [`request_name`] makes it.
 #[derive(Debug, Clone)]

@@ -17,7 +17,7 @@ use crate::page::layout::{Frame, Shell, render};
 use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::readers::reader::{has_password, reader_known, signed_in};
-use crate::site::{site_name_of, website_of};
+use crate::serving::site::{site_name_of, website_of};
 use crate::writing::escape::escape;
 
 // The kinds of refusal that are a filter that cannot be: the operations' own, and the filter's and

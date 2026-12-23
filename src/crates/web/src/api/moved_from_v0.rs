@@ -19,8 +19,8 @@ use axum::routing::{MethodFilter, on};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
 
-use crate::errors::{Failed, not_there};
 use crate::requests::body::said_in;
+use crate::serving::errors::{Failed, not_there};
 
 /// Where the API was.
 pub const API_V0_PATH: &str = "/api/v0";

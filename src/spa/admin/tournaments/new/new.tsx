@@ -1,4 +1,4 @@
-import { say } from "../../words.js";
+import { say } from "../../shared/words.js";
 import { TournamentForm } from "../TournamentForm.js";
 
 // Where a reader creates a tournament (new.feature): the form every tournament

@@ -24,8 +24,6 @@ use croquetscores_application::operations::tournaments::websites::tournaments_in
 };
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::assets::Assets;
-use crate::errors::Failed;
 use crate::languages::page_words::{Speaking, speaking_of};
 use crate::public::lists::tournament_lists::{
     Asked, Column, DAYS_PATH, Listing, Order, Page, Sorting, asked_of, carried, carrying,
@@ -34,7 +32,9 @@ use crate::public::lists::tournament_lists::{
 };
 use crate::public::{PublicPages, fields_of};
 use crate::readers::remembered_sorting::{set_in, written_as_a_query};
-use crate::site::website_of;
+use crate::serving::assets::Assets;
+use crate::serving::errors::Failed;
+use crate::serving::site::website_of;
 use crate::writing::dates::day_written;
 use crate::writing::escape::escape;
 
