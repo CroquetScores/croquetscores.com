@@ -345,7 +345,7 @@ async fn the_new_key_refuses(world: &mut Changing, address: String, code: String
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/web-units/changing_the_site_key.feature",
+        "specs/web-units/programs/changing_the_site_key.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

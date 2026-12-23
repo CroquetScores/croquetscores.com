@@ -136,5 +136,5 @@ fn the_site_cannot_start_for(world: &mut Offering, key: String) {
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Offering>("specs/web-units/advantage_golf_croquet.feature")
+    crate::runner::Carried::of::<Offering>("specs/web-units/serving/advantage_golf_croquet.feature")
 }

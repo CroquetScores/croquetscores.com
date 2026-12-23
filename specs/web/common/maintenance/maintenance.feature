@@ -48,7 +48,7 @@ Feature: The site says so when its database access is turned off for maintenance
   These scenarios ask the running site, whose switch is set through its test
   control as the script would set it, for its home page and its API. What the
   database was or was not asked, and what happens where it cannot be reached
-  as well, are in `specs/web-units/maintenance.feature`, which can count the
+  as well, are in `specs/web-units/serving/maintenance.feature`, which can count the
   questions put to a database of its own and make it fail.
 
   Background:

@@ -850,7 +850,7 @@ fn the_configuration_names(world: &mut DatabaseUnavailable, name: String) {
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/web-units/database_unavailable.feature",
+        "specs/web-units/serving/database_unavailable.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

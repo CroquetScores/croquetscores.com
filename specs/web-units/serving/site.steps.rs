@@ -422,5 +422,5 @@ fn the_answer_is_not_to_be_kept(scene: &mut Scene) {
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Scene>("specs/web-units/site.feature")
+    crate::runner::Carried::of::<Scene>("specs/web-units/serving/site.feature")
 }

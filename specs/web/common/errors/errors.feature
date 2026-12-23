@@ -4,7 +4,7 @@ Feature: What a failed request is answered with is decided in one place
   program meets on the running site: a page that is not there, an address of
   the API that is not there, and a body the server cannot read. How a request
   that breaks a rule or fails inside the application is answered is in
-  `specs/web-units/errors.feature`, which mounts routes of its own to break.
+  `specs/web-units/serving/errors.feature`, which mounts routes of its own to break.
 
   Rule: An error page is kept for nobody but the reader it was made for
 

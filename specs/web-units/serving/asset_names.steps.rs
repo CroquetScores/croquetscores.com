@@ -355,23 +355,26 @@ fn it_has_a_different_name(world: &mut Names, file: String) {
 /// What the runner carries out of these steps: `asset_names.feature`, by a world that needs no
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
-    crate::runner::Carried::with("specs/web-units/asset_names.feature", |features, filter| {
-        // Run to the end and say what happened, and fail when a step has no definition, since a
-        // scenario that quietly did nothing would read as one that passed. A scenario's folder is
-        // taken away once it is over, whether it passed or not.
-        let writer = futures::executor::block_on(
-            Names::cucumber()
-                .with_default_cli()
-                .fail_on_skipped()
-                .after(|_, _, _, _, world| {
-                    Box::pin(async move {
-                        if let Some(folder) = world.and_then(|world| world.folder.take()) {
-                            let _ = std::fs::remove_dir_all(folder);
-                        }
+    crate::runner::Carried::with(
+        "specs/web-units/serving/asset_names.feature",
+        |features, filter| {
+            // Run to the end and say what happened, and fail when a step has no definition, since a
+            // scenario that quietly did nothing would read as one that passed. A scenario's folder
+            // is taken away once it is over, whether it passed or not.
+            let writer = futures::executor::block_on(
+                Names::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(folder) = world.and_then(|world| world.folder.take()) {
+                                let _ = std::fs::remove_dir_all(folder);
+                            }
+                        })
                     })
-                })
-                .filter_run(features, filter),
-        );
-        !cucumber::writer::Stats::execution_has_failed(&writer)
-    })
+                    .filter_run(features, filter),
+            );
+            !cucumber::writer::Stats::execution_has_failed(&writer)
+        },
+    )
 }

@@ -266,5 +266,5 @@ fn the_answer_says_it_is_in_the_theme(world: &mut ReadAs, theme: String) {
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<ReadAs>("specs/web-units/language_and_theme.feature")
+    crate::runner::Carried::of::<ReadAs>("specs/web-units/languages/language_and_theme.feature")
 }

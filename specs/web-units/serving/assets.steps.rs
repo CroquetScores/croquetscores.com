@@ -428,20 +428,23 @@ fn the_answer_says_how_long_to_wait(world: &mut Served) {
 
 /// What the runner carries out of these steps: `assets.feature`, on a runtime of its own.
 pub fn carried_out() -> crate::runner::Carried {
-    crate::runner::Carried::with("specs/web-units/assets.feature", |features, filter| {
-        // On a runtime of tokio's, which what reads a file is: the router is the one the site
-        // serves, and it reads its files as the site does. Run to the end and say what happened,
-        // and fail when a step has no definition, since a scenario that quietly did nothing would
-        // read as one that passed.
-        let writer = tokio::runtime::Builder::new_current_thread()
-            .build()
-            .expect("a runtime")
-            .block_on(
-                Served::cucumber()
-                    .with_default_cli()
-                    .fail_on_skipped()
-                    .filter_run(features, filter),
-            );
-        !cucumber::writer::Stats::execution_has_failed(&writer)
-    })
+    crate::runner::Carried::with(
+        "specs/web-units/serving/assets.feature",
+        |features, filter| {
+            // On a runtime of tokio's, which what reads a file is: the router is the one the site
+            // serves, and it reads its files as the site does. Run to the end and say what
+            // happened, and fail when a step has no definition, since a scenario that quietly did
+            // nothing would read as one that passed.
+            let writer = tokio::runtime::Builder::new_current_thread()
+                .build()
+                .expect("a runtime")
+                .block_on(
+                    Served::cucumber()
+                        .with_default_cli()
+                        .fail_on_skipped()
+                        .filter_run(features, filter),
+                );
+            !cucumber::writer::Stats::execution_has_failed(&writer)
+        },
+    )
 }

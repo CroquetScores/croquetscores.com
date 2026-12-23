@@ -135,5 +135,5 @@ fn the_help_is_written_in_the_languages_the_site_is(_: &mut Languages) {
 pub fn carried_out() -> crate::runner::Carried {
     // Run to the end and say what happened, and fail when a step has no definition, since a
     // scenario that quietly did nothing would read as one that passed.
-    crate::runner::Carried::of::<Languages>("specs/web-units/languages.feature")
+    crate::runner::Carried::of::<Languages>("specs/web-units/languages/languages.feature")
 }

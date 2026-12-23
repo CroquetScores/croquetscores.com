@@ -88,15 +88,15 @@ mod scenario_reader;
 
 #[path = "requests/address_to_log.steps.rs"]
 mod address_to_log;
-#[path = "advantage_golf_croquet.steps.rs"]
+#[path = "serving/advantage_golf_croquet.steps.rs"]
 mod advantage_golf_croquet;
 #[path = "languages/afrikaans.steps.rs"]
 mod afrikaans;
-#[path = "asset_names.steps.rs"]
+#[path = "serving/asset_names.steps.rs"]
 mod asset_names;
-#[path = "assets.steps.rs"]
+#[path = "serving/assets.steps.rs"]
 mod assets;
-#[path = "changing_the_site_key.steps.rs"]
+#[path = "programs/changing_the_site_key.steps.rs"]
 mod changing_the_site_key;
 #[path = "writing/country_order.steps.rs"]
 mod country_order;
@@ -106,7 +106,7 @@ mod cross_site;
 mod czech;
 #[path = "alerts/database_outage.steps.rs"]
 mod database_outage;
-#[path = "database_unavailable.steps.rs"]
+#[path = "serving/database_unavailable.steps.rs"]
 mod database_unavailable;
 #[path = "page/dialog.steps.rs"]
 mod dialog;
@@ -118,7 +118,7 @@ mod email_queue_sending;
 mod email_writer;
 #[path = "alerts/error_report.steps.rs"]
 mod error_report;
-#[path = "errors.steps.rs"]
+#[path = "serving/errors.steps.rs"]
 mod errors;
 #[path = "page/form.steps.rs"]
 mod form;
@@ -144,41 +144,41 @@ mod help_search_configurations;
 mod help_synonyms;
 #[path = "languages/language.steps.rs"]
 mod language;
-#[path = "language_and_theme.steps.rs"]
+#[path = "languages/language_and_theme.steps.rs"]
 mod language_and_theme;
-#[path = "languages.steps.rs"]
+#[path = "languages/languages.steps.rs"]
 mod languages;
 #[path = "languages/latvian.steps.rs"]
 mod latvian;
 #[path = "page/layout.steps.rs"]
 mod layout;
-#[path = "maintenance.steps.rs"]
+#[path = "serving/maintenance.steps.rs"]
 mod maintenance;
 #[path = "writing/markdown.steps.rs"]
 mod markdown;
 #[path = "languages/norwegian.steps.rs"]
 mod norwegian;
-#[path = "page_rate_limit.steps.rs"]
+#[path = "requests/page_rate_limit.steps.rs"]
 mod page_rate_limit;
 #[path = "languages/portuguese.steps.rs"]
 mod portuguese;
 #[path = "readers/reader.steps.rs"]
 mod reader;
-#[path = "rebuilding_read_models.steps.rs"]
+#[path = "programs/rebuilding_read_models.steps.rs"]
 mod rebuilding_read_models;
 #[path = "requests/log.steps.rs"]
 mod request_log;
 #[path = "requests/requested_at.steps.rs"]
 mod requested_at;
-#[path = "route_check.steps.rs"]
+#[path = "programs/route_check.steps.rs"]
 mod route_check;
 #[path = "discovery/search_engines.steps.rs"]
 mod search_engines;
 #[path = "requests/security_headers.steps.rs"]
 mod security_headers;
-#[path = "server.steps.rs"]
+#[path = "serving/server.steps.rs"]
 mod server;
-#[path = "site.steps.rs"]
+#[path = "serving/site.steps.rs"]
 mod site;
 #[path = "discovery/sitemap.steps.rs"]
 mod sitemap;
@@ -186,7 +186,7 @@ mod sitemap;
 mod spanish;
 #[path = "languages/swedish.steps.rs"]
 mod swedish;
-#[path = "test_control.steps.rs"]
+#[path = "test_control/test_control.steps.rs"]
 mod test_control;
 #[path = "test_control/event_store.steps.rs"]
 mod test_control_event_store;
@@ -241,19 +241,19 @@ macro_rules! every {
 
 every! {
     "requests/address_to_log.steps.rs" => address_to_log,
-    "advantage_golf_croquet.steps.rs" => advantage_golf_croquet,
-    "asset_names.steps.rs" => asset_names,
-    "assets.steps.rs" => assets,
-    "changing_the_site_key.steps.rs" => changing_the_site_key,
+    "serving/advantage_golf_croquet.steps.rs" => advantage_golf_croquet,
+    "serving/asset_names.steps.rs" => asset_names,
+    "serving/assets.steps.rs" => assets,
+    "programs/changing_the_site_key.steps.rs" => changing_the_site_key,
     "writing/country_order.steps.rs" => country_order,
     "requests/cross_site.steps.rs" => cross_site,
     "alerts/database_outage.steps.rs" => database_outage,
-    "database_unavailable.steps.rs" => database_unavailable,
+    "serving/database_unavailable.steps.rs" => database_unavailable,
     "page/dialog.steps.rs" => dialog,
     "email/email_queue_sending.steps.rs" => email_queue_sending,
     "email/email_writer.steps.rs" => email_writer,
     "alerts/error_report.steps.rs" => error_report,
-    "errors.steps.rs" => errors,
+    "serving/errors.steps.rs" => errors,
     "page/form.steps.rs" => form,
     "writing/handicap_shown.steps.rs" => handicap_shown,
     "help/build.steps.rs" => help_build,
@@ -264,8 +264,8 @@ every! {
     "help/search_configurations.steps.rs" => help_search_configurations,
     "help/synonyms.steps.rs" => help_synonyms,
     "languages/language.steps.rs" => language,
-    "language_and_theme.steps.rs" => language_and_theme,
-    "languages.steps.rs" => languages,
+    "languages/language_and_theme.steps.rs" => language_and_theme,
+    "languages/languages.steps.rs" => languages,
     "languages/afrikaans.steps.rs" => afrikaans,
     "languages/czech.steps.rs" => czech,
     "languages/egyptian.steps.rs" => egyptian,
@@ -278,20 +278,20 @@ every! {
     "languages/swedish.steps.rs" => swedish,
     "languages/welsh.steps.rs" => welsh,
     "page/layout.steps.rs" => layout,
-    "maintenance.steps.rs" => maintenance,
+    "serving/maintenance.steps.rs" => maintenance,
     "writing/markdown.steps.rs" => markdown,
-    "page_rate_limit.steps.rs" => page_rate_limit,
+    "requests/page_rate_limit.steps.rs" => page_rate_limit,
     "readers/reader.steps.rs" => reader,
-    "rebuilding_read_models.steps.rs" => rebuilding_read_models,
+    "programs/rebuilding_read_models.steps.rs" => rebuilding_read_models,
     "requests/log.steps.rs" => request_log,
     "requests/requested_at.steps.rs" => requested_at,
-    "route_check.steps.rs" => route_check,
+    "programs/route_check.steps.rs" => route_check,
     "discovery/search_engines.steps.rs" => search_engines,
     "requests/security_headers.steps.rs" => security_headers,
-    "server.steps.rs" => server,
-    "site.steps.rs" => site,
+    "serving/server.steps.rs" => server,
+    "serving/site.steps.rs" => site,
     "discovery/sitemap.steps.rs" => sitemap,
-    "test_control.steps.rs" => test_control,
+    "test_control/test_control.steps.rs" => test_control,
     "test_control/event_store.steps.rs" => test_control_event_store,
     "test_control/reader_check.steps.rs" => test_control_reader_check,
     "languages/test_locale.steps.rs" => test_locale,

@@ -12,8 +12,8 @@
 //! The switch is held in memory, since what it is kept in is `file_database_access.feature`'s to
 //! say, and a file would be something written outside the scenario's own database. What says who
 //! the reader is stands for the sessions: it reads which account the reader is signed in to from
-//! a cookie of its own, and asks the application of that account what a session asks, which uses the
-//! database as a session does.
+//! a cookie of its own, and asks the application of that account what a session asks, which uses
+//! the database as a session does.
 use crate::application;
 use crate::example_requests;
 
@@ -189,12 +189,13 @@ struct AccountNamed(Arc<Mediator>);
 
 #[async_trait]
 impl Reader for AccountNamed {
-    /// The reader signed in to the account the scenarios' cookie names, where it can be signed in to.
+    /// The reader signed in to the account the scenarios' cookie names, where it can be signed in
+    /// to.
     ///
     /// # Panics
     ///
-    /// Where the account the cookie names can be signed in to and yet is not written as an account's id,
-    /// or as `Mediator::query` does: where a behaviour or the query's handler panics.
+    /// Where the account the cookie names can be signed in to and yet is not written as an
+    /// account's id, or as `Mediator::query` does: where a behaviour or the query's handler panics.
     async fn reader_of(
         &self,
         asked: &Parts,
@@ -982,29 +983,32 @@ async fn no_email_is_sent(world: &mut Maintained) {
 
 /// What the runner carries out of these steps: `maintenance.feature`, on the runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
-    crate::runner::Carried::with("specs/web-units/maintenance.feature", |features, filter| {
-        crate::on_tokio(async move {
-            // Run to the end and say what happened, and fail when a step has no definition, since a
-            // scenario that quietly did nothing would read as one that passed. Four at a time, each
-            // in its own database, which is dropped once its scenario is over, whether it passed or
-            // not.
-            let writer = Maintained::cucumber()
-                .with_default_cli()
-                .fail_on_skipped()
-                .max_concurrent_scenarios(4)
-                .after(|_, _, _, _, world| {
-                    Box::pin(async move {
-                        if let Some(world) = world {
-                            world.watching = None;
-                            if let Some(built) = world.built.take() {
-                                built.discard().await;
+    crate::runner::Carried::with(
+        "specs/web-units/serving/maintenance.feature",
+        |features, filter| {
+            crate::on_tokio(async move {
+                // Run to the end and say what happened, and fail when a step has no definition,
+                // since a scenario that quietly did nothing would read as one that passed. Four at
+                // a time, each in its own database, which is dropped once its scenario is over,
+                // whether it passed or not.
+                let writer = Maintained::cucumber()
+                    .with_default_cli()
+                    .fail_on_skipped()
+                    .max_concurrent_scenarios(4)
+                    .after(|_, _, _, _, world| {
+                        Box::pin(async move {
+                            if let Some(world) = world {
+                                world.watching = None;
+                                if let Some(built) = world.built.take() {
+                                    built.discard().await;
+                                }
                             }
-                        }
+                        })
                     })
-                })
-                .filter_run(features, filter)
-                .await;
-            !cucumber::writer::Stats::execution_has_failed(&writer)
-        })
-    })
+                    .filter_run(features, filter)
+                    .await;
+                !cucumber::writer::Stats::execution_has_failed(&writer)
+            })
+        },
+    )
 }

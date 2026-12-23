@@ -421,7 +421,7 @@ fn the_refusal_names_the_setting(world: &mut Limited, key: String) {
 /// What the runner carries out of these steps: `page_rate_limit.feature`, on the runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/web-units/page_rate_limit.feature",
+        "specs/web-units/requests/page_rate_limit.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

@@ -14,19 +14,19 @@ use crate::application;
 // check that nothing beneath names the web tier (layers.feature) counts a module of the web tier's
 // files as the web tier's. They are this file's own, and stand on what it has, so they are its
 // modules and not the runner's.
-#[path = "support/test_control/accounts.rs"]
+#[path = "../support/test_control/accounts.rs"]
 mod control_of_accounts;
-#[path = "support/test_control/answers.rs"]
+#[path = "../support/test_control/answers.rs"]
 mod control_of_answers;
-#[path = "support/test_control/builds_and_services.rs"]
+#[path = "../support/test_control/builds_and_services.rs"]
 mod control_of_builds_and_services;
-#[path = "support/test_control/made.rs"]
+#[path = "../support/test_control/made.rs"]
 mod control_of_made;
-#[path = "support/test_control/starting.rs"]
+#[path = "../support/test_control/starting.rs"]
 mod control_of_starting;
-#[path = "support/test_control/tournaments.rs"]
+#[path = "../support/test_control/tournaments.rs"]
 mod control_of_tournaments;
-#[path = "support/test_control/world_rankings.rs"]
+#[path = "../support/test_control/world_rankings.rs"]
 mod control_of_world_rankings;
 
 pub use control_of_answers::carried_out;

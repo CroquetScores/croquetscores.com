@@ -720,7 +720,7 @@ async fn the_header_names_the_tournament(world: &mut Rebuilding, name: String) {
 /// runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/web-units/rebuilding_read_models.feature",
+        "specs/web-units/programs/rebuilding_read_models.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,
