@@ -183,17 +183,41 @@ Feature: What a competition asks depends on its kind
 
     A block is a round robin that may be played more than once, each pair of
     its players meeting in as many matches as there are rounds. The dialog asks
-    for them under "Rounds", beginning on 1. A Swiss and a knockout do not.
+    for them under "Rounds", as a choice of one, two or three, by the names they
+    are spoken of, beginning on a single round robin. More are hardly ever
+    wanted, so are not offered. A Swiss and a knockout do not ask.
+
+    A block may be played in more than three rounds (`rounds.feature`), and one
+    may already be, or be made so by an app. Changing such a block offers the
+    same three, with none of them chosen, since any of them would be a number
+    that is not the block's. It keeps its own rounds unless one of the three is
+    chosen, so that saving a new name does not change them.
 
     Scenario: A block asks for the rounds it is played in
       Given "Add Competition" is pressed
       When the kind "Block" is chosen
       Then the competition dialog asks for "Rounds"
 
-    Scenario: A block begins on 1 round
+    Scenario: A block begins on a single round robin
       Given "Add Competition" is pressed
       When the kind "Block" is chosen
-      Then "Rounds" says "1"
+      Then the rounds chosen are "Single Round Robin"
+
+    Scenario Outline: The round robins are offered in the order of their rounds
+      Given "Add Competition" is pressed
+      When the kind "Block" is chosen
+      Then choice <place> of the rounds is "<rounds>"
+
+      Examples:
+        | place | rounds             |
+        | 1     | Single Round Robin |
+        | 2     | Double Round Robin |
+        | 3     | Triple Round Robin |
+
+    Scenario: No other number of rounds is offered
+      Given "Add Competition" is pressed
+      When the kind "Block" is chosen
+      Then 3 choices of rounds are offered
 
     Scenario Outline: A Swiss and a knockout do not ask for rounds
       Given "Add Competition" is pressed
@@ -205,38 +229,75 @@ Feature: What a competition asks depends on its kind
         | Swiss    |
         | Knockout |
 
-    Scenario: A block added is played in the rounds that were typed
+    Scenario Outline: A block added is played in the rounds that were chosen
       Given "Add Competition" is pressed
       And "Block A" is typed as the "Name"
-      And "3" is typed as the "Best of"
-      And "2" is typed as the "Rounds"
+      And the rounds "<rounds>" are chosen
       When "Add" is pressed
-      Then the competition "Block A" of "Spring Open" is played in 2 rounds
-
-    Scenario Outline: A number of rounds that is not a whole number of at least one is refused beside it
-      Given "Add Competition" is pressed
-      And "Block A" is typed as the "Name"
-      And "<rounds>" is typed as the "Rounds"
-      When "Add" is pressed
-      Then "Rounds" is refused with "<code>"
+      Then the competition "Block A" of "Spring Open" is played in <number> rounds
 
       Examples:
-        | rounds | code            |
-        | 0      | Rounds.TooSmall |
-        | 1.5    | Rounds.NotWhole |
+        | rounds             | number |
+        | Double Round Robin | 2      |
+        | Triple Round Robin | 3      |
+
+    Scenario: A block added is played in 1 round when nothing else is chosen
+      Given "Add Competition" is pressed
+      And "Block A" is typed as the "Name"
+      When "Add" is pressed
+      Then the competition "Block A" of "Spring Open" is played in 1 round
+
+    Scenario: Adding leaves the rounds as they were
+      Given "Add Competition" is pressed
+      And "Block A" is typed as the "Name"
+      And the rounds "Double Round Robin" are chosen
+      When "Add" is pressed
+      Then the rounds chosen are "Double Round Robin"
 
     Scenario: A block's rounds begin as the block's
       Given the block is to be played in 2 rounds
       And "organiser@example.com" has added the block "Block A" to "Spring Open"
       And the competitions of "Spring Open" are open
       When "Edit" is pressed on the competition "Block A"
-      Then "Rounds" says "2"
+      Then the rounds chosen are "Double Round Robin"
 
     Scenario: A block's rounds changed are kept
       Given "organiser@example.com" has added the block "Block A" to "Spring Open"
       And the competitions of "Spring Open" are open
       And "Edit" is pressed on the competition "Block A"
-      And "3" is typed as the "Rounds"
+      And the rounds "Triple Round Robin" are chosen
+      When "Save" is pressed
+      Then the competition "Block A" of "Spring Open" is played in 3 rounds
+
+    Scenario: A block of more than three rounds begins with none chosen
+      Given the block is to be played in 4 rounds
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the competitions of "Spring Open" are open
+      When "Edit" is pressed on the competition "Block A"
+      Then no rounds are chosen
+
+    Scenario: A block of more than three rounds is offered only the three
+      Given the block is to be played in 4 rounds
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the competitions of "Spring Open" are open
+      When "Edit" is pressed on the competition "Block A"
+      Then 3 choices of rounds are offered
+
+    Scenario: A block of more than three rounds keeps them when its name is changed
+      Given the block is to be played in 4 rounds
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the competitions of "Spring Open" are open
+      And "Edit" is pressed on the competition "Block A"
+      And "Block B" is typed as the "Name"
+      When "Save" is pressed
+      Then the competition "Block B" of "Spring Open" is played in 4 rounds
+
+    Scenario: A block of more than three rounds is played in the rounds chosen instead
+      Given the block is to be played in 4 rounds
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And the competitions of "Spring Open" are open
+      And "Edit" is pressed on the competition "Block A"
+      And the rounds "Triple Round Robin" are chosen
       When "Save" is pressed
       Then the competition "Block A" of "Spring Open" is played in 3 rounds
 
