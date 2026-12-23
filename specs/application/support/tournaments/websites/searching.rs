@@ -22,7 +22,7 @@ use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
-use crate::tournaments::has_created_the_tournament;
+use crate::tournaments::done_before::has_created_the_tournament;
 
 impl Accounts {
     /// What the search found, once it was not refused: a step reading it from a refused search
