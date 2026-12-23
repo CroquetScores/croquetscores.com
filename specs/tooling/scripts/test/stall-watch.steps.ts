@@ -6,8 +6,8 @@ import { mock } from "node:test";
 import {
   stallMinutes,
   startMinutes,
-} from "../../../scripts/test/stallLimit.mjs";
-import type { SpecWorld } from "../support/world.js";
+} from "../../../../scripts/test/stall-limit.mjs";
+import type { SpecWorld } from "../../support/world.js";
 
 // The real formatter and the real limits, with the clock and the timers made
 // to move when a step says so, since a scenario that waited ten minutes for a
@@ -85,7 +85,7 @@ Given("a run has begun", async function (this: SpecWorld) {
   // Imported now and not at the top, so that the limits are read when the run
   // begins, as they are for a real run.
   const { default: StallWatch } =
-    await import("../../../scripts/test/stallWatch.mjs");
+    await import("../../../../scripts/test/stall-watch.mjs");
   const broadcaster = new EventEmitter();
   new StallWatch({
     eventBroadcaster: broadcaster,

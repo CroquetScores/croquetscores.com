@@ -9,9 +9,9 @@
 // would fail in one script for a reason nowhere in the code.
 //
 // The specs Cucumber for JavaScript carries out are those of the repository's
-// own tooling (scripts/test/toolingSpecs.mjs says where). Every other feature
+// own tooling (scripts/test/tooling-specs.mjs says where). Every other feature
 // under specs/ is the site's, and cargo carries it out.
-import { toolingFolders } from "./toolingSpecs.mjs";
+import { toolingFolders } from "./tooling-specs.mjs";
 
 const tooling = {
   import: [
@@ -45,7 +45,7 @@ const reports = (name) => [
   // Fails a run that has stopped, naming what it stopped on. Sent to a file
   // because it writes nothing, and a formatter given standard output has it to
   // itself, which left the progress bar with none.
-  `./scripts/test/stallWatch.mjs:"${folder}/stall-watch.txt"`,
+  `./scripts/test/stall-watch.mjs:"${folder}/stall-watch.txt"`,
 ];
 
 // Every feature of the tooling, for npm run test:tooling.

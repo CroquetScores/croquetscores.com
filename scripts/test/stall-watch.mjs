@@ -17,7 +17,7 @@
 // with nothing to say.
 import { Formatter } from "@cucumber/cucumber";
 import { clearInterval, setInterval } from "node:timers";
-import { startMinutes, stallMinutes } from "./stallLimit.mjs";
+import { startMinutes, stallMinutes } from "./stall-limit.mjs";
 
 export default class StallWatch extends Formatter {
   constructor(options) {
