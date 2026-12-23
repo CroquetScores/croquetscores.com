@@ -65,6 +65,8 @@ A key made for one tournament reads that one and no other, and is refused for an
 
 Says the competition's `name`, `kind`, `href`, `uri`, `changedAt`, and where the API tells of its games (`games`), of its players (`players`), which a test does not say since its players are its teams', and, for a block and a Swiss, which are the only ones that have them, its standings (`standings`).
 
+A block also says `rounds`, the rounds it is played in: how many times each two of its players meet. No other kind of competition says it.
+
 ## A competition's players {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`

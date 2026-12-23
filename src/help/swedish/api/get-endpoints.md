@@ -65,6 +65,8 @@ Svarar med `countries`, var och en med `code` (som `au`), `name` och `regions`, 
 
 Säger tävlingens `name`, `kind`, `href`, `uri`, `changedAt`, och var API:et berättar om dess partier (`games`), om dess spelare (`players`), vilket ett test inte säger eftersom dess spelare är dess lags, och, för ett block och en schweizer, som är de enda som har det, om dess ställning (`standings`).
 
+Ett block säger också `rounds`, ronderna det spelas i: hur många gånger varje två av dess spelare möts. Ingen annan sorts tävling säger det.
+
 ## En tävlings spelare {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`

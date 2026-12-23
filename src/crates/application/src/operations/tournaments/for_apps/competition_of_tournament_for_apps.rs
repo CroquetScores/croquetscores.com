@@ -32,6 +32,9 @@ pub struct CompetitionToTell {
     pub competition: CompetitionHead,
     /// Where its page is on the public site, as "2026/ac/spring-open/competitions/block-a".
     pub address: String,
+    /// The rounds a block is played in, as many times as each two of its players meet, which no
+    /// other kind is.
+    pub rounds: Option<u64>,
 }
 
 impl Query for CompetitionOfTournamentForApps {
@@ -85,9 +88,14 @@ impl QueryHandler for CompetitionOfTournamentForAppsHandler {
                 "CompetitionOfTournamentForApps.NoSuchCompetition",
                 "There is no such competition.",
             ))),
-            CompetitionOfApps::Competition { head, address } => Ok(CompetitionToTell {
+            CompetitionOfApps::Competition {
+                head,
+                address,
+                rounds,
+            } => Ok(CompetitionToTell {
                 competition: head,
                 address,
+                rounds,
             }),
         }
     }

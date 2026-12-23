@@ -7,7 +7,12 @@ Feature: An app reads a competition and is led to its games, its players and its
   `standings.feature`). It is told what the competition is: its id, its name,
   which kind it is, where its page is on the site (its uri, a path beginning
   with a slash), where the API tells of it (its href) and when it last
-  changed.
+  changed. A block says the rounds it is played in, as many times as each
+  two of its players meet, so that an app can tell a block played once
+  through from one played twice or more. A Swiss, a knockout and a test say
+  no `rounds`: a Swiss has none, a knockout's are its rounds of the draw,
+  which its games say of themselves (`games.feature`), and a test's are its
+  matches.
 
   And it is led to what it will want of it: `games` is where the API tells of
   its games, which every competition has; `players` is where it tells of its
@@ -75,6 +80,46 @@ Feature: An app reads a competition and is led to its games, its players and its
       And "organiser@example.com" has added the test between "Australia" and "England" to "Spring Tests"
       When the competition "AUS v ENG" of "Spring Tests" is read with that key
       Then the competition read says its uri begins "/2026/ac/spring-tests/tests/"
+
+  Rule: A block says the rounds it is played in
+
+    Scenario: A block played in one round says so
+      Given the block is to be played in 1 round
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      When the competition "Block A" of "Spring Open" is read with that key
+      Then the competition read says it is played in 1 round
+
+    Scenario: A block played in four rounds says so
+      Given the block is to be played in 4 rounds
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      When the competition "Block A" of "Spring Open" is read with that key
+      Then the competition read says it is played in 4 rounds
+
+    Scenario: A block's rounds changed are said as they are now
+      Given the block is to be played in 2 rounds
+      And "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has changed the block "Block A" of "Spring Open" to be played in 5 rounds
+      When the competition "Block A" of "Spring Open" is read with that key
+      Then the competition read says it is played in 5 rounds
+
+    Scenario: A Swiss says no rounds
+      Given "organiser@example.com" has added the Swiss "Swiss A" to "Spring Open"
+      When the competition "Swiss A" of "Spring Open" is read with that key
+      Then the competition read says no rounds
+
+    Scenario: A knockout says no rounds
+      Given "organiser@example.com" has added the knockout "Knockout A" to "Spring Open"
+      When the competition "Knockout A" of "Spring Open" is read with that key
+      Then the competition read says no rounds
+
+    Scenario: A test says no rounds
+      Given the tournament is to be played in the format "Teams"
+      And "organiser@example.com" has created the tournament "Spring Tests"
+      And "organiser@example.com" has added the team "Australia" to "Spring Tests"
+      And "organiser@example.com" has added the team "England" to "Spring Tests"
+      And "organiser@example.com" has added the test between "Australia" and "England" to "Spring Tests"
+      When the competition "AUS v ENG" of "Spring Tests" is read with that key
+      Then the competition read says no rounds
 
   Rule: The competition leads to its games, its players and its standings
 

@@ -124,6 +124,8 @@ pub enum CompetitionOfApps {
         head: CompetitionHead,
         /// Where its page is on the public site, as "2026/ac/spring-open/competitions/block-a".
         address: String,
+        /// The rounds a block is played in, which no other kind is.
+        rounds: Option<u64>,
     },
 }
 
