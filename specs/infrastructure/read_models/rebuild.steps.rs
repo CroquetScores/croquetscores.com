@@ -351,10 +351,6 @@ impl RebuildProgress for Telling {
     }
 }
 
-// The scene -------------------------------------------------------------------
-
-// Making them again ------------------------------------------------------------
-
 // What it made -----------------------------------------------------------------
 
 /// What the runner carries out of these steps: `read_models/rebuild.feature`, on the runner's

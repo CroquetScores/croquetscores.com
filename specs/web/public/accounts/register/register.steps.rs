@@ -193,8 +193,6 @@ async fn recaptcha_judged_a_token_asked_for_once_the_form_was_filled_in(_world: 
     );
 }
 
-// What the reader is told --------------------------------------------------------------------
-
 // What was kept ------------------------------------------------------------------------------
 
 #[then(expr = "{string} has an account")]

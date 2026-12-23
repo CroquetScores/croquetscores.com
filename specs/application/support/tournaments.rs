@@ -367,12 +367,6 @@ impl Accounts {
     }
 }
 
-// What the next tournament is to be ---------------------------------------------------------------
-
-// What was done before -------------------------------------------------------------------------
-
-// Which tournament a request is about ----------------------------------------------------------
-
 // What a tournament is afterwards -----------------------------------------------------------------
 
 // What the administrator was told

@@ -62,7 +62,3 @@ impl Tournaments {
         player_named(&tournament, name)
     }
 }
-
-// What it is asked of a player ------------------------------------------------------
-
-// What it recorded, and what the players are ------------------------------------------
