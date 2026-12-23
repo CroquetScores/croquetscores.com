@@ -243,8 +243,8 @@ fn write_help(source: &Path, built: &Path) -> Result<usize, HelpNotBuilt> {
             if page.title.is_empty() {
                 problems.push(format!("{folder}/{file} has no heading to be called by."));
             }
-            // The English page of what's new is what the alert goes by (`whats_new.rs`), so one
-            // that does not say when it was released would silently never be announced.
+            // The English page of what's new is what the alert goes by (`alerts/whats_new.rs`), so
+            // one that does not say when it was released would silently never be announced.
             if folder == "english" && is_whats_new(&file) && page.released.is_none() {
                 problems.push(format!(
                     "{folder}/{file} does not say when it was released, by a heading \

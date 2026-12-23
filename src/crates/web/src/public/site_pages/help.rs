@@ -38,6 +38,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::help::search_help::SearchHelp;
 use sha2::{Digest, Sha256};
 
+use crate::alerts::whats_new::{alert_kind_of_page, release_of, remembering_read};
 use crate::help::pages::{HELP_IMAGES_PATH, HELP_PATH};
 use crate::help::search::{
     answer_help_question, help_address, is_javascript_space, question_asked,
@@ -47,7 +48,6 @@ use crate::public::site_pages::help_search_panel::{HelpSearched, help_search_pan
 use crate::public::{PublicPages, words_in_the_shell};
 use crate::serving::errors::{Failed, not_there};
 use crate::serving::site::site_name_of;
-use crate::whats_new::{alert_kind_of_page, release_of, remembering_read};
 use crate::writing::escape::escape;
 
 /// Where the privacy statement is, linked to from every page.
@@ -210,7 +210,7 @@ where
 //
 // Being shown a page of what's new is what has the alert go quiet, however the reader came to it,
 // so the release it was is kept for the reader whose request carried `headers`: by the release the
-// first language's page names, which is the one the alert goes by (whats_new.rs).
+// first language's page names, which is the one the alert goes by (alerts/whats_new.rs).
 async fn show_beneath(
     pages: &PublicPages,
     mediator: &Mediator,

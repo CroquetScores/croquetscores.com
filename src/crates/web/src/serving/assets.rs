@@ -40,7 +40,7 @@ const CONTENT_TYPES: [(&str, &str); 18] = [
     (".css", "text/css; charset=utf-8"),
     (".js", "text/javascript; charset=utf-8"),
     // What Vite may build the admin's own files as besides its script and stylesheet
-    // (admin_page.rs), which a browser told not to guess would refuse as bytes of no kind.
+    // (serving/admin_page.rs), which a browser told not to guess would refuse as bytes of no kind.
     (".mjs", "text/javascript; charset=utf-8"),
     (".map", "application/json; charset=utf-8"),
     (".wasm", "application/wasm"),
@@ -149,7 +149,7 @@ pub fn read_assets(root: &Path) -> io::Result<Assets> {
 }
 
 /// What the file `name` is, by the end of its name, as a browser is told it. The admin's files are
-/// told it the same way (`admin_page.rs`).
+/// told it the same way (`serving/admin_page.rs`).
 pub(crate) fn content_type_of(name: &str) -> &'static str {
     CONTENT_TYPES
         .iter()

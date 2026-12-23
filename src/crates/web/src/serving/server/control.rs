@@ -46,7 +46,7 @@ use super::{
     Application, ApplicationEventStore, Sha1Passwords, accounts_of, competitions_of, notes_of,
     passwords_of, tournaments_of,
 };
-use crate::admin_page::AdminBuild;
+use crate::serving::admin_page::AdminBuild;
 use crate::test_control::event_store::{ReadsRefusable, Work};
 use crate::test_control::kept::{plain_competition, plain_note, plain_tournament};
 use crate::test_control::{
