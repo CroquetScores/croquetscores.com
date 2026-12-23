@@ -1,8 +1,8 @@
-//! The steps of `read_models/tournaments_by_website.feature`, carried out against the read model over Postgres,
-//! with a world of its own, in `infrastructure/support/read_models/held_tournaments.rs`, and the
-//! steps of a competition's games, in `infrastructure/support/read_models/kept_games.rs`. Not a
-//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-//! (AI.md section 1).
+//! The steps of the features in `read_models/tournaments_by_website/`, carried out against the read
+//! model over Postgres, with a world of its own, in
+//! `infrastructure/support/read_models/held_tournaments.rs`, and the steps of a competition's
+//! games, in `infrastructure/support/read_models/kept_games.rs`. Not a harness of cargo's: cucumber
+//! reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use crate::held_tournaments;
 
 use cucumber::{World, given};
@@ -21,11 +21,11 @@ async fn the_read_model(world: &mut HeldTournaments) {
     world.standing().await;
 }
 
-/// What the runner carries out of these steps: `read_models/tournaments_by_website.feature`, on the runner's
-/// runtime.
+/// What the runner carries out of these steps: the features in
+/// `read_models/tournaments_by_website/`, on the runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/read_models/tournaments_by_website.feature",
+        "specs/infrastructure/read_models/tournaments_by_website",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

@@ -1,4 +1,5 @@
-//! The steps of `competition.feature`, in its `competition.steps.rs`: what was kept.
+//! The steps of the features in `modal_dialogs/competition/`, in their `competition.steps.rs`: what
+//! was kept.
 
 use crate::support::on_pages::tournament_page::eventually;
 use crate::support::running::kept::{KeptCompetition, KeptKind, KeptRules, kept_of};

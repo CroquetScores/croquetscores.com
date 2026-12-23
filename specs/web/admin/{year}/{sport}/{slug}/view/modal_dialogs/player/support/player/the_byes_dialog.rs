@@ -1,4 +1,5 @@
-//! The steps of `player.feature`, in its `player.steps.rs`: the dialog about byes.
+//! The steps of the features in `modal_dialogs/player/`, in their `player.steps.rs`: the dialog
+//! about byes.
 
 use crate::support::browsing::page_reads::{attached_within, read, trimmed};
 use crate::support::locales::words::words_for;
@@ -84,9 +85,9 @@ async fn every_word_in_the_dialog_about_byes_is_in_the_test_locale(world: &mut W
     all_marked(world, BYES_DIALOG, &[]).await;
 }
 
-// What a field shows after the typing as the rest of what is offered (player.feature): the lighter
-// part of the field, which is nothing the field holds, so that it is read from the page and not
-// from the field.
+// What a field shows after the typing as the rest of what is offered (`modal_dialogs/player/`): the
+// lighter part of the field, which is nothing the field holds, so that it is read from the page and
+// not from the field.
 fn rest(world: &WebWorld, label: &str) -> Locator {
     dialog_of(world)
         .get_by_label(label, true)

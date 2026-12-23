@@ -6,7 +6,7 @@ Feature: The name a player is known by in the world rankings
   Jackson" there. So a player may have a world ranking name as well as their
   name (`tournament_player.feature`, `team_player.feature`). Only croquet's
   world rankings are kept, so it is asked for only in a tournament of
-  association or golf croquet (`player.feature`), and is optional.
+  association or golf croquet (`modal_dialogs/player/`), and is optional.
 
   It is a person's name, asked what a person's name is asked
   (`person_name.feature`): between 3 and 254 characters, counted as a reader

@@ -3,7 +3,7 @@ Feature: The teams of a tournament, as a manager lists them
 
   A manager lists a tournament's teams to find one, correct it, put the teams
   in order, archive them and restore them, and to choose the two a test is
-  between (`test.feature`). So the application answers with every team the
+  between (`modal_dialogs/test/`). So the application answers with every team the
   tournament has, archived ones among them, in the tournament's order, lowest
   first (`domain/tournaments/tournament/add_team`). An archived team is put
   last when archived (`domain/tournaments/tournament/archive_team`), so the

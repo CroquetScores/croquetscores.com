@@ -1,7 +1,7 @@
 @postgres
 Feature: The tournaments and competitions that every read model of tournaments is built on
 
-  The lists of tournaments (`read_models/tournaments_by_website.feature`) once each kept
+  The lists of tournaments (`read_models/tournaments_by_website/`) once each kept
   their own copy of what a tournament is, which meant every change to a
   tournament was written once for each of them, and a fault in one copy left
   two lists disagreeing about the same tournament.
@@ -10,7 +10,7 @@ Feature: The tournaments and competitions that every read model of tournaments i
   its name, its days, its address, the website it was created on, its country,
   its region, its sport, whether it is national or international, whether it
   is archived, when it was created, when it last changed and when it was last
-  played (`read_models/tournaments_by_website.feature`). A competition is held once too, with
+  played (`read_models/tournaments_by_website/`). A competition is held once too, with
   the tournament it is in, whether it is archived and whether it counts
   towards the world rankings. What only one list needs stays in that list,
   which joins to these when it is asked.

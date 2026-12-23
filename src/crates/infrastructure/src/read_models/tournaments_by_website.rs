@@ -1,4 +1,4 @@
-//! The tournaments of each website, asked across the sites (`read_models/tournaments_by_website.feature`).
+//! The tournaments of each website, asked across the sites (`read_models/tournaments_by_website/`).
 //!
 //! It keeps nothing of its own: the tournaments are held once for every list of them
 //! (`tournaments`), and are put together when asked. The administrator's list of tournaments in
@@ -160,8 +160,8 @@ impl Asked for TournamentsByWebsite {
     // The moment is bound as milliseconds and made a moment as the games' read model makes the
     // ones it keeps, so that a game changed at `since` to the millisecond is with them.
     //
-    // When each was last played is held with the tournament (`tournaments.rs`), so none of its games
-    // is read here, on a page that is asked for more than any other.
+    // When each was last played is held with the tournament (`tournaments.rs`), so none of its
+    // games is read here, on a page that is asked for more than any other.
     /// Those on `website` the filter lets through with a game in use, in a competition in use, last
     /// changed at `since` or after: the one played most lately first, and those last played at the
     /// same moment by name.

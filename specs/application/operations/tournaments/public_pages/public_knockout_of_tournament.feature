@@ -37,7 +37,7 @@ Feature: A knockout of a tournament, for anybody to read
   withdrawn. A match not yet decided has no winner.
 
   The pages are a section of the tournament's, so the tournament is answered
-  with it as with a block (`public_block_of_tournament.feature`): its name,
+  with it as with a block (`public_pages/public_block_of_tournament/`): its name,
   where it is found now, and its competitions in use with where each is
   found.
 

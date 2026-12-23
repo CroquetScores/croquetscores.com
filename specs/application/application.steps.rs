@@ -124,7 +124,8 @@ fn a_steps_file(world: &mut Runs, name: String) {
     std::fs::write(world.folder().join(&name), "").expect("the steps file");
 }
 
-/// Writes the feature file `name` in the scenario's folder. What is in it is not read.
+/// Writes the feature file `name` in the scenario's folder, in a folder of its own where `name`
+/// names one. What is in it is not read.
 ///
 /// # Panics
 ///
@@ -135,11 +136,11 @@ fn a_steps_file(world: &mut Runs, name: String) {
 )]
 #[given(expr = "in it the feature {string}")]
 fn a_feature(world: &mut Runs, name: String) {
-    std::fs::write(
-        world.folder().join(&name),
-        "Feature: Written by application.feature\n",
-    )
-    .expect("the feature file");
+    let path = world.folder().join(&name);
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder).expect("the feature's folder");
+    }
+    std::fs::write(path, "Feature: Written by application.feature\n").expect("the feature file");
 }
 
 #[given(expr = "the runner carries out {string}")]

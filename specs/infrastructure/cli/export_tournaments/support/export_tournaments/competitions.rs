@@ -1,5 +1,5 @@
-//! The steps of `cli/export_tournaments.feature` that check what a file says of what was played:
-//! the competitions, their games and their matches.
+//! The steps of the features in `cli/export_tournaments/` that check what a file says of what was
+//! played: the competitions, their games and their matches.
 
 use crate::adding_competitions;
 

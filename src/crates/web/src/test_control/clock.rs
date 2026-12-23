@@ -61,7 +61,7 @@ impl SettableClock {
     /// than now, and the control stamps what has to be good by the machine's clock, as an account
     /// it makes is (`by_the_machine`), which is ahead of the site's then: taking the distance as it
     /// was would have refused every account made once a scenario had set the time back, as
-    /// home.feature does in every one of its scenarios.
+    /// the home page's features (`lists/home/`) do in every one of their scenarios.
     #[must_use]
     pub fn set_ahead(&self) -> Arc<dyn Fn() -> i64 + Send + Sync> {
         let distance = Arc::clone(&self.distance);

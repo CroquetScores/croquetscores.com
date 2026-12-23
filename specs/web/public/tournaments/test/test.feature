@@ -9,7 +9,7 @@ Feature: A test's page shows its matches, the first team down one side
   (`order_of_play.feature`), each offering both on the line of the test's
   name. A test has no summary, since its grid is already as short as a summary
   would be. The view a reader chose last is the one the test's own address
-  shows, as a block's is (`block.feature`), and the grid where they chose the
+  shows, as a block's is (`tournaments/block/`), and the grid where they chose the
   summary, which a test has not.
 
   The grid is headed by the test, said by its teams' names, as "Australia vs

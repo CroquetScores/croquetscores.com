@@ -18,7 +18,7 @@ Feature: A competition's page in the admin
   there to enter more.
 
   Each tab says what it holds in a feature of its own
-  (`competition_players_tab.feature` and `scores_tab.feature`).
+  (`{competition_slug}/view/tabs/players/` and `scores_tab.feature`).
 
   A knockout's manager is offered a third tab, Losers, after Scores, for the
   knockouts that take the losers of its rounds (`losers_tab.feature`). No
@@ -72,7 +72,7 @@ Feature: A competition's page in the admin
   Rule: A manager can edit the competition from beside its name
 
     Beside the name is a pencil, named Edit, that opens the competition dialog
-    (`competition.feature`), as Edit does on the Competitions tab. It is the
+    (`modal_dialogs/competition/`), as Edit does on the Competitions tab. It is the
     manager's, as editing is: a scorer is there to enter scores, so is not
     offered it. Keeping the change closes the dialog and the page says the name
     the competition has now.

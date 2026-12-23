@@ -19,10 +19,10 @@ Feature: A doubles pair is added from two of the tournament's players in a modal
   Add Pair is offered only to a manager, and only where there are two players
   to choose from, since a pair is made of two.
 
-  It is a modal dialog, as the others are (`player.feature`): it sits over the
+  It is a modal dialog, as the others are (`modal_dialogs/player/`): it sits over the
   page, nothing outside it can be reached while it is open, and Cancel and
   Escape close it and keep nothing. It works as the player dialog does when it
-  adds a player (`player.feature`), since a manager making the pairs of a
+  adds a player (`modal_dialogs/player/`), since a manager making the pairs of a
   tournament makes many: Add Pair keeps the pair and leaves the dialog open,
   says which pair was added, and empties both choices for the next, with the
   focus back on the first player. What it says is told to a screen reader, and

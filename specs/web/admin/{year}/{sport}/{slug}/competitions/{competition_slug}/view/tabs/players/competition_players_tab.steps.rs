@@ -1,4 +1,4 @@
-//! A competition's Players tab (`competition_players_tab.feature`). Its list is drawn as the
+//! A competition's Players tab (`{competition_slug}/view/tabs/players/`). Its list is drawn as the
 //! tournament's Players tab's is, so the steps that read a player's row are that tab's
 //! (`players_tab.steps.rs`); these are what this tab has of its own: the drop-down of players to
 //! add, those playing and the withdrawn, asking before removing or withdrawing, and dragging a

@@ -18,7 +18,7 @@ import { idInAddress } from "../../../../../../shared/api.js";
 import { DialogStatus } from "../../../../../../shared/dialogs/DialogStatus.js";
 import { useFlags } from "../../../../../../shared/people/useFlags.js";
 
-// The player dialog (player.feature), over a tournament's page: opened by Add
+// The player dialog (modal_dialogs/player/), over a tournament's page: opened by Add
 // Player to add players one after another, and by a player's name to change
 // them. Adding and changing are the one dialog, so that the two cannot come to
 // ask different things. Adding keeps it open, says who was added and empties
@@ -463,7 +463,7 @@ export const PlayerDialog = ({
               // The ordinary keyboard, on purpose. A keypad of decimals has no
               // minus on an iPhone, and a handicap may be negative; and
               // type="number" would not let a malformed one be typed to be
-              // refused with its reason (player.feature).
+              // refused with its reason (modal_dialogs/player/).
               placeholder=" "
               autoComplete="off"
               disabled={onlyWorldRankingName}

@@ -1,4 +1,4 @@
-//! The steps of `player.feature`, in its `player.steps.rs`: laid out.
+//! The steps of the features in `modal_dialogs/player/`, in their `player.steps.rs`: laid out.
 
 use crate::support::browsing::page_reads::{attached, read};
 use crate::support::on_pages::modal_dialog::{dialog_of, opened, pattern_in_selector};

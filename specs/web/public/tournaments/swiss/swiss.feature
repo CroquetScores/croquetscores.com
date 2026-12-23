@@ -4,7 +4,7 @@ Feature: A Swiss's grid ranks its players with their results
   Each competition of a tournament is a section of it, found at the tournament's
   address followed by the competition's slug, as
   "/2026/ac/spring-open/competitions/zed". A Swiss there is shown three ways, as
-  a block and a knockout are (`block.feature`, `knockout.feature`): its grid, at
+  a block and a knockout are (`tournaments/block/`, `knockout.feature`): its grid, at
   the Swiss's address followed by "grid", its summary (`swiss_summary.feature`)
   and its order of play (`order_of_play.feature`), each offering all three on
   the line of the Swiss's name. The view a reader chose last is the one the
@@ -85,7 +85,7 @@ Feature: A Swiss's grid ranks its players with their results
 
   Rule: A Swiss played to other than the usual number of hoops says so
 
-    The block's page does the same (`block.feature`).
+    The block's page does the same (`tournaments/block/`).
 
     Scenario: A Swiss played to 14 hoops says so
       Given the competition is said to have a maximum of 14 hoops

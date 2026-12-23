@@ -1,4 +1,4 @@
-//! The steps of `player.feature`, in its `player.steps.rs`: opened.
+//! The steps of the features in `modal_dialogs/player/`, in their `player.steps.rs`: opened.
 
 use crate::support::browsing::page_reads::{attached, read};
 use crate::support::on_pages::modal_dialog::{dialog_of, opened};

@@ -3,13 +3,13 @@ Feature: What a competition's player carries forward is changed in a modal dialo
 
   A manager says what a player brings into a competition from play it did not
   score by pressing "Carry Forward" on the player's row of the competition's
-  Players tab (`competition_players_tab.feature`). That opens the carry
+  Players tab (`{competition_slug}/view/tabs/players/`). That opens the carry
   forward dialog over the page. It asks for the counts of a carry forward
   (`carry_forward.feature`): matches won and lost, games won and lost, and
   hoops for and against, except in a competition played as Advantage, where
   it asks for net SF% in place of the hoops (rule below).
 
-  It is a modal dialog, as the player dialog is (`player.feature`): it sits
+  It is a modal dialog, as the player dialog is (`modal_dialogs/player/`): it sits
   over the page it was opened from, nothing outside it can be pressed or
   reached by the keyboard while it is open, and it has no address. It offers
   its own way out, Cancel, and Escape does what Cancel does. Cancelling keeps
@@ -288,7 +288,7 @@ Feature: What a competition's player carries forward is changed in a modal dialo
     An Advantage competition's players are totalled in percentage points, so
     what a player carries forward into one is their net SF%, which counts in
     that total, and not their hoops, which cannot be added to it and count for
-    nothing there (`public_block_of_tournament.feature`,
+    nothing there (`public_pages/public_block_of_tournament/`,
     `public_swiss_of_tournament.feature`). So the dialog asks for net SF% and
     not for hoops, and a competition not played as Advantage is asked for
     hoops and not for net SF%, for the same reason the other way about.

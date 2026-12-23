@@ -1,4 +1,4 @@
-//! The steps of `cli/export_tournaments.feature` that check the email the script sent the
+//! The steps of the features in `cli/export_tournaments/` that check the email the script sent the
 //! administrator, or that it sent none.
 
 use crate::emails_sent;

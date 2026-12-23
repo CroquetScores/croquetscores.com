@@ -10,7 +10,7 @@ Feature: The scores tab of a competition's page
 
   Add Score, above the list, opens the score dialog to enter a game's score,
   and a score's Edit opens it to correct that score
-  (`score_modal_dialog.feature`). Whenever the dialog adds or corrects a
+  (`modal_dialogs/score_modal_dialog/`). Whenever the dialog adds or corrects a
   score, the list is asked for again, so that it says what has been played
   now.
 
@@ -47,7 +47,7 @@ Feature: The scores tab of a competition's page
   Archive. Every score in use is offered Edit, in a knockout as anywhere.
   Where a score could be archived, Edit lets its players be changed as well
   as its scores; where it cannot, it keeps its players, so that nobody who
-  went through changes (`score_modal_dialog.feature`).
+  went through changes (`modal_dialogs/score_modal_dialog/`).
 
   The archived scores come after those in use, under a heading of their own,
   in the same order. Each is struck through, and says in words that it is

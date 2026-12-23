@@ -1,5 +1,5 @@
 //! What is in each tournament, kept as the tournament's events say, so that the API and the pages
-//! ask nothing of the events (`read_models/tournament_contents.feature`).
+//! ask nothing of the events (`read_models/tournament_contents/`).
 //!
 //! Its players, its teams and their players, what the tournament's pages show of it beside what
 //! the tournaments' read model holds, and what each of its competitions is called and is, written
@@ -229,9 +229,10 @@ impl TournamentContents {
 
     // The player `player` called, known in the world rankings and found by what an anonymised
     // player is, or called and known by `called` where a pair has one side anonymised, written by
-    // `sql`, given the row's id, the name, the slug and the event's moment, in that order. Their slug is written over, as nothing else that changes a player writes
-    // over it, since the slug was made of the name. They are no longer one of the world rankings'
-    // players, since the rankings know them by the name taken away.
+    // `sql`, given the row's id, the name, the slug and the event's moment, in that order. Their
+    // slug is written over, as nothing else that changes a player writes over it, since the slug
+    // was made of the name. They are no longer one of the world rankings' players, since the
+    // rankings know them by the name taken away.
     async fn anonymise(
         &self,
         sql: &'static str,

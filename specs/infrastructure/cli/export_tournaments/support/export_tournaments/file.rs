@@ -1,5 +1,5 @@
-//! The steps of `cli/export_tournaments.feature` that check what a file the script wrote says of
-//! its tournament.
+//! The steps of the features in `cli/export_tournaments/` that check what a file the script wrote
+//! says of its tournament.
 
 use super::{export, export_mut};
 use crate::accounts::Accounts;

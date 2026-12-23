@@ -10,7 +10,7 @@ Feature: Finding your way around the public site
   tournaments, the way to the players, which is a search for them
   (`website_players.feature`), and the way to help, and for a
   reader who is signed in, the way to the admin, which shows nothing to
-  anybody else (`tournaments.feature`): offering it to a reader who is not
+  anybody else (`admin/(home)/tournaments/`): offering it to a reader who is not
   signed in would only send them to sign in. Everything to do with an account
   is in the account menu beside it, whoever is reading (`account_menu.feature`).
   So the scenarios about how the navigation is shown watch "Help", which every
@@ -18,7 +18,7 @@ Feature: Finding your way around the public site
 
   The secondary navigation is not here. The home page's is the years there are
   tournaments in, which are fitted to the window rather than wrapped, since
-  they grow by one every season, and are specified with it (`home.feature`).
+  they grow by one every season, and are specified with it (`lists/home/`).
 
   Rule: The primary navigation suits the width it is shown at
 
@@ -183,7 +183,7 @@ Feature: Finding your way around the public site
   Rule: Where the links are behind the button, this year's tournaments are beside the house
 
     The house leads to the home page, which lists only what is being played
-    now or starts soon (`home.feature`). A reader on a phone after a tournament
+    now or starts soon (`lists/home/`). A reader on a phone after a tournament
     further off, or one long finished, goes to its year, and the way there was
     on the home page alone, a scroll down it. So the word "Tournaments" is in
     the bar between the house and the button, leading to this year's page,

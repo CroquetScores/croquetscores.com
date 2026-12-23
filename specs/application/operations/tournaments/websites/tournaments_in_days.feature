@@ -42,7 +42,7 @@ Feature: The tournaments starting from one day to another, a page at a time
   day alone is refused by the filter (`tournament_filter.feature`).
 
   An archived tournament is not answered, and the list is of the website asked
-  about (`read_models/tournaments_by_website.feature`); a website there is not is refused
+  about (`read_models/tournaments_by_website/`); a website there is not is refused
   as `Website.Unknown`. The list can be narrowed to a country, a region of it
   and a sport (`tournament_filter.feature`), and a country there is not is
   refused as `TournamentsInDays.NoSuchCountry`.

@@ -1,6 +1,6 @@
-//! The player dialog (`player.feature`), open over a tournament's page. What finds a field, presses
-//! a button and reads a modal dialog is shared with the admin's other forms and dialogs; these are
-//! what the player dialog adds.
+//! The player dialog (`modal_dialogs/player/`), open over a tournament's page. What finds a field,
+//! presses a button and reads a modal dialog is shared with the admin's other forms and dialogs;
+//! these are what the player dialog adds.
 
 // The steps, a module for each part.
 #[path = "support/player/its_flag.rs"]

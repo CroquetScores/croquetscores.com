@@ -1,7 +1,7 @@
-//! What the player dialogs show of the world ranking players as a name is typed (`player.feature`,
-//! `team_player.feature`): the players offered beneath a field, and the mark beside the world
-//! ranking name. Here rather than beside either dialog's steps, since both are held to the same
-//! words.
+//! What the player dialogs show of the world ranking players as a name is typed
+//! (`modal_dialogs/player/`, `team_player.feature`): the players offered beneath a field, and the
+//! mark beside the world ranking name. Here rather than beside either dialog's steps, since both
+//! are held to the same words.
 use std::future::Future;
 use std::time::Duration;
 

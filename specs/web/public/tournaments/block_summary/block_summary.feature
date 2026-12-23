@@ -1,7 +1,7 @@
 @browser @postgres
 Feature: A block's summary ranks its players
 
-  A block is shown three ways (`block.feature`). Its summary, at the block's
+  A block is shown three ways (`tournaments/block/`). Its summary, at the block's
   address followed by "summary", as
   "/2026/ac/spring-open/competitions/block-a/summary", is the one for a
   phone: a short table with a row for each player and a few numbers beside
@@ -11,7 +11,7 @@ Feature: A block's summary ranks its players
   their name, leading to their own page, what they represent and their flag.
   A withdrawn player's row says they have withdrawn, and their name is struck
   through, since their games count for nothing
-  (`public_block_of_tournament.feature`). Beside them are the matches they have
+  (`public_pages/public_block_of_tournament/`). Beside them are the matches they have
   won, headed "Wins", and the matches they have lost, headed "Losses", then,
   where a match is the best of more than one game, their net games, headed
   "Net Games", and their net hoops, headed "Net Hoops", each of two words on two
@@ -20,13 +20,13 @@ Feature: A block's summary ranks its players
   games and net hoops carry their sign, as "+9" and "-9", so that ahead and
   behind read as such down the column; none is "0". Where the block is played
   as Advantage Golf Croquet, net hoops are headed "Net SF%" in place, as they
-  are on the grid (`block.feature`). What a player carries forward into the
+  are on the grid (`tournaments/block/`). What a player carries forward into the
   block is counted in these numbers, as in the grid's totals, and is not shown
-  apart from them: the grid shows it on its own (`block.feature`), and columns
+  apart from them: the grid shows it on its own (`tournaments/block/`), and columns
   of it here would make the table for a phone as wide as what it is there to
   spare a phone from.
 
-  The rows are the players ranked (`public_block_of_tournament.feature`): by the
+  The rows are the players ranked (`public_pages/public_block_of_tournament/`): by the
   share of their decided matches they have won, and those level on that as the
   block's tie break says (`placings_of_block.feature`). Beneath the table the
   page says it is ranked by the share of matches won, and that a tournament's
@@ -39,7 +39,7 @@ Feature: A block's summary ranks its players
   (`placings_of_block.feature`). A withdrawn player has no place, so theirs is
   blank. Beneath the table, where any players are level on the matches they
   have won, the page says how they are told apart, as the grid does
-  (`block.feature`).
+  (`tournaments/block/`).
 
   Like the grid, it is headed by the block's name, offers the block's three
   views with Summary marked as the one being read, and its sections are the
@@ -415,7 +415,7 @@ Feature: A block's summary ranks its players
 
   Rule: A block played as Advantage Golf Croquet is summarised in net SF%
 
-    As the grid shows it (`block.feature`): the page says it is played as
+    As the grid shows it (`tournaments/block/`): the page says it is played as
     Advantage Golf Croquet, and its net hoops column, the fourth where a match is
     more than one game and the third where it is a single game, is headed
     "Net SF%", the percentage points a player made less those made against them, in place of

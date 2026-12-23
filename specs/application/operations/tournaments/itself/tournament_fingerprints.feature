@@ -2,7 +2,7 @@
 Feature: The fingerprints of a website's tournaments
 
   Whoever copies a website's tournaments somewhere else, as the export does
-  (`cli/export_tournaments.feature`), copies again only the ones that have
+  (`cli/export_tournaments/`), copies again only the ones that have
   changed since they last did. So the application answers a fingerprint for
   each tournament of the website asked about: a mark that is the same for as
   long as nothing more is kept of the tournament or of any of its

@@ -1,8 +1,8 @@
 //! A block's grid, at the block's own address: its results. A row for each player in the block's
 //! order, and a column for each in the same order, so that where a player's row meets their
 //! opponent's column are the games between them; then, where anybody carries something forward,
-//! what each carries; then each player's totals and their place (block.feature). What every view
-//! of a competition shares is `competition_pages.rs`'s.
+//! what each carries; then each player's totals and their place (`tournaments/block/`). What every
+//! view of a competition shares is `competition_pages.rs`'s.
 
 use std::collections::HashMap;
 
@@ -46,8 +46,8 @@ pub fn initials_of(name: &str) -> String {
 
 // What of a player's carry forward the grid can show: in an Advantage block, nothing of the hoops,
 // which cannot be added to its percentage points, and anywhere else nothing of the net SF%, which
-// cannot be added to hoops (`public_block_of_tournament.feature`), so that a count that counts for
-// nothing does not show the group on its own.
+// cannot be added to hoops (`public_pages/public_block_of_tournament/`), so that a count that
+// counts for nothing does not show the group on its own.
 fn shown_carried(carried: &Carried, advantage: bool) -> Carried {
     if advantage {
         Carried {

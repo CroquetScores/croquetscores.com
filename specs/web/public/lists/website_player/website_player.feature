@@ -132,7 +132,7 @@ Feature: A player's page lists the tournaments they have played in
   Rule: A national or international tournament is bold along its whole row
 
     The tournaments a player has played in are read as the other lists of
-    tournaments are (`home.feature`), so the row of a national or an
+    tournaments are (`lists/home/`), so the row of a national or an
     international one is set in bold, and an ordinary one's is not.
 
     Scenario: A national tournament's row is bold

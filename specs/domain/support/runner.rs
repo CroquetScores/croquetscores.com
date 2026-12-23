@@ -403,8 +403,9 @@ fn steps_files(folder: &Path, path: &Path, found: &mut Vec<String>) {
 /// The feature files in `folder` and beneath it, from `folder` with forward slashes, that none of
 /// `every` carries out, in the order of their names. A feature beside one of `elsewhere`, steps
 /// files from `folder` that another runner carries out, is carried out by it, as each of those
-/// carries out the feature beside it named as it is. A feature beside steps of Cucumber.js's, a
-/// `.steps.ts` file named as it is, is the repository's own tooling's, which Cucumber.js carries
+/// carries out the feature beside it named as it is, and every feature in a folder named as it is,
+/// which is what a feature split along its rules becomes. A feature beside steps of Cucumber.js's,
+/// a `.steps.ts` file named as it is, is the repository's own tooling's, which Cucumber.js carries
 /// out and no runner of cargo's (`infrastructure.feature`).
 pub fn features_not_carried_out(
     folder: &Path,
@@ -431,6 +432,17 @@ pub fn features_not_carried_out(
                 .strip_suffix(".feature")
                 .map(|stem| format!("{stem}.steps.rs"));
             !beside.is_some_and(|beside| elsewhere.contains(&beside))
+        })
+        .filter(|within| {
+            let folder_of = Path::new(within)
+                .parent()
+                .filter(|of| !of.as_os_str().is_empty());
+            !folder_of.is_some_and(|of| {
+                of.file_name().is_some_and(|name| {
+                    let steps = of.join(format!("{}.steps.rs", name.to_string_lossy()));
+                    elsewhere.contains(&steps.to_string_lossy().replace('\\', "/"))
+                })
+            })
         })
         .filter(|within| {
             within

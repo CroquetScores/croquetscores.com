@@ -1,6 +1,6 @@
-//! The admin's list of tournaments (`tournaments.feature`), and what more than one of the admin's
-//! pages says with it: opening the admin at a year, pressing what a page offers, and how big and
-//! where what it offers is.
+//! The admin's list of tournaments (`admin/(home)/tournaments/`), and what more than one of the
+//! admin's pages says with it: opening the admin at a year, pressing what a page offers, and how
+//! big and where what it offers is.
 
 // The steps, each part of what they say in a module of its own.
 #[path = "support/tournaments/filter.rs"]

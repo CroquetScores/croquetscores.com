@@ -1,5 +1,5 @@
-//! The steps of `cli/export_tournaments.feature` that check what the folder holds afterwards: its
-//! files, what was pulled, staged and committed, and what its remote has.
+//! The steps of the features in `cli/export_tournaments/` that check what the folder holds
+//! afterwards: its files, what was pulled, staged and committed, and what its remote has.
 
 use std::path::{Path, PathBuf};
 

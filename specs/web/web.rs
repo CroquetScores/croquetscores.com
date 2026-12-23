@@ -42,7 +42,7 @@ mod admin_administrator_notable_tournament_notable_tournament;
 mod admin_app;
 #[path = "admin/(home)/admin.steps.rs"]
 mod admin_home_admin;
-#[path = "admin/(home)/tournaments.steps.rs"]
+#[path = "admin/(home)/tournaments/tournaments.steps.rs"]
 mod admin_home_tournaments;
 #[path = "admin/in_case_of_emergency/in_case_of_emergency.steps.rs"]
 mod admin_in_case_of_emergency_in_case_of_emergency;
@@ -54,7 +54,7 @@ mod admin_tournaments_new_new;
 mod admin_year_sport_slug_competitions_competition_slug_view_modal_dialogs_add_players_add_players;
 #[path = "admin/{year}/{sport}/{slug}/competitions/{competition_slug}/view/modal_dialogs/carry_forward/carry_forward.steps.rs"]
 mod admin_year_sport_slug_competitions_competition_slug_view_modal_dialogs_carry_forward_carry_forward;
-#[path = "admin/{year}/{sport}/{slug}/competitions/{competition_slug}/view/modal_dialogs/score_modal_dialog.steps.rs"]
+#[path = "admin/{year}/{sport}/{slug}/competitions/{competition_slug}/view/modal_dialogs/score_modal_dialog/score_modal_dialog.steps.rs"]
 mod admin_year_sport_slug_competitions_competition_slug_view_modal_dialogs_score_modal_dialog;
 #[path = "admin/{year}/{sport}/{slug}/competitions/{competition_slug}/view/tabs/losers/losers_tab.steps.rs"]
 mod admin_year_sport_slug_competitions_competition_slug_view_tabs_losers_losers_tab;

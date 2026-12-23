@@ -1,4 +1,5 @@
-//! The steps of `cli/export_tournaments.feature` that check what a file says of who played.
+//! The steps of the features in `cli/export_tournaments/` that check what a file says of who
+//! played.
 
 use super::file::{said_of, text_of};
 use crate::accounts::Accounts;

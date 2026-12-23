@@ -1,5 +1,5 @@
-//! The steps of `read_models/tournament_contents.feature`, carried out against the read model over Postgres,
-//! with the world of the tournaments read models, in
+//! The steps of the features in `read_models/tournament_contents/`, carried out against the read
+//! model over Postgres, with the world of the tournaments read models, in
 //! `infrastructure/support/read_models/held_tournaments.rs`, and steps of their own in
 //! `infrastructure/support/read_models/kept_contents.rs` and
 //! `infrastructure/support/read_models/in_tournaments.rs`. Not a harness of cargo's: cucumber reads
@@ -9,11 +9,11 @@ use crate::held_tournaments;
 use cucumber::World;
 use held_tournaments::HeldTournaments;
 
-/// What the runner carries out of these steps: `read_models/tournament_contents.feature`, on the runner's
-/// runtime.
+/// What the runner carries out of these steps: the features in `read_models/tournament_contents/`,
+/// on the runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/read_models/tournament_contents.feature",
+        "specs/infrastructure/read_models/tournament_contents",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

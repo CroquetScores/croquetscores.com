@@ -5,7 +5,7 @@ Feature: A game's score is added to a test, or corrected, in a modal dialog
   page, by pressing "Add Score", and corrects one from its Edit
   (`view.feature` beneath the test). Either opens the score dialog over the
   page. It is the score dialog of a competition
-  (`score_modal_dialog.feature`), reading as the result is said aloud — the
+  (`modal_dialogs/score_modal_dialog/`), reading as the result is said aloud — the
   winner and their score, "beat", the loser and theirs — with Add Game that
   keeps it open for the next game of a batch, Save that closes it on a
   correction, and Cancel and Escape that keep nothing. What is said there is
@@ -295,7 +295,7 @@ Feature: A game's score is added to a test, or corrected, in a modal dialog
   Rule: Teams the site fails to answer are said above the fields
 
     As the score dialog says players it fails to read
-    (`score_modal_dialog.feature`): as an error of the site's, with the words
+    (`modal_dialogs/score_modal_dialog/`): as an error of the site's, with the words
     that the players could not be read, rather than offering nobody.
 
     Scenario: Teams the site fails to answer are said above the fields
@@ -319,7 +319,7 @@ Feature: A game's score is added to a test, or corrected, in a modal dialog
   Rule: A game in an Advantage test asks for hoops and targets
 
     A test played as Advantage Golf Croquet is asked what any Advantage
-    competition is (`score_modal_dialog.feature`): in place of each score, the
+    competition is (`modal_dialogs/score_modal_dialog/`): in place of each score, the
     hoops that side made and its target, each side a row of its player, "Hoops"
     and "Target" on one line. The players are chosen as they are in any test,
     from both teams under each team's name, and the loser from the other team

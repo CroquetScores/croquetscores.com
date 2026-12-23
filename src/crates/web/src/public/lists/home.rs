@@ -1,6 +1,6 @@
 //! The home page: the recent results and the upcoming tournaments, each a table that can be sorted
 //! by any of its columns, both narrowed together by a country, a region of it and a sport, and the
-//! years there are tournaments in as the secondary navigation (home.feature). How each list is
+//! years there are tournaments in as the secondary navigation (`lists/home/`). How each list is
 //! drawn, narrowed and sorted is shared with the pages that list tournaments
 //! (`tournament_lists.rs`).
 //!
@@ -90,11 +90,11 @@ pub fn register_home_page(
 
 // Removes the tournament the form names from those the device visited, and sends the reader back
 // to the page with GET, so that the back button does not offer to post it again. A post from
-// another site is refused before it gets here, by the guard over every route (`requests/cross_site.rs`),
-// since otherwise a page elsewhere could empty a reader's list. A form whose fields say anything
-// but one address is taken as naming none, and changes nothing, but is not refused: the list is the
-// reader's own. A body that is no form the site reads is refused as every route refuses one
-// (`requests/body.rs`), since no page of the site sends it.
+// another site is refused before it gets here, by the guard over every route
+// (`requests/cross_site.rs`), since otherwise a page elsewhere could empty a reader's list. A form
+// whose fields say anything but one address is taken as naming none, and changes nothing, but is
+// not refused: the list is the reader's own. A body that is no form the site reads is refused as
+// every route refuses one (`requests/body.rs`), since no page of the site sends it.
 async fn remove_visited(address: Uri, headers: HeaderMap, body: Body) -> Result<Response, Failed> {
     let said = said_in(&headers, body).await?;
     let removed = said

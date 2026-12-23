@@ -3,7 +3,7 @@ Feature: A tournament, as an app is told of it
 
   The apps that keep a tournament's scores on a phone ask the site for a
   tournament by its id, and are answered with what the read models keep of it
-  (`read_models/tournament_contents.feature`): its name, its address and the rest, with
+  (`read_models/tournament_contents/`): its name, its address and the rest, with
   its competitions, its players and its teams in use. They are asked and not
   the events, so that an app asking often costs the site a read and not a
   rebuilding of the tournament. What each is answered with, and in what order,

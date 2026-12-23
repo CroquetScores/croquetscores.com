@@ -1,5 +1,5 @@
 //! The tournaments with a player tied to a world ranking player, as the read models of their
-//! players hold them (`read_models/tournament_contents.feature`), so that a rename the rankings make is
+//! players hold them (`read_models/tournament_contents/`), so that a rename the rankings make is
 //! followed into each (`import_world_ranking_players.feature`).
 
 use std::sync::Arc;

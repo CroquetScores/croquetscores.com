@@ -12,7 +12,7 @@ Feature: The years a website has tournaments in
   past or still to come, since a tournament set up for next year is one a
   reader may be looking for. A year whose only tournaments are archived is
   not answered, since there is nothing in it to send a reader to
-  (`read_models/tournaments_by_website.feature`).
+  (`read_models/tournaments_by_website/`).
 
   This year is not answered unless there is a tournament in it: the home page
   offers the years there are tournaments in, and no others.

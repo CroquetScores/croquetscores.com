@@ -1,8 +1,8 @@
-//! The steps of `cli/export_tournaments.feature`: the export script, run as its own function over a
-//! folder of the scenario's own, which is a Git repository with a remote that is a repository on
-//! the same machine. Git is the computer's own, run for real, since what the script asks of it is
-//! what the scenarios are about; the screen is the scenario's, so that what was said is read. The
-//! tournaments are the application's over Postgres, stood up by
+//! The steps of the features in `cli/export_tournaments/`: the export script, run as its own
+//! function over a folder of the scenario's own, which is a Git repository with a remote that is a
+//! repository on the same machine. Git is the computer's own, run for real, since what the script
+//! asks of it is what the scenarios are about; the screen is the scenario's, so that what was said
+//! is read. The tournaments are the application's over Postgres, stood up by
 //! `infrastructure/support/postgres/postgres_accounts.rs` behind the application's steps in
 //! `application/support`/, as the features of the public pages have them, since the script reads
 //! what those pages read. Not a harness of cargo's: cucumber reads the feature and calls them, and
@@ -423,11 +423,11 @@ async fn the_script_is_run(world: &mut Accounts, arguments: String) {
     export_mut(world).exit = Some(exit);
 }
 
-/// What the runner carries out of these steps: `cli/export_tournaments.feature`, on the runner's
-/// runtime.
+/// What the runner carries out of these steps: the features in `cli/export_tournaments/`, on the
+/// runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/infrastructure/cli/export_tournaments.feature",
+        "specs/infrastructure/cli/export_tournaments",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

@@ -16,7 +16,9 @@ Feature: Carrying out the application's features in two programs
   Each runner reads which steps files the other carries out from the modules
   the other declares, so that a steps file is a runner's to carry out unless
   it is the other's, and a feature is a runner's unless the steps beside it
-  are the other's.
+  are the other's. A feature long enough to be split along its rules is a
+  folder of features, named as the feature was, with its steps in it named as
+  the folder is, and every feature in that folder is the steps' to carry out.
 
   The steps of the features over Postgres are shared, in support files of
   specs/application/support/ and specs/infrastructure/support/, and the runner
@@ -60,6 +62,17 @@ Feature: Carrying out the application's features in two programs
       When the runner looks in that folder for features nobody carries out
       Then it names "forgotten.feature"
       And it does not name "elsewhere.feature"
+
+    Scenario: A feature in the folder of a steps file the other runner carries out, named as it is, is not named
+      Given a folder of steps files
+      And in it the feature "split/one_part.feature"
+      And in it the feature "split/another_part.feature"
+      And in it the feature "forgotten/a_part.feature"
+      And the other runner carries out "split/split.steps.rs"
+      When the runner looks in that folder for features nobody carries out
+      Then it names "forgotten/a_part.feature"
+      And it does not name "split/one_part.feature"
+      And it does not name "split/another_part.feature"
 
     Scenario: Every steps file of specs/application is carried out by one of the two runners
       When the runner looks in specs/application for steps it does not carry out

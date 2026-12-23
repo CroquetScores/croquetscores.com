@@ -1,5 +1,5 @@
 // A row of a list dragged into another place by a handle, with a mouse, a
-// finger or a pen alike (competition_players_tab.feature). Pointer Events give
+// finger or a pen alike ({competition_slug}/view/tabs/players/). Pointer Events give
 // one path for all three; the HTML drag and drop API was not used, since some
 // mobile browsers do not fire it for a finger, and the picture it drags cannot
 // be drawn the same way everywhere.

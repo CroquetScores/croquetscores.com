@@ -1,5 +1,5 @@
 //! A mark for each tournament of a website, so that whoever copies the tournaments somewhere can
-//! tell which have changed since they last did (`cli/export_tournaments.feature`).
+//! tell which have changed since they last did (`cli/export_tournaments/`).
 
 use std::str::FromStr;
 use std::sync::Arc;

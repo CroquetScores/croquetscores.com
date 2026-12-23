@@ -7,7 +7,7 @@ Feature: The players tab of a tournament's page
   entering the players is the first thing done to a tournament.
 
   Add Player, above the list, opens the player dialog to add players, and a
-  player's name or their Edit opens it to change them (`player.feature`).
+  player's name or their Edit opens it to change them (`modal_dialogs/player/`).
   Edit says in a button what the name does as a link, for a reader who does
   not think to press a name, and comes before Archive, as it does for a
   competition, so that changing a player is offered ahead of setting them
@@ -61,7 +61,7 @@ Feature: The players tab of a tournament's page
   Moving a player several places with Up and Down is a press for each place,
   so a player in use can also be dragged into another place among those in
   use, with a mouse or a finger, by a handle at the start of their row, as a
-  competition's player can (`competition_players_tab.feature`). Letting go
+  competition's player can (`{competition_slug}/view/tabs/players/`). Letting go
   puts them in the place of the row they were let go on, in one move, made
   as Up and Down are made (`move_player.feature`), and the list is asked for
   again. Only the handle drags, since the rest of a row is pressed for what
@@ -546,7 +546,7 @@ Feature: The players tab of a tournament's page
 
   Rule: Dragging is for a pointer, and Up and Down are for the keyboard
 
-    As on a competition's Players tab (`competition_players_tab.feature`),
+    As on a competition's Players tab (`{competition_slug}/view/tabs/players/`),
     dragging is a quicker way to do what Up and Down already do, and they
     stay as the way of doing it without dragging that WCAG 2.2 asks of
     anything dragged (2.5.7, Dragging Movements). So the handle is not read
@@ -866,7 +866,7 @@ Feature: The players tab of a tournament's page
     So where it does not manage the tournament it is shown every player, in use
     and archived, as a manager is, but offered no way to add a player, nor to
     archive, restore or move one: only Edit, and a name to press, which open the
-    player dialog to change the world ranking name (`player.feature`).
+    player dialog to change the world ranking name (`modal_dialogs/player/`).
 
     Scenario: A world ranking officer is shown the players
       Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"

@@ -3,7 +3,7 @@ Feature: A tournament's events, in the admin
 
   /admin/{year}/{sport}/{slug}/events is where an administrator reads every
   event that was kept of a tournament, having pressed Events beside it in the
-  list (`tournaments.feature`). It is for finding out how a tournament came to
+  list (`admin/(home)/tournaments/`). It is for finding out how a tournament came to
   be as it is, so it shows what was kept and not what the pages make of it
   (`events_of_tournament.feature` says which events, and in what order).
 

@@ -42,7 +42,7 @@ Feature: A Swiss of a tournament, for anybody to read
   not withdrawn, whatever they played, since they have left the Swiss.
 
   The pages are a section of the tournament's, so the tournament is answered
-  with it as with a block (`public_block_of_tournament.feature`): its name,
+  with it as with a block (`public_pages/public_block_of_tournament/`): its name,
   where it is found now, and its competitions in use with where each is
   found.
 
@@ -545,7 +545,7 @@ Feature: A Swiss of a tournament, for anybody to read
     points. Its players are ranked as they always are, by the share of their
     games they have won and then by their net hoops, which in an Advantage
     Swiss are the percentage points they made less those made against them,
-    as in a block (`public_block_of_tournament.feature`).
+    as in a block (`public_pages/public_block_of_tournament/`).
 
     Scenario: A Swiss played as Advantage is answered as such
       Given the sport "gc"
@@ -564,7 +564,7 @@ Feature: A Swiss of a tournament, for anybody to read
     An Advantage Swiss's net hoops are percentage points, as an Advantage
     block's are, so net SF% carried forward is added to them and hoops carried
     forward, which cannot be, count for nothing, as in a block
-    (`public_block_of_tournament.feature`), where the reason is given. What
+    (`public_pages/public_block_of_tournament/`), where the reason is given. What
     else a player carries forward counts as it does in any Swiss.
 
     Background:

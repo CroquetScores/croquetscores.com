@@ -31,7 +31,7 @@ Feature: Finding what players represent that a name typed may be
   by mistake and a mistake is not worth offering again.
 
   These scenarios run against Postgres, with the players kept in the tables
-  the read models keep them in (`read_models/tournament_contents.feature`,
+  the read models keep them in (`read_models/tournament_contents/`,
   `read_models/search_by_website.feature`). Archiving, restoring and changing a player are
   not yet operations of their own, so the scenarios make those changes to the
   tournament as its manager would, and keep them.

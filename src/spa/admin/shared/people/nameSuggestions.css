@@ -1,7 +1,7 @@
 /* The names suggested for a name, drawn beneath the field as wide
    as it is. The box they hang from is the field's own, which they are placed
    against. Options are white on #3b3b3b in the dark theme, as every list's are
-   (new.feature, competition.feature). */
+   (new.feature, modal_dialogs/competition/). */
 .field-box:has(.name-suggestions) {
   position: relative;
 }

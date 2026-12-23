@@ -1,6 +1,6 @@
-//! The competition dialog (`competition.feature`), open over a tournament's Competitions tab.
-//! What it shares with the player dialog, being a modal dialog of the same kind, is said once for
-//! both in `player.steps.rs`; these are what it adds: the kind, the places and rounds, and what
+//! The competition dialog (`modal_dialogs/competition/`), open over a tournament's Competitions
+//! tab. What it shares with the player dialog, being a modal dialog of the same kind, is said once
+//! for both in `player.steps.rs`; these are what it adds: the kind, the places and rounds, and what
 //! was kept.
 
 // The parts, a module for each.

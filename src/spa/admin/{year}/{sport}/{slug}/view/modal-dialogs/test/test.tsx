@@ -11,7 +11,7 @@ import { DialogProblems } from "../../../../../../shared/dialogs/DialogProblems.
 import { DialogStatus } from "../../../../../../shared/dialogs/DialogStatus.js";
 import { useFocusFirstRefused } from "../../../../../../shared/forms/useFocusFirstRefused.js";
 
-// The test dialog (test.feature), over a tournament's Tests tab: opened by Add
+// The test dialog (modal_dialogs/test/), over a tournament's Tests tab: opened by Add
 // Test to add tests a round at a time, and by Edit to change one. It reads in
 // the order a test is said aloud: Team A, Team B, then its days and how it is
 // played. Team B offers every team but Team A's, since a team does not play

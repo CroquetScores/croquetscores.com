@@ -1,5 +1,5 @@
-//! The steps of `cli/export_tournaments.feature` that set up what the script is run in: the
-//! folder and what it holds, its remote, the administrator, and how Git and the email answer.
+//! The steps of the features in `cli/export_tournaments/` that set up what the script is run in:
+//! the folder and what it holds, its remote, the administrator, and how Git and the email answer.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::Ordering;

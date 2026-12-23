@@ -1,4 +1,5 @@
-//! The steps of `cli/export_tournaments.feature` that check how the script ended and what it said.
+//! The steps of the features in `cli/export_tournaments/` that check how the script ended and what
+//! it said.
 
 use super::{Happened, export};
 use crate::accounts::Accounts;

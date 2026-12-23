@@ -670,7 +670,7 @@ mod players_of_tournament;
 mod players_to_anonymise;
 #[path = "projecting_event_store.steps.rs"]
 mod projecting_event_store;
-#[path = "operations/tournaments/public_pages/public_block_of_tournament.steps.rs"]
+#[path = "operations/tournaments/public_pages/public_block_of_tournament/public_block_of_tournament.steps.rs"]
 mod public_block_of_tournament;
 #[path = "operations/tournaments/public_pages/public_commentaries_of_tournament.steps.rs"]
 mod public_commentaries_of_tournament;
@@ -1003,7 +1003,7 @@ every! {
     "operations/tournaments/its_teams/players_of_team.steps.rs" => players_of_team,
     "operations/tournaments/its_players/players_of_tournament.steps.rs" => players_of_tournament,
     "operations/tournaments/anonymising/players_to_anonymise.steps.rs" => players_to_anonymise,
-    "operations/tournaments/public_pages/public_block_of_tournament.steps.rs" => public_block_of_tournament,
+    "operations/tournaments/public_pages/public_block_of_tournament/public_block_of_tournament.steps.rs" => public_block_of_tournament,
     "operations/tournaments/public_pages/public_commentaries_of_tournament.steps.rs" => public_commentaries_of_tournament,
     "operations/tournaments/public_pages/public_commentary_of_tournament.steps.rs" => public_commentary_of_tournament,
     "operations/tournaments/public_pages/public_group_of_tournament.steps.rs" => public_group_of_tournament,

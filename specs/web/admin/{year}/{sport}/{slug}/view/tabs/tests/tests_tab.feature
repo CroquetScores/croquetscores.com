@@ -23,7 +23,7 @@ Feature: The tests tab of a tournament's page
   the test).
 
   A test in use can be changed (`update_test.feature`), in the test dialog,
-  from Edit (`test.feature`), which comes before View, as it does for a
+  from Edit (`modal_dialogs/test/`), which comes before View, as it does for a
   competition, so that what is done to a test is offered ahead of going to
   it. A test with games in use keeps its teams, which the dialog shows
   rather than offers, but its days, its expected matches, its best-of and
@@ -44,7 +44,7 @@ Feature: The tests tab of a tournament's page
   not ask first, and whatever is pressed, the list is asked for again.
 
   A test is added in the test dialog, from Add Test above the list
-  (`test.feature`), and whenever the dialog adds one, the list is asked for
+  (`modal_dialogs/test/`), and whenever the dialog adds one, the list is asked for
   again. A test is between two teams in use, so where the tournament has
   fewer than two, Add Test would open a dialog that could only refuse.
   Instead the tab says, where Add Test would be, that two teams are needed

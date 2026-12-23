@@ -315,7 +315,7 @@ mod crypto_api_keys;
 mod database_access_cli;
 #[path = "cli/deploy.steps.rs"]
 mod deploy_cli;
-#[path = "cli/export_tournaments.steps.rs"]
+#[path = "cli/export_tournaments/export_tournaments.steps.rs"]
 mod export_tournaments_cli;
 #[path = "database/file_database_access.steps.rs"]
 mod file_database_access;
@@ -379,7 +379,7 @@ mod smtp_email_sender;
 mod ssh_cli;
 #[path = "cli/summarise_log.steps.rs"]
 mod summarise_log_cli;
-#[path = "read_models/tournament_contents.steps.rs"]
+#[path = "read_models/tournament_contents/tournament_contents.steps.rs"]
 mod tournament_contents;
 #[path = "read_models/tournament_pages.steps.rs"]
 mod tournament_pages;
@@ -391,7 +391,7 @@ mod tournaments_added_cli;
 mod tournaments_by_account;
 #[path = "read_models/tournaments_by_address.steps.rs"]
 mod tournaments_by_address;
-#[path = "read_models/tournaments_by_website.steps.rs"]
+#[path = "read_models/tournaments_by_website/tournaments_by_website.steps.rs"]
 mod tournaments_by_website;
 #[path = "read_models/tournaments.steps.rs"]
 mod tournaments_steps;
@@ -448,7 +448,7 @@ every! {
     "keys/crypto_api_keys.steps.rs" => crypto_api_keys,
     "cli/database_access.steps.rs" => database_access_cli,
     "cli/deploy.steps.rs" => deploy_cli,
-    "cli/export_tournaments.steps.rs" => export_tournaments_cli,
+    "cli/export_tournaments/export_tournaments.steps.rs" => export_tournaments_cli,
     "database/file_database_access.steps.rs" => file_database_access,
     "email/file_email_sender.steps.rs" => file_email_sender,
     "world_rankings/file_countries.steps.rs" => file_world_ranking_countries,
@@ -480,14 +480,14 @@ every! {
     "email/smtp_email_sender.steps.rs" => smtp_email_sender,
     "cli/ssh.steps.rs" => ssh_cli,
     "cli/summarise_log.steps.rs" => summarise_log_cli,
-    "read_models/tournament_contents.steps.rs" => tournament_contents,
+    "read_models/tournament_contents/tournament_contents.steps.rs" => tournament_contents,
     "read_models/tournament_pages.steps.rs" => tournament_pages,
     "read_models/tournament_read_models_changed_at.steps.rs" => tournament_read_models_changed_at,
     "read_models/tournaments.steps.rs" => tournaments_steps,
     "cli/tournaments_added.steps.rs" => tournaments_added_cli,
     "read_models/tournaments_by_account.steps.rs" => tournaments_by_account,
     "read_models/tournaments_by_address.steps.rs" => tournaments_by_address,
-    "read_models/tournaments_by_website.steps.rs" => tournaments_by_website,
+    "read_models/tournaments_by_website/tournaments_by_website.steps.rs" => tournaments_by_website,
     "database/transaction_behaviour.steps.rs" => transaction_behaviour,
     "world_rankings/website.steps.rs" => world_ranking_website,
 }

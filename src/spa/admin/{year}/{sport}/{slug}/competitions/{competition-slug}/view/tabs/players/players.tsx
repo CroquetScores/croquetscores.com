@@ -14,7 +14,7 @@ import { aboutPlayer } from "../../../../../../../../shared/people/aboutPlayer.j
 import { useDragToPlace } from "../../../../../../../../shared/lists/useDragToPlace.js";
 import "../../../../../../../../shared/lists/listed.css";
 
-// A competition's Players tab (competition_players_tab.feature): a drop-down
+// A competition's Players tab ({competition_slug}/view/tabs/players/): a drop-down
 // of the tournament's players not in the competition, with Add Player, above
 // the players playing in the competition's order, each offering Carry
 // Forward, Remove, Withdraw, Up and Down, and after them the withdrawn,

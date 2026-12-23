@@ -1,5 +1,5 @@
-//! The steps of `cli/export_tournaments.feature` that check what a file says of the teams and the
-//! tests between them.
+//! The steps of the features in `cli/export_tournaments/` that check what a file says of the teams
+//! and the tests between them.
 
 use super::competitions::{between, last_game, placed, said_of_side};
 use super::export;

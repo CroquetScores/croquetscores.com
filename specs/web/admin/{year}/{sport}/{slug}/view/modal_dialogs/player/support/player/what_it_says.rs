@@ -1,4 +1,4 @@
-//! The steps of `player.feature`, in its `player.steps.rs`: what it says.
+//! The steps of the features in `modal_dialogs/player/`, in their `player.steps.rs`: what it says.
 
 use crate::support::browsing::page_reads::read;
 use crate::support::locales::marks::unmarked_within;

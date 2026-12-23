@@ -1,6 +1,6 @@
-//! The score dialog (`score_modal_dialog.feature`), open over a competition's Scores tab. What
-//! finds a field by its label, types into it, and reads what was refused beside it is shared with
-//! the admin's other forms and dialogs; what reads a modal dialog is shared with the player
+//! The score dialog (`modal_dialogs/score_modal_dialog/`), open over a competition's Scores tab.
+//! What finds a field by its label, types into it, and reads what was refused beside it is shared
+//! with the admin's other forms and dialogs; what reads a modal dialog is shared with the player
 //! dialog. These are what the score dialog adds: choosing the winner and the loser, and where the
 //! parts of a result sit.
 use cucumber::{given, then, when};
@@ -630,8 +630,8 @@ async fn every_word_in_the_score_dialog_but_the_players_names(world: &mut WebWor
 }
 
 // The question a score that says walkover is asked, which opens over the score dialog
-// (score_modal_dialog.feature). Two dialogs are open while it is, so it is found by what only it
-// has, and what is pressed in it is pressed in it alone: "Cancel" is on both.
+// (`modal_dialogs/score_modal_dialog/`). Two dialogs are open while it is, so it is found by what
+// only it has, and what is pressed in it is pressed in it alone: "Cancel" is on both.
 const QUESTION: &str = "dialog[open]:has(.walkover-question)";
 
 fn question_of(world: &WebWorld) -> Locator {
