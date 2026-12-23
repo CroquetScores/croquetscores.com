@@ -11,7 +11,7 @@
 
 use pulldown_cmark::{CowStr, Event, HeadingLevel, LinkType, Tag, TagEnd};
 
-use crate::markdown::{as_markdown_it_reads, read_as_markdown_it};
+use crate::writing::markdown::{as_markdown_it_reads, read_as_markdown_it};
 
 /// Where the help is read from.
 pub const HELP_PATH: &str = "/help";

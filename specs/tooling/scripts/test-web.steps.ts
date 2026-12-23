@@ -105,7 +105,7 @@ const testWeb = (world: SpecWorld, told: string[]): void => {
   const made = run(world);
   const result = spawnSync(
     process.execPath,
-    ["scripts/test-web.mjs", ...told],
+    ["scripts/test/test-web.mjs", ...told],
     {
       encoding: "utf8",
       env: {

@@ -26,7 +26,7 @@ use axum::http::{Extensions, HeaderMap};
 use axum::middleware::{Next, from_fn};
 use axum::response::Response;
 
-use crate::cookies::cookie_of;
+use crate::readers::cookies::cookie_of;
 
 /// Words for one language, by what each is for. `{name}` is filled in when said.
 pub type Words = HashMap<String, String>;

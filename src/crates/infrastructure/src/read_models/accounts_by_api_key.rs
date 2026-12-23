@@ -20,7 +20,7 @@ use croquetscores_domain::events::{Event, Number};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use sqlx::Row;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// The read model.
 pub struct AccountsByApiKey {

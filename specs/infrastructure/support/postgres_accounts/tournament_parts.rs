@@ -211,7 +211,7 @@ use croquetscores_application::operations::tournaments::update_test::{
 use croquetscores_application::operations::tournaments::update_tournament::UpdateTournamentValidator;
 use croquetscores_application::ports::games::Games;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
-use croquetscores_infrastructure::player_event_anonymising::WritingAnonymising;
+use croquetscores_infrastructure::events::player_event_anonymising::WritingAnonymising;
 use croquetscores_infrastructure::postgres::anonymisings::PostgresAnonymisings;
 use croquetscores_infrastructure::postgres::tournament_events::PostgresTournamentEvents;
 use croquetscores_infrastructure::read_models::archived_tournaments::ArchivedTournaments;

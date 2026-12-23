@@ -42,22 +42,22 @@ use croquetscores_application::ports::transactions::Transactions;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::refused::Refused;
 
-use crate::dialog::{Dialog, Elsewhere, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
-use crate::form::{Typed, refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::page::dialog::{Dialog, Elsewhere, Field, Kind, Problems, render_dialog};
+use crate::page::form::{Typed, refused_form, typed_in};
+use crate::page::layout::{Frame, Shell, encoded_component, render};
+use crate::page::theme::{safe_return_path, theme_of};
 use crate::public::forgot_password::FORGOT_PASSWORD_PATH;
 use crate::public::google_offer::{GOOGLE_PATH, SentFrom, refusal_from_google, with_google};
 use crate::public::register::REGISTER_PATH;
 use crate::public::{PublicPages, given_once};
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader::{has_password, reader_known, signed_in};
+use crate::readers::session::start_session;
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::requests::trusted_proxy::{Believed, address_of};
-use crate::session::start_session;
 use crate::site::{site_name_of, website_of};
-use crate::theme::{safe_return_path, theme_of};
 
 /// Where the page is.
 pub const SIGN_IN_PATH: &str = "/account/sign-in";

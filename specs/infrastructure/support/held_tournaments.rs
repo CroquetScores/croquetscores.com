@@ -58,6 +58,7 @@ use croquetscores_application::operations::tournaments::tournaments_of_website::
 };
 use croquetscores_domain::events::Event;
 use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::read_models::competition_games::CompetitionGames;
 use croquetscores_infrastructure::read_models::search_by_website::SearchByWebsite;
 use croquetscores_infrastructure::read_models::tournament_contents::TournamentContents;
@@ -66,7 +67,6 @@ use croquetscores_infrastructure::read_models::tournaments::Tournaments;
 use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given};
 use serde_json::Value;
 

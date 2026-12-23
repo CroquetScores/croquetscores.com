@@ -29,23 +29,23 @@ use croquetscores_application::operations::accounts::set_new_password_links::Set
 use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorth;
 use croquetscores_domain::refused::Refused;
 
-use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
-use crate::escape::escape;
-use crate::form::{Form, Submitted, Typed, submit_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
+use crate::page::form::{Form, Submitted, Typed, submit_form, typed_in};
+use crate::page::layout::{Frame, Shell, encoded_component, render};
+use crate::page::theme::theme_of;
 use crate::public::forgot_password::FORGOT_PASSWORD_PATH;
 use crate::public::sign_in::SIGN_IN_PATH;
 use crate::public::{
     PublicPages, carried_in, link_followed, minted_request_id, report_unreachable, request_id_from,
 };
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader::{has_password, reader_known, signed_in};
+use crate::readers::session::{SESSION_GONE, end_session};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
-use crate::session::{SESSION_GONE, end_session};
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const SET_NEW_PASSWORD_PATH: &str = "/account/set-new-password";

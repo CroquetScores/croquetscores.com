@@ -31,19 +31,19 @@ use axum::routing::get;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use sha2::{Digest, Sha256};
 
-use crate::account_menu::AccountMenu;
 use crate::assets::content_type_of;
 use crate::errors::{Failed, WithStatus, not_there};
-use crate::escape::escape;
 use crate::help::library::HelpLibrary;
 use crate::language::{Speaking, direction_attribute, speaking_of};
-use crate::layout::{SiteBar, SiteFooter, site_bar, site_footer, try_website_banner};
+use crate::page::account_menu::AccountMenu;
+use crate::page::layout::{SiteBar, SiteFooter, site_bar, site_footer, try_website_banner};
+use crate::page::text_size_script::TEXT_SIZE_SCRIPT;
+use crate::page::theme::{Theme, theme_of};
 use crate::public::profile::to_sign_in;
-use crate::reader::{has_password, is_administrator, reader_known, signed_in};
+use crate::readers::reader::{has_password, is_administrator, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
-use crate::text_size_script::TEXT_SIZE_SCRIPT;
-use crate::theme::{Theme, theme_of};
 use crate::whats_new::{AlertKind, release_of, whats_new_alert};
+use crate::writing::escape::escape;
 
 /// Where the admin finds its words, in the page it is served in.
 pub const ADMIN_WORDS_ID: &str = "admin-words";

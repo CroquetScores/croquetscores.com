@@ -21,7 +21,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use sqlx::Row;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 fn is_the_address_taken(failure: &sqlx::Error) -> bool {
     failure.as_database_error().is_some_and(|database| {

@@ -15,7 +15,7 @@ use croquetscores_application::operations::tournaments::tournament_pages::{
 };
 use croquetscores_domain::tournaments::value_objects::test_group::TestGroup;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// The read model.
 pub struct TournamentPages {

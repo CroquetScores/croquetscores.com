@@ -28,15 +28,15 @@ use croquetscores_application::operations::accounts::what_a_confirmation_link_is
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::Failed;
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::page::layout::{Frame, Shell, encoded_component, render};
+use crate::page::theme::theme_of;
 use crate::public::sign_in::SIGN_IN_PATH;
 use crate::public::{PublicPages, carried_in, link_followed, minted_request_id, request_id_from};
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{served_as_of, site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const NEW_CONFIRMATION_LINK_PATH: &str = "/account/new-confirmation-link";

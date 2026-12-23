@@ -45,21 +45,21 @@ use croquetscores_application::ports::failed_sign_ins::SignInAttempt;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 
-use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::{Failed, not_there};
-use crate::escape::escape;
-use crate::form::{Typed, refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, render};
+use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
+use crate::page::form::{Typed, refused_form, typed_in};
+use crate::page::layout::{Frame, Shell, render};
+use crate::page::theme::theme_of;
 use crate::public::profile::{PROFILE_PATH, to_sign_in};
 use crate::public::sign_in::{MOST_AN_HOUR, counted_as};
 use crate::public::{PublicPages, carried_in, link_followed};
-use crate::reader::{has_password, reader_known, reader_of};
+use crate::readers::reader::{has_password, reader_known, reader_of};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::requests::trusted_proxy::address_of;
 use crate::site::{served_as_of, site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const CHANGE_EMAIL_ADDRESS_PATH: &str = "/account/change-email-address";

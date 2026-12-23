@@ -14,9 +14,9 @@ use croquetscores_application::ports::help_search_index::{
     SNIPPET_START,
 };
 use croquetscores_domain::refused::Refused;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::keys::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::postgres::help_search_index::PostgresHelpSearchIndex;
-use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 
 #[derive(Debug, Default, World)]

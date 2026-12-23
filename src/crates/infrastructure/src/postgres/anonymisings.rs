@@ -19,7 +19,7 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::anonymisings_done::FindsAnonymisings;
 use croquetscores_domain::anonymisings::anonymising::AnonymisingId;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// The anonymisings kept.
 pub struct PostgresAnonymisings {

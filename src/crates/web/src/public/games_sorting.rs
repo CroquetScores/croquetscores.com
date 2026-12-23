@@ -14,7 +14,7 @@ use croquetscores_domain::text::{by_name, by_name_in, folded_for_search};
 
 use crate::public::search::typed_in;
 use crate::public::tournament_pages::GameShown;
-use crate::remembered_sorting::{Sortable, remembered_of};
+use crate::readers::remembered_sorting::{Sortable, remembered_of};
 
 /// The name the page's sortings are remembered under.
 pub const PAGE: &str = "order-of-play";

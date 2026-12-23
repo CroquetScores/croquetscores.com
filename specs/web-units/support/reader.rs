@@ -1,7 +1,7 @@
 //! How a scenario with no database of its own says that its reader is signed in.
 //!
-//! The site is given what says who a request's reader is (`src/crates/web/src/reader.rs`). In
-//! life that reads the session cookie; a scenario that keeps no sessions is given this instead,
+//! The site is given what says who a request's reader is (`src/crates/web/src/readers/reader.rs`).
+//! In life that reads the session cookie; a scenario that keeps no sessions is given this instead,
 //! which reads a cookie of its own. It is a cookie because it says who is asking in the request
 //! itself: when one site serves every scenario that has no database, anything the scenario set on
 //! the site would be one answer shared by all of them.
@@ -16,7 +16,7 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue};
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::accounts::account::AccountId;
-use croquetscores_web::reader::{Reader, SignedInReader};
+use croquetscores_web::readers::reader::{Reader, SignedInReader};
 
 const SIGNED_IN_AS: &str = "spec-signed-in-as";
 /// Set beside it for a reader whose account has no password, which the menu asks as well as

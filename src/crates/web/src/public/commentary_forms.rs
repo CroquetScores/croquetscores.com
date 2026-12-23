@@ -36,12 +36,12 @@ use croquetscores_application::operations::tournaments::start_commentary::StartC
 use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
 use croquetscores_domain::refused::Refused;
 
-use crate::dialog::{Dialog, Field, Kind, render_dialog};
 use crate::errors::{Failed, not_there};
-use crate::escape::encode_uri;
-use crate::form::{Typed, refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, Tournament, render};
+use crate::page::dialog::{Dialog, Field, Kind, render_dialog};
+use crate::page::form::{Typed, refused_form, typed_in};
+use crate::page::layout::{Frame, Shell, Tournament, render};
+use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::commentary::{
     COMMENTARY_PATH, CommentaryAsked, commentary_of, gone_since_asked,
@@ -49,11 +49,11 @@ use crate::public::commentary::{
 use crate::public::profile::{account_forgotten, to_sign_in};
 use crate::public::terms_of_use::{agreed, agreeing_to, not_agreed};
 use crate::public::tournament_pages::{is_a_year, refused_as};
-use crate::reader::{has_password, reader_known, reader_of};
+use crate::readers::reader::{has_password, reader_known, reader_of};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::encode_uri;
 
 // What the commentary refuses of a title that is the title's to put right, said beneath the field
 // as a rule the title breaks is.

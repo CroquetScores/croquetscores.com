@@ -15,7 +15,7 @@ use croquetscores_application::operations::tournaments::tournaments_archived::{
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// The read model.
 pub struct ArchivedTournaments {

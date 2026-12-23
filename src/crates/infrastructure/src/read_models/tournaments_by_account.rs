@@ -25,7 +25,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use sqlx::AssertSqlSafe;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// The read model, on the connection of the unit of work the request runs in, so that what a
 /// command appends is projected in its transaction and rolled back with it.

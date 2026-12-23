@@ -1,6 +1,6 @@
 Feature: A run that has stopped is failed, whether or not it ever began
 
-  `scripts/stallWatch.mjs` is a Cucumber formatter that prints nothing and
+  `scripts/test/stallWatch.mjs` is a Cucumber formatter that prints nothing and
   watches. A run that has gone quiet, with Cucumber waiting for a worker that
   will never answer, looks from outside like a slow one, and a person watching
   a progress bar that is not moving cannot tell the two apart. So a run that

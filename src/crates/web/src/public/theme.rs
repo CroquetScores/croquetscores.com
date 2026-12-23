@@ -12,8 +12,8 @@ use axum::routing::post;
 use serde_json::Value;
 
 use crate::errors::Failed;
+use crate::page::theme::{THEME_COOKIE, THEMES, Theme, safe_return_path};
 use crate::requests::body::said_in;
-use crate::theme::{THEME_COOKIE, THEMES, Theme, safe_return_path};
 
 /// Where the choice is posted.
 pub const THEME_PATH: &str = "/theme";

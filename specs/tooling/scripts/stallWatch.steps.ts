@@ -3,7 +3,10 @@ import { strict as assert } from "node:assert";
 import { EventEmitter } from "node:events";
 import { mock } from "node:test";
 
-import { stallMinutes, startMinutes } from "../../../scripts/stallLimit.mjs";
+import {
+  stallMinutes,
+  startMinutes,
+} from "../../../scripts/test/stallLimit.mjs";
 import type { SpecWorld } from "../support/world.js";
 
 // The real formatter and the real limits, with the clock and the timers made
@@ -82,7 +85,7 @@ Given("a run has begun", async function (this: SpecWorld) {
   // Imported now and not at the top, so that the limits are read when the run
   // begins, as they are for a real run.
   const { default: StallWatch } =
-    await import("../../../scripts/stallWatch.mjs");
+    await import("../../../scripts/test/stallWatch.mjs");
   const broadcaster = new EventEmitter();
   new StallWatch({
     eventBroadcaster: broadcaster,

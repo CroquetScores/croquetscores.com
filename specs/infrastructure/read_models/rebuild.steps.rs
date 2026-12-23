@@ -14,15 +14,15 @@ use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::event_store::EventStore;
 use croquetscores_domain::events::Event;
-use croquetscores_infrastructure::account_event_sealing::AccountEventSealing;
-use croquetscores_infrastructure::account_keys::AccountKeys;
-use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
+use croquetscores_infrastructure::keys::account_event_sealing::AccountEventSealing;
+use croquetscores_infrastructure::keys::account_keys::AccountKeys;
+use croquetscores_infrastructure::keys::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::postgres::event_store::PostgresEventStore;
 use croquetscores_infrastructure::read_models::rebuild::{
     ReadModelsRebuild, RebuildProgress, Rebuilding, StreamsAndEvents, tables_made_again,
 };
-use croquetscores_infrastructure::site_events::SiteEvents;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use database::ScenarioDatabase;
 use serde_json::{Value, json};

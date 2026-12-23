@@ -13,8 +13,8 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::read_models::manager_notes_by_tournament::ManagerNotesByTournament;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::json;
 

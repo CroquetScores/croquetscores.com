@@ -99,7 +99,7 @@ npx prettier --check .
 npm run test:changed
 ```
 
-`npm run test:changed` runs the scenarios in the feature files this branch has touched, and none of the others. Cucumber for JavaScript carries out the specs of the repository's own tooling, and `test:tooling` and `test:changed` both go through `scripts/run-cucumber.mjs`. It looks in all four places a change can be — committed on the branch, staged, in the working tree, and not yet added at all — so a feature still being written counts the same as one that landed three commits ago. Every other feature file under `specs/` is the site's, carried out by cargo and not by Cucumber for JavaScript, so `test:changed` leaves them out and says so, and on a branch that changed nothing else it fails, since a run of nothing must not read as passing: for those, run them with cargo (below), and `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `src/`, in place of it.
+`npm run test:changed` runs the scenarios in the feature files this branch has touched, and none of the others. Cucumber for JavaScript carries out the specs of the repository's own tooling, and `test:tooling` and `test:changed` both go through `scripts/test/run-cucumber.mjs`. It looks in all four places a change can be — committed on the branch, staged, in the working tree, and not yet added at all — so a feature still being written counts the same as one that landed three commits ago. Every other feature file under `specs/` is the site's, carried out by cargo and not by Cucumber for JavaScript, so `test:changed` leaves them out and says so, and on a branch that changed nothing else it fails, since a run of nothing must not read as passing: for those, run them with cargo (below), and `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `src/`, in place of it.
 
 A change under `src/crates/`, whatever else it changes, is also checked with `cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` in `src/`, and the site is run against the features of `specs/web`: those the change reaches, the features of the pages and routes it touches, and all of them where it changes what every page stands on, such as the server, the layout or the languages. With the database up (`npm run db:up`) and the admin and the help built (`npm run build:admin:alongside` and `npm run build:help`), they are run in `src/` with `cargo test --locked --test web -- --input` and the feature files named, from the root of the repository, which builds the site's programs first and starts the site that cargo built in `src/target/debug`.
 
@@ -118,7 +118,7 @@ cargo test --locked --test web -- --input specs/web/common/language/language.fea
 cargo test --locked --test application -- --input specs/application/mediator.feature    # in src/
 cargo test --locked --test application_over_postgres -- --input specs/application/ports/sessions.feature    # in src/
 cargo test --locked --test infrastructure -- --input specs/infrastructure/config.feature    # in src/
-cargo test --locked --test web_units -- --input specs/web-units/theme.feature    # in src/
+cargo test --locked --test web_units -- --input specs/web-units/page/theme.feature    # in src/
 ```
 
 Where a database is not available, say which scenarios were not run rather than leaving it to be assumed. Say too when only the changed features were run, because "tests pass" means something narrower than it used to.

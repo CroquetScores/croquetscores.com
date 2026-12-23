@@ -25,9 +25,7 @@ use croquetscores_application::operations::tournaments::tournaments_in_days::{
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::assets::Assets;
-use crate::dates::day_written;
 use crate::errors::Failed;
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::public::tournament_lists::{
     Asked, Column, DAYS_PATH, Listing, Order, Page, Sorting, asked_of, carried, carrying,
@@ -35,8 +33,10 @@ use crate::public::tournament_lists::{
     settled_when_pressed, sorting_read, table, years_of,
 };
 use crate::public::{PublicPages, fields_of};
-use crate::remembered_sorting::{set_in, written_as_a_query};
+use crate::readers::remembered_sorting::{set_in, written_as_a_query};
 use crate::site::website_of;
+use crate::writing::dates::day_written;
+use crate::writing::escape::escape;
 
 // The page's one list, by the name its sorting is kept under in its address, and what the page's
 // sorting and filter are remembered as.

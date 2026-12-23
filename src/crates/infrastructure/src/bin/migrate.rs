@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use std::process::ExitCode;
 
 use croquetscores_infrastructure::config::load_config;
-use croquetscores_infrastructure::migrate::{migrate, migrations_directory};
-use croquetscores_infrastructure::pool::{PoolSettings, create_pool};
+use croquetscores_infrastructure::database::migrate::{migrate, migrations_directory};
+use croquetscores_infrastructure::database::pool::{PoolSettings, create_pool};
 
 fn main() -> ExitCode {
     // A setting that is not text is left out, and so is missing to the loader, which says so.

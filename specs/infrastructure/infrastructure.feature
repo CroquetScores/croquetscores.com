@@ -119,7 +119,7 @@ Feature: Carrying out the infrastructure's features in one program
   Rule: A run carries out the features it is told
 
     Scenario: Only the feature named by --input is carried out
-      Given the run is told --input "specs/infrastructure/crypto_api_keys.feature"
+      Given the run is told --input "specs/infrastructure/keys/crypto_api_keys.feature"
       When the runner is run
       Then the run passes
       And the run carries out the feature "The keys an app uses in place of a password"
@@ -129,11 +129,11 @@ Feature: Carrying out the infrastructure's features in one program
   Rule: A run that fails says how to carry out its features again with the infrastructure's runner
 
     Scenario: A steps file whose features fail is carried out again by the infrastructure's runner
-      Given steps "failing.steps.rs" for "specs/infrastructure/crypto_api_keys.feature"
+      Given steps "failing.steps.rs" for "specs/infrastructure/keys/crypto_api_keys.feature"
       And their features fail
       When the runner carries them out
       Then the run fails
       And the run says to run "failing.steps.rs" again with:
         """
-        cargo test --locked --test infrastructure -- --input 'specs/infrastructure/crypto_api_keys.feature'
+        cargo test --locked --test infrastructure -- --input 'specs/infrastructure/keys/crypto_api_keys.feature'
         """

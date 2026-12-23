@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::refused::Refused;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::postgres::handled_requests::PostgresHandledRequests;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{given, then, when};
 
 use crate::claiming::{Claiming, moment};

@@ -12,8 +12,8 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::json;
 

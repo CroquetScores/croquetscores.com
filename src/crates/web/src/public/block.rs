@@ -14,9 +14,9 @@ use croquetscores_application::operations::tournaments::public_block_of_tourname
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 
 use crate::assets::Assets;
-use crate::escape::escape;
 use crate::language::Speaking;
 use crate::public::tournament_pages::{Marking, PlayerShown, player_shown};
+use crate::writing::escape::escape;
 
 fn initials_of_player(name: &str) -> String {
     name.split_whitespace()

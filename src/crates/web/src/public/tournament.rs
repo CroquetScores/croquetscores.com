@@ -28,18 +28,18 @@ use croquetscores_application::operations::tournaments::games_of_tournament::{
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;
-use crate::dates::dated_with_year;
 use crate::errors::{Failed, not_there};
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{
     GameShown, TournamentPage, game_shown, is_a_year, moved_on, refused_as, tournament_page_drawn,
 };
+use crate::readers::visited_tournaments::visit_remembered;
 use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
-use crate::visited_tournaments::visit_remembered;
+use crate::writing::dates::dated_with_year;
+use crate::writing::escape::escape;
 
 // The page, by its year, its sport and its name. The year is not held to being one by the route,
 // so the page says so itself.

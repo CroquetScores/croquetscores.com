@@ -16,8 +16,8 @@ use axum::http::{HeaderMap, HeaderValue};
 use axum::response::Response;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::cookies::cookie_of;
 use crate::public::theme::{A_YEAR, KEPT_BY_THE_SERVER};
+use crate::readers::cookies::cookie_of;
 
 const NOTES_COOKIE: &str = "notes-read";
 const COMMENTARIES_COOKIE: &str = "commentaries-read";

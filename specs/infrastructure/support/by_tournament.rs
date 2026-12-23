@@ -17,10 +17,10 @@ use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{CommentId, CommentariesTaken, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
-use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::keys::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::read_models::commentaries_by_tournament::CommentariesByTournament;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use serde_json::json;
 

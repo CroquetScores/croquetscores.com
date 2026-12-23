@@ -23,7 +23,7 @@ use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use sha2::{Digest, Sha256};
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// How long a session lasts from its last use, in milliseconds.
 const LASTS: i64 = 90 * 24 * 60 * 60 * 1000;

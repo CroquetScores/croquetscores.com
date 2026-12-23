@@ -5,7 +5,7 @@ Feature: An npm script runs one of the site's programs on the server as well as 
   developer's computer it builds the program with cargo first, so that a
   change to the code is built before it is run.
 
-  The server has no cargo, on purpose (`docs/website/deploying.md` §1), so
+  The server has no cargo, on purpose (`docs/operations/deploying.md` §1), so
   there the build could not start, and the script said only that cargo could
   not be started. The npm name is the one remembered, and the one the
   documents use, so it is the one typed on the server, most often when the

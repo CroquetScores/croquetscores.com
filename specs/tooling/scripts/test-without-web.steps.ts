@@ -141,7 +141,7 @@ const testWithoutWeb = (world: SpecWorld, told: string[]): void => {
   );
   const result = spawnSync(
     process.execPath,
-    ["scripts/test-without-web.mjs", ...told],
+    ["scripts/test/test-without-web.mjs", ...told],
     {
       encoding: "utf8",
       env: {

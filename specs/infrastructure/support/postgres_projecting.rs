@@ -9,9 +9,9 @@ use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::projection::Projection;
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::event_registry::{EventRegistry, KeptEvent};
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::events::event_registry::{EventRegistry, KeptEvent};
 use croquetscores_infrastructure::postgres::event_store::PostgresEventStore;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::given;
 use serde_json::json;
 

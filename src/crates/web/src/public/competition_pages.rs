@@ -53,9 +53,7 @@ use croquetscores_application::operations::tournaments::tournament_of_page::Tour
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;
-use crate::cookies::decoded_cookie_of;
 use crate::errors::{Failed, not_there};
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
 use crate::public::PublicPages;
 use crate::public::block::grid;
@@ -74,9 +72,11 @@ use crate::public::tournament_pages::{
     TournamentPage, group_address, group_links, is_a_year, moved_on, refused_as,
     tournament_page_drawn,
 };
-use crate::remembered_sorting::{kept_for_a_year, settle_what_was_pressed};
+use crate::readers::cookies::decoded_cookie_of;
+use crate::readers::remembered_sorting::{kept_for_a_year, settle_what_was_pressed};
 use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
+use crate::writing::escape::escape;
 
 // A competition's own address, by the tournament's year, sport and name, what the tournament keeps
 // it under, and the competition's slug. The year is not held to being one by the route, so the

@@ -47,7 +47,7 @@ use crate::api::v1::rate_limit::{Allowances, Asks, Counted};
 use crate::api::v1::writer::writer_of;
 use crate::api::v1::{admitted, refusal, with_headers};
 use crate::errors::Failed;
-use crate::reader::reader_of;
+use crate::readers::reader::reader_of;
 use crate::site::website_of;
 
 /// The tournament and the competition an address names, each by the part of its id after its kind.

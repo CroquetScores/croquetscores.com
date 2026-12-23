@@ -8,7 +8,7 @@
 // its environment. "If exists", since a program such as the build of the help
 // needs no settings, a fresh clone has no .env until npm run dev:setup, and the
 // server has none: there the settings are given to the whole command, as
-// `withsettings npm run db:access -- on` (docs/website/deploying.md §1).
+// `withsettings npm run db:access -- on` (docs/operations/deploying.md §1).
 //
 // On a developer's computer it is built by cargo first, so that a change to the
 // code is built before it is run, and then run itself. cargo is run in
@@ -75,7 +75,7 @@ export const runProgram = ({ root, program, given, env, spawn, say }) => {
     }
     if (checkout !== deployed) {
       say(
-        `The programs in src/target/release were built from ${deployed}, and the checkout is at ${checkout}. Deploy the programs of the checkout's commit (docs/website/deploying.md §2), or check out ${deployed} again.`,
+        `The programs in src/target/release were built from ${deployed}, and the checkout is at ${checkout}. Deploy the programs of the checkout's commit (docs/operations/deploying.md §2), or check out ${deployed} again.`,
       );
       return 1;
     }

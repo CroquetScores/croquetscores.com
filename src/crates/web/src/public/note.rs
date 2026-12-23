@@ -23,9 +23,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::public_manager_note_of_tournament::PublicManagerNoteOfTournament;
 
 use crate::errors::{Failed, not_there};
-use crate::escape::{encode_uri, escape};
 use crate::language::speaking_of;
-use crate::markdown::markdown_without_html;
 use crate::public::PublicPages;
 use crate::public::read::{reads_of, with_read_kept};
 use crate::public::tournament_lists::sent_page;
@@ -34,6 +32,8 @@ use crate::public::tournament_pages::{
 };
 use crate::requests::requested_at::RequestedAt;
 use crate::site::website_of;
+use crate::writing::escape::{encode_uri, escape};
+use crate::writing::markdown::markdown_without_html;
 
 // The page, by the tournament's year, sport and name, and the note's slug. The year is not held
 // to being one by the route, so the page says so itself.

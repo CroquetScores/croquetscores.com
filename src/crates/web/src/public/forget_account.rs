@@ -35,18 +35,18 @@ use croquetscores_application::operations::accounts::what_a_forgetting_link_is_w
 };
 use croquetscores_domain::refused::Refused;
 
-use crate::dialog::{Dialog, render_dialog};
 use crate::errors::Failed;
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, render};
+use crate::page::dialog::{Dialog, render_dialog};
+use crate::page::layout::{Frame, Shell, render};
+use crate::page::theme::theme_of;
 use crate::public::profile::to_sign_in;
 use crate::public::{PublicPages, carried_in, link_followed};
-use crate::reader::{has_password, reader_known, reader_of, signed_in};
+use crate::readers::reader::{has_password, reader_known, reader_of, signed_in};
+use crate::readers::session::{SESSION_GONE, end_session};
 use crate::requests::requested_at::RequestedAt;
-use crate::session::{SESSION_GONE, end_session};
 use crate::site::{served_as_of, site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const FORGET_ACCOUNT_PATH: &str = "/account/forget-account";

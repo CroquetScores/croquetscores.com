@@ -28,15 +28,15 @@ use croquetscores_application::operations::tournaments::public_team_summary_of_t
 use croquetscores_application::operations::tournaments::team_standings::TeamStanding;
 
 use crate::errors::{Failed, not_there};
-use crate::escape::escape;
 use crate::language::{Speaking, speaking_of};
-use crate::numbers::number_in;
 use crate::public::PublicPages;
 use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{
     TournamentPage, is_a_year, moved_on, refused_as, tournament_page_drawn,
 };
 use crate::site::website_of;
+use crate::writing::escape::escape;
+use crate::writing::numbers::number_in;
 
 // The page, by the tournament's year, sport and name. The year is not held to being one by the
 // route, so the page says so itself.

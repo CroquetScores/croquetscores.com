@@ -19,7 +19,9 @@ use aws_lc_rs::rsa::{KeyPair, KeySize};
 use aws_lc_rs::signature::{KeyPair as _, RSA_PKCS1_SHA256};
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use croquetscores_infrastructure::google_open_id_connect::{GoogleCredentials, GoogleEndpoints};
+use croquetscores_infrastructure::outside::google_open_id_connect::{
+    GoogleCredentials, GoogleEndpoints,
+};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tokio::io::AsyncWriteExt;

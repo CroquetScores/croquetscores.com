@@ -50,22 +50,22 @@ use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;
 use serde_json::json;
 
-use crate::dialog::{
+use crate::errors::Failed;
+use crate::language::{Speaking, speaking_of};
+use crate::page::dialog::{
     Dialog, Elsewhere, Field, Kind, Modal, OnlyWhen, SelectOption, render_dialog,
     render_modal_dialog,
 };
-use crate::errors::Failed;
-use crate::escape::escape;
-use crate::form::{Typed, refused_form, typed_in};
-use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::page::form::{Typed, refused_form, typed_in};
+use crate::page::layout::{Frame, Shell, encoded_component, render};
+use crate::page::theme::theme_of;
 use crate::public::profile::{account_forgotten, to_sign_in};
 use crate::public::{PublicPages, given_once};
-use crate::reader::{has_password, reader_known, reader_of};
+use crate::readers::reader::{has_password, reader_known, reader_of};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const API_KEYS_PATH: &str = "/account/api-keys";

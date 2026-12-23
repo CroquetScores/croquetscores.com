@@ -27,7 +27,7 @@ When("test-all is given {string}", function (this: SpecWorld, given: string) {
   try {
     const result = spawnSync(
       process.execPath,
-      ["scripts/test-all.mjs", given],
+      ["scripts/test/test-all.mjs", given],
       { encoding: "utf8", env: environment },
     );
     answers.set(this, {

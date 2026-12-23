@@ -45,10 +45,10 @@ use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::postgres::email_queue::QueuedEmail;
 use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::read_models::accounts_by_google_account::AccountsByGoogleAccount;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::{World, given};
 use serde_json::Value;
 

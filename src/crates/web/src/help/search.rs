@@ -14,11 +14,11 @@ use croquetscores_application::ports::help_search_index::{
 };
 use url::form_urlencoded;
 
-use crate::escape::escape;
 use crate::help::pages::HELP_PATH;
 use crate::help::search_configurations::help_search_rules_of;
 use crate::help::synonyms::{expand_question, help_synonyms_of};
-use crate::layout::encoded_component;
+use crate::page::layout::encoded_component;
+use crate::writing::escape::escape;
 
 /// The longest a question may be, in characters a reader sees. A question is a sentence; one
 /// longer is a page pasted in, and is one the index would be asked to look every word of up.

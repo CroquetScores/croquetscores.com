@@ -37,9 +37,9 @@ use croquetscores_domain::tournaments::anonymised_player::{anonymised_name_of, w
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
-use crate::player_event_anonymising::WRITING_REWRITTEN;
+use crate::database::unit_of_work::UnitOfWork;
+use crate::events::player_event_anonymising::WRITING_REWRITTEN;
 use crate::postgres::world_ranking_players::literally;
-use crate::unit_of_work::UnitOfWork;
 
 /// The read model.
 pub struct SearchByWebsite {

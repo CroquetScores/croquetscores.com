@@ -72,7 +72,7 @@ use crate::errors::{Failed, not_there};
 use crate::help::search::{HELP_SEARCH_API_PATH, answer_help_question};
 use crate::language::speaking_of;
 use crate::public::help::help_address_of;
-use crate::reader::reader_of;
+use crate::readers::reader::reader_of;
 use crate::requests::body::{number_of, said_in, text_of};
 use crate::requests::requested_at::RequestedAt;
 use administrator::register_administrator;

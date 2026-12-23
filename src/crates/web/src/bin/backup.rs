@@ -17,7 +17,9 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::cli::backup::{
     BackupSettings, BackupWorld, DumpAsked, EmailToSend, run_backup,
 };
-use croquetscores_infrastructure::pg_dump::{PgDumpRequest, ProgramOfTheComputer, run_pg_dump};
+use croquetscores_infrastructure::database::pg_dump::{
+    PgDumpRequest, ProgramOfTheComputer, run_pg_dump,
+};
 
 #[path = "support/mod.rs"]
 mod support;

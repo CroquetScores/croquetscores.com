@@ -8,9 +8,9 @@ use croquetscores_application::operations::tournaments::public_rankings_of_tourn
 };
 use croquetscores_domain::text::Slug;
 
-use crate::numbers::number_in;
 use crate::public::plain_rankings::plain_of;
-use crate::xlsx::{Cell, xlsx_of};
+use crate::writing::numbers::number_in;
+use crate::writing::xlsx::{Cell, xlsx_of};
 
 const MONTHS: [&str; 12] = [
     "January",

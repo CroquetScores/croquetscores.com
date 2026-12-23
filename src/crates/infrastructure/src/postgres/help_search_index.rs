@@ -11,7 +11,7 @@ use croquetscores_application::ports::help_search_index::{
 };
 use sqlx::Row;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 // Held while the index is replaced, so that two replacings take turns. A number as unlikely to be
 // anybody else's as the migrations' lock is, since advisory locks share one namespace, so that

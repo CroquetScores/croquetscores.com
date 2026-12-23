@@ -63,11 +63,12 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use sha2::{Digest, Sha256};
 
+use crate::discovery::web_app_manifest;
+use crate::page::{account_menu, layout, text_size_script};
 use crate::public::{
     api_keys, commentary, competition_pages, help_search_panel, print_pieces, register,
     tournament_lists, year,
 };
-use crate::{account_menu, layout, text_size_script, web_app_manifest};
 
 /// Every script the site writes into a page, as the constant it is written from. A constant that
 /// holds its element as well, opening and closing tags, is named by the text between them.

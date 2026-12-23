@@ -52,7 +52,7 @@ use croquetscores_application::operations::accounts::identify_api_key::{
 use crate::api::v1::api_key::key_of;
 use crate::assets::Counts;
 use crate::errors::{Failed, WithStatus};
-use crate::reader::reader_of;
+use crate::readers::reader::reader_of;
 use crate::requests::trusted_proxy::{Believed, address_of};
 
 /// What a caller with no key may ask for in a minute.

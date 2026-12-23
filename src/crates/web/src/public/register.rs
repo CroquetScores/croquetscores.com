@@ -43,12 +43,12 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::operations::accounts::register_account::RegisterAccount;
 
-use crate::dialog::{Agreeing, Alternative, Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
-use crate::escape::escape;
-use crate::form::{Typed, refused_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::page::dialog::{Agreeing, Alternative, Dialog, Field, Kind, Problems, render_dialog};
+use crate::page::form::{Typed, refused_form, typed_in};
+use crate::page::layout::{Frame, Shell, encoded_component, render};
+use crate::page::theme::theme_of;
 use crate::public::google_offer::{GOOGLE_PATH, refusal_from_google, with_google};
 use crate::public::java_script_required::JAVA_SCRIPT_REQUIRED_PATH;
 use crate::public::registrations_suspended::REGISTRATIONS_SUSPENDED_PATH;
@@ -60,12 +60,12 @@ use crate::public::welcome::WELCOME_PATH;
 use crate::public::{
     PublicPages, given_once, minted_request_id, report_unreachable, request_id_from,
 };
-use crate::reader::{has_password, reader_known, signed_in};
-use crate::reader_check::Judgement;
+use crate::readers::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader_check::Judgement;
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{served_as_of, site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const REGISTER_PATH: &str = "/account/register";

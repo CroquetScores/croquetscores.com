@@ -24,13 +24,13 @@ use croquetscores_application::operations::tournaments::tournaments_of_account::
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::tournaments::value_objects::website::Website;
-use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
+use croquetscores_infrastructure::keys::keyed_email_address_hasher::KeyedEmailAddressHasher;
 use croquetscores_infrastructure::read_models::accounts_by_email_address::AccountsByEmailAddress;
 use croquetscores_infrastructure::read_models::rebuild::{
     RebuildProgress, StreamsAndEvents, tables_made_again,
 };
 use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
-use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_web::languages::english::ENGLISH;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use cucumber::{World, given, then, when};

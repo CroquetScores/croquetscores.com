@@ -27,17 +27,17 @@ use croquetscores_application::operations::tournaments::public_rankings_of_tourn
 };
 
 use crate::errors::{Failed, encode_uri_component, not_there};
-use crate::escape::{encode_uri, escape};
 use crate::language::speaking_of;
-use crate::layout::{Frame, Shell, Tournament, render};
+use crate::page::layout::{Frame, Shell, Tournament, render};
+use crate::page::theme::theme_of;
 use crate::public::PublicPages;
 use crate::public::rankings_text_file::rankings_text_file;
 use crate::public::rankings_workbook::rankings_workbook;
 use crate::public::tournament_lists::sent_page;
 use crate::public::tournament_pages::{is_a_year, refused_as};
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::{encode_uri, escape};
 
 // The file, by the tournament's year, sport and name. The year is not held to being one by the
 // route, so the page says so itself.

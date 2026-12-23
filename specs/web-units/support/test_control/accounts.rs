@@ -6,7 +6,7 @@ use axum::body::Body;
 use axum::http::header::COOKIE;
 use axum::http::{Method, Request, StatusCode};
 use croquetscores_web::public::profile::PROFILE_PATH;
-use croquetscores_web::session::SESSION_COOKIE;
+use croquetscores_web::readers::session::SESSION_COOKIE;
 use cucumber::{given, then, when};
 use serde_json::{Value, json};
 

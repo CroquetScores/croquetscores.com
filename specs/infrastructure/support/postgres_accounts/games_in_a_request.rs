@@ -12,7 +12,7 @@ use croquetscores_domain::tournaments::tournament::{
 };
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_domain::tournaments::value_objects::knockout_draw::KnockoutDraw;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 
 use crate::kept_accounts::Store;
 

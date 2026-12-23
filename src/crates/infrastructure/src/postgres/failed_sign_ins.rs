@@ -17,7 +17,7 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::failed_sign_ins::{FailedSignIns, MostAnHour, SignInAttempt};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
-use crate::unit_of_work::UnitOfWork;
+use crate::database::unit_of_work::UnitOfWork;
 
 /// How far back an attempt is counted, in milliseconds.
 const AN_HOUR: i64 = 60 * 60 * 1000;

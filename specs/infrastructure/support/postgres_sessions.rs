@@ -4,8 +4,8 @@
 //! (`specs/application/support/keeping_sessions.rs`).
 use std::sync::Arc;
 
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use croquetscores_infrastructure::postgres::sessions::PostgresSessions;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 use cucumber::given;
 
 use crate::database::ScenarioDatabase;

@@ -26,7 +26,7 @@ Feature: Deleting a test tournament, and telling its managers
 
   What an email says in words, and that what the administrator wrote is shown
   as text rather than read as markup, is the email writer's, and is specified
-  in `specs/web-units/email_writer.feature`. What is checked here is what each
+  in `specs/web-units/email/email_writer.feature`. What is checked here is what each
   email is filled with, which is everything the writer has to go on.
 
   The emails are queued in the transaction that keeps the change, so that they

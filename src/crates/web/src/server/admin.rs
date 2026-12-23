@@ -97,9 +97,10 @@ use croquetscores_domain::anonymisings::anonymising::{
 };
 use croquetscores_domain::events::Event;
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::journal_server_log::{JOURNALCTL, JournalServerLog};
-use croquetscores_infrastructure::keyed_email_address_hasher::KeyedEmailAddressHasher;
-use croquetscores_infrastructure::player_event_anonymising::WritingAnonymising;
+use croquetscores_infrastructure::events::player_event_anonymising::WritingAnonymising;
+use croquetscores_infrastructure::events::site_events::SiteEvents;
+use croquetscores_infrastructure::keys::keyed_email_address_hasher::KeyedEmailAddressHasher;
+use croquetscores_infrastructure::logs::journal_server_log::{JOURNALCTL, JournalServerLog};
 use croquetscores_infrastructure::postgres::anonymisings::PostgresAnonymisings;
 use croquetscores_infrastructure::postgres::email_queue::PostgresEmailQueue;
 use croquetscores_infrastructure::postgres::emails_written::PostgresEmailsWritten;
@@ -113,7 +114,6 @@ use croquetscores_infrastructure::read_models::search_by_website::SearchByWebsit
 use croquetscores_infrastructure::read_models::tournaments_by_account::TournamentsByAccount;
 use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
-use croquetscores_infrastructure::site_events::SiteEvents;
 use croquetscores_infrastructure::world_rankings::file_countries::{
     FileWorldRankingCountries, WorldRankingCountryFiles,
 };

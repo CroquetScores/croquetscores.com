@@ -14,6 +14,8 @@ use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;
 use croquetscores_domain::events::Event;
 use sqlx::{AssertSqlSafe, PgConnection};
 
+use crate::database::unit_of_work::UnitOfWork;
+use crate::events::site_events::SiteEvents;
 use crate::postgres::event_store::PostgresEventStore;
 use crate::read_models::account_names::AccountNames;
 use crate::read_models::accounts_by_api_key::AccountsByApiKey;
@@ -29,8 +31,6 @@ use crate::read_models::tournament_contents::TournamentContents;
 use crate::read_models::tournaments::Tournaments;
 use crate::read_models::tournaments_by_account::TournamentsByAccount;
 use crate::read_models::tournaments_by_address::TournamentsByAddress;
-use crate::site_events::SiteEvents;
-use crate::unit_of_work::UnitOfWork;
 
 /// How many streams, and how many events in them: what a rebuild has to do, and how much of it is
 /// done. Both, since a stream can hold one event or hundreds, and how long a rebuild takes goes by

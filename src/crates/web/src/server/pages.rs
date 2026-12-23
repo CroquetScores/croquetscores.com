@@ -48,6 +48,8 @@ use croquetscores_application::operations::tournaments::upcoming_tournaments::Up
 use croquetscores_domain::events::Event;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::commentary::{Commentary, CommentaryId};
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::keys::sha256_help_fingerprinter::Sha256HelpFingerprinter;
 use croquetscores_infrastructure::postgres::help_search_index::PostgresHelpSearchIndex;
 use croquetscores_infrastructure::read_models::account_names::AccountNames;
 use croquetscores_infrastructure::read_models::commentaries_by_tournament::CommentariesByTournament;
@@ -58,8 +60,6 @@ use croquetscores_infrastructure::read_models::tournament_pages::TournamentPages
 use croquetscores_infrastructure::read_models::tournament_rankings::TournamentRankings as TournamentRankingsKept;
 use croquetscores_infrastructure::read_models::tournaments_by_address::TournamentsByAddress;
 use croquetscores_infrastructure::read_models::tournaments_by_website::TournamentsByWebsite;
-use croquetscores_infrastructure::sha256_help_fingerprinter::Sha256HelpFingerprinter;
-use croquetscores_infrastructure::unit_of_work::UnitOfWork;
 
 use super::{Application, accounts_of, tournaments_of};
 use crate::help::pages_to_search::help_pages_to_search_in;

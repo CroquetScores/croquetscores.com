@@ -12,9 +12,9 @@ use croquetscores_application::operations::tournaments::public_swiss_of_tourname
 use croquetscores_domain::tournaments::value_objects::pair_name::{pair_sides, shares_last_name};
 
 use crate::assets::Assets;
-use crate::escape::escape;
 use crate::language::Speaking;
 use crate::public::tournament_pages::{Marking, PlayerShown, player_shown};
+use crate::writing::escape::escape;
 
 /// A player's name: the first letter of their first name and their last name, as "C. Denny",
 /// their last name being their last word with a letter in it, so that a number added to tell two

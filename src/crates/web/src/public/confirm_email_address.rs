@@ -37,22 +37,22 @@ use croquetscores_application::operations::accounts::confirmation_links::Confirm
 use croquetscores_application::operations::accounts::what_a_confirmation_link_is_worth::WhatAConfirmationLinkIsWorth;
 use croquetscores_domain::refused::Refused;
 
-use crate::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::errors::Failed;
-use crate::escape::escape;
-use crate::form::{Form, Submitted, Typed, submit_form, typed_in};
 use crate::language::{Speaking, speaking_of};
-use crate::layout::{Frame, Shell, encoded_component, render};
+use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
+use crate::page::form::{Form, Submitted, Typed, submit_form, typed_in};
+use crate::page::layout::{Frame, Shell, encoded_component, render};
+use crate::page::theme::theme_of;
 use crate::public::new_confirmation_link::NEW_CONFIRMATION_LINK_PATH;
 use crate::public::sign_in::SIGN_IN_PATH;
 use crate::public::{
     PublicPages, carried_in, link_followed, minted_request_id, report_unreachable, request_id_from,
 };
-use crate::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader::{has_password, reader_known, signed_in};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{site_name_of, website_of};
-use crate::theme::theme_of;
+use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const CONFIRM_EMAIL_ADDRESS_PATH: &str = "/account/confirm-email-address";
