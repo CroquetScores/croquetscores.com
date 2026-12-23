@@ -549,11 +549,39 @@ fn the_infrastructures_names(runners: &[String]) -> Vec<String> {
 /// # Panics
 ///
 /// Where the web tier's specs, a folder in them, or a file of them cannot be read.
-fn the_web_tiers_files() -> Vec<String> {
+fn the_web_tiers_files() -> Vec<WebTiersFile> {
     every_file(&specs().join("web-units"), ".rs")
         .iter()
-        .map(|path| fs::read_to_string(path).expect("a file of the web tier's steps"))
+        .map(|path| WebTiersFile {
+            name: path
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned()),
+            text: fs::read_to_string(path).expect("a file of the web tier's steps"),
+        })
         .collect()
+}
+
+/// A file of the web tier's steps: what it says, and what it is called, where that is known, for
+/// telling its parts from the files it includes.
+#[derive(Debug, Clone)]
+struct WebTiersFile {
+    name: Option<String>,
+    text: String,
+}
+
+/// Whether the module a file includes from `path` is one of its own parts: a file split into parts
+/// includes each from a folder named for it, `tournaments/` beside `tournaments.rs` or
+/// `support/layout/` beside `layout.steps.rs`. A part is reached only through the file that
+/// includes it, so a file beneath that says its name says something of its own.
+fn is_a_part_of(file: Option<&str>, path: &str) -> bool {
+    let Some(file) = file else {
+        return false;
+    };
+    let stem = file
+        .strip_suffix(".steps.rs")
+        .or_else(|| file.strip_suffix(".rs"))
+        .unwrap_or(file);
+    path.starts_with(&format!("{stem}/")) || path.starts_with(&format!("support/{stem}/"))
 }
 
 /// What a file of the steps beneath the web tier could know the web tier by.
@@ -635,14 +663,14 @@ fn modules_beside(read: &[Token]) -> Vec<String> {
         .collect()
 }
 
-fn the_web_tiers_names(files: &[String]) -> TheWebTiersNames {
-    let read: Vec<Vec<Token>> = files.iter().map(|file| tokens(file)).collect();
+fn the_web_tiers_names(files: &[WebTiersFile]) -> TheWebTiersNames {
+    let read: Vec<Vec<Token>> = files.iter().map(|file| tokens(&file.text)).collect();
     let mut of_the_crate = vec![THE_WEB_TIERS_CRATE.to_owned()];
     for file in &read {
         of_the_crate.extend(names_for_the_crate(file, THE_WEB_TIERS_CRATE));
     }
     let mut beside_a_runner = Vec::new();
-    for file in &read {
+    for (file, given) in read.iter().zip(files) {
         beside_a_runner.extend(brought_in_from(file, &of_the_crate));
         // A module given a path is the file the path says, which is the web tier's or not as that
         // file is, below.
@@ -655,7 +683,9 @@ fn the_web_tiers_names(files: &[String]) -> TheWebTiersNames {
         beside_a_runner.extend(
             included(file)
                 .into_iter()
-                .filter(|(path, _)| !is_beneath_the_web_tier(path))
+                .filter(|(path, _)| {
+                    !is_beneath_the_web_tier(path) && !is_a_part_of(given.name.as_deref(), path)
+                })
                 .map(|(_, name)| name),
         );
     }
@@ -781,7 +811,7 @@ struct Layers {
     given: Option<(Kind, String)>,
     runners: Vec<String>,
     /// The files of the web tier's steps a scenario said there are.
-    web_tiers_files: Vec<String>,
+    web_tiers_files: Vec<WebTiersFile>,
     named: Option<bool>,
     /// The files that were named, where every file of a kind was checked.
     every_named: Option<Vec<PathBuf>>,
@@ -824,7 +854,10 @@ fn a_file_saying(world: &mut Layers, said: String) {
 
 #[given(expr = "a runner of the web tier's saying {string}")]
 fn a_runner_of_the_web_tiers_saying(world: &mut Layers, said: String) {
-    world.web_tiers_files.push(said);
+    world.web_tiers_files.push(WebTiersFile {
+        name: None,
+        text: said,
+    });
 }
 
 /// Gives a runner of the web tier's, for what it names the web tier by.
@@ -834,7 +867,23 @@ fn a_runner_of_the_web_tiers_saying(world: &mut Layers, said: String) {
 /// Where the step gives no docstring.
 #[given(expr = "a runner of the web tier's holding")]
 fn a_runner_of_the_web_tiers_holding(world: &mut Layers, step: &Step) {
-    world.web_tiers_files.push(docstring(step));
+    world.web_tiers_files.push(WebTiersFile {
+        name: None,
+        text: docstring(step),
+    });
+}
+
+/// Gives a file of the web tier's steps by its name, for the parts it includes.
+///
+/// # Panics
+///
+/// Where the step gives no docstring.
+#[given(expr = "a file of the web tier's steps named {string} holding")]
+fn a_file_of_the_web_tiers_steps_named(world: &mut Layers, name: String, step: &Step) {
+    world.web_tiers_files.push(WebTiersFile {
+        name: Some(name),
+        text: docstring(step),
+    });
 }
 
 /// Gives a runner of the application's to check.

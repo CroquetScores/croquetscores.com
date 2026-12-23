@@ -384,6 +384,37 @@ Feature: The specs of a layer name nothing of the layers outside it
       When it is checked for the web tier
       Then it is not named
 
+    Scenario Outline: A file that uses something of its own by the name of a part of a file of the web tier's steps is not named
+      A file split into parts includes each from a folder named for it,
+      `tournaments/` beside `tournaments.rs`, or `support/layout/` beside
+      `layout.steps.rs`. A part is reached only through the file that includes
+      it, so its name is not one a file beneath could know the web tier by, and
+      a file beneath may have something of its own by the same name.
+
+      Given a file of the web tier's steps named "<named>" holding
+        """
+        #[path = "<path>"]
+        mod made;
+        """
+      And a file of the application's steps saying "use super::made::read;"
+      When it is checked for the web tier
+      Then it is not named
+
+      Examples:
+        | named                | path                        |
+        | tournaments.rs       | tournaments/made.rs         |
+        | tournaments.steps.rs | support/tournaments/made.rs |
+
+    Scenario: A file that uses a file the web tier's steps include from a folder not named for them is named
+      Given a file of the web tier's steps named "tournaments.rs" holding
+        """
+        #[path = "support/made.rs"]
+        mod made;
+        """
+      And a file of the application's steps saying "use super::made::read;"
+      When it is checked for the web tier
+      Then it is named
+
     Scenario: A file that uses something of its own by a name the web tier has too is not named
       Given a runner of the web tier's saying "use croquetscores_web::settings::Settings;"
       And a file of the application's steps saying "use croquetscores_application::settings::Settings;"
