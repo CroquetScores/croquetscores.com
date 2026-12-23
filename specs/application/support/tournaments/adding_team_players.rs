@@ -5,7 +5,7 @@
 //! is described by adding players' steps, in `adding_players.rs`, as a tournament's player is, and
 //! the team looked at is `team_player_requests.rs`'s. Included by the steps of each feature that
 //! adds a player to a team.
-use croquetscores_application::operations::tournaments::add_team_player::{
+use croquetscores_application::operations::tournaments::its_teams::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
 };
 use croquetscores_domain::tournaments::team_player::TeamPlayer;

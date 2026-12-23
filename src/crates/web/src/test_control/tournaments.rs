@@ -13,26 +13,26 @@ use axum::response::Response;
 use axum::routing::post;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::add_manager::AddManager;
-use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
-use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
-use croquetscores_application::operations::tournaments::add_team::{AddTeam, TeamRequest};
-use croquetscores_application::operations::tournaments::add_team_player::{
+use croquetscores_application::operations::tournaments::its_people::add_manager::AddManager;
+use croquetscores_application::operations::tournaments::its_players::add_player::{AddPlayer, PlayerRequest};
+use croquetscores_application::operations::tournaments::its_people::add_scorer::AddScorer;
+use croquetscores_application::operations::tournaments::its_teams::add_team::{AddTeam, TeamRequest};
+use croquetscores_application::operations::tournaments::its_teams::add_team_player::{
     AddTeamPlayer, TeamPlayerRequest,
 };
-use croquetscores_application::operations::tournaments::anonymise_players::{
+use croquetscores_application::operations::tournaments::anonymising::anonymise_players::{
     AnonymisePlayers, ChosenPlayer,
 };
-use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
-use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
-use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
-use croquetscores_application::operations::tournaments::change_player_world_ranking_name::ChangePlayerWorldRankingName;
-use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
-use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournament;
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
-use croquetscores_application::operations::tournaments::update_player::UpdatePlayer;
-use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
+use croquetscores_application::operations::tournaments::its_players::archive_player::ArchivePlayer;
+use croquetscores_application::operations::tournaments::its_teams::archive_team::ArchiveTeam;
+use croquetscores_application::operations::tournaments::itself::archive_tournament::ArchiveTournament;
+use croquetscores_application::operations::tournaments::its_players::change_player_world_ranking_name::ChangePlayerWorldRankingName;
+use croquetscores_application::operations::tournaments::itself::create_tournament::CreateTournament;
+use croquetscores_application::operations::tournaments::itself::restore_tournament::RestoreTournament;
+use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentRequest;
+use croquetscores_application::operations::tournaments::its_players::update_player::UpdatePlayer;
+use croquetscores_application::operations::tournaments::its_teams::update_team::UpdateTeam;
+use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournament;
 use croquetscores_domain::refused::Refused;
 use serde_json::Value;
 

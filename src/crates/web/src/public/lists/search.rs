@@ -13,8 +13,10 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::search::Search;
-use croquetscores_application::operations::tournaments::searching::{SearchFound, TournamentFound};
+use croquetscores_application::operations::tournaments::websites::search::Search;
+use croquetscores_application::operations::tournaments::websites::searching::{
+    SearchFound, TournamentFound,
+};
 use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 

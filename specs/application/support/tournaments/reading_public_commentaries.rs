@@ -5,7 +5,7 @@
 //! `reading_tournament_pages.rs`. Included by the steps of reading a tournament's commentaries.
 use std::str::FromStr;
 
-use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_commentaries_of_tournament::{
     PublicCommentariesOfTournament, PublicCommentaryListed, TournamentCommentariesToRead,
 };
 use croquetscores_domain::tournaments::tournament::TournamentId;

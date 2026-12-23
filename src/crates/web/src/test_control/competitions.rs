@@ -20,16 +20,20 @@ use croquetscores_application::operations::competitions::enter_player::EnterPlay
 use croquetscores_application::operations::competitions::move_competition_player::MoveCompetitionPlayer;
 use croquetscores_application::operations::competitions::withdraw_game::WithdrawGame;
 use croquetscores_application::operations::competitions::withdraw_player::WithdrawPlayer;
-use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
-use croquetscores_application::operations::tournaments::add_knockout::{
+use croquetscores_application::operations::tournaments::its_competitions::add_block::{
+    AddBlock, BlockRequest,
+};
+use croquetscores_application::operations::tournaments::its_competitions::add_knockout::{
     AddKnockout, KnockoutRequest,
 };
-use croquetscores_application::operations::tournaments::add_swiss::{AddSwiss, SwissRequest};
-use croquetscores_application::operations::tournaments::add_test::AddTest;
-use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetition;
-use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetition;
-use croquetscores_application::operations::tournaments::test_operations::TestRequest;
-use croquetscores_application::operations::tournaments::update_test::UpdateTest;
+use croquetscores_application::operations::tournaments::its_competitions::add_swiss::{
+    AddSwiss, SwissRequest,
+};
+use croquetscores_application::operations::tournaments::its_competitions::add_test::AddTest;
+use croquetscores_application::operations::tournaments::its_competitions::archive_competition::ArchiveCompetition;
+use croquetscores_application::operations::tournaments::its_competitions::restore_competition::RestoreCompetition;
+use croquetscores_application::operations::tournaments::its_competitions::test_operations::TestRequest;
+use croquetscores_application::operations::tournaments::its_competitions::update_test::UpdateTest;
 use croquetscores_domain::events::Maybe;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;

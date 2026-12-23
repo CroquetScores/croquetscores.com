@@ -3,7 +3,7 @@
 //! in, about the tournament found at the address the scenario names or by its id, and what they
 //! answered.
 //! Included by the steps of asking for a tournament to change.
-use croquetscores_application::operations::tournaments::tournament_to_change::{
+use croquetscores_application::operations::tournaments::itself::tournament_to_change::{
     ChangingTournament, TournamentToChange, TournamentToChangeById,
 };
 use croquetscores_domain::tournaments::tournament::TournamentId;

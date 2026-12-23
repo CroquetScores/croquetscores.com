@@ -19,22 +19,22 @@ use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::query::Query;
 use croquetscores_application::operations::competitions::games_of_competition::GamesOfCompetition as GamesAsListed;
-use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::competition_of_tournament_for_apps::{
     CompetitionOfTournamentForApps, CompetitionToTell,
 };
-use croquetscores_application::operations::tournaments::games_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::games_for_apps::{
     GameForApps, GamesForApps, GamesOfCompetition, GamesToTell,
 };
-use croquetscores_application::operations::tournaments::games_to_tell::{
+use croquetscores_application::operations::tournaments::its_competitions::games_to_tell::{
     SideOfGameToTell, WhoPlayed,
 };
-use croquetscores_application::operations::tournaments::players_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::players_for_apps::{
     PlayerForApps, PlayersForApps, PlayersToTell,
 };
-use croquetscores_application::operations::tournaments::standings_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::standings_for_apps::{
     StandingForApps, StandingsForApps, StandingsToTell,
 };
-use croquetscores_application::operations::tournaments::tournament_contents::CompetitionHead;
+use croquetscores_application::operations::tournaments::itself::tournament_contents::CompetitionHead;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 

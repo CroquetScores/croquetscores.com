@@ -2,7 +2,7 @@
 //! read models answer afterwards, and every event kept before and after.
 
 use crate::accounts::Accounts;
-use croquetscores_application::operations::tournaments::public_players_of_tournament::PublicPlayersOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::public_players_of_tournament::PublicPlayersOfTournament;
 use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::tournaments::anonymised_player::{
     anonymised_name_of, anonymised_slug_of,
@@ -212,10 +212,10 @@ impl Accounts {
     /// Where no players' page was answered.
     fn public_players_answered(
         &self,
-    ) -> &[croquetscores_application::operations::tournaments::public_players_of_tournament::PlayerOfPlayers]
+    ) -> &[croquetscores_application::operations::tournaments::public_pages::public_players_of_tournament::PlayerOfPlayers]
 {
         &self
-            .page_answered_as::<croquetscores_application::operations::tournaments::public_players_of_tournament::TournamentPlayersToRead>()
+            .page_answered_as::<croquetscores_application::operations::tournaments::public_pages::public_players_of_tournament::TournamentPlayersToRead>()
             .players
     }
 }

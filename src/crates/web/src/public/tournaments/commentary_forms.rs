@@ -30,10 +30,10 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::broken_rule::BrokenRule;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
-use croquetscores_application::operations::tournaments::change_commentary_title::ChangeCommentaryTitle;
-use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::PublicCommentariesOfTournament;
-use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
-use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
+use croquetscores_application::operations::tournaments::its_commentaries::change_commentary_title::ChangeCommentaryTitle;
+use croquetscores_application::operations::tournaments::public_pages::public_commentaries_of_tournament::PublicCommentariesOfTournament;
+use croquetscores_application::operations::tournaments::its_commentaries::start_commentary::StartCommentary;
+use croquetscores_application::operations::tournaments::public_pages::tournament_of_page::TournamentHeading;
 use croquetscores_domain::refused::Refused;
 
 use crate::errors::{Failed, not_there};
@@ -261,7 +261,7 @@ async fn tournament_of(
     request: &Parts,
     (year, sport, slug): &(String, String, String),
 ) -> Result<
-    Option<croquetscores_application::operations::tournaments::public_commentaries_of_tournament::TournamentCommentariesToRead>,
+    Option<croquetscores_application::operations::tournaments::public_pages::public_commentaries_of_tournament::TournamentCommentariesToRead>,
     Failed,
 >{
     if !is_a_year(year) {

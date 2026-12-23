@@ -54,7 +54,7 @@ pub use made_and_held::{CompetitionMade, HeldMoments, HeldRow, ToBe};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::tournaments_of_website::{
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite,
 };
 use croquetscores_domain::events::Event;

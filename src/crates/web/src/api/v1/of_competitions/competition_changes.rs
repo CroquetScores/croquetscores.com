@@ -24,15 +24,15 @@ use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::competitions::change_carry_forward::ChangeCarryForward;
-use croquetscores_application::operations::tournaments::add_block::BlockRequest;
-use croquetscores_application::operations::tournaments::add_swiss::SwissRequest;
-use croquetscores_application::operations::tournaments::change_competition_kind::{
+use croquetscores_application::operations::tournaments::its_competitions::add_block::BlockRequest;
+use croquetscores_application::operations::tournaments::its_competitions::add_swiss::SwissRequest;
+use croquetscores_application::operations::tournaments::its_competitions::change_competition_kind::{
     ChangeCompetitionKind, KindRequest, KnockoutShapeRequest,
 };
-use croquetscores_application::operations::tournaments::competition_names_of_website::CompetitionNamesOfWebsite;
-use croquetscores_application::operations::tournaments::update_block::UpdateBlock;
-use croquetscores_application::operations::tournaments::update_knockout::UpdateKnockout;
-use croquetscores_application::operations::tournaments::update_swiss::UpdateSwiss;
+use croquetscores_application::operations::tournaments::websites::competition_names_of_website::CompetitionNamesOfWebsite;
+use croquetscores_application::operations::tournaments::its_competitions::update_block::UpdateBlock;
+use croquetscores_application::operations::tournaments::its_competitions::update_knockout::UpdateKnockout;
+use croquetscores_application::operations::tournaments::its_competitions::update_swiss::UpdateSwiss;
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::{
     CarryForwardCount, CarryForwardCounts,
 };

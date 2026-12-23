@@ -2,7 +2,7 @@
 //! changes, by the commands the site's own pages send, and the build of the admin it serves
 //! (docs/SETUP.md section 8.3). Laid only over a site given a token.
 
-use croquetscores_application::operations::tournaments::manager_note_operations::TournamentManagerNotes;
+use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::TournamentManagerNotes;
 use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;
 use croquetscores_application::ports::emails_written::EmailsWritten;
 use croquetscores_application::ports::password_hasher::PasswordHasher;

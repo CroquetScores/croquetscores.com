@@ -7,7 +7,7 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::tournaments_of_account::{
+use croquetscores_application::operations::tournaments::itself::tournaments_of_account::{
     PartInList, PartInTournamentOfAccount, TournamentOfAccount, TournamentsByAccount as _,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

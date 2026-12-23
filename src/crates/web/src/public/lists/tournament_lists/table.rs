@@ -4,7 +4,7 @@
 use crate::writing::country_order::in_country_groups;
 use std::collections::HashMap;
 
-use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentOfWebsite;
 use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 

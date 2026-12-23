@@ -6,7 +6,7 @@
 //! `support/tournaments/moving_teams.rs`, and the player a request asks about is found as entering
 //! one finds them, in `support/competitions/entering_players.rs`. Included by the steps of moving a
 //! tournament's player.
-use croquetscores_application::operations::tournaments::move_player::MovePlayer;
+use croquetscores_application::operations::tournaments::its_players::move_player::MovePlayer;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

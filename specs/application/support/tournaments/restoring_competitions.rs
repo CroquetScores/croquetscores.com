@@ -5,7 +5,7 @@
 //! `support/competitions/updating_competitions.rs`, and whether it is archived afterwards is read
 //! by archiving competitions' steps, in `support/tournaments/archiving_competitions.rs`. Included
 //! by the steps of each feature that restores a competition.
-use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetition;
+use croquetscores_application::operations::tournaments::its_competitions::restore_competition::RestoreCompetition;
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;

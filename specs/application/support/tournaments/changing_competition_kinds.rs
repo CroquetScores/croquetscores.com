@@ -6,9 +6,9 @@
 //! another. What every update says, and the competition it asks about, are the steps every feature
 //! about correcting a competition shares, in `support/competitions/updating_competitions.rs`.
 //! Included by the steps of changing a competition's kind.
-use croquetscores_application::operations::tournaments::add_block::BlockRequest;
-use croquetscores_application::operations::tournaments::add_swiss::SwissRequest;
-use croquetscores_application::operations::tournaments::change_competition_kind::{
+use croquetscores_application::operations::tournaments::its_competitions::add_block::BlockRequest;
+use croquetscores_application::operations::tournaments::its_competitions::add_swiss::SwissRequest;
+use croquetscores_application::operations::tournaments::its_competitions::change_competition_kind::{
     ChangeCompetitionKind, KindRequest, KnockoutShapeRequest,
 };
 use cucumber::{given, when};

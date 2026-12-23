@@ -2,7 +2,7 @@
 //! features about accounts and tournaments: takings off sent through the mediator the application's
 //! tournaments are stood up in, of the account named, about the tournament the scenario looks at.
 //! Included by the steps of taking a scorer off.
-use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorer;
+use croquetscores_application::operations::tournaments::its_people::remove_scorer::RemoveScorer;
 use cucumber::when;
 
 use crate::accounts::Accounts;

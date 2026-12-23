@@ -6,7 +6,7 @@
 //! competition shares, in `support/competitions/updating_competitions.rs`, and what came of them is
 //! read by those every feature about adding one shares, in
 //! `support/competitions/adding_competitions.rs`. Included by the steps of correcting a knockout.
-use croquetscores_application::operations::tournaments::update_knockout::UpdateKnockout;
+use croquetscores_application::operations::tournaments::its_competitions::update_knockout::UpdateKnockout;
 use croquetscores_domain::tournaments::tournament::{
     CompetitionInTournament, CompetitionRulesSaid, CompetitionShape,
 };

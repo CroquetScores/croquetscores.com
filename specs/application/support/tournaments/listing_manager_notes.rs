@@ -2,8 +2,8 @@
 //! about manager notes: listings sent through the mediator the application's tournaments are stood
 //! up in, about the tournament the scenario names, and what they answered. Included by the steps of
 //! listing the manager notes of a tournament.
-use croquetscores_application::operations::tournaments::manager_note_operations::ManagerNoteHeading;
-use croquetscores_application::operations::tournaments::manager_notes_of_tournament::ManagerNotesOfTournament;
+use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::ManagerNoteHeading;
+use croquetscores_application::operations::tournaments::its_notes::manager_notes_of_tournament::ManagerNotesOfTournament;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{then, when};
 

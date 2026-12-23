@@ -25,7 +25,7 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
-use croquetscores_application::operations::tournaments::public_knockout_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_knockout_of_tournament::{
     KnockoutToRead, MatchOfKnockout, RoundOfKnockout, SideOfKnockout,
 };
 

@@ -5,7 +5,7 @@
 //! result by its place. The file has no heading of the tournament's pages above it, so it says what
 //! it says of the tournament here. Kept as every public page is, in `reading_tournament_pages.rs`.
 //! Included by the steps of reading a tournament's rankings.
-use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_rankings_of_tournament::{
     CompetitionOfRanking, GameOfRanking, PublicRankingsOfTournament, Rankings, RankingsToRead,
     ResultOfRanking, WhyNoRankings, WinnerOfRanking,
 };

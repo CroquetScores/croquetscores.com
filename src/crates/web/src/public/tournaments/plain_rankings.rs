@@ -4,7 +4,7 @@
 
 use std::sync::LazyLock;
 
-use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_rankings_of_tournament::{
     Rankings, RankingsToRead, WinnerOfRanking,
 };
 use regex::Regex;

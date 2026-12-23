@@ -2,7 +2,7 @@
 //! world of the application's features about accounts and tournaments: askings sent through the
 //! mediator the application's tournaments are stood up in, and what they answered. Included by the
 //! steps of asking for an account's tournaments.
-use croquetscores_application::operations::tournaments::tournaments_of_account::{
+use croquetscores_application::operations::tournaments::itself::tournaments_of_account::{
     TournamentOfAccount, TournamentsOfAccount,
 };
 use croquetscores_domain::accounts::account::AccountId;

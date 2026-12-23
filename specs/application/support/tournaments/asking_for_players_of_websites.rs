@@ -3,8 +3,8 @@
 //! tournaments are stood up in, with nobody signed in, of the website the request came to, and what
 //! was answered, each of the player's tournaments by its name. Included by the steps of asking for
 //! a player of a website.
-use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsite;
-use croquetscores_application::operations::tournaments::searching::{
+use croquetscores_application::operations::tournaments::websites::player_of_website::PlayerOfWebsite;
+use croquetscores_application::operations::tournaments::websites::searching::{
     PlayerOfWebsiteFound, TournamentOfPlayer,
 };
 use cucumber::{then, when};

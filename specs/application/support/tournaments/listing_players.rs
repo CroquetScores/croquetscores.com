@@ -2,7 +2,7 @@
 //! accounts and tournaments: listings sent through the mediator the application's tournaments are
 //! stood up in, of the tournament the scenario asks about, and what they answered, each player
 //! named by what they are called. Included by the steps of listing a tournament's players.
-use croquetscores_application::operations::tournaments::players_of_tournament::{
+use croquetscores_application::operations::tournaments::its_players::players_of_tournament::{
     ListedPlayer, PlayersOfTournament,
 };
 use cucumber::{then, when};

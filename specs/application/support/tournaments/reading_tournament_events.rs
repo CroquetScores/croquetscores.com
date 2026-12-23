@@ -2,7 +2,7 @@
 //! accounts and tournaments: readings asked through the mediator the application's tournaments are
 //! stood up in, of a tournament found where the scenario says or where the tournament it names is
 //! found now, and what they answered. Included by the steps of reading a tournament's events.
-use croquetscores_application::operations::tournaments::events_of_tournament::{
+use croquetscores_application::operations::tournaments::itself::events_of_tournament::{
     EventsOfTournament, EventsOfTournamentAnswered, KeptTournamentEvent,
 };
 use cucumber::{then, when};

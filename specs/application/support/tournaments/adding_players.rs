@@ -2,7 +2,9 @@
 //! accounts and tournaments: addings sent through the mediator the application's tournaments are
 //! stood up in, of the player the scenario describes, to the tournament it looks at, and the player
 //! added, read back from where the tournament is kept. Included by the steps of adding a player.
-use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
+use croquetscores_application::operations::tournaments::its_players::add_player::{
+    AddPlayer, PlayerRequest,
+};
 use croquetscores_domain::tournaments::tournament::Tournament;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayer;
 use cucumber::{given, then, when};

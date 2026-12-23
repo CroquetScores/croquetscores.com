@@ -2,7 +2,7 @@
 //! about accounts and tournaments: the ids the scenario said are asked about, the asking sent
 //! through the mediator the application's tournaments are stood up in, with nobody signed in, and
 //! what was answered. Included by the steps of asking what tournaments are called.
-use croquetscores_application::operations::tournaments::tournaments_named::{
+use croquetscores_application::operations::tournaments::websites::tournaments_named::{
     TournamentNamed, TournamentsNamed,
 };
 use croquetscores_domain::tournaments::tournament::TournamentId;

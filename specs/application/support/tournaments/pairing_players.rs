@@ -4,7 +4,7 @@
 //! tournament it asks about, and what the pairing answered. The pair is a player, so its id is kept
 //! where an adding's is, and the steps of adding players ask about it. Included by the steps of
 //! adding a pair.
-use croquetscores_application::operations::tournaments::add_pair::AddPair;
+use croquetscores_application::operations::tournaments::its_players::add_pair::AddPair;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use cucumber::{given, then, when};
 

@@ -1,11 +1,11 @@
 //! The steps of `placings_of_block.feature`, carried out against
-//! `src/crates/application/src/operations/tournaments/placings_of_block.rs`. A player is named by
+//! `src/crates/application/src/operations/tournaments/its_competitions/placings_of_block.rs`. A player is named by
 //! the name the scenario gave them, which is all a player is here, and the players are in the order
 //! they were named, which is the block's order. Not a harness of cargo's: cucumber reads the
 //! feature and calls these, and there are no tests besides (`AI.md` section 1).
 use std::str::FromStr;
 
-use croquetscores_application::operations::tournaments::placings_of_block::{
+use croquetscores_application::operations::tournaments::its_competitions::placings_of_block::{
     DecidedMatch, PlacedPlayers, PlayerToPlace, TellsApartBy, place_players,
 };
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;

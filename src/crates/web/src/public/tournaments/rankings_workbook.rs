@@ -3,7 +3,7 @@
 //! (`rankings_workbook.feature`). It is in English whatever language the reader chose, since the
 //! people who read it do not choose it.
 
-use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_rankings_of_tournament::{
     Rankings, RankingsToRead,
 };
 use croquetscores_domain::text::Slug;

@@ -2,7 +2,7 @@
 //! how a list is sorted, by its dates or its names, and how a press of a column's heading changes
 //! it.
 
-use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentOfWebsite;
 use croquetscores_domain::text::{by_name, by_name_in};
 
 /// A column a list can be sorted by. The flags' column is not among them: a flag says what it is,

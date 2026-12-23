@@ -4,7 +4,7 @@
 //! looked at, with nobody signed in, and what they told, each player found by their place in the
 //! list or by their name. Included by the steps of asking for the players of a competition for
 //! apps.
-use croquetscores_application::operations::tournaments::players_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::players_for_apps::{
     PlayerForApps, PlayersForApps, PlayersToTell,
 };
 use croquetscores_domain::tournaments::competition::CompetitionId;

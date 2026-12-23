@@ -3,8 +3,8 @@
 //! application's tournaments are stood up in, with nobody signed in, what they answered, and what
 //! was answered the time before, to compare a fingerprint with. Included by the steps of asking for
 //! the fingerprints.
-use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprints;
-use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentFingerprint;
+use croquetscores_application::operations::tournaments::itself::tournament_fingerprints::TournamentFingerprints;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentFingerprint;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

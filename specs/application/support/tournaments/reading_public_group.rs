@@ -5,7 +5,7 @@
 //! summary's steps, in `reading_public_team_summary.rs`, and what every page says of its tournament
 //! in `reading_tournament_pages.rs`. Included by the steps of reading a group of a tournament's
 //! tests.
-use croquetscores_application::operations::tournaments::public_group_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_group_of_tournament::{
     GroupToRead, PublicGroupOfTournament,
 };
 use cucumber::{then, when};

@@ -17,7 +17,7 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::public_players_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_players_of_tournament::{
     PublicPlayersOfTournament, TournamentPlayersToRead,
 };
 

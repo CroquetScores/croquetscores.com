@@ -4,7 +4,9 @@
 //! unless it said otherwise. What came of them is read by the steps every feature about adding a
 //! competition shares, in `support/competitions/adding_competitions.rs`. Included by the steps of
 //! adding a Swiss.
-use croquetscores_application::operations::tournaments::add_swiss::{AddSwiss, SwissRequest};
+use croquetscores_application::operations::tournaments::its_competitions::add_swiss::{
+    AddSwiss, SwissRequest,
+};
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;

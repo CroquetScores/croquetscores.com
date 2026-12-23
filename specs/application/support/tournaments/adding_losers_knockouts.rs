@@ -6,7 +6,7 @@
 //! knockout as it is kept. What came of an adding is read besides by the steps every feature about
 //! adding a competition shares, in `support/competitions/adding_competitions.rs`. Included by the
 //! steps of adding a losers knockout.
-use croquetscores_application::operations::tournaments::add_losers_knockout::AddLosersKnockout;
+use croquetscores_application::operations::tournaments::its_competitions::add_losers_knockout::AddLosersKnockout;
 use croquetscores_domain::tournaments::competition::{Competition, CompetitionId, order_of_place};
 use cucumber::{given, then, when};
 

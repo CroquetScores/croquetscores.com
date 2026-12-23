@@ -20,7 +20,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Method, Request, StatusCode};
 use browser::{Browsing, serve_apart};
-use croquetscores_application::operations::tournaments::tournaments_of_account::TournamentsByAccount as _;
+use croquetscores_application::operations::tournaments::itself::tournaments_of_account::TournamentsByAccount as _;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::tournaments::value_objects::website::Website;

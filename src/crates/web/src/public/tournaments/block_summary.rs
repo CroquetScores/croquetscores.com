@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use croquetscores_application::operations::tournaments::public_block_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_block_of_tournament::{
     BlockToRead, PlayerOfBlock,
 };
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_sides;

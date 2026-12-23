@@ -20,10 +20,10 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::tournaments::players_to_anonymise::{
+use croquetscores_application::operations::tournaments::anonymising::players_to_anonymise::{
     FindsPlayersToAnonymise, PlayerToAnonymise, WritingKind, WritingToAnonymise,
 };
-use croquetscores_application::operations::tournaments::searching::{
+use croquetscores_application::operations::tournaments::websites::searching::{
     CompetitionFound, Limited, PlayerFound, PlayerOfWebsiteFound, SearchByWebsite as Asked,
     TournamentFound, TournamentFoundByName, TournamentOfPlayer,
 };

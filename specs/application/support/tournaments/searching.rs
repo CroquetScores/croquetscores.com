@@ -7,8 +7,8 @@
 //! the steps of searching a website.
 use std::str::FromStr;
 
-use croquetscores_application::operations::tournaments::search::Search;
-use croquetscores_application::operations::tournaments::searching::{
+use croquetscores_application::operations::tournaments::websites::search::Search;
+use croquetscores_application::operations::tournaments::websites::searching::{
     CompetitionFound, PlayerFound, SearchFound, TournamentFoundByName,
 };
 use croquetscores_domain::tournaments::competition::CompetitionId;

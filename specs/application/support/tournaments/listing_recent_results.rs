@@ -4,7 +4,7 @@
 //! scenario chose and at the moment it names. What was answered is said in the words every list of
 //! a website's tournaments shares (`support/tournaments/listing_tournaments_of_website.rs`).
 //! Included by the steps of asking for the recent results.
-use croquetscores_application::operations::tournaments::recent_results::RecentResults;
+use croquetscores_application::operations::tournaments::websites::recent_results::RecentResults;
 use cucumber::when;
 
 use crate::accounts::{Accounts, moment};

@@ -20,7 +20,7 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::public_manager_note_of_tournament::PublicManagerNoteOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::public_manager_note_of_tournament::PublicManagerNoteOfTournament;
 
 use crate::errors::{Failed, not_there};
 use crate::languages::page_words::speaking_of;

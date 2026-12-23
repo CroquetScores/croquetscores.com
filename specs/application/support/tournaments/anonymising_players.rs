@@ -19,7 +19,7 @@ mod recorded;
 #[path = "anonymising_players/writing.rs"]
 mod writing;
 
-use croquetscores_application::operations::tournaments::anonymise_players::{
+use croquetscores_application::operations::tournaments::anonymising::anonymise_players::{
     AnonymisePlayers, ChosenPlayer,
 };
 use croquetscores_domain::id::uuid_of;

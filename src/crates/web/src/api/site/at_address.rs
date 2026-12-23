@@ -20,16 +20,16 @@ use axum::http::StatusCode;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::competition_page::{
+use croquetscores_application::operations::tournaments::itself::events_of_tournament::EventsOfTournament;
+use croquetscores_application::operations::tournaments::itself::tournament_to_change::{
+    ChangingTournament, TournamentToChange,
+};
+use croquetscores_application::operations::tournaments::public_pages::competition_page::{
     CompetitionPage, ReadersPart,
 };
-use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournament;
-use croquetscores_application::operations::tournaments::team_page::TeamPage;
-use croquetscores_application::operations::tournaments::tournament_page::{
+use croquetscores_application::operations::tournaments::public_pages::team_page::TeamPage;
+use croquetscores_application::operations::tournaments::public_pages::tournament_page::{
     PartInTournament, TournamentPage, WhyLeftOut,
-};
-use croquetscores_application::operations::tournaments::tournament_to_change::{
-    ChangingTournament, TournamentToChange,
 };
 use serde_json::{Map, Value, json};
 

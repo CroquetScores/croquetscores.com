@@ -2,7 +2,7 @@
 //! about accounts and tournaments: the query sent through the mediator the application's
 //! tournaments are stood up in, and what it answered. Included by the steps of
 //! `anonymisings_done.feature`.
-use croquetscores_application::operations::tournaments::anonymisings_done::{
+use croquetscores_application::operations::tournaments::anonymising::anonymisings_done::{
     AnonymisingDone, AnonymisingsDone,
 };
 use cucumber::{then, when};

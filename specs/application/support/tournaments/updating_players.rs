@@ -7,8 +7,8 @@
 //! includes both. Included by the steps of correcting a tournament's player.
 use std::str::FromStr;
 
-use croquetscores_application::operations::tournaments::add_player::PlayerRequest;
-use croquetscores_application::operations::tournaments::update_player::UpdatePlayer;
+use croquetscores_application::operations::tournaments::its_players::add_player::PlayerRequest;
+use croquetscores_application::operations::tournaments::its_players::update_player::UpdatePlayer;
 use croquetscores_domain::tournaments::tournament_player::{TournamentPlayer, TournamentPlayerId};
 use cucumber::{given, then, when};
 

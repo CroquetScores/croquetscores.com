@@ -10,7 +10,7 @@ use axum::http::StatusCode;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
+use croquetscores_application::operations::tournaments::itself::create_tournament::CreateTournament;
 
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::with_headers;

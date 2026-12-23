@@ -3,7 +3,7 @@
 //! the mediator the application's tournaments are stood up in, about the tournament the scenario
 //! looks at, and what the managers were emailed, read from what each email is filled with, since
 //! how it is worded is the writer's. Included by the steps of deleting a tournament.
-use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournament;
+use croquetscores_application::operations::tournaments::itself::delete_tournament::DeleteTournament;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, SeenEmail};

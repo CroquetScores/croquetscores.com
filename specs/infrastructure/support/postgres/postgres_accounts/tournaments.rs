@@ -20,9 +20,9 @@ use croquetscores_application::operations::accounts::identify_api_key::IdentifyA
 use croquetscores_application::operations::accounts::revoke_api_key::{
     RevokeApiKeyHandler, RevokeApiKeyValidator,
 };
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournamentHandler;
-use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::{
+use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentsWith;
+use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournamentHandler;
+use croquetscores_application::operations::tournaments::itself::what_a_key_may_do_in_tournament::{
     WhatAKeyMayDoInTournamentHandler, WhatAReaderMayDoInTournamentHandler,
 };
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;

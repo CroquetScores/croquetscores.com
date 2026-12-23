@@ -18,11 +18,11 @@ use axum::response::Response;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::accounts::account_profile::AccountProfile;
-use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsite;
-use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccount;
-use croquetscores_application::operations::tournaments::tournaments_of_account::{
+use croquetscores_application::operations::tournaments::itself::tournament_years_of_account::TournamentYearsOfAccount;
+use croquetscores_application::operations::tournaments::itself::tournaments_of_account::{
     TournamentOfAccount, TournamentsOfAccount,
 };
+use croquetscores_application::operations::tournaments::websites::tournament_names_of_website::TournamentNamesOfWebsite;
 use serde_json::{Map, Value, json};
 
 use crate::api::v1::of_tournaments::tournaments::asked_in;

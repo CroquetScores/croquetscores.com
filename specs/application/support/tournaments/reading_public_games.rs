@@ -4,10 +4,10 @@
 //! game found by its place in the list, and each of its players by whether they won it or lost it.
 //! What every page says of its tournament is in `reading_tournament_pages.rs`. Included by the
 //! steps of reading a tournament's games.
-use croquetscores_application::operations::tournaments::games_of_tournament::{
+use croquetscores_application::operations::tournaments::its_competitions::games_of_tournament::{
     GameOfTournament, GamesOfTournament, TournamentGamesToRead,
 };
-use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PlayerInGame;
+use croquetscores_application::operations::tournaments::public_pages::public_swiss_of_tournament::PlayerInGame;
 use cucumber::{then, when};
 
 use crate::accounts::{Accounts, moment};

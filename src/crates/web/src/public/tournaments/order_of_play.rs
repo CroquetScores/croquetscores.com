@@ -7,14 +7,14 @@
 use std::collections::HashMap;
 
 use axum::http::request::Parts;
-use croquetscores_application::operations::tournaments::public_block_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_block_of_tournament::{
     BlockToRead, PlayerOfBlock,
 };
-use croquetscores_application::operations::tournaments::public_knockout_of_tournament::KnockoutToRead;
-use croquetscores_application::operations::tournaments::public_swiss_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_knockout_of_tournament::KnockoutToRead;
+use croquetscores_application::operations::tournaments::public_pages::public_swiss_of_tournament::{
     PlayerInGame, SwissToRead,
 };
-use croquetscores_application::operations::tournaments::public_test_of_tournament::TestToRead;
+use croquetscores_application::operations::tournaments::public_pages::public_test_of_tournament::TestToRead;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;

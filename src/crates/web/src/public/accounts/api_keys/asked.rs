@@ -9,9 +9,9 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::api_keys_of_account::{
     ApiKeyShown, ApiKeysOfAccount,
 };
-use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
-use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYear;
-use croquetscores_application::operations::tournaments::tournaments_of_website::{
+use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYears;
+use croquetscores_application::operations::tournaments::websites::tournaments_in_year::TournamentsInYear;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::{
     FilterChosen, TournamentOfWebsite,
 };
 use croquetscores_domain::tournaments::value_objects::sports::sports_offered;

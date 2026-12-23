@@ -26,7 +26,7 @@ use axum::http::request::Parts;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::addresses_of_website::AddressesOfWebsite;
+use croquetscores_application::operations::tournaments::websites::addresses_of_website::AddressesOfWebsite;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::discovery::search_engines::{self, vary_by_host};

@@ -58,9 +58,9 @@ use croquetscores_application::operations::accounts::what_a_confirmation_link_is
 use croquetscores_application::operations::accounts::what_a_forgetting_link_is_worth::WhatAForgettingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_moving_link_is_worth::WhatAMovingLinkIsWorthHandler;
 use croquetscores_application::operations::accounts::what_a_set_new_password_link_is_worth::WhatASetNewPasswordLinkIsWorthHandler;
-use croquetscores_application::operations::tournaments::tournament_years::TournamentYearsHandler;
-use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYearHandler;
-use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamedHandler;
+use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYearsHandler;
+use croquetscores_application::operations::tournaments::websites::tournaments_in_year::TournamentsInYearHandler;
+use croquetscores_application::operations::tournaments::websites::tournaments_named::TournamentsNamedHandler;
 use croquetscores_application::ports::email_sender::EmailSender;
 use croquetscores_application::ports::email_writer::EmailWriter;
 use croquetscores_domain::accounts::account::AccountState;

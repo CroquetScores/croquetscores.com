@@ -16,8 +16,8 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::public_group_of_tournament::PublicGroupOfTournament;
-use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::public_group_of_tournament::PublicGroupOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::CompetitionOfTournament;
 
 use crate::errors::{Failed, not_there};
 use crate::languages::page_words::speaking_of;

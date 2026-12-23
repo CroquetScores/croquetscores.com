@@ -19,7 +19,7 @@ use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::competitions::competition_operations::{competition_of, told_of};
-use crate::operations::tournaments::tournament_operations::{
+use crate::operations::tournaments::itself::tournament_operations::{
     asked_by, refuse_unless_managed_or_scored_by, tournament_for,
 };
 use crate::ports::event_store::EventStore;

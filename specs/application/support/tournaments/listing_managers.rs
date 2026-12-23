@@ -2,7 +2,7 @@
 //! accounts and tournaments: listings asked through the mediator the application's tournaments are
 //! stood up in, about the tournament the scenario looks at, and what they answered, each manager
 //! found by its account's id. Included by the steps of listing the managers.
-use croquetscores_application::operations::tournaments::managers_of_tournament::{
+use croquetscores_application::operations::tournaments::its_people::managers_of_tournament::{
     ListedManager, ManagersListed, ManagersOfTournament,
 };
 use cucumber::{then, when};

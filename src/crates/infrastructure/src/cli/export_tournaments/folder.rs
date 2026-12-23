@@ -6,10 +6,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprints;
-use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
-use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYear;
-use croquetscores_application::operations::tournaments::tournaments_of_website::FilterChosen;
+use croquetscores_application::operations::tournaments::itself::tournament_fingerprints::TournamentFingerprints;
+use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYears;
+use croquetscores_application::operations::tournaments::websites::tournaments_in_year::TournamentsInYear;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::FilterChosen;
 
 use super::recorded::Recorded;
 use super::written::file_of;

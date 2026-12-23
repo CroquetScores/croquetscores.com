@@ -11,9 +11,9 @@ use axum::extract::{Path, Request, State};
 use axum::response::Response;
 use axum::routing::{MethodRouter, post};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::archive_team::ArchiveTeam;
-use croquetscores_application::operations::tournaments::move_team::MoveTeam;
-use croquetscores_application::operations::tournaments::restore_team::RestoreTeam;
+use croquetscores_application::operations::tournaments::its_teams::archive_team::ArchiveTeam;
+use croquetscores_application::operations::tournaments::its_teams::move_team::MoveTeam;
+use croquetscores_application::operations::tournaments::its_teams::restore_team::RestoreTeam;
 
 use crate::api::v1::actions::Action;
 use crate::api::v1::rate_limit::Allowances;

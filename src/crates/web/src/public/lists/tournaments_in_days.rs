@@ -18,8 +18,8 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
-use croquetscores_application::operations::tournaments::tournaments_in_days::{
+use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYears;
+use croquetscores_application::operations::tournaments::websites::tournaments_in_days::{
     TournamentsInDays, TournamentsPage, TournamentsSorting,
 };
 use croquetscores_domain::tournaments::value_objects::website::Website;

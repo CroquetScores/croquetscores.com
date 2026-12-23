@@ -16,7 +16,7 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::public_commentaries_of_tournament::PublicCommentariesOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::public_commentaries_of_tournament::PublicCommentariesOfTournament;
 
 use crate::errors::{Failed, not_there};
 use crate::languages::page_words::speaking_of;

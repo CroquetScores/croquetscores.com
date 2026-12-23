@@ -11,10 +11,10 @@ use axum::extract::{Request, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::tournaments_changed_year::{
+use croquetscores_application::operations::tournaments::for_apps::tournaments_for_apps::TournamentsForAppsPage;
+use croquetscores_application::operations::tournaments::itself::tournaments_changed_year::{
     TournamentYearChanged, TournamentsChangedYear,
 };
-use croquetscores_application::operations::tournaments::tournaments_for_apps::TournamentsForAppsPage;
 use croquetscores_domain::refused::Refused;
 
 use crate::api::v1::api_key::refuse_key;

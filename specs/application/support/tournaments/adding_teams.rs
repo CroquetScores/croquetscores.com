@@ -3,7 +3,9 @@
 //! stood up in, of the team the scenario describes, to the tournament it looks at, and the team
 //! added, read back from where the tournament is kept, which the scenario then looks at. Included
 //! by the steps of adding a team.
-use croquetscores_application::operations::tournaments::add_team::{AddTeam, TeamRequest};
+use croquetscores_application::operations::tournaments::its_teams::add_team::{
+    AddTeam, TeamRequest,
+};
 use croquetscores_domain::tournaments::team::Team;
 use cucumber::{given, then, when};
 

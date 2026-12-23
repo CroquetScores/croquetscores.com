@@ -4,7 +4,7 @@
 //! the years answered are is said by the steps of asking for a website's years, in
 //! `listing_tournament_years.rs`, which read the same answer. Included by the steps of asking for
 //! an account's years.
-use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccount;
+use croquetscores_application::operations::tournaments::itself::tournament_years_of_account::TournamentYearsOfAccount;
 use croquetscores_domain::accounts::account::AccountId;
 use cucumber::when;
 

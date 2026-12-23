@@ -16,12 +16,16 @@ use axum::extract::{Path, Request, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::add_block::{AddBlock, BlockRequest};
-use croquetscores_application::operations::tournaments::add_knockout::{
+use croquetscores_application::operations::tournaments::its_competitions::add_block::{
+    AddBlock, BlockRequest,
+};
+use croquetscores_application::operations::tournaments::its_competitions::add_knockout::{
     AddKnockout, KnockoutRequest, LosersKnockoutRequest,
 };
-use croquetscores_application::operations::tournaments::add_losers_knockout::AddLosersKnockout;
-use croquetscores_application::operations::tournaments::add_swiss::{AddSwiss, SwissRequest};
+use croquetscores_application::operations::tournaments::its_competitions::add_losers_knockout::AddLosersKnockout;
+use croquetscores_application::operations::tournaments::its_competitions::add_swiss::{
+    AddSwiss, SwissRequest,
+};
 use serde_json::Value;
 
 use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};

@@ -6,8 +6,8 @@
 //! team's player, and of each feature that needs one corrected.
 use std::str::FromStr;
 
-use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
-use croquetscores_application::operations::tournaments::update_team_player::UpdateTeamPlayer;
+use croquetscores_application::operations::tournaments::its_teams::add_team_player::TeamPlayerRequest;
+use croquetscores_application::operations::tournaments::its_teams::update_team_player::UpdateTeamPlayer;
 use croquetscores_domain::tournaments::team_player::{TeamPlayer, TeamPlayerId};
 use cucumber::{given, then, when};
 

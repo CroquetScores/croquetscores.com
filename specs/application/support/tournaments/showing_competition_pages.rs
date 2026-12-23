@@ -2,7 +2,7 @@
 //! features about accounts and tournaments: pages asked for through the mediator the application's
 //! tournaments are stood up in, as the address in the reader's browser names them, and what they
 //! answered. Included by the steps of showing a competition's page.
-use croquetscores_application::operations::tournaments::competition_page::{
+use croquetscores_application::operations::tournaments::public_pages::competition_page::{
     CompetitionAsPaged, CompetitionPage, PagedKind, ReadersPart,
 };
 use cucumber::{then, when};

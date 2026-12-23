@@ -27,8 +27,8 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
-use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYear;
+use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYears;
+use croquetscores_application::operations::tournaments::websites::tournaments_in_year::TournamentsInYear;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 
 use crate::errors::{Failed, not_there};

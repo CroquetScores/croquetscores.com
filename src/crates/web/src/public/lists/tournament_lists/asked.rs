@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use axum::http::header::LOCATION;
 use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::operations::tournaments::tournaments_of_website::FilterChosen;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::FilterChosen;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::readers::remembered_filter::{

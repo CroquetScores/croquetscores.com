@@ -5,7 +5,7 @@
 //! in `support/tournaments/adding_players.rs`, which read the player added back. Included by the
 //! steps of changing a player's world ranking name, and of changing a team player's, which say what
 //! the name is to be with them.
-use croquetscores_application::operations::tournaments::change_player_world_ranking_name::ChangePlayerWorldRankingName;
+use croquetscores_application::operations::tournaments::its_players::change_player_world_ranking_name::ChangePlayerWorldRankingName;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use cucumber::{given, when};
 

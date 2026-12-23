@@ -6,10 +6,10 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::tournament_for_readers::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CompetitionOfTournament, GroupOfTest, TeamsOfTest,
 };
-use croquetscores_application::operations::tournaments::tournament_pages::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_pages::{
     CompetitionInUse, CompetitionOfPage, PeopleOfTournament, PlayerOfPage, PlayerOfTournamentPage,
     TeamOfTournamentPage, TeamPlayerOfTournamentPage, TournamentOfPage, TournamentPages as Asked,
 };

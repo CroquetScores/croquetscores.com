@@ -2,7 +2,9 @@
 //! about accounts and tournaments: askings sent through the mediator the application's tournaments
 //! are stood up in, as the browser's address names the page, by the tournament's address and the
 //! team's slug after it, and what they answered. Included by the steps of `team_page.feature`.
-use croquetscores_application::operations::tournaments::team_page::{TeamAsPaged, TeamPage};
+use croquetscores_application::operations::tournaments::public_pages::team_page::{
+    TeamAsPaged, TeamPage,
+};
 use cucumber::{then, when};
 
 use crate::accounts::Accounts;

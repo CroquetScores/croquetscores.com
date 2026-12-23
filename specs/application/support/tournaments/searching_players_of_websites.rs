@@ -5,8 +5,8 @@
 //! the same words, by the steps in `support/tournaments/searching.rs`. Only what those steps say of
 //! players means anything after it: a tournament or a competition is never found, whatever the
 //! website has. Included by the steps of searching a website for players.
-use croquetscores_application::operations::tournaments::search_players_of_website::SearchPlayersOfWebsite;
-use croquetscores_application::operations::tournaments::searching::SearchFound;
+use croquetscores_application::operations::tournaments::websites::search_players_of_website::SearchPlayersOfWebsite;
+use croquetscores_application::operations::tournaments::websites::searching::SearchFound;
 use cucumber::when;
 
 use crate::accounts::Accounts;

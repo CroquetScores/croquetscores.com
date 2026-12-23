@@ -14,11 +14,11 @@ use axum::http::request::Parts;
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::public_swiss_of_tournament::PlayerInGame;
-use croquetscores_application::operations::tournaments::tournament_for_readers::{
+use croquetscores_application::operations::tournaments::public_pages::public_swiss_of_tournament::PlayerInGame;
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CompetitionOfTournament, GroupOfTest,
 };
-use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
+use croquetscores_application::operations::tournaments::public_pages::tournament_of_page::TournamentHeading;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::flags::Flags;

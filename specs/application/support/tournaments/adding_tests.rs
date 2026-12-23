@@ -6,8 +6,8 @@
 //! it said otherwise; and what the test added is, read from the tournament. What every feature
 //! about adding a competition reads besides is in `support/competitions/adding_competitions.rs`.
 //! Included by the steps of adding a test.
-use croquetscores_application::operations::tournaments::add_test::AddTest;
-use croquetscores_application::operations::tournaments::test_operations::TestRequest;
+use croquetscores_application::operations::tournaments::its_competitions::add_test::AddTest;
+use croquetscores_application::operations::tournaments::its_competitions::test_operations::TestRequest;
 use croquetscores_domain::tournaments::team::TeamId;
 use croquetscores_domain::tournaments::tournament::CompetitionShape;
 use cucumber::{given, then, when};

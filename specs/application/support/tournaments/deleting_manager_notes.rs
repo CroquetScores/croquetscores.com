@@ -1,7 +1,7 @@
 //! The steps of deleting a manager note, over the world of the application's features about manager
 //! notes: deletings sent through the mediator the application's tournaments are stood up in, about
 //! the note the scenario names by its title. Included by the steps of deleting a manager note.
-use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::delete_manager_note::DeleteManagerNote;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{then, when};

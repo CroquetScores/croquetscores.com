@@ -6,8 +6,8 @@
 //! shares, in `support/competitions/updating_competitions.rs`, and what came of them is read by
 //! those of adding a test, in `support/tournaments/adding_tests.rs`, and of adding any competition,
 //! in `support/competitions/adding_competitions.rs`. Included by the steps of correcting a test.
-use croquetscores_application::operations::tournaments::test_operations::TestRequest;
-use croquetscores_application::operations::tournaments::update_test::UpdateTest;
+use croquetscores_application::operations::tournaments::its_competitions::test_operations::TestRequest;
+use croquetscores_application::operations::tournaments::its_competitions::update_test::UpdateTest;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::team::TeamId;
 use croquetscores_domain::tournaments::tournament::{CompetitionInTournament, CompetitionShape};

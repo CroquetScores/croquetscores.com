@@ -5,7 +5,7 @@
 //! about the note answered are worded as `asking_for_manager_notes_to_edit.rs` words its own, since
 //! they say the same of another answer; no feature includes both. Included by the steps of reading
 //! a note.
-use croquetscores_application::operations::tournaments::public_manager_note_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_manager_note_of_tournament::{
     PublicManagerNote, PublicManagerNoteOfTournament, TournamentManagerNoteToRead,
 };
 use cucumber::{then, when};

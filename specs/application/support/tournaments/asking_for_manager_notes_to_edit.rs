@@ -2,7 +2,7 @@
 //! about manager notes: askings sent through the mediator the application's tournaments are stood
 //! up in, about the note the scenario names by its title, and what they answered. Included by the
 //! steps of asking for a manager note to edit.
-use croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteToEdit;
+use croquetscores_application::operations::tournaments::its_notes::manager_note_to_edit::ManagerNoteToEdit;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{then, when};
@@ -42,8 +42,8 @@ impl Accounts {
     /// refused.
     fn the_manager_note_answered(
         &self,
-    ) -> &croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteAsItIs
-    {
+    ) -> &croquetscores_application::operations::tournaments::its_notes::manager_note_to_edit::ManagerNoteAsItIs
+{
         self.manager_notes
             .to_edit
             .as_ref()

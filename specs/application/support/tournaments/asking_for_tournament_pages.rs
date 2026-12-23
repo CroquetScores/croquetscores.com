@@ -3,7 +3,7 @@
 //! application's tournaments are stood up in, of a tournament found where the scenario says or
 //! where the tournament it names is found now, and what they answered. Included by the steps of
 //! asking for a tournament's page.
-use croquetscores_application::operations::tournaments::tournament_page::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_page::{
     PartInTournament, TournamentAsPaged, TournamentPage, WhyLeftOut,
 };
 use cucumber::{then, when};

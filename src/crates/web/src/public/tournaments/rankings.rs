@@ -22,7 +22,7 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_rankings_of_tournament::{
     PublicRankingsOfTournament, Rankings, RankingsToRead, WhyNoRankings,
 };
 

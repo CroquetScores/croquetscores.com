@@ -4,8 +4,10 @@
 //! what they represent and not who they are. Archiving, restoring and changing a player are made to
 //! the tournament through the domain, as its manager would, and kept, since they are not yet
 //! operations of their own. Included by the steps of the feature about finding them.
-use croquetscores_application::operations::tournaments::add_player::{AddPlayer, PlayerRequest};
-use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatching;
+use croquetscores_application::operations::tournaments::its_players::add_player::{
+    AddPlayer, PlayerRequest,
+};
+use croquetscores_application::operations::tournaments::its_players::representing_matching::RepresentingMatching;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::asker::Asker;
 use croquetscores_domain::read_only_date::ReadOnlyDate;

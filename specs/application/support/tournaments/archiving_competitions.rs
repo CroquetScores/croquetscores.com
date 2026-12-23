@@ -5,7 +5,7 @@
 //! competition a request asks about is found as correcting one finds it, in
 //! `support/competitions/updating_competitions.rs`. Included by the steps of each feature that
 //! archives a competition, or asks whether one is, as restoring one does.
-use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetition;
+use croquetscores_application::operations::tournaments::its_competitions::archive_competition::ArchiveCompetition;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

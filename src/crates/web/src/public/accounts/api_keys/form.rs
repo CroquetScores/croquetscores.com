@@ -4,7 +4,7 @@
 use crate::languages::page_words::Speaking;
 use crate::page::dialog::{Dialog, Field, Kind, OnlyWhen, SelectOption};
 use crate::page::form::Typed;
-use croquetscores_application::operations::tournaments::tournaments_named::TournamentNamed;
+use croquetscores_application::operations::tournaments::websites::tournaments_named::TournamentNamed;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use std::collections::HashMap;
 

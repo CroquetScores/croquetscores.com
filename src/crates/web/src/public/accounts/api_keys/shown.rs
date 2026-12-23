@@ -15,7 +15,7 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::tournaments_named::TournamentsNamed;
+use croquetscores_application::operations::tournaments::websites::tournaments_named::TournamentsNamed;
 
 use super::asked::{keys_of, years_of};
 use super::drawn::{key_shown, revoke_dialog};

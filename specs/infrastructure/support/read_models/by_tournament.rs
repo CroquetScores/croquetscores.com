@@ -9,7 +9,7 @@ mod lookup;
 use lookup::Lookup;
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::tournament_for_readers::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CommentRead, CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries as _,
 };
 use croquetscores_application::ports::projection::Projection;

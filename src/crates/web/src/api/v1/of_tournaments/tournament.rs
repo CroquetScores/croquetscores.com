@@ -16,9 +16,9 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::tournament_contents::TournamentForAppsRead;
-use croquetscores_application::operations::tournaments::tournament_for_apps::TournamentForApps;
-use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddresses;
+use croquetscores_application::operations::tournaments::for_apps::tournament_for_apps::TournamentForApps;
+use croquetscores_application::operations::tournaments::itself::tournament_contents::TournamentForAppsRead;
+use croquetscores_application::operations::tournaments::websites::tournaments_at_addresses::TournamentsAtAddresses;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 

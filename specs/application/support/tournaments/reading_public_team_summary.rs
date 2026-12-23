@@ -5,11 +5,11 @@
 //! the summary does, so these read them of a group answered as well. What every page says of its
 //! tournament is in `reading_tournament_pages.rs`. Included by the steps of reading a tournament's
 //! team summary and a group of its tests.
-use croquetscores_application::operations::tournaments::public_group_of_tournament::GroupToRead;
-use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_group_of_tournament::GroupToRead;
+use croquetscores_application::operations::tournaments::public_pages::public_team_summary_of_tournament::{
     PublicTeamSummaryOfTournament, TeamSummaryToRead,
 };
-use croquetscores_application::operations::tournaments::team_standings::TeamStanding;
+use croquetscores_application::operations::tournaments::its_competitions::team_standings::TeamStanding;
 use cucumber::{then, when};
 
 use crate::accounts::Accounts;

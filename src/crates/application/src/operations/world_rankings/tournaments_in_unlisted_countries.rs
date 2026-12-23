@@ -14,7 +14,7 @@ use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::role_operations::administrator_asking;
-use crate::operations::tournaments::tournaments_of_website::TournamentsByWebsite;
+use crate::operations::tournaments::websites::tournaments_of_website::TournamentsByWebsite;
 use crate::ports::event_store::EventStore;
 use crate::ports::world_ranking_countries::WorldRankingCountries;
 use crate::ports::world_ranking_lists::WorldRankingSport;

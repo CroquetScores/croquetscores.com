@@ -3,7 +3,7 @@
 //! in, about the tournament the scenario looks at, and a tournament restored before the request a
 //! scenario is about. Included by the steps of restoring a tournament, and of the lists a restored
 //! tournament comes back to.
-use croquetscores_application::operations::tournaments::restore_tournament::RestoreTournament;
+use croquetscores_application::operations::tournaments::itself::restore_tournament::RestoreTournament;
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;

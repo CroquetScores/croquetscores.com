@@ -10,10 +10,10 @@
 //! tournaments is said here for those and for the archived as well
 //! (`support/tournaments/asking_for_archived_tournaments.rs`). Included by the steps of asking for
 //! any of them.
-use croquetscores_application::operations::tournaments::tournaments_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::tournaments_for_apps::{
     TournamentsForApps, TournamentsForAppsPage,
 };
-use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentChanged;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentChanged;
 use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, moment};

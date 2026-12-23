@@ -20,7 +20,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::events_of_tournament::{
+use croquetscores_application::operations::tournaments::itself::events_of_tournament::{
     KeptTournamentEvent, TournamentEvents,
 };
 use croquetscores_domain::tournaments::tournament::TournamentId;

@@ -202,7 +202,7 @@ pub trait KeepsCommentaries: Send + Sync {
     async fn commentaries_of(
         &self,
         tournament: &TournamentId,
-    ) -> Vec<croquetscores_application::operations::tournaments::tournament_for_readers::CommentaryListed>;
+    ) -> Vec<croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::CommentaryListed>;
 
     /// The commentary, as a command would load it, or nothing where nothing is kept of it.
     ///
@@ -232,9 +232,9 @@ pub struct Commentaries {
     pub comments: Vec<(String, CommentId)>,
     /// The startings waiting to be sent at once.
     pub starting:
-        Vec<croquetscores_application::operations::tournaments::start_commentary::StartCommentary>,
+        Vec<croquetscores_application::operations::tournaments::its_commentaries::start_commentary::StartCommentary>,
     /// The changings of titles waiting to be sent at once, with them.
-    pub changing: Vec<croquetscores_application::operations::tournaments::change_commentary_title::ChangeCommentaryTitle>,
+    pub changing: Vec<croquetscores_application::operations::tournaments::its_commentaries::change_commentary_title::ChangeCommentaryTitle>,
     /// Waited at, once, by each of two requests sent at once, just after each has read what it
     /// decides by: set while they are sent and nowhere else, so that the two are underway at the
     /// same moment and not one done before the other begins.
@@ -253,7 +253,7 @@ pub trait KeepsManagerNotes: Send + Sync {
     async fn manager_notes_of(
         &self,
         tournament: &TournamentId,
-    ) -> Vec<croquetscores_application::operations::tournaments::manager_note_operations::ManagerNoteHeading>;
+    ) -> Vec<croquetscores_application::operations::tournaments::its_notes::manager_note_operations::ManagerNoteHeading>;
 
     /// The note, as a command would load it, or nothing where nothing is kept of it.
     ///
@@ -282,12 +282,12 @@ pub struct ManagerNotes {
     pub added: Option<ManagerNoteId>,
     /// What the last asking for a note to edit answered.
     pub to_edit: Option<
-        croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteAsItIs,
+        croquetscores_application::operations::tournaments::its_notes::manager_note_to_edit::ManagerNoteAsItIs,
     >,
     /// What the last listing of a tournament's notes answered.
     pub listed: Option<
         Vec<
-            croquetscores_application::operations::tournaments::manager_note_operations::ManagerNoteHeading,
+            croquetscores_application::operations::tournaments::its_notes::manager_note_operations::ManagerNoteHeading,
         >,
     >,
     /// Every note the scenario has had added, by the title it was added with, so that one deleted,
@@ -295,7 +295,7 @@ pub struct ManagerNotes {
     pub known: Vec<(String, ManagerNoteId)>,
     /// The addings waiting to be sent at once.
     pub adding:
-        Vec<croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote>,
+        Vec<croquetscores_application::operations::tournaments::its_notes::add_manager_note::AddManagerNote>,
     /// Waited at, once, by each of two requests sent at once, just after each has read what it
     /// decides by: set while they are sent and nowhere else, so that the two are underway at the
     /// same moment and not one done before the other begins.

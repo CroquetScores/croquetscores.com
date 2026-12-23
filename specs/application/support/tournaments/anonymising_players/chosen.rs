@@ -2,7 +2,7 @@
 //! players chosen, the request sent, and what the tournaments are afterwards.
 
 use crate::accounts::Accounts;
-use croquetscores_application::operations::tournaments::anonymise_players::ChosenPlayer;
+use croquetscores_application::operations::tournaments::anonymising::anonymise_players::ChosenPlayer;
 use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::tournaments::anonymised_player::anonymised_name_of;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};

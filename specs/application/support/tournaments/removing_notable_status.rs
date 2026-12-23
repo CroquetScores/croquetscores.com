@@ -4,7 +4,7 @@
 //! managers were emailed is read from what each email is filled with, in the steps every feature
 //! about tournaments shares (`tournaments.rs`). Included by the steps of removing a tournament's
 //! status.
-use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatus;
+use croquetscores_application::operations::tournaments::itself::remove_notable_status::RemoveNotableStatus;
 use cucumber::when;
 
 use crate::accounts::Accounts;

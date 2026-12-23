@@ -2,7 +2,7 @@
 //! accounts and tournaments: listings asked through the mediator the application's tournaments are
 //! stood up in, about the tournament the scenario looks at, and what they answered, each scorer
 //! found by its account's id. Included by the steps of listing the scorers.
-use croquetscores_application::operations::tournaments::scorers_of_tournament::{
+use croquetscores_application::operations::tournaments::its_people::scorers_of_tournament::{
     ListedScorer, ScorersOfTournament,
 };
 use cucumber::{then, when};

@@ -5,8 +5,8 @@
 //! back from where the tournament is kept. Included by the steps of correcting a team.
 use std::str::FromStr;
 
-use croquetscores_application::operations::tournaments::add_team::TeamRequest;
-use croquetscores_application::operations::tournaments::update_team::UpdateTeam;
+use croquetscores_application::operations::tournaments::its_teams::add_team::TeamRequest;
+use croquetscores_application::operations::tournaments::its_teams::update_team::UpdateTeam;
 use croquetscores_domain::tournaments::team::{Team, TeamId};
 use cucumber::{given, then, when};
 

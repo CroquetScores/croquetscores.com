@@ -6,7 +6,7 @@ use std::sync::atomic::Ordering;
 
 use super::{Export, FOLDERS, PASSWORD_ADDRESS, Script, export, export_mut, git, run_git};
 use crate::accounts::{Accounts, TournamentSaid};
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
+use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournament;
 use cucumber::given;
 
 /// Makes a folder of the scenario's own for the export, a Git repository with nothing in it, and a

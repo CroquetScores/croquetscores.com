@@ -6,8 +6,8 @@
 //! shares, in `support/competitions/updating_competitions.rs`, and what came of them is read by
 //! those every feature about adding one shares, in `support/competitions/adding_competitions.rs`.
 //! Included by the steps of correcting a block.
-use croquetscores_application::operations::tournaments::add_block::BlockRequest;
-use croquetscores_application::operations::tournaments::update_block::UpdateBlock;
+use croquetscores_application::operations::tournaments::its_competitions::add_block::BlockRequest;
+use croquetscores_application::operations::tournaments::its_competitions::update_block::UpdateBlock;
 use croquetscores_domain::tournaments::tournament::{CompetitionInTournament, CompetitionShape};
 use cucumber::{given, when};
 

@@ -15,11 +15,11 @@ use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
 use axum::response::Response;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote;
-use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
-use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
-use croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteToEdit;
-use croquetscores_application::operations::tournaments::manager_notes_of_tournament::ManagerNotesOfTournament;
+use croquetscores_application::operations::tournaments::its_notes::add_manager_note::AddManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::delete_manager_note::DeleteManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::edit_manager_note::EditManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::manager_note_to_edit::ManagerNoteToEdit;
+use croquetscores_application::operations::tournaments::its_notes::manager_notes_of_tournament::ManagerNotesOfTournament;
 
 use crate::api::v1::conditional::{object, text};
 use crate::api::v1::rate_limit::Allowances;

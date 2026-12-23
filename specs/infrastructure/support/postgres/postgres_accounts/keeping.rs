@@ -8,10 +8,10 @@ use crate::accounts::{
 use crate::imported_passwords::old_hash_of;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::manager_note_operations::{
+use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::{
     ManagerNoteHeading, TournamentManagerNotes,
 };
-use croquetscores_application::operations::tournaments::tournament_for_readers::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CommentaryListed, TournamentCommentaries,
 };
 use croquetscores_application::ports::emails_written::{EmailsWritten, WrittenTo};

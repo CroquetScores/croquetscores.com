@@ -22,7 +22,7 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::games_of_tournament::{
+use croquetscores_application::operations::tournaments::its_competitions::games_of_tournament::{
     GameOfTournament, GamesOfTournament,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

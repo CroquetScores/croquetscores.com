@@ -2,7 +2,7 @@
 //! features about accounts and tournaments: makings sent through the mediator the application's
 //! tournaments are stood up in, of the address typed, about the tournament the scenario looks at.
 //! Included by the steps of making a scorer.
-use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
+use croquetscores_application::operations::tournaments::its_people::add_scorer::AddScorer;
 use cucumber::when;
 
 use crate::accounts::Accounts;

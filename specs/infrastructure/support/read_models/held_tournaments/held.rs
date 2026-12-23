@@ -1,7 +1,7 @@
 //! The steps of the tournaments read models' world, in `support/read_models/held_tournaments.rs`,
 //! that read back what the read model holds of a tournament.
 
-use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentOfWebsite;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use cucumber::{then, when};
 use std::str::FromStr;

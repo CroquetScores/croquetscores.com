@@ -4,7 +4,7 @@
 //! signed in, to the website the request came to. What was answered is said in the words every list
 //! of a website's tournaments shares (`support/tournaments/listing_tournaments_of_website.rs`).
 //! Included by the steps of asking for the tournaments at some addresses.
-use croquetscores_application::operations::tournaments::tournaments_at_addresses::TournamentsAtAddresses;
+use croquetscores_application::operations::tournaments::websites::tournaments_at_addresses::TournamentsAtAddresses;
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;

@@ -13,9 +13,9 @@ use axum::http::StatusCode;
 use axum::response::Response;
 use axum::routing::{post, put};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::add_pair::AddPair;
-use croquetscores_application::operations::tournaments::add_players::AddPlayers;
-use croquetscores_application::operations::tournaments::change_player_world_ranking_name::ChangePlayerWorldRankingName;
+use croquetscores_application::operations::tournaments::its_players::add_pair::AddPair;
+use croquetscores_application::operations::tournaments::its_players::add_players::AddPlayers;
+use croquetscores_application::operations::tournaments::its_players::change_player_world_ranking_name::ChangePlayerWorldRankingName;
 use serde_json::{Value, json};
 
 use super::{done, not_to_keep, signed_in_or_refused};

@@ -3,7 +3,7 @@
 //! are stood up in, by the tournament's address, with nobody signed in, and what they answered,
 //! each player and team named by what it is called. What every page says of its tournament is in
 //! `reading_tournament_pages.rs`. Included by the steps of reading a tournament's players.
-use croquetscores_application::operations::tournaments::public_players_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_players_of_tournament::{
     PlayerOfPlayers, PublicPlayersOfTournament, TeamOfPlayers, TeamPlayerOfPlayers,
     TournamentPlayersToRead,
 };

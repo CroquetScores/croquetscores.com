@@ -16,7 +16,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::anonymisings_done::FindsAnonymisings;
+use croquetscores_application::operations::tournaments::anonymising::anonymisings_done::FindsAnonymisings;
 use croquetscores_domain::anonymisings::anonymising::AnonymisingId;
 
 use crate::database::unit_of_work::UnitOfWork;

@@ -26,7 +26,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::validation_behaviour::broken_by;
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
-use croquetscores_application::operations::tournaments::public_commentary_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_commentary_of_tournament::{
     PublicComment, PublicCommentary, PublicCommentaryOfTournament, TournamentCommentaryToRead,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

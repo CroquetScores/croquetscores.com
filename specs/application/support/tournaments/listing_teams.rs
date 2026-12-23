@@ -2,7 +2,7 @@
 //! accounts and tournaments: listings sent through the mediator the application's tournaments are
 //! stood up in, of the tournament the scenario asks about, and what they answered, each team named
 //! by what it is called. Included by the steps of listing a tournament's teams.
-use croquetscores_application::operations::tournaments::teams_of_tournament::{
+use croquetscores_application::operations::tournaments::its_teams::teams_of_tournament::{
     ListedTeam, TeamsOfTournament,
 };
 use cucumber::{then, when};

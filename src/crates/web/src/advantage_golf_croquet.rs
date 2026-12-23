@@ -6,7 +6,7 @@
 use axum::http::Extensions;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournament;
+use croquetscores_application::operations::tournaments::its_competitions::competitions_of_tournament::CompetitionsOfTournament;
 use croquetscores_domain::tournaments::value_objects::website::{Site, Website};
 use serde_json::Value;
 

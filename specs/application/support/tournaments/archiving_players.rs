@@ -4,7 +4,7 @@
 //! player is archived, read back from where it is kept. Whether the player is in a competition is
 //! asked by the steps of entering players, which each feature here includes too. Included by the
 //! steps of each feature that archives a tournament's player, or asks whether one is.
-use croquetscores_application::operations::tournaments::archive_player::ArchivePlayer;
+use croquetscores_application::operations::tournaments::its_players::archive_player::ArchivePlayer;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayer;
 use cucumber::{given, then, when};
 

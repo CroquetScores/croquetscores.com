@@ -19,11 +19,11 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
-use croquetscores_application::operations::tournaments::tournament_to_change::{
+use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentRequest;
+use croquetscores_application::operations::tournaments::itself::tournament_to_change::{
     ChangingTournament, TournamentToChangeById,
 };
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
+use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournament;
 use croquetscores_domain::refused::Refused;
 use serde_json::Value;
 

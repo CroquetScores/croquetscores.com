@@ -2,7 +2,7 @@
 //! application's features about accounts and tournaments: askings sent through the mediator the
 //! application's tournaments are stood up in, with nobody signed in, and what they answered.
 //! Included by the steps of asking for the names.
-use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsite;
+use croquetscores_application::operations::tournaments::websites::tournament_names_of_website::TournamentNamesOfWebsite;
 use cucumber::{then, when};
 
 use crate::accounts::Accounts;

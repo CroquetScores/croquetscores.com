@@ -6,7 +6,7 @@
 //! (`support/tournaments/listing_tournaments_for_apps.rs`), since the two are answered in the same
 //! terms. A tournament is answered by its id, so the steps here find it by the name the scenario
 //! created it with. Included by the steps of asking for the tournaments that changed year.
-use croquetscores_application::operations::tournaments::tournaments_changed_year::{
+use croquetscores_application::operations::tournaments::itself::tournaments_changed_year::{
     TournamentYearChanged, TournamentsChangedYear,
 };
 use cucumber::{then, when};

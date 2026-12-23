@@ -3,7 +3,7 @@
 //! tournaments are stood up in, of the player the scenario names in the tournament it looks at.
 //! Whether the player is archived is said in `support/tournaments/archiving_players.rs`. Included
 //! by the steps of each feature that restores a tournament's player.
-use croquetscores_application::operations::tournaments::restore_player::RestorePlayer;
+use croquetscores_application::operations::tournaments::its_players::restore_player::RestorePlayer;
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;

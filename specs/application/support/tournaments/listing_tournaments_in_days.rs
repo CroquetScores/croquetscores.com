@@ -6,10 +6,10 @@
 //! the words every list of a website's tournaments shares
 //! (`support/tournaments/listing_tournaments_of_website.rs`). Included by the steps of asking for
 //! the tournaments in some days.
-use croquetscores_application::operations::tournaments::tournaments_in_days::{
+use croquetscores_application::operations::tournaments::websites::tournaments_in_days::{
     TournamentsInDays, TournamentsPage, TournamentsSorting,
 };
-use croquetscores_application::operations::tournaments::tournaments_of_website::FilterChosen;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::FilterChosen;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

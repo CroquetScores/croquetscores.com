@@ -4,7 +4,7 @@
 //! tournaments and keys are stood up in, and what that answered. Included by the steps of asking
 //! what a key may do in a tournament. A reader signed in asks the same of their own account, and is
 //! answered in the same shape, which these keep where a key's answer is kept.
-use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::{
+use croquetscores_application::operations::tournaments::itself::what_a_key_may_do_in_tournament::{
     WhatAKeyMayDo, WhatAKeyMayDoInTournament, WhatAReaderMayDoInTournament,
 };
 use croquetscores_domain::tournaments::tournament::TournamentId;

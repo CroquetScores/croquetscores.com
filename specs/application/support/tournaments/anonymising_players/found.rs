@@ -2,8 +2,8 @@
 //! players to anonymise, and anonymising those found.
 
 use crate::accounts::Accounts;
-use croquetscores_application::operations::tournaments::anonymise_players::ChosenPlayer;
-use croquetscores_application::operations::tournaments::players_to_anonymise::{
+use croquetscores_application::operations::tournaments::anonymising::anonymise_players::ChosenPlayer;
+use croquetscores_application::operations::tournaments::anonymising::players_to_anonymise::{
     PlayerToAnonymise, PlayersToAnonymise, PlayersToAnonymiseFound,
 };
 use cucumber::{given, then, when};

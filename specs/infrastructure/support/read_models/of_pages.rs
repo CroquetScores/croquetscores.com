@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::tournament_pages::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_pages::{
     CompetitionInUse, CompetitionOfPage, PlayerOfPage, TeamOfTournamentPage, TournamentOfPage,
     TournamentPages as _,
 };

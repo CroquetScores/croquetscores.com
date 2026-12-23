@@ -4,7 +4,7 @@
 //! whether the player is archived, and what was recorded of the test the scenario looks at, read
 //! back from where the tournament is kept. Included by the steps of each feature that archives a
 //! team's player, or asks whether one is.
-use croquetscores_application::operations::tournaments::archive_team_player::ArchiveTeamPlayer;
+use croquetscores_application::operations::tournaments::its_teams::archive_team_player::ArchiveTeamPlayer;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

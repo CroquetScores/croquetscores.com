@@ -6,7 +6,7 @@
 //! with the steps of changing a tournament player's, in
 //! `support/tournaments/changing_world_ranking_names.rs`. Included by the steps of changing a team
 //! player's world ranking name.
-use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::ChangeTeamPlayerWorldRankingName;
+use croquetscores_application::operations::tournaments::its_teams::change_team_player_world_ranking_name::ChangeTeamPlayerWorldRankingName;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

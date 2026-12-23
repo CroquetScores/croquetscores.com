@@ -5,7 +5,7 @@
 //! tournament calls its player. What was answered is kept where a page read is kept
 //! (`reading_tournament_pages.rs`), as a page with no heading above it. Included by the steps of
 //! asking for the standings for the apps.
-use croquetscores_application::operations::tournaments::standings_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::standings_for_apps::{
     StandingForApps, StandingsForApps, StandingsToTell,
 };
 use croquetscores_domain::tournaments::competition::CompetitionId;

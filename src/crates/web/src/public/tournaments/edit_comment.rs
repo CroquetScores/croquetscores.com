@@ -28,7 +28,7 @@ use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
 use croquetscores_application::operations::commentaries::edit_comment::EditComment;
-use croquetscores_application::operations::tournaments::public_commentary_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_commentary_of_tournament::{
     PublicComment, TournamentCommentaryToRead,
 };
 

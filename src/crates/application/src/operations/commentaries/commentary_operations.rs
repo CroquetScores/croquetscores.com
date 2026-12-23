@@ -12,7 +12,7 @@ use croquetscores_domain::tournaments::tournament::TournamentState;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::{Failure, as_refusal};
-use crate::operations::tournaments::tournament_operations::{asked_by, tournament_for};
+use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
 use crate::ports::event_store::EventStore;
 
 /// The commentary `commentary` names on the tournament `tournament` names, and who asks, as their

@@ -6,7 +6,7 @@
 //! (`support/tournaments/listing_tournaments_for_apps.rs`), since the two are answered in the same
 //! terms, and the size of a page asked for here is kept where those keep theirs. Included by the
 //! steps of asking for the archived tournaments.
-use croquetscores_application::operations::tournaments::tournaments_archived::{
+use croquetscores_application::operations::tournaments::itself::tournaments_archived::{
     TournamentArchived, TournamentsArchived,
 };
 use cucumber::{given, then, when};

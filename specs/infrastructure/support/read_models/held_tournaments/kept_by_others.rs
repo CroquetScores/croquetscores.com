@@ -4,17 +4,17 @@
 
 use std::collections::HashMap;
 
-use croquetscores_application::operations::tournaments::competition_games::GamesKept;
-use croquetscores_application::operations::tournaments::competition_standings::StandingsKept;
-use croquetscores_application::operations::tournaments::games_to_tell::WhoPlayed;
-use croquetscores_application::operations::tournaments::tournament_contents::{
+use croquetscores_application::operations::tournaments::its_competitions::competition_games::GamesKept;
+use croquetscores_application::operations::tournaments::its_competitions::competition_standings::StandingsKept;
+use croquetscores_application::operations::tournaments::its_competitions::games_to_tell::WhoPlayed;
+use croquetscores_application::operations::tournaments::itself::tournament_contents::{
     CompetitionOfApps, TournamentForAppsRead,
 };
-use croquetscores_application::operations::tournaments::tournament_pages::{
-    CompetitionInUse, CompetitionOfPage, PeopleOfTournament, PlayerOfPage, TournamentOfPage,
-};
-use croquetscores_application::operations::tournaments::tournaments_of_account::{
+use croquetscores_application::operations::tournaments::itself::tournaments_of_account::{
     PartInTournamentOfAccount, TournamentOfAccount,
+};
+use croquetscores_application::operations::tournaments::public_pages::tournament_pages::{
+    CompetitionInUse, CompetitionOfPage, PeopleOfTournament, PlayerOfPage, TournamentOfPage,
 };
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::events::Event;

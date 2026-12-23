@@ -8,7 +8,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::tournaments::tournament_for_readers::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CommentRead, CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
 use croquetscores_application::ports::projection::Projection;

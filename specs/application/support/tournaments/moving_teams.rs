@@ -3,7 +3,7 @@
 //! are stood up in, of the team the scenario names, in the tournament it asks about, and the
 //! tournament's teams in their order, read back from where the tournament is kept. Included by the
 //! steps of moving a team, and of each feature that writes the way to move as moving a team does.
-use croquetscores_application::operations::tournaments::move_team::MoveTeam;
+use croquetscores_application::operations::tournaments::its_teams::move_team::MoveTeam;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

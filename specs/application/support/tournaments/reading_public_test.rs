@@ -4,7 +4,7 @@
 //! answered: its teams, its matches, sides and games by their places, and its games by their place
 //! in the list. What every page says of its tournament is in `reading_tournament_pages.rs`.
 //! Included by the steps of reading a tournament's test.
-use croquetscores_application::operations::tournaments::public_test_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_test_of_tournament::{
     GameOfTest, GameOfTestMatch, MatchOfTest, PublicTestOfTournament, TeamOfTest, TestToRead,
 };
 use cucumber::{then, when};

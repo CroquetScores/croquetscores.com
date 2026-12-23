@@ -5,7 +5,7 @@
 //! every list of a website's tournaments shares
 //! (`support/tournaments/listing_tournaments_of_website.rs`). Included by the steps of asking for
 //! the upcoming tournaments.
-use croquetscores_application::operations::tournaments::upcoming_tournaments::UpcomingTournaments;
+use croquetscores_application::operations::tournaments::websites::upcoming_tournaments::UpcomingTournaments;
 use cucumber::when;
 
 use crate::accounts::{Accounts, moment};

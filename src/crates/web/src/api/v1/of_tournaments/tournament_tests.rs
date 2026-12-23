@@ -15,7 +15,7 @@ use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::add_test::AddTest;
+use croquetscores_application::operations::tournaments::its_competitions::add_test::AddTest;
 
 use crate::advantage_golf_croquet::{AdvantageOffered, makes_advantage_not_offered};
 use crate::api::v1::of_competitions::add_competition::not_offered;

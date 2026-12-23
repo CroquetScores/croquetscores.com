@@ -12,8 +12,8 @@ use axum::extract::rejection::PathRejection;
 use axum::extract::{Path, Request, State};
 use axum::response::Response;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::add_player::AddPlayer;
-use croquetscores_application::operations::tournaments::update_player::UpdatePlayer;
+use croquetscores_application::operations::tournaments::its_players::add_player::AddPlayer;
+use croquetscores_application::operations::tournaments::its_players::update_player::UpdatePlayer;
 
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed, made};

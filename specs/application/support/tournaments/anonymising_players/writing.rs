@@ -2,7 +2,7 @@
 //! commentaries and notes the name is taken out of.
 
 use crate::accounts::Accounts;
-use croquetscores_application::operations::tournaments::players_to_anonymise::{
+use croquetscores_application::operations::tournaments::anonymising::players_to_anonymise::{
     WritingKind, WritingToAnonymise,
 };
 use croquetscores_domain::events::Event;

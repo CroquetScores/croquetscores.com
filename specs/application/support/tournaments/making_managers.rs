@@ -2,7 +2,7 @@
 //! features about accounts and tournaments: makings sent through the mediator the application's
 //! tournaments are stood up in, of the address typed, about the tournament the scenario looks at.
 //! Included by the steps of making a manager.
-use croquetscores_application::operations::tournaments::add_manager::AddManager;
+use croquetscores_application::operations::tournaments::its_people::add_manager::AddManager;
 use cucumber::when;
 
 use crate::accounts::Accounts;

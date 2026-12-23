@@ -6,7 +6,7 @@
 //! commentary.
 use std::str::FromStr;
 
-use croquetscores_application::operations::tournaments::public_commentary_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_commentary_of_tournament::{
     PublicComment, PublicCommentary, PublicCommentaryOfTournament, TournamentCommentaryToRead,
 };
 use croquetscores_domain::tournaments::tournament::TournamentId;

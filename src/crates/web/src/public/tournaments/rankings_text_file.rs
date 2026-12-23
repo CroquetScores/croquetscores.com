@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
-use croquetscores_application::operations::tournaments::public_rankings_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_rankings_of_tournament::{
     CompetitionOfRanking, Rankings, RankingsToRead, ResultOfRanking, WinnerOfRanking,
 };
 

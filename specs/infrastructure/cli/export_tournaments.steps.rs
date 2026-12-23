@@ -41,7 +41,7 @@ use accounts::Accounts;
 use async_trait::async_trait;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
+use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournament;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::export_tournaments::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,

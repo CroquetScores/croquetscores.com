@@ -1,7 +1,7 @@
 //! The steps of archiving a tournament, over the world of the application's features about accounts
 //! and tournaments: archivings sent through the mediator the application's tournaments are stood up
 //! in, about the tournament the scenario looks at. Included by the steps of archiving a tournament.
-use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
+use croquetscores_application::operations::tournaments::itself::archive_tournament::ArchiveTournament;
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;

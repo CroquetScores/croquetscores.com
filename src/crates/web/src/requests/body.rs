@@ -19,11 +19,11 @@
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, TRANSFER_ENCODING};
 use axum::http::{HeaderMap, StatusCode};
-use croquetscores_application::operations::tournaments::add_player::PlayerRequest;
-use croquetscores_application::operations::tournaments::add_team::TeamRequest;
-use croquetscores_application::operations::tournaments::add_team_player::TeamPlayerRequest;
-use croquetscores_application::operations::tournaments::test_operations::TestRequest;
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
+use croquetscores_application::operations::tournaments::its_competitions::test_operations::TestRequest;
+use croquetscores_application::operations::tournaments::its_players::add_player::PlayerRequest;
+use croquetscores_application::operations::tournaments::its_teams::add_team::TeamRequest;
+use croquetscores_application::operations::tournaments::its_teams::add_team_player::TeamPlayerRequest;
+use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentRequest;
 use croquetscores_domain::events::Maybe;
 use croquetscores_domain::tournaments::tournament::CompetitionRulesSaid;
 use serde_json::{Map, Value};

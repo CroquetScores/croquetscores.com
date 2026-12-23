@@ -2,7 +2,7 @@
 //! application's features about accounts and tournaments: askings sent through the mediator the
 //! application's tournaments are stood up in, with nobody signed in, and what they answered.
 //! Included by the steps of asking for the years.
-use croquetscores_application::operations::tournaments::tournament_years::TournamentYears;
+use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYears;
 use cucumber::{then, when};
 
 use crate::accounts::Accounts;

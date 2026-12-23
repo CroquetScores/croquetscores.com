@@ -22,10 +22,10 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_team_summary_of_tournament::{
     PublicTeamSummaryOfTournament, TeamSummaryToRead,
 };
-use croquetscores_application::operations::tournaments::team_standings::TeamStanding;
+use croquetscores_application::operations::tournaments::its_competitions::team_standings::TeamStanding;
 
 use crate::errors::{Failed, not_there};
 use crate::languages::page_words::{Speaking, speaking_of};

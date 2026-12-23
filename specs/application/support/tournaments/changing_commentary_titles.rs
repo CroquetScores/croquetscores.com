@@ -2,7 +2,7 @@
 //! commentaries: changings sent through the mediator the application's tournaments are stood up in,
 //! alone or beside a starting at once. Included by the steps of changing a commentary's title and
 //! by those of starting one, which asks for one at once.
-use croquetscores_application::operations::tournaments::change_commentary_title::ChangeCommentaryTitle;
+use croquetscores_application::operations::tournaments::its_commentaries::change_commentary_title::ChangeCommentaryTitle;
 use croquetscores_domain::tournaments::commentary::CommentaryId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, when};

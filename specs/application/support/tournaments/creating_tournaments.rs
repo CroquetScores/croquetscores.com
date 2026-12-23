@@ -2,7 +2,7 @@
 //! and tournaments: creations sent through the mediator the application's tournaments are stood up
 //! in, and what they were answered with and what they kept read back. Included by the steps of
 //! creating a tournament.
-use croquetscores_application::operations::tournaments::create_tournament::{
+use croquetscores_application::operations::tournaments::itself::create_tournament::{
     CreateTournament, CreatedTournament,
 };
 use croquetscores_domain::accounts::account::AccountId;

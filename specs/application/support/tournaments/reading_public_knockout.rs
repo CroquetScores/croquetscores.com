@@ -4,7 +4,7 @@
 //! what they answered: its rounds, matches, sides and games by their places in the draw, and its
 //! games by their place in the list. What every page says of its tournament is in
 //! `reading_tournament_pages.rs`. Included by the steps of reading a tournament's knockout.
-use croquetscores_application::operations::tournaments::public_knockout_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_knockout_of_tournament::{
     KnockoutToRead, MatchOfKnockout, PlayerOfKnockout, PublicKnockoutOfTournament, RoundOfKnockout,
     SideOfKnockout,
 };

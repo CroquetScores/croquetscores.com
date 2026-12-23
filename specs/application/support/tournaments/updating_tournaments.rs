@@ -2,7 +2,7 @@
 //! and tournaments: what the scenario says the update changes, and updates sent through the
 //! mediator the application's tournaments are stood up in, about the tournament the scenario looks
 //! at. Included by the steps of updating a tournament.
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
+use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournament;
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;

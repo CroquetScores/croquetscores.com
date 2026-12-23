@@ -4,7 +4,7 @@
 //! they answered, each game by its place in the list and each competition by its name. What every
 //! page says of its tournament is in `reading_tournament_pages.rs`. Included by the steps of
 //! reading a tournament's player.
-use croquetscores_application::operations::tournaments::public_player_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_player_of_tournament::{
     GameOfPlayer, GameResult, PlayerToRead, PublicPlayerOfTournament,
 };
 use cucumber::{then, when};

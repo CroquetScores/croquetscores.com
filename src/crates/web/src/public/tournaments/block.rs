@@ -6,9 +6,9 @@
 
 use std::collections::HashMap;
 
-use croquetscores_application::operations::tournaments::competition_games::Carried;
-use croquetscores_application::operations::tournaments::placings_of_block::TellsApartBy;
-use croquetscores_application::operations::tournaments::public_block_of_tournament::{
+use croquetscores_application::operations::tournaments::its_competitions::competition_games::Carried;
+use croquetscores_application::operations::tournaments::its_competitions::placings_of_block::TellsApartBy;
+use croquetscores_application::operations::tournaments::public_pages::public_block_of_tournament::{
     BlockToRead, GameOfBlock, PlayerOfBlock,
 };
 use croquetscores_domain::tournaments::value_objects::pair_name::pair_members;

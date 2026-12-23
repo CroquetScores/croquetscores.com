@@ -1,7 +1,7 @@
 //! The steps of editing a manager note, over the world of the application's features about manager
 //! notes: editings sent through the mediator the application's tournaments are stood up in, about
 //! the note the scenario names by its title. Included by the steps of editing a manager note.
-use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::edit_manager_note::EditManagerNote;
 use croquetscores_domain::tournaments::manager_note::ManagerNoteId;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{then, when};

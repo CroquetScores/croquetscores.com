@@ -4,7 +4,7 @@
 //! Whether the team is archived afterwards is read by archiving teams' steps, in
 //! `support/tournaments/archiving_teams.rs`. Included by the steps of each feature that restores a
 //! team.
-use croquetscores_application::operations::tournaments::restore_team::RestoreTeam;
+use croquetscores_application::operations::tournaments::its_teams::restore_team::RestoreTeam;
 use cucumber::{given, when};
 
 use crate::accounts::Accounts;

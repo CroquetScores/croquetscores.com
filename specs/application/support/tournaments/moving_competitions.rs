@@ -6,7 +6,7 @@
 //! `support/tournaments/moving_teams.rs`, and the competition a request asks about is found as
 //! correcting one finds it, in `support/competitions/updating_competitions.rs`. Included by the
 //! steps of moving a competition, and of listing competitions, which puts them in order first.
-use croquetscores_application::operations::tournaments::move_competition::MoveCompetition;
+use croquetscores_application::operations::tournaments::its_competitions::move_competition::MoveCompetition;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

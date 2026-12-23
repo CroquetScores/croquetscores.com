@@ -7,10 +7,10 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote;
-use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
-use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
-use croquetscores_application::operations::tournaments::manager_note_operations::ManagerNoteHeading;
+use croquetscores_application::operations::tournaments::its_notes::add_manager_note::AddManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::delete_manager_note::DeleteManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::edit_manager_note::EditManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::ManagerNoteHeading;
 use croquetscores_domain::tournaments::manager_note::{ManagerNote, ManagerNoteId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then};

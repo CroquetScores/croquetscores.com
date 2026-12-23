@@ -36,20 +36,20 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::public_block_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_block_of_tournament::{
     BlockToRead, PublicBlockOfTournament,
 };
-use croquetscores_application::operations::tournaments::public_knockout_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_knockout_of_tournament::{
     KnockoutToRead, PublicKnockoutOfTournament,
 };
-use croquetscores_application::operations::tournaments::public_swiss_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_swiss_of_tournament::{
     PublicSwissOfTournament, SwissToRead,
 };
-use croquetscores_application::operations::tournaments::public_test_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_test_of_tournament::{
     PublicTestOfTournament, TestToRead,
 };
-use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
-use croquetscores_application::operations::tournaments::tournament_of_page::TournamentHeading;
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::CompetitionOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::tournament_of_page::TournamentHeading;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::assets::Assets;

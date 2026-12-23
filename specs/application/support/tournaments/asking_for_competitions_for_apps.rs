@@ -4,7 +4,7 @@
 //! came to, about the tournament the scenario looks at, or as it wrote its id, and the competition
 //! it looks at, or as it wrote that; and what the competition answered is. Included by the steps of
 //! asking for a competition for an app.
-use croquetscores_application::operations::tournaments::competition_of_tournament_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::competition_of_tournament_for_apps::{
     CompetitionOfTournamentForApps, CompetitionToTell,
 };
 use cucumber::{then, when};

@@ -21,69 +21,69 @@ use croquetscores_application::operations::competitions::players_of_test::Player
 use croquetscores_application::operations::emergency::ask_for_emergency_access::AskForEmergencyAccessHandler;
 use croquetscores_application::operations::emergency::when_emergency_access_may_be_asked_again::WhenEmergencyAccessMayBeAskedAgainHandler;
 use croquetscores_application::operations::logs::log_entries::LogEntriesHandler;
-use croquetscores_application::operations::tournaments::add_manager_note::{
+use croquetscores_application::operations::tournaments::its_notes::add_manager_note::{
     AddManagerNoteHandler, AddManagerNoteValidator,
 };
-use croquetscores_application::operations::tournaments::add_pair::{
+use croquetscores_application::operations::tournaments::its_players::add_pair::{
     AddPairHandler, AddPairValidator,
 };
-use croquetscores_application::operations::tournaments::add_players::{
+use croquetscores_application::operations::tournaments::its_players::add_players::{
     AddPlayersHandler, AddPlayersValidator,
 };
-use croquetscores_application::operations::tournaments::anonymise_players::{
+use croquetscores_application::operations::tournaments::anonymising::anonymise_players::{
     AnonymisePlayersHandler, AnonymisePlayersValidator,
 };
-use croquetscores_application::operations::tournaments::anonymisings_done::AnonymisingsDoneHandler;
-use croquetscores_application::operations::tournaments::change_player_world_ranking_name::{
+use croquetscores_application::operations::tournaments::anonymising::anonymisings_done::AnonymisingsDoneHandler;
+use croquetscores_application::operations::tournaments::its_players::change_player_world_ranking_name::{
     ChangePlayerWorldRankingNameHandler, ChangePlayerWorldRankingNameValidator,
 };
-use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::{
+use croquetscores_application::operations::tournaments::its_teams::change_team_player_world_ranking_name::{
     ChangeTeamPlayerWorldRankingNameHandler, ChangeTeamPlayerWorldRankingNameValidator,
 };
-use croquetscores_application::operations::tournaments::competition_names_of_website::CompetitionNamesOfWebsiteHandler;
-use croquetscores_application::operations::tournaments::competition_page::CompetitionPageHandler;
-use croquetscores_application::operations::tournaments::competitions_of_tournament::CompetitionsOfTournamentHandler;
-use croquetscores_application::operations::tournaments::create_tournament::{
+use croquetscores_application::operations::tournaments::websites::competition_names_of_website::CompetitionNamesOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::public_pages::competition_page::CompetitionPageHandler;
+use croquetscores_application::operations::tournaments::its_competitions::competitions_of_tournament::CompetitionsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::itself::create_tournament::{
     CreateTournamentHandler, CreateTournamentValidator,
 };
-use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNoteHandler;
-use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournamentHandler;
-use croquetscores_application::operations::tournaments::edit_manager_note::{
+use croquetscores_application::operations::tournaments::its_notes::delete_manager_note::DeleteManagerNoteHandler;
+use croquetscores_application::operations::tournaments::itself::delete_tournament::DeleteTournamentHandler;
+use croquetscores_application::operations::tournaments::its_notes::edit_manager_note::{
     EditManagerNoteHandler, EditManagerNoteValidator,
 };
-use croquetscores_application::operations::tournaments::events_of_tournament::EventsOfTournamentHandler;
-use croquetscores_application::operations::tournaments::manager_note_to_edit::ManagerNoteToEditHandler;
-use croquetscores_application::operations::tournaments::manager_notes_of_tournament::ManagerNotesOfTournamentHandler;
-use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatusHandler;
-use croquetscores_application::operations::tournaments::team_page::TeamPageHandler;
-use croquetscores_application::operations::tournaments::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentsWith;
-use croquetscores_application::operations::tournaments::tournament_page::TournamentPageHandler;
-use croquetscores_application::operations::tournaments::tournament_to_change::TournamentToChangeHandler;
-use croquetscores_application::operations::tournaments::tournament_years_of_account::TournamentYearsOfAccountHandler;
-use croquetscores_application::operations::tournaments::tournaments_of_account::TournamentsOfAccountHandler;
-use croquetscores_application::operations::tournaments::update_block::{
+use croquetscores_application::operations::tournaments::itself::events_of_tournament::EventsOfTournamentHandler;
+use croquetscores_application::operations::tournaments::its_notes::manager_note_to_edit::ManagerNoteToEditHandler;
+use croquetscores_application::operations::tournaments::its_notes::manager_notes_of_tournament::ManagerNotesOfTournamentHandler;
+use croquetscores_application::operations::tournaments::itself::remove_notable_status::RemoveNotableStatusHandler;
+use croquetscores_application::operations::tournaments::public_pages::team_page::TeamPageHandler;
+use croquetscores_application::operations::tournaments::websites::tournament_names_of_website::TournamentNamesOfWebsiteHandler;
+use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentsWith;
+use croquetscores_application::operations::tournaments::public_pages::tournament_page::TournamentPageHandler;
+use croquetscores_application::operations::tournaments::itself::tournament_to_change::TournamentToChangeHandler;
+use croquetscores_application::operations::tournaments::itself::tournament_years_of_account::TournamentYearsOfAccountHandler;
+use croquetscores_application::operations::tournaments::itself::tournaments_of_account::TournamentsOfAccountHandler;
+use croquetscores_application::operations::tournaments::its_competitions::update_block::{
     UpdateBlockHandler, UpdateBlockValidator,
 };
-use croquetscores_application::operations::tournaments::update_knockout::{
+use croquetscores_application::operations::tournaments::its_competitions::update_knockout::{
     UpdateKnockoutHandler, UpdateKnockoutValidator,
 };
-use croquetscores_application::operations::tournaments::update_player::{
+use croquetscores_application::operations::tournaments::its_players::update_player::{
     UpdatePlayerHandler, UpdatePlayerValidator,
 };
-use croquetscores_application::operations::tournaments::update_swiss::{
+use croquetscores_application::operations::tournaments::its_competitions::update_swiss::{
     UpdateSwissHandler, UpdateSwissValidator,
 };
-use croquetscores_application::operations::tournaments::update_team::{
+use croquetscores_application::operations::tournaments::its_teams::update_team::{
     UpdateTeamHandler, UpdateTeamValidator,
 };
-use croquetscores_application::operations::tournaments::update_team_player::{
+use croquetscores_application::operations::tournaments::its_teams::update_team_player::{
     UpdateTeamPlayerHandler, UpdateTeamPlayerValidator,
 };
-use croquetscores_application::operations::tournaments::update_test::{
+use croquetscores_application::operations::tournaments::its_competitions::update_test::{
     UpdateTestHandler, UpdateTestValidator,
 };
-use croquetscores_application::operations::tournaments::update_tournament::{
+use croquetscores_application::operations::tournaments::itself::update_tournament::{
     UpdateTournamentHandler, UpdateTournamentValidator,
 };
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountriesHandler;

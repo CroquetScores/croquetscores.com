@@ -17,9 +17,9 @@ use axum::extract::{Path, Request, State};
 use axum::response::Response;
 use axum::routing::{MethodRouter, post};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::archive_competition::ArchiveCompetition;
-use croquetscores_application::operations::tournaments::move_competition::MoveCompetition;
-use croquetscores_application::operations::tournaments::restore_competition::RestoreCompetition;
+use croquetscores_application::operations::tournaments::its_competitions::archive_competition::ArchiveCompetition;
+use croquetscores_application::operations::tournaments::its_competitions::move_competition::MoveCompetition;
+use croquetscores_application::operations::tournaments::its_competitions::restore_competition::RestoreCompetition;
 
 use crate::api::v1::actions::Action;
 use crate::api::v1::of_competitions::places::{invalid, place_of, places_in};

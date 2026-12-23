@@ -5,8 +5,8 @@
 
 use std::collections::HashMap;
 
-use croquetscores_application::operations::tournaments::public_player_of_tournament::GameResult;
-use croquetscores_application::operations::tournaments::public_swiss_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_player_of_tournament::GameResult;
+use croquetscores_application::operations::tournaments::public_pages::public_swiss_of_tournament::{
     PlayerOfSwiss, ResultOfSwiss, SwissToRead,
 };
 use croquetscores_domain::tournaments::value_objects::pair_name::{pair_sides, shares_last_name};

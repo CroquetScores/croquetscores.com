@@ -3,7 +3,7 @@
 //! answered, each tournament found by its name. Each list's asking is in its own steps beside this,
 //! in `support/tournaments/listing_tournaments_in_year.rs` and the rest. Included by the steps of
 //! every list of a website's tournaments.
-use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentOfWebsite;
 use cucumber::{given, then};
 
 use crate::accounts::Accounts;

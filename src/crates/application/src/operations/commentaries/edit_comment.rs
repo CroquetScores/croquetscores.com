@@ -18,7 +18,7 @@ use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::commentaries::commentary_operations::commentary_asked_by;
-use crate::operations::tournaments::tournament_operations::broken_by_comment_text;
+use crate::operations::tournaments::itself::tournament_operations::broken_by_comment_text;
 use crate::ports::event_store::EventStore;
 
 /// Editing a comment in a commentary.

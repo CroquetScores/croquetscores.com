@@ -4,7 +4,7 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentsByWebsite as _;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentsByWebsite as _;
 use croquetscores_domain::tournaments::value_objects::sport::Sport;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use cucumber::{then, when};

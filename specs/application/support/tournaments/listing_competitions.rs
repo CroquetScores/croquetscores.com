@@ -3,7 +3,7 @@
 //! are stood up in, of the tournament the scenario asks about, and what they answered, each
 //! competition named by what it is called. Included by the steps of listing a tournament's
 //! competitions.
-use croquetscores_application::operations::tournaments::competitions_of_tournament::{
+use croquetscores_application::operations::tournaments::its_competitions::competitions_of_tournament::{
     CompetitionsOfTournament, ListedCompetition, ListedKind,
 };
 use cucumber::{then, when};

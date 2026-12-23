@@ -4,7 +4,7 @@
 //! of 4 places and each round the best of 1 unless it said otherwise, and the losers knockouts it
 //! said. What came of them is read by the steps every feature about adding a competition shares, in
 //! `support/competitions/adding_competitions.rs`. Included by the steps of adding a knockout.
-use croquetscores_application::operations::tournaments::add_knockout::{
+use croquetscores_application::operations::tournaments::its_competitions::add_knockout::{
     AddKnockout, KnockoutRequest, LosersKnockoutRequest,
 };
 use cucumber::{given, when};

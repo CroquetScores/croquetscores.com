@@ -7,14 +7,14 @@
 use std::sync::Arc;
 
 use croquetscores_application::mediator::command::Command;
-use croquetscores_application::operations::tournaments::add_manager::AddManager;
-use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
-use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
-use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
-use croquetscores_application::operations::tournaments::remove_manager::RemoveManager;
-use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorer;
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
+use croquetscores_application::operations::tournaments::its_people::add_manager::AddManager;
+use croquetscores_application::operations::tournaments::its_people::add_scorer::AddScorer;
+use croquetscores_application::operations::tournaments::its_people::remove_manager::RemoveManager;
+use croquetscores_application::operations::tournaments::its_people::remove_scorer::RemoveScorer;
+use croquetscores_application::operations::tournaments::itself::archive_tournament::ArchiveTournament;
+use croquetscores_application::operations::tournaments::itself::create_tournament::CreateTournament;
+use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentRequest;
+use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournament;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};

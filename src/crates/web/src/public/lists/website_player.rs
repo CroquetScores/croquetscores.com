@@ -15,8 +15,8 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::player_of_website::PlayerOfWebsite;
-use croquetscores_application::operations::tournaments::searching::{
+use croquetscores_application::operations::tournaments::websites::player_of_website::PlayerOfWebsite;
+use croquetscores_application::operations::tournaments::websites::searching::{
     PlayerOfWebsiteFound, TournamentOfPlayer,
 };
 use croquetscores_domain::refused::Refused;

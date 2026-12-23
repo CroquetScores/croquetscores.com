@@ -4,7 +4,7 @@
 //! answered. What was answered is asked about by the steps of the names of a website's tournaments,
 //! in `support/tournaments/listing_tournament_names_of_website.rs`, which read it from the same
 //! place. Included by the steps of asking for the names.
-use croquetscores_application::operations::tournaments::competition_names_of_website::CompetitionNamesOfWebsite;
+use croquetscores_application::operations::tournaments::websites::competition_names_of_website::CompetitionNamesOfWebsite;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::when;
 

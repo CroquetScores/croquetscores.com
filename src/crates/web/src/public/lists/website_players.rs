@@ -12,8 +12,8 @@ use axum::http::request::Parts;
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::search_players_of_website::SearchPlayersOfWebsite;
-use croquetscores_application::operations::tournaments::searching::PlayersFound;
+use croquetscores_application::operations::tournaments::websites::search_players_of_website::SearchPlayersOfWebsite;
+use croquetscores_application::operations::tournaments::websites::searching::PlayersFound;
 
 use crate::errors::Failed;
 use crate::languages::page_words::speaking_of;

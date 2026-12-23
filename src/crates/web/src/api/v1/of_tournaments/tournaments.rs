@@ -10,7 +10,7 @@ use axum::extract::{Request, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::tournaments_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::tournaments_for_apps::{
     MOST_IN_A_PAGE, TournamentsForApps, TournamentsForAppsPage,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

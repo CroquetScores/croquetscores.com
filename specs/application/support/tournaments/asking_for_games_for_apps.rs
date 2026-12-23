@@ -3,7 +3,7 @@
 //! tournaments are stood up in, by the ids of the tournament and the competition looked at, with
 //! nobody signed in, and what they told, each game and each match found by its place in the list.
 //! Included by the steps of asking for the games of a competition for apps.
-use croquetscores_application::operations::tournaments::games_for_apps::{
+use croquetscores_application::operations::tournaments::for_apps::games_for_apps::{
     GameForApps, GamesForApps, GamesOfCompetition, GamesToTell, MatchForApps,
 };
 use croquetscores_domain::tournaments::tournament::Tournament;

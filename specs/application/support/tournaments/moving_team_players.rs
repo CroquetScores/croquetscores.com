@@ -4,7 +4,7 @@
 //! looks at, and the team's players in their order, read back from where the tournament is kept.
 //! The way to move, where the scenario writes it, is moving teams' step, in `moving_teams.rs`.
 //! Included by the steps of moving a team's player.
-use croquetscores_application::operations::tournaments::move_team_player::MoveTeamPlayer;
+use croquetscores_application::operations::tournaments::its_teams::move_team_player::MoveTeamPlayer;
 use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;

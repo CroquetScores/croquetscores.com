@@ -5,7 +5,7 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::manager_note_operations::{
+use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::{
     ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes as _,
 };
 use croquetscores_application::ports::projection::Projection;

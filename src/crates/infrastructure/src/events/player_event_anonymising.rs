@@ -20,7 +20,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::anonymise_players::TakesNameOutOfWriting;
+use croquetscores_application::operations::tournaments::anonymising::anonymise_players::TakesNameOutOfWriting;
 use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::tournaments::anonymised_player::{
     anonymised_in_slug, anonymised_in_writing, anonymised_name_of, anonymised_slug_of,

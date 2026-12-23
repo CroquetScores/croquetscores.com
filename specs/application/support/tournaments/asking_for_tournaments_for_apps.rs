@@ -3,8 +3,8 @@
 //! tournaments are stood up in, with nobody signed in, to the website the request came to, and what
 //! was answered, each of the tournament's competitions, players and teams by its name. Included by
 //! the steps of asking for a tournament for an app.
-use croquetscores_application::operations::tournaments::tournament_contents::TournamentForAppsRead;
-use croquetscores_application::operations::tournaments::tournament_for_apps::TournamentForApps;
+use croquetscores_application::operations::tournaments::for_apps::tournament_for_apps::TournamentForApps;
+use croquetscores_application::operations::tournaments::itself::tournament_contents::TournamentForAppsRead;
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{then, when};
 

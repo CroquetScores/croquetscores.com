@@ -4,7 +4,7 @@
 //! said in the words every list of a website's tournaments shares
 //! (`support/tournaments/listing_tournaments_of_website.rs`). Included by the steps of asking for a
 //! year's tournaments.
-use croquetscores_application::operations::tournaments::tournaments_in_year::TournamentsInYear;
+use croquetscores_application::operations::tournaments::websites::tournaments_in_year::TournamentsInYear;
 use cucumber::when;
 
 use crate::accounts::Accounts;

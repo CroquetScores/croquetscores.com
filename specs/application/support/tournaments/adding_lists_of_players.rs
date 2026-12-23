@@ -3,7 +3,7 @@
 //! mediator the application's tournaments are stood up in, to the tournament it looks at, and the
 //! players added, read back from where the tournament is kept. Included by the steps of adding a
 //! list of players.
-use croquetscores_application::operations::tournaments::add_players::AddPlayers;
+use croquetscores_application::operations::tournaments::its_players::add_players::AddPlayers;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayer;
 use cucumber::{given, then, when};
 
