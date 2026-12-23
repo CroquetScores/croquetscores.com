@@ -4,7 +4,7 @@
 use std::str::FromStr;
 use std::sync::Arc;
 
-use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::events::event_store::EventStore;
 use croquetscores_domain::accounts::account::{Account, AccountId, ApiKeyId};
 use croquetscores_domain::accounts::value_objects::api_key_label::ApiKeyLabel;
 use croquetscores_domain::accounts::value_objects::api_key_limits::ApiKeyLimits;

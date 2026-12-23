@@ -1,6 +1,6 @@
 //! What stands behind the failed sign ins' feature: "a record of failed sign ins" is the one kept
 //! in Postgres, on a database of the scenario's own. The world and the steps are the application's
-//! (`specs/application/support/ports/counting_sign_ins.rs`).
+//! (`specs/application/support/ports/accounts/counting_sign_ins.rs`).
 use std::sync::Arc;
 
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;

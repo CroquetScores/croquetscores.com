@@ -16,8 +16,8 @@ use axum::http::StatusCode;
 use axum::http::header::CONTENT_TYPE;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use croquetscores_application::ports::world_ranking_countries::WorldRankingCountries;
-use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_rankings::world_ranking_countries::WorldRankingCountries;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 use croquetscores_domain::tournaments::value_objects::countries::Countries;
 use serde_json::Value;
 

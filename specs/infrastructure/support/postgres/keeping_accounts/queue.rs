@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use croquetscores_application::ports::email_queue::{EmailQueue, EmailToQueue};
+use croquetscores_application::ports::email::email_queue::{EmailQueue, EmailToQueue};
 use croquetscores_infrastructure::postgres::email_queue::QueuedEmail;
 use cucumber::{given, then, when};
 use sqlx::Row;

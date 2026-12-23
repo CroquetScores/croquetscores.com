@@ -16,7 +16,7 @@ use croquetscores_application::operations::world_rankings::refresh_world_ranking
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::{
     WorldRankingPlayersForApps, WorldRankingPlayersForAppsPage,
 };
-use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 use croquetscores_domain::refused::Refused;
 
 use crate::api::v1::api_key::refuse_key;

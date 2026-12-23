@@ -22,8 +22,8 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::command_handler::CommandHandler;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::query_handler::QueryHandler;
-use croquetscores_application::ports::event_store::EventStore;
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::event_store::EventStore;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
 use cucumber::{World, given, then, when};
 use example_requests::{

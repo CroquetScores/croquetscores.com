@@ -23,7 +23,7 @@ use crate::operations::tournaments::itself::telling_the_administrator::{
 use crate::operations::tournaments::itself::tournament_operations::{
     DetailsGiven, TournamentRequest, TournamentsWith, asked_by, broken_by_tournament, taken_for,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Creating a tournament.
 #[derive(Debug)]

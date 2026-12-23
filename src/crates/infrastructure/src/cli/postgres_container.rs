@@ -10,7 +10,7 @@ use std::fmt;
 use async_trait::async_trait;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 
-use crate::maintenance::Exit;
+use crate::cli::Exit;
 
 /// What Docker answered a command with.
 #[derive(Debug, Clone, PartialEq, Eq)]

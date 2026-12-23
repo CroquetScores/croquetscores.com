@@ -18,7 +18,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use croquetscores_application::ports::server_log::Severity;
+use croquetscores_application::ports::logs::server_log::Severity;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use serde_json::{Map, Number, Value};
 use tracing::field::{Field, Visit};

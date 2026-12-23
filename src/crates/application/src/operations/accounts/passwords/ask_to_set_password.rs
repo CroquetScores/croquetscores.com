@@ -26,10 +26,10 @@ use crate::mediator::failure::Failure;
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::accounts::passwords::set_new_password_links::SET_NEW_PASSWORD_LINK_HOURS;
 use crate::operations::accounts::registering::emails_an_hour::inbox_is_full;
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
-use crate::ports::emails_written::{EmailsWritten, WrittenTo};
-use crate::ports::event_store::EventStore;
-use crate::ports::handled_requests::HandledRequests;
+use crate::ports::database::handled_requests::HandledRequests;
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::email::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::{LinkPurpose, Links};
 
 // The email sent: its own, saying the account has no password and that the link sets one, rather

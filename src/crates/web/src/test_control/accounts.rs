@@ -21,7 +21,7 @@ use croquetscores_application::operations::accounts::passwords::reset_password::
 use croquetscores_application::operations::accounts::registering::confirm_email_address::ConfirmEmailAddress;
 use croquetscores_application::operations::accounts::registering::register_account::RegisterAccount;
 use croquetscores_application::operations::accounts::signing_in::sign_in_with_google::SignInWithGoogle;
-use croquetscores_application::ports::password_hasher::PasswordCheck;
+use croquetscores_application::ports::accounts::password_hasher::PasswordCheck;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::role::Role;

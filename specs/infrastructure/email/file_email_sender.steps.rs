@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
-use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::ports::email::email_sender::{EmailSender, OutgoingEmail};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::email::file_email_sender::FileEmailSender;
 use cucumber::{World, given, then, when};

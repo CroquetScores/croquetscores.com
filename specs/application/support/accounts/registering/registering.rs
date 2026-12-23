@@ -8,7 +8,7 @@ use std::sync::atomic::Ordering;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::moments::shifted_by;
 use croquetscores_application::operations::accounts::registering::register_account::RegisterAccount;
-use croquetscores_application::ports::emails_written::WrittenTo;
+use croquetscores_application::ports::email::emails_written::WrittenTo;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;

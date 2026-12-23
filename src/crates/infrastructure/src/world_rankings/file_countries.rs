@@ -3,10 +3,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-use croquetscores_application::ports::world_ranking_countries::{
+use croquetscores_application::ports::world_rankings::world_ranking_countries::{
     UNREADABLE_ROW, WorldRankingCountries,
 };
-use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 use croquetscores_domain::refused::Refused;
 use croquetscores_domain::text::trim;
 

@@ -6,7 +6,7 @@ use std::path::Path;
 
 use url::Url;
 
-use crate::maintenance::Exit;
+use crate::cli::Exit;
 
 use super::{ExportWorld, Failing, GitEnded};
 

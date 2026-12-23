@@ -16,8 +16,8 @@ use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::itself::tournament_operations::managed_or_ranked_by;
-use crate::ports::event_store::EventStore;
-use crate::ports::games::Games;
+use crate::ports::events::event_store::EventStore;
+use crate::ports::tournaments::games::Games;
 
 /// The players of the tournament `tournament`, archived ones among them, in the tournament's
 /// order, as the account the reader is signed in to lists them. It names that account and never

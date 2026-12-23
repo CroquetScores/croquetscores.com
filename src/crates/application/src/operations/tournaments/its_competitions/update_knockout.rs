@@ -22,8 +22,8 @@ use crate::operations::tournaments::its_competitions::add_knockout::{draw_of, na
 use crate::operations::tournaments::itself::tournament_operations::{
     asked_by, broken_as, tournament_for,
 };
-use crate::ports::event_store::EventStore;
-use crate::ports::games::Games;
+use crate::ports::events::event_store::EventStore;
+use crate::ports::tournaments::games::Games;
 
 /// Correcting one of a tournament's knockouts.
 #[derive(Debug)]

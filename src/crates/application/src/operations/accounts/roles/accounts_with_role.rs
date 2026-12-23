@@ -16,7 +16,7 @@ use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::roles::role_operations::{
     AccountsByRole, administrator_asking, role_named,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The accounts holding `role`, as the account `account` lists them.
 #[derive(Debug)]

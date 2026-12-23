@@ -15,8 +15,8 @@ use croquetscores_application::operations::tournaments::its_notes::manager_note_
 use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
-use croquetscores_application::ports::event_store::EventStore;
-use croquetscores_application::ports::password_hasher::{PasswordCheck, PasswordHasher};
+use croquetscores_application::ports::accounts::password_hasher::{PasswordCheck, PasswordHasher};
+use croquetscores_application::ports::events::event_store::EventStore;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;

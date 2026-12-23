@@ -1,6 +1,6 @@
 //! What stands behind the password reset askings' feature: "a record of password reset askings" is
 //! the one kept in Postgres, on a database of the scenario's own. The world and the steps are the
-//! application's (`specs/application/support/ports/counting_askings.rs`).
+//! application's (`specs/application/support/ports/accounts/counting_askings.rs`).
 use std::sync::Arc;
 
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;

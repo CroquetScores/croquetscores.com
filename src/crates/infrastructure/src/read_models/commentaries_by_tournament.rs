@@ -11,7 +11,7 @@ use croquetscores_application::mediator::failure::as_refusal;
 use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CommentRead, CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::commentary::{CommentariesTaken, CommentaryId};

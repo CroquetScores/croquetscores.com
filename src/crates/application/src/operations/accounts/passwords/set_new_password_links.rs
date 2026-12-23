@@ -11,8 +11,8 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
 use crate::moments::AN_HOUR;
-use crate::ports::event_store::EventStore;
-use crate::ports::handled_requests::HandledRequests;
+use crate::ports::database::handled_requests::HandledRequests;
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::{LinkPurpose, Links};
 
 /// How long a link to set a new password works, in hours. An hour, where confirming's work for a

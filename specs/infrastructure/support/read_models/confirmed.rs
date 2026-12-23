@@ -6,8 +6,8 @@ use std::sync::Arc;
 use croquetscores_application::operations::accounts::signing_in::signed_in_account::{
     AccountSignedInTo, ConfirmedAccounts as _,
 };
-use croquetscores_application::ports::event_store::EventStore;
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::event_store::EventStore;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::person_name::PersonName;
 use croquetscores_infrastructure::read_models::confirmed_accounts::ConfirmedAccounts;

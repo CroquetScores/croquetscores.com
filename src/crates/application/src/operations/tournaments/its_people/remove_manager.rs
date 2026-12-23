@@ -16,7 +16,7 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::itself::tournament_operations::{
     account_named, asked_by, refuse_unless_it_may_be_changed, tournament_for,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Taking somebody off a tournament's managers.
 #[derive(Debug)]

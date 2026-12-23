@@ -9,7 +9,7 @@ use std::str::FromStr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use croquetscores_application::ports::emails_written::{EmailsWritten, WrittenTo};
+use croquetscores_application::ports::email::emails_written::{EmailsWritten, WrittenTo};
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;

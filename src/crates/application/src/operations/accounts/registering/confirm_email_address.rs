@@ -30,12 +30,12 @@ use crate::operations::accounts::passwords::unless_breached::unless_breached;
 use crate::operations::accounts::registering::confirmation_links::{
     ConfirmationLinkJudged, ConfirmationLinkRefusal, worth_of_confirmation_link,
 };
-use crate::ports::breached_passwords::BreachedPasswords;
-use crate::ports::event_store::EventStore;
-use crate::ports::handled_requests::HandledRequests;
+use crate::ports::accounts::breached_passwords::BreachedPasswords;
+use crate::ports::accounts::password_hasher::PasswordHasher;
+use crate::ports::database::handled_requests::HandledRequests;
+use crate::ports::database::transactions::Transactions;
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::{LinkPurpose, Links};
-use crate::ports::password_hasher::PasswordHasher;
-use crate::ports::transactions::Transactions;
 
 /// Confirming an address: the link that was emailed to it, and the name and the password, twice,
 /// that whoever followed it typed. Its `Debug` leaves the link and the passwords out, since each

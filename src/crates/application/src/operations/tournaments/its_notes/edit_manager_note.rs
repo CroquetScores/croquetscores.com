@@ -21,7 +21,7 @@ use crate::operations::tournaments::its_notes::manager_note_operations::{
     broken_by_manager_note, manager_note_of,
 };
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Editing one of a tournament's notes.
 #[derive(Debug)]

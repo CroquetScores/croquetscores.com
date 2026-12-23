@@ -20,9 +20,9 @@ use crate::mediator::command::{Command, Stamp};
 use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::Failure;
 use crate::moments::{A_DAY, AN_HOUR, shifted_by};
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
-use crate::ports::emails_written::{EmailsWritten, WrittenTo};
-use crate::ports::event_store::EventStore;
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::email::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::events::event_store::EventStore;
 
 /// Asking for emergency access, with `message`.
 #[derive(Debug)]

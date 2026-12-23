@@ -41,7 +41,7 @@ use croquetscores_application::operations::accounts::email_address::what_a_movin
     MovingLinkWorth, WhatAMovingLinkIsWorth,
 };
 use croquetscores_application::operations::accounts::profile::account_profile::AccountProfile;
-use croquetscores_application::ports::failed_sign_ins::SignInAttempt;
+use croquetscores_application::ports::accounts::failed_sign_ins::SignInAttempt;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::refused::Refused;
 

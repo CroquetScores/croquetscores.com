@@ -5,7 +5,7 @@
 //! the lists.
 use std::sync::Arc;
 
-use croquetscores_application::ports::world_ranking_lists::{
+use croquetscores_application::ports::world_rankings::world_ranking_lists::{
     ListRefused, ListedPlayer, Refusal, WorldRankingLists,
 };
 use cucumber::{then, when};
@@ -76,7 +76,8 @@ impl Accounts {
     /// something other than duplicate names.
     fn duplicates_named(
         &self,
-    ) -> &[croquetscores_application::ports::world_ranking_lists::DuplicateName] {
+    ) -> &[croquetscores_application::ports::world_rankings::world_ranking_lists::DuplicateName]
+    {
         match self.reading_refused().refusal() {
             Refusal::DuplicateNames(duplicates) => duplicates,
             other => panic!("Expected duplicate names, and got {other:?}."),
@@ -93,10 +94,10 @@ impl Accounts {
 async fn the_list_is_read(world: &mut Accounts, sport: String) {
     let lists = world.lists();
     let read = match sport_called(&sport) {
-        croquetscores_application::ports::world_ranking_lists::WorldRankingSport::AssociationCroquet => {
+        croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport::AssociationCroquet => {
             lists.association_croquet_players().await
         }
-        croquetscores_application::ports::world_ranking_lists::WorldRankingSport::GolfCroquet => {
+        croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport::GolfCroquet => {
             lists.golf_croquet_players().await
         }
     };

@@ -6,7 +6,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::mediator::failure::Failure;
 use crate::moments::{AN_HOUR, shifted_by};
-use crate::ports::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::email::emails_written::{EmailsWritten, WrittenTo};
 
 /// The most emails an inbox is sent an hour.
 pub const EMAILS_AN_HOUR: u64 = 3;

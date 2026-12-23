@@ -29,7 +29,7 @@ pub(super) use validators::{register_competition_validators, register_tournament
 use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentsWith;
-use croquetscores_application::ports::games::Games;
+use croquetscores_application::ports::tournaments::games::Games;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 
 use crate::kept_accounts::Store;

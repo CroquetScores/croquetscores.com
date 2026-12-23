@@ -13,11 +13,13 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;
-use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::ports::email_writer::{EmailToWrite, EmailWriter, WrittenEmail};
-use croquetscores_application::ports::event_store::EventStore;
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::email::email_address_hasher::EmailAddressHasher;
+use croquetscores_application::ports::email::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::ports::email::email_writer::{
+    EmailToWrite, EmailWriter, WrittenEmail,
+};
+use croquetscores_application::ports::events::event_store::EventStore;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;

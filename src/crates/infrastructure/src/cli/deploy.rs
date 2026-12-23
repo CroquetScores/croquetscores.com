@@ -8,7 +8,7 @@
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 
-use crate::maintenance::Exit;
+use crate::cli::Exit;
 
 /// What the administrator asked of the server's deploy besides the commit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

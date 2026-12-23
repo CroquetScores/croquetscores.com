@@ -19,8 +19,8 @@ use crate::operations::accounts::roles::role_operations::administrator_asking;
 use crate::operations::world_rankings::importing_world_ranking_players::{
     Asked, ImportParts, Report, import_world_ranking_players,
 };
-use crate::ports::event_store::EventStore;
-use crate::ports::world_ranking_lists::WorldRankingSport;
+use crate::ports::events::event_store::EventStore;
+use crate::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 
 /// Importing the players, as the account `account` asks.
 pub struct ImportWorldRankingPlayers {

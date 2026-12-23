@@ -2,7 +2,7 @@
 //! from the sport, as the store writes them, so that nothing a scenario says is part of a statement
 //! and the specs do not lean on the code they hold to account. Included by the support of the world
 //! ranking lists' players and by what stands them up beside the accounts.
-use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 
 /// The table the players of `sport` are kept in.
 pub const fn table_of(sport: WorldRankingSport) -> &'static str {

@@ -9,7 +9,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::{LinkPurpose, Links};
 
 /// How long a link to confirm moving works, in hours: as long as one to confirm an address.

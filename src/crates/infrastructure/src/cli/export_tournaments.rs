@@ -26,8 +26,8 @@ use async_trait::async_trait;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
 
+use crate::cli::Exit;
 use crate::cli::backup::{EmailToSend, escaped};
-use crate::maintenance::Exit;
 use folder::{files_wanted, remove_files_not_wanted, write_file};
 use git::{Pulled, commit, pull, pushed, to_commit, without_remote};
 use recorded::{record_in, recorded_in};

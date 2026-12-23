@@ -14,12 +14,12 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::email_sender::EmailSender;
+use croquetscores_application::ports::email::email_sender::EmailSender;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::export_tournaments::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
 };
-use croquetscores_infrastructure::maintenance::Exit;
 use croquetscores_web::serving::server::{
     build_application, give_the_export_its_operations, give_the_site_its_operations,
 };

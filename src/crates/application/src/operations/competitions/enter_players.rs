@@ -27,7 +27,7 @@ use crate::mediator::validation_behaviour::request_invalid;
 use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_by, enter_tournament_player,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The most players one list may hold. The list is entered in one save, and each player is asked
 /// about against every one already in the competition, so a list with no end would make the work

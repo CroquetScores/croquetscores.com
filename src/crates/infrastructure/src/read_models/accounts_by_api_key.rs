@@ -13,7 +13,7 @@ use croquetscores_application::mediator::failure::as_refusal;
 use croquetscores_application::operations::accounts::api_keys::api_key_operations::{
     ApiKeyFound, FindsApiKeys,
 };
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::api_key_scope::ApiKeyScope;
 use croquetscores_domain::events::{Event, Number};

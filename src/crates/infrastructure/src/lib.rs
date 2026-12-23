@@ -10,7 +10,6 @@ pub mod email;
 pub mod events;
 pub mod keys;
 pub mod logs;
-pub mod maintenance;
 pub mod outside;
 pub mod passwords;
 pub mod postgres;

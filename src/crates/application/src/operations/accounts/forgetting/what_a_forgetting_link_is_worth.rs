@@ -21,7 +21,7 @@ use crate::operations::accounts::forgetting::forgetting_links::{
     ForgettingLinkJudged, worth_of_forgetting_link,
 };
 use crate::operations::accounts::roles::role_operations::AccountsByRole;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 use crate::ports::links::Links;
 
 /// What `link` is worth to the reader signed in to `reader`, followed at `followed_at`, which it

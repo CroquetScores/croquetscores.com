@@ -27,11 +27,11 @@ use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::passwords::set_new_password::keys_revoked_in;
 use crate::operations::accounts::passwords::unless_breached::unless_breached;
-use crate::ports::breached_passwords::BreachedPasswords;
-use crate::ports::email_queue::{EmailQueue, EmailToQueue};
-use crate::ports::event_store::EventStore;
-use crate::ports::password_hasher::PasswordHasher;
-use crate::ports::transactions::Transactions;
+use crate::ports::accounts::breached_passwords::BreachedPasswords;
+use crate::ports::accounts::password_hasher::PasswordHasher;
+use crate::ports::database::transactions::Transactions;
+use crate::ports::email::email_queue::{EmailQueue, EmailToQueue};
+use crate::ports::events::event_store::EventStore;
 
 // The email the account's address is sent, so that an owner who did not change the password finds
 // out.

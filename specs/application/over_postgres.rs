@@ -11,7 +11,7 @@
 //!
 //! Run with `cargo test --locked --test application_over_postgres` in `src/`. A feature, or
 //! several, is named by a glob from the root of the repository, as
-//! `-- --input specs/application/ports/sessions.feature`, and a scenario by its name, as
+//! `-- --input specs/application/ports/accounts/sessions.feature`, and a scenario by its name, as
 //! `-- --name 'its name'`; told neither, every feature is carried out.
 
 #![expect(
@@ -119,14 +119,14 @@ mod asking_for_tournament_pages;
 mod asking_for_tournaments_for_apps;
 #[path = "support/tournaments/itself/asking_for_tournaments_to_change.rs"]
 mod asking_for_tournaments_to_change;
-#[path = "support/ports/asking_games.rs"]
+#[path = "support/ports/tournaments/asking_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod asking_games;
 #[path = "support/accounts/passwords/asking_to_set_password.rs"]
 mod asking_to_set_password;
 #[path = "support/tournaments/itself/asking_what_a_key_may_do.rs"]
 mod asking_what_a_key_may_do;
-#[path = "support/ports/breach_checking.rs"]
+#[path = "support/ports/accounts/breach_checking.rs"]
 mod breach_checking;
 #[path = "support/competitions/changing_carry_forwards.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
@@ -149,7 +149,7 @@ mod changing_team_player_world_ranking_names;
 #[path = "support/tournaments/its_players/changing_world_ranking_names.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_world_ranking_names;
-#[path = "support/ports/claiming.rs"]
+#[path = "support/ports/database/claiming.rs"]
 mod claiming;
 #[path = "support/commentaries/commentaries.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
@@ -162,9 +162,9 @@ mod competition_requests;
 mod confirming;
 #[path = "support/competitions/correcting_games.rs"]
 mod correcting_games;
-#[path = "support/ports/counting_askings.rs"]
+#[path = "support/ports/accounts/counting_askings.rs"]
 mod counting_askings;
-#[path = "support/ports/counting_sign_ins.rs"]
+#[path = "support/ports/accounts/counting_sign_ins.rs"]
 mod counting_sign_ins;
 #[path = "support/tournaments/itself/creating_tournaments.rs"]
 mod creating_tournaments;
@@ -187,7 +187,7 @@ mod entering_lists_of_players;
 #[path = "support/competitions/entering_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod entering_players;
-#[path = "support/ports/event_stores.rs"]
+#[path = "support/ports/events/event_stores.rs"]
 mod event_stores;
 #[path = "../infrastructure/support/passwords/fake_have_i_been_pwned.rs"]
 mod fake_have_i_been_pwned;
@@ -212,7 +212,7 @@ mod game_requests;
 mod giving_roles;
 #[path = "../infrastructure/support/passwords/hashers.rs"]
 mod hashers;
-#[path = "support/ports/hashing.rs"]
+#[path = "support/ports/accounts/hashing.rs"]
 mod hashing;
 #[path = "../infrastructure/support/passwords/have_i_been_pwned.rs"]
 mod have_i_been_pwned;
@@ -224,7 +224,7 @@ mod identifying_api_keys;
 mod imported_passwords;
 #[path = "support/world_rankings/importing_world_ranking_players.rs"]
 mod importing_world_ranking_players;
-#[path = "support/ports/keeping_sessions.rs"]
+#[path = "support/ports/accounts/keeping_sessions.rs"]
 mod keeping_sessions;
 #[path = "../infrastructure/support/postgres/kept_accounts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
@@ -558,7 +558,7 @@ mod archive_tournament;
 mod ask_for_emergency_access;
 #[path = "operations/accounts/passwords/ask_to_set_password.steps.rs"]
 mod ask_to_set_password;
-#[path = "ports/breached_passwords.steps.rs"]
+#[path = "ports/accounts/breached_passwords.steps.rs"]
 mod breached_passwords;
 #[path = "operations/accounts/api_keys/change_api_key_limits.steps.rs"]
 mod change_api_key_limits;
@@ -608,15 +608,15 @@ mod edit_manager_note;
 mod enter_player;
 #[path = "operations/competitions/enter_players.steps.rs"]
 mod enter_players;
-#[path = "ports/event_store.steps.rs"]
+#[path = "ports/events/event_store.steps.rs"]
 mod event_store;
 #[path = "operations/tournaments/itself/events_of_tournament.steps.rs"]
 mod events_of_tournament;
-#[path = "ports/failed_sign_ins.steps.rs"]
+#[path = "ports/accounts/failed_sign_ins.steps.rs"]
 mod failed_sign_ins;
 #[path = "operations/accounts/forgetting/forget_account.steps.rs"]
 mod forget_account;
-#[path = "ports/games.steps.rs"]
+#[path = "ports/tournaments/games.steps.rs"]
 mod games;
 #[path = "operations/tournaments/for_apps/games_for_apps.steps.rs"]
 mod games_for_apps;
@@ -624,7 +624,7 @@ mod games_for_apps;
 mod games_of_competition;
 #[path = "operations/tournaments/its_competitions/games_of_tournament.steps.rs"]
 mod games_of_tournament;
-#[path = "ports/handled_requests.steps.rs"]
+#[path = "ports/database/handled_requests.steps.rs"]
 mod handled_requests;
 #[path = "operations/accounts/api_keys/identify_api_key.steps.rs"]
 mod identify_api_key;
@@ -650,9 +650,9 @@ mod move_player;
 mod move_team;
 #[path = "operations/tournaments/its_teams/move_team_player.steps.rs"]
 mod move_team_player;
-#[path = "ports/password_hasher.steps.rs"]
+#[path = "ports/accounts/password_hasher.steps.rs"]
 mod password_hasher;
-#[path = "ports/password_reset_askings.steps.rs"]
+#[path = "ports/accounts/password_reset_askings.steps.rs"]
 mod password_reset_askings;
 #[path = "operations/tournaments/websites/player_of_website.steps.rs"]
 mod player_of_website;
@@ -742,7 +742,7 @@ mod search;
 mod search_players_of_website;
 #[path = "operations/accounts/registering/send_confirmation_link_again.steps.rs"]
 mod send_confirmation_link_again;
-#[path = "ports/sessions.steps.rs"]
+#[path = "ports/accounts/sessions.steps.rs"]
 mod sessions;
 #[path = "operations/accounts/passwords/set_new_password.steps.rs"]
 mod set_new_password;
@@ -901,11 +901,11 @@ macro_rules! every {
 
 every! {
     "aggregate_repository.steps.rs" => aggregate_repository,
-    "ports/breached_passwords.steps.rs" => breached_passwords,
-    "ports/event_store.steps.rs" => event_store,
-    "ports/failed_sign_ins.steps.rs" => failed_sign_ins,
-    "ports/games.steps.rs" => games,
-    "ports/handled_requests.steps.rs" => handled_requests,
+    "ports/accounts/breached_passwords.steps.rs" => breached_passwords,
+    "ports/events/event_store.steps.rs" => event_store,
+    "ports/accounts/failed_sign_ins.steps.rs" => failed_sign_ins,
+    "ports/tournaments/games.steps.rs" => games,
+    "ports/database/handled_requests.steps.rs" => handled_requests,
     "operations/accounts/profile/account_profile.steps.rs" => account_profile,
     "operations/accounts/roles/accounts_with_role.steps.rs" => accounts_with_role,
     "operations/accounts/roles/add_role.steps.rs" => add_role,
@@ -1063,10 +1063,10 @@ every! {
     "operations/world_rankings/tournaments_in_unlisted_countries.steps.rs" => tournaments_in_unlisted_countries,
     "operations/world_rankings/world_ranking_players_for_apps.steps.rs" => world_ranking_players_for_apps,
     "operations/world_rankings/world_ranking_players_matching.steps.rs" => world_ranking_players_matching,
-    "ports/password_hasher.steps.rs" => password_hasher,
-    "ports/password_reset_askings.steps.rs" => password_reset_askings,
+    "ports/accounts/password_hasher.steps.rs" => password_hasher,
+    "ports/accounts/password_reset_askings.steps.rs" => password_reset_askings,
     "projecting_event_store.steps.rs" => projecting_event_store,
-    "ports/sessions.steps.rs" => sessions,
+    "ports/accounts/sessions.steps.rs" => sessions,
 }
 
 /// The steps files of specs/application that the application's own runner carries out, from

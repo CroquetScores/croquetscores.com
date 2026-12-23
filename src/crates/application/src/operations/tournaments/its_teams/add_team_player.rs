@@ -19,7 +19,7 @@ use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// What a request says a team's player is, each as it was typed: their name, and the name the
 /// world rankings know them by. With them, the world ranking player that name was chosen as, if

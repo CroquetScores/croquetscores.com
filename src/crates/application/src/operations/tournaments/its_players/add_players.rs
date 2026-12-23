@@ -20,7 +20,7 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::mediator::validation_behaviour::request_invalid;
 use crate::operations::tournaments::its_players::add_player::PlayerRequest;
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// What a field of a list can be of a player.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

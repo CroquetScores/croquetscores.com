@@ -42,11 +42,11 @@ use async_trait::async_trait;
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournament;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::cli::export_tournaments::{
     ExportSettings, ExportWorld, GitEnded, run_export_tournaments,
 };
-use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, when};
 
 /// The folders the scenarios of this run have made, counted so that no two have one name.

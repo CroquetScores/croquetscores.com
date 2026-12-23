@@ -20,7 +20,7 @@ use crate::operations::tournaments::itself::tournament_operations::{
     account_that_can_be_given, asked_by, broken_by_email_address, refuse_unless_it_may_be_changed,
     tournament_for,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Making somebody a scorer of a tournament.
 #[derive(Debug)]

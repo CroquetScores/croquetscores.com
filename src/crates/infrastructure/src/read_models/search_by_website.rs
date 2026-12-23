@@ -27,8 +27,8 @@ use croquetscores_application::operations::tournaments::websites::searching::{
     CompetitionFound, Limited, PlayerFound, PlayerOfWebsiteFound, SearchByWebsite as Asked,
     TournamentFound, TournamentFoundByName, TournamentOfPlayer,
 };
-use croquetscores_application::ports::players_representing::PlayersRepresenting;
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::projection::Projection;
+use croquetscores_application::ports::tournaments::players_representing::PlayersRepresenting;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::read_only_date::ReadOnlyDate;

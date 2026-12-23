@@ -17,7 +17,7 @@ use croquetscores_application::mediator::failure::as_refusal;
 use croquetscores_application::operations::tournaments::its_competitions::competition_games::{
     Carried, CompetitionGames as Asked, DrawKept, EntryKept, GameKept, GamesKept,
 };
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_domain::events::{Event, Number};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::competition::CompetitionPlayerId;

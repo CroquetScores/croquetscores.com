@@ -10,8 +10,8 @@ use croquetscores_domain::refused::Refused;
 use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::ports::world_ranking_lists::WorldRankingSport;
-use crate::ports::world_ranking_players::{
+use crate::ports::world_rankings::world_ranking_lists::WorldRankingSport;
+use crate::ports::world_rankings::world_ranking_players::{
     KeptWorldRankingPlayerGame, WorldRankingPlayerGamesKept,
 };
 

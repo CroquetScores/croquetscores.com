@@ -4,8 +4,8 @@
 use std::sync::Arc;
 
 use croquetscores_application::operations::accounts::profile::account_names::AccountNames as _;
-use croquetscores_application::ports::event_store::EventStore;
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::event_store::EventStore;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_infrastructure::read_models::account_names::AccountNames;
 use cucumber::{given, then, when};

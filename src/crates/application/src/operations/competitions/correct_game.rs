@@ -24,7 +24,7 @@ use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_or_scored_by, game_player_written, game_written,
     keep_losers_knockouts_in_step,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Correcting a game entered wrongly: its scores, keeping its result, and its players where it
 /// could be archived.

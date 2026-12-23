@@ -36,8 +36,8 @@ use crate::operations::tournaments::its_competitions::add_swiss::{
 use crate::operations::tournaments::itself::tournament_operations::{
     asked_by, broken_as, tournament_for,
 };
-use crate::ports::event_store::EventStore;
-use crate::ports::games::Games;
+use crate::ports::events::event_store::EventStore;
+use crate::ports::tournaments::games::Games;
 
 /// What a request says a knockout made of a block or a Swiss is, each as it was sent: what adding
 /// one says, but for the knockouts that take its losers, which a knockout made of another kind has

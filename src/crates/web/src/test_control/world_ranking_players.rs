@@ -16,7 +16,7 @@ use axum::http::header::CONTENT_TYPE;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::world_ranking_lists::WorldRankingSport;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::WorldRankingSport;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use serde_json::Value;
 use sqlx::{AssertSqlSafe, PgPool};

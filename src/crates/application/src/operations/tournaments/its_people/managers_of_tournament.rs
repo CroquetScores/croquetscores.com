@@ -15,7 +15,7 @@ use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::itself::tournament_operations::{
     ManagedOrWrittenTo, accounts_of, managed_or_written_to_by,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The managers of the tournament `tournament`, as the account the reader is signed in to lists
 /// them. It names that account and never one the reader chose.

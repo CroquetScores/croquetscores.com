@@ -104,8 +104,6 @@ async fn the_link_is_pressed(world: &mut WebWorld, name: String) {
     loaded(world).await;
 }
 
-// A tournament put back ----------------------------------------------------------------------
-
 // Lines --------------------------------------------------------------------------------------
 
 const ORDINALS: [&str; 18] = [

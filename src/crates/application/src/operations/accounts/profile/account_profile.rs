@@ -16,7 +16,7 @@ use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The profile of `account`.
 #[derive(Debug)]

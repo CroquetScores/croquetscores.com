@@ -2,7 +2,7 @@
 
 use super::{Happened, export};
 use crate::accounts::Accounts;
-use croquetscores_infrastructure::maintenance::Exit;
+use croquetscores_infrastructure::cli::Exit;
 use cucumber::then;
 
 /// How the script ended.

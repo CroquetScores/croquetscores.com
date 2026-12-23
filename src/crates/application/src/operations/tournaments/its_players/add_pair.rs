@@ -24,7 +24,7 @@ use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::tournaments::itself::tournament_operations::{
     asked_by, refuse_unless_it_may_be_changed, tournament_for,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The pair that was made: its id, which is a player's, and its name, so that whoever asked can
 /// say which pair was made without making the name again.

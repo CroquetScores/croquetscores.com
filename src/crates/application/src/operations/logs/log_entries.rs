@@ -17,8 +17,8 @@ use crate::mediator::failure::Failure;
 use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::roles::role_operations::administrator_asking;
-use crate::ports::event_store::EventStore;
-use crate::ports::server_log::{LogEntry, LogFilter, ServerLog, Severity, Starting};
+use crate::ports::events::event_store::EventStore;
+use crate::ports::logs::server_log::{LogEntry, LogFilter, ServerLog, Severity, Starting};
 
 /// The most a page holds (`log_entries.feature`). A busy week of the log is far more than a phone
 /// can show, and a thousand is about what a page packed a line to an entry can be read down before

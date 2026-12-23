@@ -6,7 +6,7 @@ use croquetscores_domain::aggregate_root::{AggregateRoot, State};
 use croquetscores_domain::id::Id;
 
 use crate::mediator::failure::Failure;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// How one kind of thing is rebuilt from the stream its id names.
 type Rebuild<S> = Box<

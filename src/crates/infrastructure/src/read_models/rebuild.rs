@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::email_address_hasher::EmailAddressHasher;
+use croquetscores_application::ports::email::email_address_hasher::EmailAddressHasher;
 use croquetscores_domain::events::Event;
 use sqlx::{AssertSqlSafe, PgConnection};
 

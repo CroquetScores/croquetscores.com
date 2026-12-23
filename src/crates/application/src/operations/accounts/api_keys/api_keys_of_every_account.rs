@@ -15,7 +15,7 @@ use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::accounts::api_keys::api_key_operations::FindsApiKeys;
 use crate::operations::accounts::roles::role_operations::administrator_asking;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The keys of every account, as the account `account` lists them.
 #[derive(Debug)]

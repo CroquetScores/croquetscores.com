@@ -16,7 +16,7 @@ use crate::operations::accounts::roles::role_operations::administrator_asking;
 use crate::operations::tournaments::itself::tournament_operations::{
     TournamentAddresses, tournament_of_website_at,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The events of the tournament found at `address`, as the account the reader is signed in to
 /// reads them. Only an administrator can ask: anybody else is refused with

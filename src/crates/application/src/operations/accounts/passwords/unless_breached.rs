@@ -3,7 +3,7 @@
 use crate::mediator::broken_rule::BrokenRule;
 use crate::mediator::failure::Failure;
 use crate::mediator::validation_behaviour::request_invalid;
-use crate::ports::breached_passwords::BreachedPasswords;
+use crate::ports::accounts::breached_passwords::BreachedPasswords;
 
 /// Refuses as `Password.Breached` where `password` has been breached, the way a password too short
 /// is refused, because it is the same thing to whoever typed it. Asked about as it will be kept,

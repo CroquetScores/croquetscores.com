@@ -18,7 +18,7 @@ use crate::operations::competitions::competition_operations::{
     CompetitionAskedAbout, competition_managed_or_scored_by, game_written,
     keep_losers_knockouts_in_step,
 };
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Restoring an archived score, so that it counts again, in the place it was added in.
 #[derive(Debug)]

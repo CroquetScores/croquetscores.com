@@ -77,10 +77,10 @@ mod archiving_teams;
 #[path = "../application/support/tournaments/itself/archiving_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod archiving_tournaments;
-#[path = "../application/support/ports/asking_games.rs"]
+#[path = "../application/support/ports/tournaments/asking_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod asking_games;
-#[path = "../application/support/ports/breach_checking.rs"]
+#[path = "../application/support/ports/accounts/breach_checking.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod breach_checking;
 #[path = "support/read_models/by_address.rs"]
@@ -107,7 +107,7 @@ mod changing_team_player_world_ranking_names;
 #[path = "../application/support/tournaments/its_players/changing_world_ranking_names.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod changing_world_ranking_names;
-#[path = "../application/support/ports/claiming.rs"]
+#[path = "../application/support/ports/database/claiming.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod claiming;
 #[path = "../application/support/commentaries/commentaries.rs"]
@@ -127,7 +127,7 @@ mod emails_sent;
 #[path = "../application/support/competitions/entering_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod entering_players;
-#[path = "../application/support/ports/event_stores.rs"]
+#[path = "../application/support/ports/events/event_stores.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod event_stores;
 #[path = "support/outside/fake_google.rs"]
@@ -148,7 +148,7 @@ mod fake_world_rankings;
 #[path = "support/passwords/hashers.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod hashers;
-#[path = "../application/support/ports/hashing.rs"]
+#[path = "../application/support/ports/accounts/hashing.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod hashing;
 #[path = "support/passwords/have_i_been_pwned.rs"]

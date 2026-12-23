@@ -24,7 +24,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::events::event_store::EventStore;
 use croquetscores_domain::events::Event;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
@@ -567,12 +567,6 @@ impl Anonymising {
     }
 }
 
-// The scene --------------------------------------------------------------------------------------
-
-// Anonymising ------------------------------------------------------------------------------------
-
-// What is kept afterwards ------------------------------------------------------------------------
-
 // Every kind accounted for -----------------------------------------------------------------------
 
 /// What the runner carries out of these steps: `player_event_anonymising.feature`, on the runner's
@@ -605,5 +599,3 @@ pub fn carried_out() -> crate::runner::Carried {
         },
     )
 }
-
-// Commentaries ----------------------------------------------------------------------------------

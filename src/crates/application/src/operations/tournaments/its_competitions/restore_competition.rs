@@ -18,7 +18,7 @@ use crate::mediator::command_handler::CommandHandler;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::competitions::competition_operations::keep_losers_knockouts_in_step;
 use crate::operations::tournaments::itself::tournament_operations::{asked_by, tournament_for};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Restoring one of a tournament's archived competitions.
 #[derive(Debug)]

@@ -11,8 +11,8 @@ use croquetscores_application::operations::world_rankings::importing_world_ranki
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentInUnlistedCountry;
 use croquetscores_application::operations::world_rankings::world_ranking_players_for_apps::WorldRankingPlayersForAppsPage;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::PlayersMatching;
-use croquetscores_application::ports::world_ranking_countries::WorldRankingCountries;
-use croquetscores_application::ports::world_ranking_lists::{
+use croquetscores_application::ports::world_rankings::world_ranking_countries::WorldRankingCountries;
+use croquetscores_application::ports::world_rankings::world_ranking_lists::{
     ListedPlayer, WorldRankingLists, WorldRankingSport,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

@@ -14,8 +14,8 @@ use croquetscores_application::operations::tournaments::its_notes::manager_note_
 use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CommentaryListed, TournamentCommentaries,
 };
-use croquetscores_application::ports::emails_written::{EmailsWritten, WrittenTo};
-use croquetscores_application::ports::event_store::EventStore;
+use croquetscores_application::ports::email::emails_written::{EmailsWritten, WrittenTo};
+use croquetscores_application::ports::events::event_store::EventStore;
 use croquetscores_domain::accounts::account::{Account, AccountId};
 use croquetscores_domain::accounts::value_objects::email_address::EmailAddress;
 use croquetscores_domain::events::Event;

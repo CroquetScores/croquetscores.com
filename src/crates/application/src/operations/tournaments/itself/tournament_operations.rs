@@ -32,8 +32,8 @@ use crate::mediator::broken_rule::BrokenRule;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::moments::moment_written;
 use crate::operations::accounts::profile::accounts_by_address::FindsConfirmedAccountByAddress;
-use crate::ports::email_queue::EmailQueue;
-use crate::ports::event_store::EventStore;
+use crate::ports::email::email_queue::EmailQueue;
+use crate::ports::events::event_store::EventStore;
 
 /// Where tournaments are found. Every address a tournament has ever been found at is kept, since
 /// an old address still leads to its tournament and must not be given to another.

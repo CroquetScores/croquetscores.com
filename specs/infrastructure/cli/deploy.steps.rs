@@ -9,10 +9,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::deploy::{
     DeployOptions, DeployWorld, GitHubCli, RunEnd, WorkflowRun, run_deploy,
 };
-use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 
 /// The page of the run the stand-in for GitHub starts. On an example repository, so that it is

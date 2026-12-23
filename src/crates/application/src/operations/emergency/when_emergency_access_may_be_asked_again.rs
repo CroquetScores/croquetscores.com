@@ -13,7 +13,7 @@ use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::moments::{AN_HOUR, shifted_by};
 use crate::operations::emergency::ask_for_emergency_access::HOURS_BETWEEN_ASKINGS;
-use crate::ports::emails_written::{EmailsWritten, WrittenTo};
+use crate::ports::email::emails_written::{EmailsWritten, WrittenTo};
 
 /// When `account` may ask again, as it stands at `at`.
 ///

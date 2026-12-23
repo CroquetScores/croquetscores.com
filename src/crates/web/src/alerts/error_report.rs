@@ -27,8 +27,8 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::ports::email_sender::{EmailSender, OutgoingEmail};
-use croquetscores_application::ports::email_writer::{EmailToWrite, EmailWriter};
+use croquetscores_application::ports::email::email_sender::{EmailSender, OutgoingEmail};
+use croquetscores_application::ports::email::email_writer::{EmailToWrite, EmailWriter};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::website::Website;
 use tokio::runtime::Handle;

@@ -124,7 +124,6 @@ async fn the_read_model(world: &mut HeldTournaments) {
 // ------------------------------------------------------------
 
 // Its people, as the pages name them
-// ----------------------------------------------------------------
 
 // The names of its players ----------------------------------------------------------------------
 
@@ -135,4 +134,3 @@ async fn the_read_model(world: &mut HeldTournaments) {
 // ---------------------------------------------------------
 
 // The players of a competition, as its page names them
-// ----------------------------------------------

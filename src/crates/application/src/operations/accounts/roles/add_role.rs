@@ -19,7 +19,7 @@ use crate::mediator::command_validator::CommandValidator;
 use crate::mediator::failure::{Failure, as_refusal};
 use crate::operations::accounts::profile::accounts_by_address::FindsConfirmedAccountByAddress;
 use crate::operations::accounts::roles::role_operations::{administrator_asking, role_named};
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Giving whoever is at `email_address` the role `role`.
 #[derive(Debug)]

@@ -61,8 +61,8 @@ use croquetscores_application::operations::accounts::passwords::what_a_set_new_p
 use croquetscores_application::operations::tournaments::itself::tournament_years::TournamentYearsHandler;
 use croquetscores_application::operations::tournaments::websites::tournaments_in_year::TournamentsInYearHandler;
 use croquetscores_application::operations::tournaments::websites::tournaments_named::TournamentsNamedHandler;
-use croquetscores_application::ports::email_sender::EmailSender;
-use croquetscores_application::ports::email_writer::EmailWriter;
+use croquetscores_application::ports::email::email_sender::EmailSender;
+use croquetscores_application::ports::email::email_writer::EmailWriter;
 use croquetscores_domain::accounts::account::AccountState;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::config::Config;

@@ -15,9 +15,9 @@ use serde_json::json;
 
 use crate::aggregate_repository::AggregateRepository;
 use crate::mediator::failure::Failure;
-use crate::ports::error_log::ErrorLog;
-use crate::ports::event_store::EventStore;
-use crate::ports::world_ranking_players::{
+use crate::ports::events::event_store::EventStore;
+use crate::ports::logs::error_log::ErrorLog;
+use crate::ports::world_rankings::world_ranking_players::{
     RenamedWorldRankingPlayer, RenamesFollowed, TournamentsTiedTo,
 };
 

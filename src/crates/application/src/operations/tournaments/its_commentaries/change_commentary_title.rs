@@ -22,7 +22,7 @@ use crate::operations::tournaments::itself::tournament_operations::{
     asked_by, broken_by_commentary_title, tournament_for,
 };
 use crate::operations::tournaments::public_pages::tournament_for_readers::TournamentCommentaries;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// Changing a commentary's title.
 #[derive(Debug)]

@@ -7,10 +7,10 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use async_trait::async_trait;
+use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::postgres_container::{
     CreateContainerWorld, Docker, DockerAnswer, DockerUnavailable, run_create_container,
 };
-use croquetscores_infrastructure::maintenance::Exit;
 use cucumber::{World, given, then, when};
 
 /// What Docker was asked to make a container with.

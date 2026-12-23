@@ -16,7 +16,7 @@ use crate::mediator::query::Query;
 use crate::mediator::query_handler::QueryHandler;
 use crate::operations::tournaments::its_notes::manager_note_operations::manager_note_of;
 use crate::operations::tournaments::itself::tournament_operations::managed_by;
-use crate::ports::event_store::EventStore;
+use crate::ports::events::event_store::EventStore;
 
 /// The note `note` of the tournament `tournament`, as the account the reader is signed in to edits
 /// it. It names that account and never one the reader chose.

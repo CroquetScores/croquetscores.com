@@ -25,7 +25,9 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, RETRY_AFTER, VARY};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::middleware::{Next, from_fn};
 use axum::response::{IntoResponse, Response};
-use croquetscores_application::ports::database_access::{DatabaseAccess, DatabaseAccessState};
+use croquetscores_application::ports::database::database_access::{
+    DatabaseAccess, DatabaseAccessState,
+};
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use serde_json::{Map, Value};
 

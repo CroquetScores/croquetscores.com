@@ -11,7 +11,7 @@ use croquetscores_application::mediator::failure::as_refusal;
 use croquetscores_application::operations::accounts::signing_in::signed_in_account::{
     AccountSignedInTo, ConfirmedAccounts as Asked,
 };
-use croquetscores_application::ports::projection::Projection;
+use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::accounts::value_objects::role::Role;
 use croquetscores_domain::events::Event;
