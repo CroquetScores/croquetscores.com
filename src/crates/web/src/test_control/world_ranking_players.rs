@@ -1,10 +1,10 @@
 //! The players the world rankings know, said to be there by the test control: put in a sport's
 //! table as an import would have left them, archived as the import archives a player the rankings
 //! no longer list, and given another number as the rankings give one when they find two players of
-//! one name. So the API's lists of the players and their games (`api/v1/world_ranking_players.rs`)
-//! have something to list that no scenario has to bring over from the rankings' site. What a
-//! sport's table holds is told as plain data too, as `keptWorldRankingPlayers` tells it, so that a
-//! scenario can say what was kept.
+//! one name. So the API's lists of the players and their games
+//! (`api/v1/world_rankings/world_ranking_players.rs`) have something to list that no scenario has
+//! to bring over from the rankings' site. What a sport's table holds is told as plain data too, as
+//! `keptWorldRankingPlayers` tells it, so that a scenario can say what was kept.
 //!
 //! Part of the test control, and guarded as it is: put among the control's own routes
 //! (`test_control.rs`), which answer only to the token.

@@ -14,14 +14,14 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::tournaments::competition_games::{
+use croquetscores_application::operations::tournaments::its_competitions::competition_games::{
     Carried, EntryKept, GameKept,
 };
-use croquetscores_application::operations::tournaments::competition_standings::{
+use croquetscores_application::operations::tournaments::its_competitions::competition_standings::{
     CompetitionStandings as Asked, StandingRead, StandingsKept,
 };
-use croquetscores_application::operations::tournaments::standings_of_block::stand_block;
-use croquetscores_application::operations::tournaments::standings_of_swiss::stand_swiss;
+use croquetscores_application::operations::tournaments::its_competitions::standings_of_block::stand_block;
+use croquetscores_application::operations::tournaments::its_competitions::standings_of_swiss::stand_swiss;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::value_objects::tie_break::TieBreak;
 

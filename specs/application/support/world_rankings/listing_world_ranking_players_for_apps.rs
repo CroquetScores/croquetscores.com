@@ -422,7 +422,8 @@ fn answered_not_archived(world: &mut Accounts, name: String) {
 }
 
 // What the page says besides its players, in the words a year's tournaments for an app says it in
-// (`support/tournaments/listing_tournaments_for_apps.rs`), which is not included where this is.
+// (`support/tournaments/for_apps/listing_tournaments_for_apps.rs`), which is not included where
+// this is.
 
 /// Checks the total the page answered says.
 ///

@@ -5,7 +5,7 @@
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::tournaments::tournament_contents::{
+use croquetscores_application::operations::tournaments::itself::tournament_contents::{
     CompetitionForApps, CompetitionHead, CompetitionOfApps, PlayerForApps, TeamForApps,
     TeamPlayerForApps, TournamentContents as Asked, TournamentForAppsRead,
 };

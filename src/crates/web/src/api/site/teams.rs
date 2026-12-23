@@ -15,7 +15,7 @@ use axum::extract::{Path, Request, State};
 use axum::response::Response;
 use axum::routing::put;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::change_team_player_world_ranking_name::ChangeTeamPlayerWorldRankingName;
+use croquetscores_application::operations::tournaments::its_teams::change_team_player_world_ranking_name::ChangeTeamPlayerWorldRankingName;
 
 use super::{done, said_by};
 use crate::errors::{Failed, not_there};

@@ -5,8 +5,8 @@
 //! order, read back from where the competition is kept. The competition a request asks about is
 //! found as correcting one finds it, in `support/competitions/updating_competitions.rs`, and a
 //! player written as the scenario says as changing a world ranking name writes one, in
-//! `support/tournaments/changing_world_ranking_names.rs`. Included by the steps of each feature
-//! that enters a player in a competition, or asks who a competition has.
+//! `support/tournaments/its_players/changing_world_ranking_names.rs`. Included by the steps of each
+//! feature that enters a player in a competition, or asks who a competition has.
 use croquetscores_application::operations::competitions::enter_player::EnterPlayer;
 use croquetscores_domain::tournaments::competition::{Competition, CompetitionPlayerId};
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;

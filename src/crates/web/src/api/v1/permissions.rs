@@ -12,7 +12,7 @@ use axum::http::StatusCode;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
 use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::what_a_key_may_do_in_tournament::{
+use croquetscores_application::operations::tournaments::itself::what_a_key_may_do_in_tournament::{
     WhatAKeyMayDo, WhatAKeyMayDoInTournament, WhatAReaderMayDoInTournament,
 };
 use croquetscores_domain::refused::Refused;

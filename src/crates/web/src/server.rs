@@ -80,7 +80,7 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
 use croquetscores_application::mediator::validation_behaviour::ValidationBehaviour;
-use croquetscores_application::operations::tournaments::tournament_fingerprints::TournamentFingerprintsHandler;
+use croquetscores_application::operations::tournaments::itself::tournament_fingerprints::TournamentFingerprintsHandler;
 use croquetscores_application::ports::breached_passwords::BreachedPasswords;
 use croquetscores_application::ports::database_access::DatabaseAccess;
 use croquetscores_application::ports::email_sender::EmailSender;

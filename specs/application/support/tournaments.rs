@@ -2,19 +2,19 @@
 //! about accounts, since a tournament is run by accounts: what the scenario says the next
 //! tournament is to be, tournaments made before the request the scenario is about, and what a
 //! tournament is afterwards, read back from where it is kept through `KeepsTournaments`. Each
-//! operation's own steps are beside this, in `support/tournaments/creating_tournaments.rs` and the
-//! rest. Included by the steps of every feature of the application about tournaments.
+//! operation's own steps are beside this, in `support/tournaments/itself/creating_tournaments.rs`
+//! and the rest. Included by the steps of every feature of the application about tournaments.
 use std::sync::Arc;
 
 use croquetscores_application::mediator::command::Command;
-use croquetscores_application::operations::tournaments::add_manager::AddManager;
-use croquetscores_application::operations::tournaments::add_scorer::AddScorer;
-use croquetscores_application::operations::tournaments::archive_tournament::ArchiveTournament;
-use croquetscores_application::operations::tournaments::create_tournament::CreateTournament;
-use croquetscores_application::operations::tournaments::remove_manager::RemoveManager;
-use croquetscores_application::operations::tournaments::remove_scorer::RemoveScorer;
-use croquetscores_application::operations::tournaments::tournament_operations::TournamentRequest;
-use croquetscores_application::operations::tournaments::update_tournament::UpdateTournament;
+use croquetscores_application::operations::tournaments::its_people::add_manager::AddManager;
+use croquetscores_application::operations::tournaments::its_people::add_scorer::AddScorer;
+use croquetscores_application::operations::tournaments::its_people::remove_manager::RemoveManager;
+use croquetscores_application::operations::tournaments::its_people::remove_scorer::RemoveScorer;
+use croquetscores_application::operations::tournaments::itself::archive_tournament::ArchiveTournament;
+use croquetscores_application::operations::tournaments::itself::create_tournament::CreateTournament;
+use croquetscores_application::operations::tournaments::itself::tournament_operations::TournamentRequest;
+use croquetscores_application::operations::tournaments::itself::update_tournament::UpdateTournament;
 use croquetscores_domain::accounts::account::AccountId;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};

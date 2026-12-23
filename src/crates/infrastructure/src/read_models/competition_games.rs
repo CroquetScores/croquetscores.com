@@ -14,7 +14,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::tournaments::competition_games::{
+use croquetscores_application::operations::tournaments::its_competitions::competition_games::{
     Carried, CompetitionGames as Asked, DrawKept, EntryKept, GameKept, GamesKept,
 };
 use croquetscores_application::ports::projection::Projection;

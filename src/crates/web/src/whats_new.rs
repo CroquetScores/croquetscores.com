@@ -18,8 +18,8 @@ use axum::http::HeaderMap;
 
 use crate::help::library::HelpLibrary;
 use crate::languages::page_words::Speaking;
-use crate::public::help::help_address_of;
-use crate::public::theme::{A_YEAR, KEPT_BY_THE_SERVER};
+use crate::public::site_pages::help::help_address_of;
+use crate::public::site_pages::theme::{A_YEAR, KEPT_BY_THE_SERVER};
 use crate::readers::cookies::decoded_cookie_of;
 use crate::writing::escape::escape;
 

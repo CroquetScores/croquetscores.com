@@ -4,8 +4,8 @@
 //! answered, each team and each player named by what it is called. The test a request asks about
 //! is found as correcting a competition finds it, in
 //! `support/competitions/updating_competitions.rs`; a team by its name as every request about a
-//! team finds it, in `support/tournaments/team_requests.rs`. Included by the steps of listing a
-//! test's players.
+//! team finds it, in `support/tournaments/its_teams/team_requests.rs`. Included by the steps of
+//! listing a test's players.
 use croquetscores_application::operations::competitions::players_of_test::{
     PlayersOfTest, TeamInTest,
 };

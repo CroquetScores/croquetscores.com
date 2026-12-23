@@ -20,7 +20,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::anonymise_players::TakesNameOutOfWriting;
+use croquetscores_application::operations::tournaments::anonymising::anonymise_players::TakesNameOutOfWriting;
 use croquetscores_domain::id::uuid_of;
 use croquetscores_domain::tournaments::anonymised_player::{
     anonymised_in_slug, anonymised_in_writing, anonymised_name_of, anonymised_slug_of,
@@ -634,9 +634,9 @@ impl KeptEventSealing for PlayerEventAnonymising {
 }
 
 /// The taking of a name out of the commentaries and notes an administrator chose
-/// (`application/operations/tournaments/anonymise_players.feature`), as the writing of an anonymised
-/// player's tournament is rewritten, on the connection `unit_of_work` gives the request being served,
-/// so that it is done in the command's transaction.
+/// (`application/operations/tournaments/anonymising/anonymise_players.feature`), as the writing of
+/// an anonymised player's tournament is rewritten, on the connection `unit_of_work` gives the
+/// request being served, so that it is done in the command's transaction.
 #[derive(Debug)]
 pub struct WritingAnonymising {
     rewriting: PlayerEventAnonymising,

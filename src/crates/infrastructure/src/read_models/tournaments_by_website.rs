@@ -12,7 +12,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::tournaments::tournaments_of_website::{
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::{
     TournamentChanged, TournamentFingerprint, TournamentOfWebsite, TournamentsByWebsite as Asked,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

@@ -27,7 +27,7 @@ use croquetscores_application::operations::competitions::players_of_competition:
 use croquetscores_application::operations::competitions::players_of_test::{
     PlayersOfTest, TeamInTest,
 };
-use croquetscores_application::operations::tournaments::competitions_of_tournament::{
+use croquetscores_application::operations::tournaments::its_competitions::competitions_of_tournament::{
     CompetitionsOfTournament, ListedCompetition, ListedKind,
 };
 use croquetscores_domain::tournaments::competition::value_objects::carry_forward::CarryForwardCount;

@@ -19,10 +19,10 @@ mod teams;
 
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::tournament_contents::{
+use croquetscores_application::operations::tournaments::itself::tournament_contents::{
     CompetitionForApps, PlayerForApps, TeamForApps, TournamentContents as _, TournamentForAppsRead,
 };
-use croquetscores_application::operations::tournaments::tournament_pages::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_pages::{
     PeopleOfTournament, PlayerOfTournamentPage, TeamPlayerOfTournamentPage,
 };
 use croquetscores_domain::tournaments::team::TeamDetails;

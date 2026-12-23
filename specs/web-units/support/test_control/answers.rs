@@ -300,7 +300,7 @@ pub(super) fn the_team(world: &TestControlSite, name: &str) -> Value {
 /// What the runner carries out of these steps: `test_control.feature`, on the runner's runtime.
 pub fn carried_out() -> crate::runner::Carried {
     crate::runner::Carried::with(
-        "specs/web-units/test_control.feature",
+        "specs/web-units/test_control/test_control.feature",
         |features, filter| {
             crate::on_tokio(async move {
                 // Run to the end and say what happened, and fail when a step has no definition,

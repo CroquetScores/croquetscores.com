@@ -2,16 +2,16 @@
 //! about accounts and tournaments, since a commentary is written by an account on a tournament:
 //! what was done before the request the scenario is about, and what a tournament's commentaries are
 //! afterwards, read back from where they are kept through `KeepsCommentaries`. Each operation's own
-//! steps are beside this, in `support/tournaments/starting_commentaries.rs` and the rest. Included
-//! by the steps of every feature of the application about commentaries.
+//! steps are beside this, in `support/tournaments/its_commentaries/starting_commentaries.rs` and
+//! the rest. Included by the steps of every feature of the application about commentaries.
 use std::str::FromStr;
 use std::sync::Arc;
 
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
 use croquetscores_application::operations::commentaries::edit_comment::EditComment;
-use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
-use croquetscores_application::operations::tournaments::tournament_for_readers::CommentaryListed;
+use croquetscores_application::operations::tournaments::its_commentaries::start_commentary::StartCommentary;
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::CommentaryListed;
 use croquetscores_domain::tournaments::commentary::{CommentId, Commentary, CommentaryId};
 use croquetscores_domain::tournaments::tournament::TournamentId;
 use cucumber::{given, then};

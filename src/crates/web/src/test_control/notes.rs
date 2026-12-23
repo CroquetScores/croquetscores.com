@@ -14,10 +14,10 @@ use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::commentaries::add_comment::AddComment;
 use croquetscores_application::operations::commentaries::delete_comment::DeleteComment;
 use croquetscores_application::operations::commentaries::edit_comment::EditComment;
-use croquetscores_application::operations::tournaments::add_manager_note::AddManagerNote;
-use croquetscores_application::operations::tournaments::delete_manager_note::DeleteManagerNote;
-use croquetscores_application::operations::tournaments::edit_manager_note::EditManagerNote;
-use croquetscores_application::operations::tournaments::start_commentary::StartCommentary;
+use croquetscores_application::operations::tournaments::its_commentaries::start_commentary::StartCommentary;
+use croquetscores_application::operations::tournaments::its_notes::add_manager_note::AddManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::delete_manager_note::DeleteManagerNote;
+use croquetscores_application::operations::tournaments::its_notes::edit_manager_note::EditManagerNote;
 use serde_json::Value;
 
 use super::accounts::AccountsToControl;

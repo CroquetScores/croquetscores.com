@@ -26,15 +26,15 @@ use croquetscores_application::operations::accounts::add_role::AddRole;
 use croquetscores_application::operations::accounts::api_keys_of_every_account::ApiKeysOfEveryAccount;
 use croquetscores_application::operations::accounts::remove_role::RemoveRole;
 use croquetscores_application::operations::logs::log_entries::LogEntries;
-use croquetscores_application::operations::tournaments::anonymise_players::{
+use croquetscores_application::operations::tournaments::anonymising::anonymise_players::{
     AnonymisePlayers, ChosenPlayer,
 };
-use croquetscores_application::operations::tournaments::anonymisings_done::AnonymisingsDone;
-use croquetscores_application::operations::tournaments::delete_tournament::DeleteTournament;
-use croquetscores_application::operations::tournaments::players_to_anonymise::{
+use croquetscores_application::operations::tournaments::anonymising::anonymisings_done::AnonymisingsDone;
+use croquetscores_application::operations::tournaments::anonymising::players_to_anonymise::{
     PlayerToAnonymise, PlayersToAnonymise,
 };
-use croquetscores_application::operations::tournaments::remove_notable_status::RemoveNotableStatus;
+use croquetscores_application::operations::tournaments::itself::delete_tournament::DeleteTournament;
+use croquetscores_application::operations::tournaments::itself::remove_notable_status::RemoveNotableStatus;
 use croquetscores_application::operations::world_rankings::tournaments_in_unlisted_countries::TournamentsInUnlistedCountries;
 use croquetscores_application::ports::database_access::{
     DatabaseAccess, DatabaseAccessRefused, DatabaseAccessState,

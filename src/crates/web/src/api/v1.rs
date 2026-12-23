@@ -40,45 +40,29 @@
 //! suggest from (`my_tournaments.rs`, `competition_changes.rs`), which need a key or a session.
 
 pub mod actions;
-pub mod add_competition;
-pub mod advantage_offered;
 pub mod api_key;
-pub mod archived;
-pub mod changed_year;
-pub mod competition;
-pub mod competition_actions;
-pub mod competition_changes;
-pub mod competition_game_actions;
-pub mod competition_games;
-pub mod competition_player_actions;
-pub mod competition_players;
 pub mod conditional;
-pub mod countries;
-pub mod create_tournament;
-pub mod flags;
-pub mod formats;
 pub mod hrefs;
-pub mod manager_notes;
-pub mod my_tournaments;
+pub mod of_competitions;
+pub mod of_tournaments;
 pub mod permissions;
-pub mod places;
 pub mod rate_limit;
-pub mod sports;
-pub mod team_actions;
-pub mod team_player_actions;
-pub mod teams_corrected;
-pub mod tournament;
-pub mod tournament_actions;
-pub mod tournament_details;
-pub mod tournament_people;
-pub mod tournament_player_actions;
-pub mod tournament_players;
-pub mod tournament_teams;
-pub mod tournament_tests;
-pub mod tournaments;
-pub mod world_ranking_player_games;
-pub mod world_ranking_players;
+pub mod reference;
+pub mod world_rankings;
 pub mod writer;
+
+use of_competitions::{
+    add_competition, advantage_offered, competition, competition_actions, competition_changes,
+    competition_game_actions, competition_games, competition_player_actions, competition_players,
+};
+use of_tournaments::{
+    archived, changed_year, create_tournament, manager_notes, my_tournaments, team_actions,
+    team_player_actions, teams_corrected, tournament, tournament_actions, tournament_details,
+    tournament_people, tournament_player_actions, tournament_players, tournament_teams,
+    tournament_tests, tournaments,
+};
+use reference::{countries, formats, sports};
+use world_rankings::{world_ranking_player_games, world_ranking_players};
 
 use std::sync::Arc;
 

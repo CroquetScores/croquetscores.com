@@ -20,10 +20,10 @@ mod tests;
 
 use std::sync::Arc;
 
-use croquetscores_application::operations::tournaments::competition_games::{
+use croquetscores_application::operations::tournaments::its_competitions::competition_games::{
     CompetitionGames as _, EntryKept, GameKept, GamesKept,
 };
-use croquetscores_application::operations::tournaments::games_to_tell::{
+use croquetscores_application::operations::tournaments::its_competitions::games_to_tell::{
     GameToTell, WhoPlayed, games_to_tell,
 };
 use croquetscores_domain::accounts::account::AccountId;

@@ -13,7 +13,7 @@ use croquetscores_application::ports::help_search_index::{
 use croquetscores_web::help::search::{
     HelpAnswer, HelpQuestionRefused, answer_help_question, asks_a_question, question_asked,
 };
-use croquetscores_web::public::help::help_address_of;
+use croquetscores_web::public::site_pages::help::help_address_of;
 use cucumber::{World, given, then, when};
 use url::form_urlencoded;
 

@@ -2,7 +2,7 @@
 //! `support/read_models/in_tournaments.rs`: what the players' pages are told.
 
 use crate::held_tournaments::HeldTournaments;
-use croquetscores_application::operations::tournaments::tournament_pages::TournamentPages as _;
+use croquetscores_application::operations::tournaments::public_pages::tournament_pages::TournamentPages as _;
 use cucumber::{given, then, when};
 use std::sync::Arc;
 

@@ -13,7 +13,7 @@ use axum::extract::{Path, Request, State};
 use axum::response::Response;
 use axum::routing::get;
 use croquetscores_application::mediator::Mediator;
-use croquetscores_application::operations::tournaments::representing_matching::RepresentingMatching;
+use croquetscores_application::operations::tournaments::its_players::representing_matching::RepresentingMatching;
 use croquetscores_application::operations::world_rankings::world_ranking_players_matching::WorldRankingPlayersMatching;
 use croquetscores_domain::text::{by_name, by_name_in};
 use croquetscores_domain::tournaments::value_objects::flags::Flags;

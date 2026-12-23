@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::tournament_rankings::{
+use croquetscores_application::operations::tournaments::its_competitions::tournament_rankings::{
     CompetitionToRank, TournamentRankings as Asked, TournamentToRank,
 };
 

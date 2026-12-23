@@ -7,7 +7,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::tournaments::manager_note_operations::{
+use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::{
     ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes,
 };
 use croquetscores_application::ports::projection::Projection;

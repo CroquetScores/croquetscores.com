@@ -23,11 +23,11 @@
 //! know one by, in `players`; the name the world rankings know a team's player by in `teams`; and
 //! its competitions, their players and their games, as its managers and scorers list them, in
 //! `competitions`. Its notes, its teams and their players, and correcting a player, a team, a
-//! team's player, a test and a competition, are kept through `/api/v1` alone. What an administrator reads and sets, the keys, the log, the
-//! tournaments in unlisted countries, the roles and database access, is in `administrator`, and
-//! the import of the world rankings' players, which is answered as it goes, in
-//! `world_ranking_import`. Asking for emergency access, which any reader signed in may, is in
-//! `emergency_access`.
+//! team's player, a test and a competition, are kept through `/api/v1` alone. What an administrator
+//! reads and sets, the keys, the log, the tournaments in unlisted countries, the roles and database
+//! access, is in `administrator`, and the import of the world rankings' players, which is answered
+//! as it goes, in `world_ranking_import`. Asking for emergency access, which any reader signed in
+//! may, is in `emergency_access`.
 //!
 //! A tournament's players are listed to its managers here too, as the website's page that manages
 //! them lists them, each flag as the reader sees it; `tournament_player_actions.feature` reads them
@@ -56,22 +56,22 @@ use axum::routing::{get, post};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::accounts::change_api_key_limits::ChangeApiKeyLimits;
 use croquetscores_application::operations::help::search_help::SearchHelp;
-use croquetscores_application::operations::tournaments::managers_of_tournament::{
+use croquetscores_application::operations::tournaments::its_people::managers_of_tournament::{
     ManagersListed, ManagersOfTournament,
 };
-use croquetscores_application::operations::tournaments::players_of_tournament::PlayersOfTournament;
+use croquetscores_application::operations::tournaments::its_players::players_of_tournament::PlayersOfTournament;
 use croquetscores_application::ports::database_access::DatabaseAccess;
 use croquetscores_domain::accounts::account::AccountId;
 use serde_json::{Value, json};
 use url::form_urlencoded;
 
 use crate::api::v1::conditional::{object, text};
-use crate::api::v1::flags::flag_as_seen;
+use crate::api::v1::reference::flags::flag_as_seen;
 use crate::assets::Assets;
 use crate::errors::{Failed, not_there};
 use crate::help::search::{HELP_SEARCH_API_PATH, answer_help_question};
 use crate::languages::page_words::speaking_of;
-use crate::public::help::help_address_of;
+use crate::public::site_pages::help::help_address_of;
 use crate::readers::reader::reader_of;
 use crate::requests::body::{number_of, said_in, text_of};
 use crate::requests::requested_at::RequestedAt;

@@ -8,7 +8,7 @@
 //! tests besides (AI.md section 1).
 use crate::held_tournaments;
 
-use croquetscores_application::operations::tournaments::competition_standings::{
+use croquetscores_application::operations::tournaments::its_competitions::competition_standings::{
     CompetitionStandings as _, StandingRead, StandingsKept,
 };
 use croquetscores_domain::tournaments::value_objects::best_of::BestOf;

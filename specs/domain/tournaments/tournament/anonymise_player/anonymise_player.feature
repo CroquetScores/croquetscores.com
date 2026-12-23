@@ -8,7 +8,7 @@ Feature: Anonymising a tournament's player
   already kept that hold their name being rewritten to hold the anonymous one
   instead (`infrastructure/player_event_anonymising.feature`). Who may ask, and
   how a player is chosen, are the application's
-  (`application/operations/tournaments/anonymise_players.feature`).
+  (`application/operations/tournaments/anonymising/anonymise_players.feature`).
 
   An anonymised player is called "Anonymised Player", followed by the uuid in
   their own id, and is found at "anonymised-player-" and the same uuid. The
@@ -30,7 +30,7 @@ Feature: Anonymising a tournament's player
   `TournamentPlayer.Anonymised`, since an update says the player's name again
   and would put a name back where one was taken away. A pair made from the
   player is a player of its own, which nothing links to the two it was made of
-  (`application/operations/tournaments/add_pair.feature`), so it keeps its
+  (`application/operations/tournaments/its_players/add_pair.feature`), so it keeps its
   name unless it is anonymised too.
 
   A pair can be anonymised a side at a time, where the person who asked is one

@@ -2,7 +2,7 @@
 //! `support/read_models/in_tournaments.rs`: what an app is told.
 
 use crate::held_tournaments::{HeldTournaments, Lookup, quoted};
-use croquetscores_application::operations::tournaments::tournament_contents::CompetitionOfApps;
+use croquetscores_application::operations::tournaments::itself::tournament_contents::CompetitionOfApps;
 use cucumber::{then, when};
 
 use super::ITS_WEBSITE;

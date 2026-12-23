@@ -9,7 +9,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::mediator::failure::as_refusal;
-use croquetscores_application::operations::tournaments::tournaments_archived::{
+use croquetscores_application::operations::tournaments::itself::tournaments_archived::{
     ArchivedTournaments as Asked, ArchivedTournamentsAnswered, TournamentArchived,
 };
 use croquetscores_domain::read_only_date::ReadOnlyDate;

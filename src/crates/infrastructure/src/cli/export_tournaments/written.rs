@@ -2,18 +2,18 @@
 //! each tournament's file says, its players, teams, competitions, tests and games, as JSON.
 
 use croquetscores_application::mediator::failure::Failure;
-use croquetscores_application::operations::tournaments::public_block_of_tournament::PublicBlockOfTournament;
-use croquetscores_application::operations::tournaments::public_knockout_of_tournament::PublicKnockoutOfTournament;
-use croquetscores_application::operations::tournaments::public_players_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_block_of_tournament::PublicBlockOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::public_knockout_of_tournament::PublicKnockoutOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::public_players_of_tournament::{
     PlayerOfPlayers, PublicPlayersOfTournament, TeamOfPlayers,
 };
-use croquetscores_application::operations::tournaments::public_swiss_of_tournament::{
+use croquetscores_application::operations::tournaments::public_pages::public_swiss_of_tournament::{
     PlayerInGame, PublicSwissOfTournament,
 };
-use croquetscores_application::operations::tournaments::public_team_summary_of_tournament::PublicTeamSummaryOfTournament;
-use croquetscores_application::operations::tournaments::public_test_of_tournament::PublicTestOfTournament;
-use croquetscores_application::operations::tournaments::tournament_for_readers::CompetitionOfTournament;
-use croquetscores_application::operations::tournaments::tournaments_of_website::TournamentOfWebsite;
+use croquetscores_application::operations::tournaments::public_pages::public_team_summary_of_tournament::PublicTeamSummaryOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::public_test_of_tournament::PublicTestOfTournament;
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::CompetitionOfTournament;
+use croquetscores_application::operations::tournaments::websites::tournaments_of_website::TournamentOfWebsite;
 
 use croquetscores_domain::refused::Refused;
 

@@ -9,10 +9,10 @@ use croquetscores_application::operations::accounts::accounts_by_address::{
     FindsAccountByAddress, FindsConfirmedAccountByAddress,
 };
 use croquetscores_application::operations::accounts::sign_in_with_google::AccountsByGoogleAccount;
-use croquetscores_application::operations::tournaments::manager_note_operations::{
+use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::{
     ManagerNoteHeading, ManagerNoteRead, TournamentManagerNotes,
 };
-use croquetscores_application::operations::tournaments::tournament_for_readers::{
+use croquetscores_application::operations::tournaments::public_pages::tournament_for_readers::{
     CommentaryChanged, CommentaryListed, CommentaryRead, TournamentCommentaries,
 };
 use croquetscores_application::ports::event_store::EventStore;

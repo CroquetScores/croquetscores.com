@@ -29,7 +29,7 @@ The review sees what `git diff` shows, and a file git does not track yet is not 
 
 Run the review with the Skill tool, `skill: "code-review"`, passing on only the level and `--max-findings` let through above, so that it reviews the branch and its working tree. Wait for its findings.
 
-Write the review's report to the top of `code-review.md`, as `AI.md` §7 says, whatever it found: a review that found nothing is recorded as having found nothing. Where it found nothing, say so and go on to step 4.
+Where it found nothing, say so and go on to step 4.
 
 ## 3. Fix every finding
 
@@ -37,8 +37,6 @@ A reviewer told to find faults reports some that are not, so each finding is che
 
 - a finding that stands is fixed, in the way `AI.md` asks of any change: behaviour that changes is specified in its feature file first (§1), and the layers hold (§5);
 - a finding that turns out to be wrong is not fixed, and is reported as wrong, with the reason, rather than dropped without a word.
-
-Add what became of each finding to the report in `code-review.md`.
 
 Fixes are not reviewed again: the review is run once, and a second is for whoever asks for one on the pull request (step 6).
 

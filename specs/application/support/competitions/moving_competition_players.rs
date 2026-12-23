@@ -2,8 +2,8 @@
 //! features about accounts and tournaments: movings sent through the mediator the application's
 //! tournaments are stood up in, of the player the scenario names, or of a bye by its place or its
 //! order, in the competition it names, in the tournament it asks about. The way to move, where the
-//! scenario writes it, is moving a team's step, in `support/tournaments/moving_teams.rs`; the
-//! competition a request asks about is found as correcting one finds it, in
+//! scenario writes it, is moving a team's step, in `support/tournaments/its_teams/moving_teams.rs`;
+//! the competition a request asks about is found as correcting one finds it, in
 //! `support/competitions/updating_competitions.rs`; who the competition has, and in what order, is
 //! read back as entering a player reads it, in `support/competitions/entering_players.rs`; and the
 //! player named, and whether the competition recorded anything more, are found as every request
