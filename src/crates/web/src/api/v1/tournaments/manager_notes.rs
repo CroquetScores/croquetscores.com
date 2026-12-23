@@ -1,8 +1,9 @@
 //! A tournament's manager notes (`manager_notes.feature`): added with `POST
-//! /api/v1/tournaments/{id}/notes`, listed with `GET` there, one opened with `GET .../notes/{note}`,
-//! edited with `POST .../notes/{note}/edit` and deleted with `POST .../notes/{note}/delete`. The
-//! tournament is named by the part of its id after `tournament/` and a note by the part of its id
-//! after `manager-note/`, so that each id is one segment of the address.
+//! /api/v1/tournaments/{id}/notes`, listed with `GET` there, one opened with `GET
+//! .../notes/{note}`, edited with `POST .../notes/{note}/edit` and deleted with `POST
+//! .../notes/{note}/delete`. The tournament is named by the part of its id after `tournament/` and
+//! a note by the part of its id after `manager-note/`, so that each id is one segment of the
+//! address.
 //!
 //! Each was at `/api/site/tournaments/{id}/notes`, where the admin asked it, and is only here now,
 //! so that the website and apps keep notes in the same way. Only the tournament's managers may do

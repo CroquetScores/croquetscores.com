@@ -1,7 +1,7 @@
 //! `GET /api/v1/tournaments/{tournament}/competitions/{competition}`: a competition of a
 //! tournament, for apps (competition.feature). It follows the conventions of the others
-//! (tournaments.rs): the tournament and the competition are named by the part of their ids after
-//! their kind, and an answer says whether it has changed, by its mark or by its date.
+//! (`tournaments/in_year.rs`): the tournament and the competition are named by the part of their
+//! ids after their kind, and an answer says whether it has changed, by its mark or by its date.
 //!
 //! Its games (games.feature), its players (players.feature) and its standings (standings.feature)
 //! are answered at `.../games`, `.../players` and `.../standings` by the same steps

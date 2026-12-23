@@ -5,6 +5,7 @@
 pub mod archived;
 pub mod changed_year;
 pub mod create_tournament;
+pub mod in_year;
 pub mod manager_notes;
 pub mod my_tournaments;
 pub mod team_actions;
@@ -18,4 +19,3 @@ pub mod tournament_player_actions;
 pub mod tournament_players;
 pub mod tournament_teams;
 pub mod tournament_tests;
-pub mod tournaments;

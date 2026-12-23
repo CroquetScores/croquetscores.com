@@ -1,7 +1,7 @@
 //! `GET /api/v1/tournaments/{id}`: a tournament, its competitions, its players and its teams, for
-//! apps (tournament.feature). It follows the list's conventions (tournaments.rs): the tournament is
-//! named by the part of its id after `tournament/`, and the answer says whether it has changed, by
-//! its mark or by its date.
+//! apps (tournament.feature). It follows the list's conventions (`tournaments/in_year.rs`): the
+//! tournament is named by the part of its id after `tournament/`, and the answer says whether it
+//! has changed, by its mark or by its date.
 //!
 //! `GET /api/v1/tournaments/at/{year}/{sport}/{slug}` answers the same of the tournament whose page
 //! is at that address, since an app is often given a page rather than an id (#1642), and would

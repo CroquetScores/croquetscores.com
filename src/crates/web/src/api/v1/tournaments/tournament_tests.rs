@@ -17,7 +17,7 @@ use axum::response::{IntoResponse, Response};
 use croquetscores_application::mediator::Mediator;
 use croquetscores_application::operations::tournaments::its_competitions::add_test::AddTest;
 
-use crate::api::v1::of_competitions::add_competition::not_offered;
+use crate::api::v1::competitions::add_competition::not_offered;
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::{asked_to_change, made};

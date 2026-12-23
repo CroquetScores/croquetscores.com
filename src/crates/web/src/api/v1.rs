@@ -4,23 +4,23 @@
 //!
 //! Every request to it is counted against the caller's allowances, a minute's and then a day's
 //! (`rate_limit.rs`), an address there is nothing at included, so that asking for what is not there
-//! is no way round them. The first route is the list of a year's tournaments (tournaments.rs),
-//! which `day_with_no_key.feature` asks with no key to see the day's allowance used up. A
-//! tournament is created at the same address (`create_tournament.rs`), changed at its own
-//! (`tournament_details.rs`), archived and restored (`tournament_actions.rs`), and its competitions added (`add_competition.rs`), and moved,
-//! archived and restored (`competition_actions.rs`), its scorers and managers made and taken off
-//! here too, and its scorers listed (`tournament_people.rs`), its players, its teams and their players added
+//! is no way round them. The first route is the list of a year's tournaments
+//! (`tournaments/in_year.rs`), which `day_with_no_key.feature` asks with no key to see the day's
+//! allowance used up. A tournament is created at the same address (`create_tournament.rs`), changed
+//! at its own (`tournament_details.rs`), archived and restored (`tournament_actions.rs`), and its
+//! competitions added (`add_competition.rs`), and moved, archived and restored
+//! (`competition_actions.rs`), its scorers and managers made and taken off here too, and its
+//! scorers listed (`tournament_people.rs`), its players, its teams and their players added
 //! (`tournament_players.rs`, `tournament_teams.rs`), and moved, archived and restored
 //! (`tournament_player_actions.rs`, `team_actions.rs`, `team_player_actions.rs`), its tests added
 //! (`tournament_tests.rs`), a player corrected (`tournament_players.rs`), its teams and their
 //! players listed to its managers and corrected, and a test corrected (`teams_corrected.rs`), its
 //! managers' notes added, listed, opened, edited and deleted (`manager_notes.rs`), a competition
 //! changed and made another kind, and what a player carries forward into it said
-//! (`competition_changes.rs`), its competitions'
-//! players entered (`competition_players.rs`), and moved, withdrawn, taken back and removed
-//! (`competition_player_actions.rs`), and their games added and corrected (`competition_games.rs`),
-//! and moved, archived, restored, withdrawn and taken back (`competition_game_actions.rs`), by
-//! whoever the request is for (writer.rs).
+//! (`competition_changes.rs`), its competitions' players entered (`competition_players.rs`), and
+//! moved, withdrawn, taken back and removed (`competition_player_actions.rs`), and their games
+//! added and corrected (`competition_games.rs`), and moved, archived, restored, withdrawn and taken
+//! back (`competition_game_actions.rs`), by whoever the request is for (writer.rs).
 //!
 //! The count is a layer laid over every route of the API. Here each route counts as it begins
 //! ([`counted`]), since what counts by a key asks the mediator who the key is, and the mediator is
@@ -41,27 +41,27 @@
 
 pub mod actions;
 pub mod api_key;
+pub mod competitions;
 pub mod conditional;
 pub mod hrefs;
-pub mod of_competitions;
-pub mod of_tournaments;
 pub mod permissions;
 pub mod rate_limit;
 pub mod reference;
+pub mod tournaments;
 pub mod world_rankings;
 pub mod writer;
 
-use of_competitions::{
+use competitions::{
     add_competition, advantage_offered, competition, competition_actions, competition_changes,
     competition_game_actions, competition_games, competition_player_actions, competition_players,
 };
-use of_tournaments::{
-    archived, changed_year, create_tournament, manager_notes, my_tournaments, team_actions,
-    team_player_actions, teams_corrected, tournament, tournament_actions, tournament_details,
-    tournament_people, tournament_player_actions, tournament_players, tournament_teams,
-    tournament_tests, tournaments,
-};
 use reference::{countries, formats, sports};
+use tournaments::{
+    archived, changed_year, create_tournament, in_year, manager_notes, my_tournaments,
+    team_actions, team_player_actions, teams_corrected, tournament, tournament_actions,
+    tournament_details, tournament_people, tournament_player_actions, tournament_players,
+    tournament_teams, tournament_tests,
+};
 use world_rankings::{world_ranking_player_games, world_ranking_players};
 
 use std::sync::Arc;
@@ -125,9 +125,7 @@ fn read_routes() -> Router<Arc<Mediator>> {
     Router::new()
         .route(
             &format!("{API_V1_PATH}/tournaments"),
-            counted_only_by(
-                get(tournaments::tournaments).post(create_tournament::create_tournament),
-            ),
+            counted_only_by(get(in_year::tournaments).post(create_tournament::create_tournament)),
         )
         .route(
             &format!("{API_V1_PATH}/tournaments/{{id}}/permissions"),

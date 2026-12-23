@@ -1,8 +1,8 @@
 //! `GET /api/v1/ac/world-ranking-players` and `GET /api/v1/gc/world-ranking-players`: the players
 //! of a sport the world rankings know, for apps
 //! (`ac/world-ranking-players/world_ranking_players.feature` and its golf croquet twin in `gc/`).
-//! Asked and answered as the tournaments' list is (tournaments.rs), so that an app that reads one
-//! reads the other.
+//! Asked and answered as the tournaments' list is (`tournaments/in_year.rs`), so that an app that
+//! reads one reads the other.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -22,10 +22,10 @@ use croquetscores_domain::refused::Refused;
 use crate::api::v1::api_key::refuse_key;
 use crate::api::v1::conditional::{marked, object, or_null, send_conditionally, text};
 use crate::api::v1::hrefs::world_ranking_player_games_href;
-use crate::api::v1::of_tournaments::tournaments::{
+use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
+use crate::api::v1::tournaments::in_year::{
     MOST_ASKED, asked_in, is_whole_number, moment_of, number_of,
 };
-use crate::api::v1::rate_limit::{Allowances, Asks, Counted, counted};
 use crate::api::v1::{refusal, with_headers};
 use crate::requests::requested_at::RequestedAt;
 use crate::serving::errors::Failed;

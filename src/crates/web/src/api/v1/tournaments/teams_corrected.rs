@@ -25,8 +25,8 @@ use croquetscores_application::operations::tournaments::its_teams::teams_of_tour
 use croquetscores_application::operations::tournaments::its_teams::update_team::UpdateTeam;
 use croquetscores_application::operations::tournaments::its_teams::update_team_player::UpdateTeamPlayer;
 
+use crate::api::v1::competitions::add_competition::not_offered;
 use crate::api::v1::conditional::{object, text};
-use crate::api::v1::of_competitions::add_competition::not_offered;
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::reference::flags::flag_as_seen;
 use crate::api::v1::with_headers;

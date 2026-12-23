@@ -38,8 +38,8 @@ use croquetscores_domain::tournaments::competition::value_objects::carry_forward
 };
 use croquetscores_domain::validation::Field;
 
+use crate::api::v1::competitions::add_competition::not_offered;
 use crate::api::v1::conditional::{object, text};
-use crate::api::v1::of_competitions::add_competition::not_offered;
 use crate::api::v1::rate_limit::{Allowances, Asks};
 use crate::api::v1::with_headers;
 use crate::api::v1::writer::{Asked, asked_to_change, asked_to_read_as, changed, read_for};

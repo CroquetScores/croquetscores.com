@@ -21,7 +21,7 @@ use croquetscores_application::operations::tournaments::its_players::move_player
 use croquetscores_application::operations::tournaments::its_players::restore_player::RestorePlayer;
 
 use crate::api::v1::actions::Action;
-use crate::api::v1::of_competitions::places::{invalid, place_of, places_in};
+use crate::api::v1::competitions::places::{invalid, place_of, places_in};
 use crate::api::v1::rate_limit::Allowances;
 use crate::api::v1::writer::{asked_to_change, changed};
 use crate::requests::requested_at::RequestedAt;

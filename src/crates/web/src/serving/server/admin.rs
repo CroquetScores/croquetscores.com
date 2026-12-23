@@ -156,7 +156,7 @@ pub fn give_the_admin_its_lists(application: &mut Application) -> Result<(), Ref
 }
 
 /// Gives the API and the admin what they change of a tournament's teams and tests
-/// (`api/v1/of_tournaments/teams_corrected.rs` and api/site/teams.rs) and the list of its
+/// (`api/v1/tournaments/teams_corrected.rs` and api/site/teams.rs) and the list of its
 /// competitions (api/site/competitions.rs): a team, a team's player and the name the
 /// world rankings know that player by, each with its validator, and a test, with its validator,
 /// whose teams are not changed once it has games, which are asked of the games its competitions
@@ -221,7 +221,7 @@ pub fn give_the_admin_its_teams(application: &mut Application) -> Result<(), Ref
 }
 
 /// Gives the API and the admin what they ask and change of a tournament's competitions
-/// (`api/v1/of_competitions/competition_changes.rs` and api/site/competitions.rs): the names the
+/// (`api/v1/competitions/competition_changes.rs` and api/site/competitions.rs): the names the
 /// website's competitions go by, over the read model the website is searched by; a block, a
 /// knockout and a Swiss changed, each with its validator, over the games their competitions keep,
 /// since whether one may stop or start being Advantage turns on whether it has any; a competition's
@@ -321,7 +321,7 @@ pub fn give_the_admin_its_competitions(application: &mut Application) -> Result<
 }
 
 /// Gives the API what it asks and changes of a tournament's notes
-/// (`api/v1/of_tournaments/manager_notes.rs`), which the admin asks and changes them through too:
+/// (`api/v1/tournaments/manager_notes.rs`), which the admin asks and changes them through too:
 /// the notes listed, over the read model of each tournament's notes; one added, with its validator,
 /// over the notes of the event store and that read model, which says the titles taken; and one
 /// opened to edit it, edited, with its validator, and deleted, over the notes of the event store
@@ -527,7 +527,7 @@ fn world_ranking_countries_kept() -> Result<FileWorldRankingCountries, Refused> 
 }
 
 /// Gives the admin what it asks of a tournament found by its address (`api/site/at_address.rs`),
-/// and the API the tournament it creates (`api/v1/of_tournaments/create_tournament.rs`): a
+/// and the API the tournament it creates (`api/v1/tournaments/create_tournament.rs`): a
 /// tournament created, with its validator; the tournament to change and changing it, with the
 /// update's validator; the tournament, a competition of it and a team of it as their pages show
 /// them; and every event kept of it, registered with the application's mediator over its event
@@ -657,7 +657,7 @@ pub fn give_the_admin_its_tournaments(
 }
 
 /// Gives the admin and the API what they ask to change of a tournament's players
-/// (api/site/players.rs and `api/v1/of_tournaments/tournament_players.rs`): adding
+/// (api/site/players.rs and `api/v1/tournaments/tournament_players.rs`): adding
 /// several at once, pairing two, correcting one and changing their world ranking name alone, each
 /// with its validator, registered with the application's mediator over its event store
 /// (`tournament_players.feature`). Listing them, and archiving one, which the test control sends,
