@@ -89,7 +89,7 @@ use croquetscores_infrastructure::read_models::tournaments_by_website::Tournamen
 
 use super::{Application, ApplicationEventStore, accounts_of, passwords_of, tournaments_of};
 use crate::auth::google::{Asking, GoogleIdentity, GoogleRoutes, GoogleSignIn, Returned};
-use crate::public::sign_in::SigningIn;
+use crate::public::accounts::sign_in::SigningIn;
 use crate::requests::trusted_proxy::Believed;
 use crate::test_control::TestControl;
 
@@ -506,12 +506,12 @@ pub fn google_routes(
     })))
 }
 
-/// Gives the API keys page (`public/api_keys.rs`) what it sends: a reader's own keys, making one
-/// and revoking one, registered with the application's mediator over the accounts' event store,
-/// with the validators of the two commands; the years and the tournaments of a year that a key can
-/// be limited to one of, over the tournaments of each website; and the names of the tournaments the
-/// keys are limited to, read from their own streams. On every site, since the page is on every
-/// site.
+/// Gives the API keys page (`public/accounts/api_keys.rs`) what it sends: a reader's own keys,
+/// making one and revoking one, registered with the application's mediator over the accounts' event
+/// store, with the validators of the two commands; the years and the tournaments of a year that a
+/// key can be limited to one of, over the tournaments of each website; and the names of the
+/// tournaments the keys are limited to, read from their own streams. On every site, since the page
+/// is on every site.
 ///
 /// # Errors
 ///

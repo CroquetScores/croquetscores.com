@@ -19,7 +19,7 @@ pub const HELP_PATH: &str = "/help";
 /// Where the pictures of the help are read from, whatever language the page is in. A page names
 /// its pictures beneath it with no language, and the site puts in the tag of the language the
 /// page is shown in before it is drawn, so that a picture is asked for as `<tag>/<name>`
-/// (public/help.rs).
+/// (`public/site_pages/help.rs`).
 pub const HELP_IMAGES_PATH: &str = "/help/images";
 
 /// A page of the help as the site shows it and as the help is searched by.

@@ -41,10 +41,10 @@ use sha2::{Digest, Sha256};
 
 use crate::errors::{Failed, WithStatus};
 use crate::page::layout::encoded_component;
-use crate::public::google_offer::{GOOGLE_PATH, SentFrom};
-use crate::public::register::REGISTER_PATH;
-use crate::public::sign_in::{SIGN_IN_PATH, go_back_to};
-use crate::public::terms_of_use::{NOT_AGREED, TERMS_OF_USE_FIELD};
+use crate::public::accounts::google_offer::{GOOGLE_PATH, SentFrom};
+use crate::public::accounts::register::REGISTER_PATH;
+use crate::public::accounts::sign_in::{SIGN_IN_PATH, go_back_to};
+use crate::public::site_pages::terms_of_use::{NOT_AGREED, TERMS_OF_USE_FIELD};
 use crate::public::{given_at_all, given_once};
 use crate::readers::cookies::cookie_of;
 use crate::readers::session::start_session;

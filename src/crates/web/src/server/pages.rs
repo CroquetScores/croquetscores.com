@@ -79,13 +79,13 @@ pub fn give_the_sitemap_its_operations(application: &mut Application) -> Result<
         )))
 }
 
-/// Gives the home page (public/home.rs) what it asks: the recent results and the upcoming
+/// Gives the home page (public/lists/home.rs) what it asks: the recent results and the upcoming
 /// tournaments, the tournaments at the addresses the reader's device visited lately, and the
 /// tournaments from one day to another that its filter's days lead to
-/// (`public/tournaments_in_days.rs`), registered with the application's mediator over the read
-/// model of the tournaments of each website. On every site, since the home page is on every site.
-/// The years there are tournaments in, which the home page asks too, and the tournaments of a
-/// year's month, which a year's page asks (public/year.rs), are registered once, with the API
+/// (`public/lists/tournaments_in_days.rs`), registered with the application's mediator over the
+/// read model of the tournaments of each website. On every site, since the home page is on every
+/// site. The years there are tournaments in, which the home page asks too, and the tournaments of a
+/// year's month, which a year's page asks (public/lists/year.rs), are registered once, with the API
 /// keys page's operations, since a query takes one handler and the API keys page asks them as
 /// well.
 ///
@@ -114,12 +114,12 @@ pub fn give_the_home_page_its_operations(application: &mut Application) -> Resul
 }
 
 /// Gives the searches of the website what they ask: the tournaments, players and competitions
-/// found by their names (public/search.rs), the players alone (`public/website_players.rs`), and
-/// a player with the tournaments they are in (`public/website_player.rs`), and what players
-/// already added represent, as the admin's player dialog offers it as it is typed
-/// (api/site/offered.rs), registered with the application's mediator over the read model kept for
-/// searching. On every site, since the search box is in the header of every page and the
-/// navigation leads to the players on every site.
+/// found by their names (public/lists/search.rs), the players alone
+/// (`public/lists/website_players.rs`), and a player with the tournaments they are in
+/// (`public/lists/website_player.rs`), and what players already added represent, as the admin's
+/// player dialog offers it as it is typed (api/site/offered.rs), registered with the application's
+/// mediator over the read model kept for searching. On every site, since the search box is in the
+/// header of every page and the navigation leads to the players on every site.
 ///
 /// # Errors
 ///
@@ -151,13 +151,14 @@ pub fn give_the_search_its_operations(application: &mut Application) -> Result<(
         .handle_query(RepresentingMatchingHandler::new(searched))
 }
 
-/// Gives the pages of a tournament a reader follows (public/tournament.rs, public/players.rs,
-/// public/player.rs, `public/competition_pages.rs`) what they ask: a tournament's games, its
-/// players, each player's own page, each block's, knockout's, Swiss's and test's, its teams'
-/// summary and each group's, registered with the application's mediator over the read models of the
-/// tournaments by address, of their pages, of their competitions' games, and of their notes and
-/// commentaries, which the section bar is drawn from. On every site, since a tournament's pages are
-/// on every site. The other sections' pages add theirs here as they arrive.
+/// Gives the pages of a tournament a reader follows (public/tournaments/tournament.rs,
+/// public/tournaments/players.rs, public/tournaments/player.rs,
+/// `public/tournaments/competition_pages.rs`) what they ask: a tournament's games, its players,
+/// each player's own page, each block's, knockout's, Swiss's and test's, its teams' summary and
+/// each group's, registered with the application's mediator over the read models of the tournaments
+/// by address, of their pages, of their competitions' games, and of their notes and commentaries,
+/// which the section bar is drawn from. On every site, since a tournament's pages are on every
+/// site. The other sections' pages add theirs here as they arrive.
 ///
 /// # Errors
 ///
@@ -261,13 +262,13 @@ pub fn give_the_tournament_pages_their_operations(
         ))
 }
 
-/// Gives a tournament's pages of its notes and commentaries what they read (public/notes.rs,
-/// public/note.rs, public/commentaries.rs): a tournament's notes, one of them, its commentaries and
-/// one of them, by the names of their writers, for a reader, registered with the application's
-/// mediator over the read models of the tournaments by address, of what each tournament's pages
-/// show, of its notes and commentaries, and of the accounts' names; and starting a commentary,
-/// changing its title, and adding, editing and deleting a comment, with their validators. On every
-/// site, since the pages are on every site.
+/// Gives a tournament's pages of its notes and commentaries what they read
+/// (public/tournaments/notes.rs, public/tournaments/note.rs, public/tournaments/commentaries.rs): a
+/// tournament's notes, one of them, its commentaries and one of them, by the names of their
+/// writers, for a reader, registered with the application's mediator over the read models of the
+/// tournaments by address, of what each tournament's pages show, of its notes and commentaries, and
+/// of the accounts' names; and starting a commentary, changing its title, and adding, editing and
+/// deleting a comment, with their validators. On every site, since the pages are on every site.
 ///
 /// # Errors
 ///

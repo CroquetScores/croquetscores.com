@@ -65,10 +65,10 @@ use sha2::{Digest, Sha256};
 
 use crate::discovery::web_app_manifest;
 use crate::page::{account_menu, layout, text_size_script};
-use crate::public::{
-    api_keys, commentary, competition_pages, help_search_panel, print_pieces, register,
-    tournament_lists, year,
-};
+use crate::public::accounts::{api_keys, register};
+use crate::public::lists::{tournament_lists, year};
+use crate::public::site_pages::help_search_panel;
+use crate::public::tournaments::{commentary, competition_pages, print_pieces};
 
 /// Every script the site writes into a page, as the constant it is written from. A constant that
 /// holds its element as well, opening and closing tags, is named by the text between them.

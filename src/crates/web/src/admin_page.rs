@@ -39,7 +39,7 @@ use crate::page::account_menu::AccountMenu;
 use crate::page::layout::{SiteBar, SiteFooter, site_bar, site_footer, try_website_banner};
 use crate::page::text_size_script::TEXT_SIZE_SCRIPT;
 use crate::page::theme::{Theme, theme_of};
-use crate::public::profile::to_sign_in;
+use crate::public::accounts::profile::to_sign_in;
 use crate::readers::reader::{has_password, is_administrator, reader_known, signed_in};
 use crate::site::{site_name_of, website_of};
 use crate::whats_new::{AlertKind, release_of, whats_new_alert};

@@ -25,64 +25,10 @@ use crate::readers::session::register_sign_out;
 use crate::requests::requested_at::RequestedAt;
 use crate::site::{served_as_of, site_name_of, website_of};
 
-pub mod api_keys;
-pub mod block;
-pub mod block_summary;
-pub mod change_email_address;
-pub mod change_name;
-pub mod change_password;
-pub mod commentaries;
-pub mod commentary;
-pub mod commentary_forms;
-pub mod competition_pages;
-pub mod confirm_email_address;
-pub mod edit_comment;
-pub mod forget_account;
-pub mod forgot_password;
-pub mod games_sorting;
-pub mod google_offer;
-pub mod group;
-pub mod help;
-pub mod help_search_panel;
-pub mod home;
-pub mod java_script_required;
-pub mod knockout;
-pub mod language;
-pub mod new_confirmation_link;
-pub mod note;
-pub mod notes;
-pub mod order_of_play;
-pub mod plain_rankings;
-pub mod player;
-pub mod players;
-pub mod print_pieces;
-pub mod profile;
-pub mod rankings;
-pub mod rankings_text_file;
-pub mod rankings_workbook;
-pub mod read;
-pub mod register;
-pub mod registrations_suspended;
-pub mod search;
-pub mod set_new_password;
-pub mod set_password;
-pub mod sign_in;
-pub mod swiss;
-pub mod team_summary;
-pub mod terms_of_use;
-pub mod test;
-pub mod theme;
-pub mod tournament;
-pub mod tournament_lists;
-pub mod tournament_pages;
-pub mod tournaments_in_days;
-pub mod website_player;
-pub mod website_players;
-pub mod welcome;
-pub mod whats_new;
-pub mod year;
-pub mod year_sport;
-pub mod years_fitted;
+pub mod accounts;
+pub mod lists;
+pub mod site_pages;
+pub mod tournaments;
 
 /// What a page of the public site is drawn with besides the request: what every page in the shell
 /// is drawn with.
@@ -103,7 +49,7 @@ pub struct PublicPages {
     /// out of once the link has been judged sound.
     pub links: Arc<dyn Links>,
     /// What signing in keeps besides the account, and counts by.
-    pub signing_in: sign_in::SigningIn,
+    pub signing_in: accounts::sign_in::SigningIn,
     /// Whether the register page and the sign in page offer the way in by Google, which they do
     /// only where the site has been given Google's credentials: without them there is nothing to
     /// send a reader to Google with, and a button that could only fail is worse than none.
@@ -132,58 +78,72 @@ pub fn register_public_pages(
     router: Router<Arc<Mediator>>,
     pages: &Arc<PublicPages>,
 ) -> Router<Arc<Mediator>> {
-    let router = home::register_home_page(router, Arc::clone(pages));
-    let router = year::register_year_page(router, pages);
-    let router = year_sport::register_year_sport_page(router, pages);
-    let router = years_fitted::register_years_fitted(router);
-    let router = tournaments_in_days::register_tournaments_in_days_page(router, Arc::clone(pages));
-    let router = search::register_search_page(router, Arc::clone(pages));
-    let router = website_players::register_website_players_page(router, Arc::clone(pages));
-    let router = website_player::register_website_player_page(router, Arc::clone(pages));
-    let router = tournament::register_tournament_page(router, Arc::clone(pages));
-    let router = players::register_players_page(router, Arc::clone(pages));
-    let router = player::register_player_page(router, Arc::clone(pages));
-    let router = notes::register_notes_page(router, Arc::clone(pages));
-    let router = note::register_note_page(router, Arc::clone(pages));
-    let router = commentaries::register_commentaries_page(router, Arc::clone(pages));
-    let router = commentary_forms::register_commentary_forms(router, pages);
-    let router = commentary::register_commentary_page(router, Arc::clone(pages));
-    let router = edit_comment::register_edit_comment_pages(router, pages);
-    let router = competition_pages::register_competition_pages(router, pages);
-    let router = team_summary::register_team_summary_page(router, Arc::clone(pages));
-    let router = group::register_group_page(router, Arc::clone(pages));
-    let router = rankings::register_rankings(router, pages);
-    let router = sign_in::register_sign_in_page(router, Arc::clone(pages));
-    let router = forgot_password::register_forgot_password_page(router, Arc::clone(pages));
-    let router = set_new_password::register_set_new_password_page(router, Arc::clone(pages));
-    let router = set_password::register_set_password_page(router, Arc::clone(pages));
-    let router = profile::register_profile_page(router, Arc::clone(pages));
-    let router = change_password::register_change_password_page(router, Arc::clone(pages));
-    let router = change_name::register_change_name_page(router, Arc::clone(pages));
+    let router = lists::home::register_home_page(router, Arc::clone(pages));
+    let router = lists::year::register_year_page(router, pages);
+    let router = lists::year_sport::register_year_sport_page(router, pages);
+    let router = lists::years_fitted::register_years_fitted(router);
     let router =
-        change_email_address::register_change_email_address_page(router, Arc::clone(pages));
-    let router = forget_account::register_forget_account_page(router, Arc::clone(pages));
-    let router = api_keys::register_api_keys_page(router, pages);
+        lists::tournaments_in_days::register_tournaments_in_days_page(router, Arc::clone(pages));
+    let router = lists::search::register_search_page(router, Arc::clone(pages));
+    let router = lists::website_players::register_website_players_page(router, Arc::clone(pages));
+    let router = lists::website_player::register_website_player_page(router, Arc::clone(pages));
+    let router = tournaments::tournament::register_tournament_page(router, Arc::clone(pages));
+    let router = tournaments::players::register_players_page(router, Arc::clone(pages));
+    let router = tournaments::player::register_player_page(router, Arc::clone(pages));
+    let router = tournaments::notes::register_notes_page(router, Arc::clone(pages));
+    let router = tournaments::note::register_note_page(router, Arc::clone(pages));
+    let router = tournaments::commentaries::register_commentaries_page(router, Arc::clone(pages));
+    let router = tournaments::commentary_forms::register_commentary_forms(router, pages);
+    let router = tournaments::commentary::register_commentary_page(router, Arc::clone(pages));
+    let router = tournaments::edit_comment::register_edit_comment_pages(router, pages);
+    let router = tournaments::competition_pages::register_competition_pages(router, pages);
+    let router = tournaments::team_summary::register_team_summary_page(router, Arc::clone(pages));
+    let router = tournaments::group::register_group_page(router, Arc::clone(pages));
+    let router = tournaments::rankings::register_rankings(router, pages);
+    let router = accounts::sign_in::register_sign_in_page(router, Arc::clone(pages));
+    let router =
+        accounts::forgot_password::register_forgot_password_page(router, Arc::clone(pages));
+    let router =
+        accounts::set_new_password::register_set_new_password_page(router, Arc::clone(pages));
+    let router = accounts::set_password::register_set_password_page(router, Arc::clone(pages));
+    let router = accounts::profile::register_profile_page(router, Arc::clone(pages));
+    let router =
+        accounts::change_password::register_change_password_page(router, Arc::clone(pages));
+    let router = accounts::change_name::register_change_name_page(router, Arc::clone(pages));
+    let router = accounts::change_email_address::register_change_email_address_page(
+        router,
+        Arc::clone(pages),
+    );
+    let router = accounts::forget_account::register_forget_account_page(router, Arc::clone(pages));
+    let router = accounts::api_keys::register_api_keys_page(router, pages);
     let router = register_sign_out(
         router,
         Arc::clone(&pages.signing_in.sessions),
         Arc::clone(&pages.signing_in.transactions),
     );
-    let router = register::register_register_page(router, Arc::clone(pages));
-    let router =
-        java_script_required::register_java_script_required_page(router, Arc::clone(pages));
-    let router =
-        registrations_suspended::register_registrations_suspended_page(router, Arc::clone(pages));
-    let router =
-        confirm_email_address::register_confirm_email_address_page(router, Arc::clone(pages));
-    let router =
-        new_confirmation_link::register_new_confirmation_link_page(router, Arc::clone(pages));
-    let router = welcome::register_welcome_page(router, Arc::clone(pages));
-    let router = theme::register_theme_route(router);
+    let router = accounts::register::register_register_page(router, Arc::clone(pages));
+    let router = site_pages::java_script_required::register_java_script_required_page(
+        router,
+        Arc::clone(pages),
+    );
+    let router = accounts::registrations_suspended::register_registrations_suspended_page(
+        router,
+        Arc::clone(pages),
+    );
+    let router = accounts::confirm_email_address::register_confirm_email_address_page(
+        router,
+        Arc::clone(pages),
+    );
+    let router = accounts::new_confirmation_link::register_new_confirmation_link_page(
+        router,
+        Arc::clone(pages),
+    );
+    let router = site_pages::welcome::register_welcome_page(router, Arc::clone(pages));
+    let router = site_pages::theme::register_theme_route(router);
     let router = register_web_app_manifest(router, Arc::clone(&pages.assets));
-    let router = whats_new::register_whats_new_route(router, Arc::clone(pages));
-    let router = language::register_language_route(router);
-    help::register_help_pages(router, pages)
+    let router = site_pages::whats_new::register_whats_new_route(router, Arc::clone(pages));
+    let router = site_pages::language::register_language_route(router);
+    site_pages::help::register_help_pages(router, pages)
 }
 
 /// A page that only says something, `body` under `title`, drawn in the shell's white panel for

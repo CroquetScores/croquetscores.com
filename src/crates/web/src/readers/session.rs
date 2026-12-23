@@ -37,7 +37,7 @@ use croquetscores_domain::read_only_date::ReadOnlyDate;
 use crate::assets::ASSETS_PATH;
 use crate::errors::Failed;
 use crate::page::account_menu::SIGN_OUT_PATH;
-use crate::public::theme::KEPT_BY_THE_SERVER;
+use crate::public::site_pages::theme::KEPT_BY_THE_SERVER;
 use crate::readers::cookies::cookie_of;
 use crate::readers::reader::{Reader, SignedInReader};
 use crate::requests::requested_at::RequestedAt;
