@@ -32,7 +32,7 @@ mod defined_twice;
 // built once for each. Among them is what the application's steps stand on, for the few steps
 // files here that carry out the infrastructure through the application's parts.
 
-#[path = "support/access_clock.rs"]
+#[path = "support/database/access_clock.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod access_clock;
 #[path = "../application/support/accounts.rs"]
@@ -83,22 +83,22 @@ mod asking_games;
 #[path = "../application/support/ports/breach_checking.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod breach_checking;
-#[path = "support/by_address.rs"]
+#[path = "support/read_models/by_address.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod by_address;
-#[path = "support/by_api_key.rs"]
+#[path = "support/read_models/by_api_key.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod by_api_key;
-#[path = "support/by_google.rs"]
+#[path = "support/read_models/by_google.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod by_google;
-#[path = "support/by_manager_notes.rs"]
+#[path = "support/read_models/by_manager_notes.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod by_manager_notes;
-#[path = "support/by_role.rs"]
+#[path = "support/read_models/by_role.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod by_role;
-#[path = "support/by_tournament.rs"]
+#[path = "support/read_models/by_tournament.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod by_tournament;
 #[path = "../application/support/tournaments/changing_team_player_world_ranking_names.rs"]
@@ -113,15 +113,15 @@ mod claiming;
 #[path = "../application/support/commentaries/commentaries.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod commentaries;
-#[path = "support/confirmed.rs"]
+#[path = "support/read_models/confirmed.rs"]
 mod confirmed;
 #[path = "../application/support/accounts/confirming.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod confirming;
-#[path = "support/database.rs"]
+#[path = "support/database/database.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod database;
-#[path = "support/emails_sent.rs"]
+#[path = "support/cli/emails_sent.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod emails_sent;
 #[path = "../application/support/competitions/entering_players.rs"]
@@ -130,55 +130,55 @@ mod entering_players;
 #[path = "../application/support/ports/event_stores.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod event_stores;
-#[path = "support/fake_google.rs"]
+#[path = "support/outside/fake_google.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod fake_google;
-#[path = "support/fake_have_i_been_pwned.rs"]
+#[path = "support/passwords/fake_have_i_been_pwned.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod fake_have_i_been_pwned;
-#[path = "support/fake_recaptcha.rs"]
+#[path = "support/outside/fake_recaptcha.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod fake_recaptcha;
-#[path = "support/fake_service.rs"]
+#[path = "support/outside/fake_service.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod fake_service;
-#[path = "support/fake_world_rankings.rs"]
+#[path = "support/outside/fake_world_rankings.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod fake_world_rankings;
-#[path = "support/hashers.rs"]
+#[path = "support/passwords/hashers.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod hashers;
 #[path = "../application/support/ports/hashing.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod hashing;
-#[path = "support/have_i_been_pwned.rs"]
+#[path = "support/passwords/have_i_been_pwned.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod have_i_been_pwned;
-#[path = "support/held_tournaments.rs"]
+#[path = "support/read_models/held_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod held_tournaments;
 #[path = "../application/support/accounts/identifying_api_keys.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod identifying_api_keys;
-#[path = "support/imported_passwords.rs"]
+#[path = "support/passwords/imported_passwords.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod imported_passwords;
-#[path = "support/in_tournaments.rs"]
+#[path = "support/read_models/in_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod in_tournaments;
-#[path = "support/keeping_accounts.rs"]
+#[path = "support/postgres/keeping_accounts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod keeping_accounts;
-#[path = "support/kept_accounts.rs"]
+#[path = "support/postgres/kept_accounts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod kept_accounts;
-#[path = "support/kept_contents.rs"]
+#[path = "support/read_models/kept_contents.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod kept_contents;
-#[path = "support/kept_games.rs"]
+#[path = "support/read_models/kept_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod kept_games;
-#[path = "support/kept_search.rs"]
+#[path = "support/read_models/kept_search.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod kept_search;
 #[path = "../domain/support/lookup.rs"]
@@ -190,28 +190,28 @@ mod making_api_keys;
 #[path = "../application/support/tournaments/manager_notes.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod manager_notes;
-#[path = "support/names.rs"]
+#[path = "support/read_models/names.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod names;
-#[path = "support/of_pages.rs"]
+#[path = "support/read_models/of_pages.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod of_pages;
 #[path = "../application/support/competitions/opaque.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod opaque;
-#[path = "support/parts_in_tournaments.rs"]
+#[path = "support/read_models/parts_in_tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod parts_in_tournaments;
-#[path = "support/postgres_accounts.rs"]
+#[path = "support/postgres/postgres_accounts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod postgres_accounts;
-#[path = "support/postgres_claiming.rs"]
+#[path = "support/postgres/postgres_claiming.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod postgres_claiming;
-#[path = "support/postgres_event_stores.rs"]
+#[path = "support/postgres/postgres_event_stores.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod postgres_event_stores;
-#[path = "support/programs.rs"]
+#[path = "support/cli/programs.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod programs;
 #[path = "../application/support/tournaments/reading_public_block.rs"]
@@ -232,7 +232,7 @@ mod resetting;
 #[path = "../application/support/accounts/sending_again.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod sending_again;
-#[path = "support/server_logs.rs"]
+#[path = "support/logs/server_logs.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod server_logs;
 #[path = "../application/support/accounts/signing_in.rs"]
@@ -241,7 +241,7 @@ mod signing_in;
 #[path = "../application/support/accounts/signing_in_with_google.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod signing_in_with_google;
-#[path = "support/stand_in_journal.rs"]
+#[path = "support/logs/stand_in_journal.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod stand_in_journal;
 #[path = "../application/support/tournaments/team_player_requests.rs"]
@@ -253,7 +253,7 @@ mod team_requests;
 #[path = "../application/support/tournaments.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod tournaments;
-#[path = "support/transacting.rs"]
+#[path = "support/postgres/transacting.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod transacting;
 #[path = "../application/support/competitions/updating_competitions.rs"]
@@ -265,10 +265,10 @@ mod updating_teams;
 #[path = "../application/support/tournaments/updating_tests.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod updating_tests;
-#[path = "support/world_ranking_players.rs"]
+#[path = "support/world_rankings/world_ranking_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod world_ranking_players;
-#[path = "support/world_ranking_site.rs"]
+#[path = "support/world_rankings/world_ranking_site.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod world_ranking_site;
 #[path = "../application/support/world_rankings/world_rankings.rs"]

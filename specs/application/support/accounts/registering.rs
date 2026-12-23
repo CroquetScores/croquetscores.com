@@ -1,8 +1,8 @@
 //! The steps of registering an account, over the world of the application's features about
 //! accounts: registrations sent through the mediator registering is stood up in, and what came of
 //! them read back from what keeps the accounts. What registering is stood up over is the
-//! infrastructure's to say (`specs/infrastructure/support/postgres_accounts.rs`). Included by
-//! the steps of registering, and of the features whose accounts are registered the same way.
+//! infrastructure's to say (`specs/infrastructure/support/postgres/postgres_accounts.rs`). Included
+//! by the steps of registering, and of the features whose accounts are registered the same way.
 use std::sync::atomic::Ordering;
 
 use croquetscores_application::mediator::failure::Failure;

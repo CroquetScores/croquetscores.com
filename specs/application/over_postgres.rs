@@ -168,7 +168,7 @@ mod counting_askings;
 mod counting_sign_ins;
 #[path = "support/tournaments/creating_tournaments.rs"]
 mod creating_tournaments;
-#[path = "../infrastructure/support/database.rs"]
+#[path = "../infrastructure/support/database/database.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod database;
 #[path = "support/commentaries/deleting_comments.rs"]
@@ -189,9 +189,9 @@ mod entering_lists_of_players;
 mod entering_players;
 #[path = "support/ports/event_stores.rs"]
 mod event_stores;
-#[path = "../infrastructure/support/fake_have_i_been_pwned.rs"]
+#[path = "../infrastructure/support/passwords/fake_have_i_been_pwned.rs"]
 mod fake_have_i_been_pwned;
-#[path = "../infrastructure/support/fake_world_rankings.rs"]
+#[path = "../infrastructure/support/outside/fake_world_rankings.rs"]
 mod fake_world_rankings;
 #[path = "support/accounts/finding_profiles.rs"]
 mod finding_profiles;
@@ -210,23 +210,23 @@ mod game_requests;
 #[path = "support/accounts/giving_roles.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod giving_roles;
-#[path = "../infrastructure/support/hashers.rs"]
+#[path = "../infrastructure/support/passwords/hashers.rs"]
 mod hashers;
 #[path = "support/ports/hashing.rs"]
 mod hashing;
-#[path = "../infrastructure/support/have_i_been_pwned.rs"]
+#[path = "../infrastructure/support/passwords/have_i_been_pwned.rs"]
 mod have_i_been_pwned;
 #[path = "support/accounts/identifying_api_keys.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod identifying_api_keys;
-#[path = "../infrastructure/support/imported_passwords.rs"]
+#[path = "../infrastructure/support/passwords/imported_passwords.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod imported_passwords;
 #[path = "support/world_rankings/importing_world_ranking_players.rs"]
 mod importing_world_ranking_players;
 #[path = "support/ports/keeping_sessions.rs"]
 mod keeping_sessions;
-#[path = "../infrastructure/support/kept_accounts.rs"]
+#[path = "../infrastructure/support/postgres/kept_accounts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod kept_accounts;
 #[path = "support/logs/kept_log.rs"]
@@ -327,22 +327,22 @@ mod opaque;
 #[path = "support/tournaments/pairing_players.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod pairing_players;
-#[path = "../infrastructure/support/postgres_accounts.rs"]
+#[path = "../infrastructure/support/postgres/postgres_accounts.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod postgres_accounts;
-#[path = "../infrastructure/support/postgres_askings.rs"]
+#[path = "../infrastructure/support/postgres/postgres_askings.rs"]
 mod postgres_askings;
-#[path = "../infrastructure/support/postgres_claiming.rs"]
+#[path = "../infrastructure/support/postgres/postgres_claiming.rs"]
 mod postgres_claiming;
-#[path = "../infrastructure/support/postgres_event_stores.rs"]
+#[path = "../infrastructure/support/postgres/postgres_event_stores.rs"]
 mod postgres_event_stores;
-#[path = "../infrastructure/support/postgres_failed_sign_ins.rs"]
+#[path = "../infrastructure/support/postgres/postgres_failed_sign_ins.rs"]
 mod postgres_failed_sign_ins;
-#[path = "../infrastructure/support/postgres_projecting.rs"]
+#[path = "../infrastructure/support/postgres/postgres_projecting.rs"]
 mod postgres_projecting;
-#[path = "../infrastructure/support/postgres_sessions.rs"]
+#[path = "../infrastructure/support/postgres/postgres_sessions.rs"]
 mod postgres_sessions;
-#[path = "../infrastructure/support/postgres_things.rs"]
+#[path = "../infrastructure/support/postgres/postgres_things.rs"]
 mod postgres_things;
 #[path = "support/projecting.rs"]
 mod projecting;
@@ -488,7 +488,7 @@ mod withdrawing_competition_players;
 #[path = "support/competitions/withdrawing_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod withdrawing_games;
-#[path = "../infrastructure/support/world_ranking_site.rs"]
+#[path = "../infrastructure/support/world_rankings/world_ranking_site.rs"]
 mod world_ranking_site;
 #[path = "support/world_rankings/world_rankings.rs"]
 mod world_rankings;

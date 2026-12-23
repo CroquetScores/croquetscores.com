@@ -1,7 +1,7 @@
 //! The steps of `read_models/manager_notes_by_tournament.feature`, carried out against the read model over
-//! Postgres, with a world of its own, in `infrastructure/support/by_manager_notes.rs`. Not a
-//! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-//! (AI.md section 1).
+//! Postgres, with a world of its own, in `infrastructure/support/read_models/by_manager_notes.rs`.
+//! Not a harness of cargo's: cucumber reads the feature and calls them, and there are no tests
+//! besides (AI.md section 1).
 use crate::by_manager_notes;
 
 use by_manager_notes::ManagerNotes;

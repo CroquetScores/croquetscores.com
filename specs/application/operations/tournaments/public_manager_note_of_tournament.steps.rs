@@ -1,12 +1,13 @@
 //! The steps of `public_manager_note_of_tournament.feature`, carried out against the application's
 //! tournaments over Postgres. They are in the infrastructure crate's runner because they put the
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
-//! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
-//! name; this puts the two together and defines no steps of its own. Reading a note's page has its
-//! own steps in `application/support/tournaments/reading_public_manager_note.rs`, and what every
-//! public page says of its tournament is in `reading_tournament_pages.rs`. Beside them are
-//! registering and confirming accounts' in `registering.rs` and `confirming.rs`; adding, editing
-//! and deleting manager notes in `manager_notes.rs`; starting commentaries and adding comments in
+//! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
+//! infrastructure may name; this puts the two together and defines no steps of its own. Reading a
+//! note's page has its own steps in
+//! `application/support/tournaments/reading_public_manager_note.rs`, and what every public page
+//! says of its tournament is in `reading_tournament_pages.rs`. Beside them are registering and
+//! confirming accounts' in `registering.rs` and `confirming.rs`; adding, editing and deleting
+//! manager notes in `manager_notes.rs`; starting commentaries and adding comments in
 //! `commentaries.rs`; adding blocks' in `adding_blocks.rs`, with what every competition added
 //! shares in `adding_competitions.rs`; archiving tournaments' in `archiving_tournaments.rs`; and
 //! what every feature about tournaments shares in `application/support/tournaments.rs`. The rest

@@ -1,7 +1,7 @@
 //! The steps of `change_team_player_world_ranking_name.feature`, carried out against the
 //! application's tournaments over Postgres. They are in the infrastructure crate's runner because
 //! they put the application's steps, in `application/support/`, in front of what the infrastructure
-//! stands up behind them, in `infrastructure/support/postgres_accounts.rs`, which only the
+//! stands up behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
 //! infrastructure may name; this puts the two together and defines no steps of its own. Changing a
 //! team player's world ranking name has its own steps in
 //! `application/support/tournaments/changing_team_player_world_ranking_names.rs`, and says what the

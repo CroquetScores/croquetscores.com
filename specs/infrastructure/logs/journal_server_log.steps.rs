@@ -1,8 +1,8 @@
 //! The steps of `journal_server_log.feature`, carried out against the logger and the reader of the
 //! journal, over a journal of the scenario's own that the stand-in for `journalctl` answers. Not a
 //! harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
-//! (AI.md section 1). The world and the steps are in `support/server_logs.rs`, and the journal in
-//! `support/stand_in_journal.rs`.
+//! (AI.md section 1). The world and the steps are in `support/logs/server_logs.rs`, and the journal
+//! in `support/logs/stand_in_journal.rs`.
 use crate::server_logs;
 
 use cucumber::World;

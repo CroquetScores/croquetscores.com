@@ -1,9 +1,9 @@
 //! The steps of `public_group_of_tournament.feature`, carried out against the application's
 //! tournaments over Postgres. They are in the infrastructure crate's runner because they put the
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
-//! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
-//! name; this puts the two together and defines no steps of its own. Reading a group of a
-//! tournament's tests has its own steps in
+//! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
+//! infrastructure may name; this puts the two together and defines no steps of its own. Reading a
+//! group of a tournament's tests has its own steps in
 //! `application/support/tournaments/reading_public_group.rs`, its teams are read by the team
 //! summary's steps in `reading_public_team_summary.rs`, and what every public page says of its
 //! tournament is in `reading_tournament_pages.rs`. Beside them are adding tests' in

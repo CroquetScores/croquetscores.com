@@ -1,15 +1,16 @@
 //! The steps of `public_knockout_of_tournament.feature`, carried out against the application's
 //! tournaments over Postgres. They are in the infrastructure crate's runner because they put the
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
-//! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
-//! name; this puts the two together and defines no steps of its own. Reading a tournament's
-//! knockout has its own steps in `application/support/tournaments/reading_public_knockout.rs`, and
-//! what every public page says of its tournament is in `reading_tournament_pages.rs`. Beside them
-//! are adding a tournament's players' in `adding_players.rs`; adding blocks' in `adding_blocks.rs`,
-//! knockouts' in `adding_knockouts.rs`, losers knockouts' in `adding_losers_knockouts.rs` and
-//! Swisses' in `adding_swisses.rs`, with what every competition added shares in
-//! `adding_competitions.rs`; updating knockouts' in `updating_knockouts.rs`, with what every update
-//! shares in `updating_competitions.rs`; adding tests' in `adding_tests.rs`; adding teams' in
+//! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
+//! infrastructure may name; this puts the two together and defines no steps of its own. Reading a
+//! tournament's knockout has its own steps in
+//! `application/support/tournaments/reading_public_knockout.rs`, and what every public page says of
+//! its tournament is in `reading_tournament_pages.rs`. Beside them are adding a tournament's
+//! players' in `adding_players.rs`; adding blocks' in `adding_blocks.rs`, knockouts' in
+//! `adding_knockouts.rs`, losers knockouts' in `adding_losers_knockouts.rs` and Swisses' in
+//! `adding_swisses.rs`, with what every competition added shares in `adding_competitions.rs`;
+//! updating knockouts' in `updating_knockouts.rs`, with what every update shares in
+//! `updating_competitions.rs`; adding tests' in `adding_tests.rs`; adding teams' in
 //! `adding_teams.rs`, and archiving them in `archiving_teams.rs`; adding a team's players' in
 //! `adding_team_players.rs`, and archiving them in `archiving_team_players.rs`; archiving
 //! tournaments' in `archiving_tournaments.rs`; entering, moving, withdrawing and removing players,

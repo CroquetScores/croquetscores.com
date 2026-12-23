@@ -1,9 +1,9 @@
 //! The steps of `event_store.feature`, carried out against the Postgres event store. The steps are
 //! the application's, in `application/support/ports/event_stores.rs`, which the Postgres store's
 //! feature is held to as well; what stands behind them is the infrastructure's, in
-//! `infrastructure/support/postgres_event_stores.rs`; and this puts the two together. Not a harness
-//! of cargo's: cucumber reads the feature and calls them, and there are no tests besides (`AI.md`
-//! section 1).
+//! `infrastructure/support/postgres/postgres_event_stores.rs`; and this puts the two together. Not
+//! a harness of cargo's: cucumber reads the feature and calls them, and there are no tests besides
+//! (`AI.md` section 1).
 //!
 //! There is no rule that the version an append expects is a count: the version is a `u64`,
 //! which cannot be below zero, a fraction or not a number, so the compiler holds it and there

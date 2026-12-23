@@ -1,10 +1,10 @@
 //! The steps of `enter_player.feature`, carried out against the application's tournaments over
 //! Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Entering a player has its own steps in
-//! `application/support/competitions/entering_players.rs`, and finds the competition it asks about
-//! as correcting one does, in `updating_competitions.rs`. Beside them are adding blocks' in
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Entering a player has its own steps
+//! in `application/support/competitions/entering_players.rs`, and finds the competition it asks
+//! about as correcting one does, in `updating_competitions.rs`. Beside them are adding blocks' in
 //! `adding_blocks.rs`, knockouts' in `adding_knockouts.rs`, and what every feature about adding a
 //! competition shares in `adding_competitions.rs`; adding players' in `adding_players.rs`;
 //! archiving competitions' in `archiving_competitions.rs`, and tournaments' in

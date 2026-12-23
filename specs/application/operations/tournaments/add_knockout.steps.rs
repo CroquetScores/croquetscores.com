@@ -1,9 +1,9 @@
 //! The steps of `add_knockout.feature`, carried out against the application's tournaments over
 //! Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Adding a knockout has its own steps in
-//! `application/support/tournaments/adding_knockouts.rs`, and shares those of adding any
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Adding a knockout has its own steps
+//! in `application/support/tournaments/adding_knockouts.rs`, and shares those of adding any
 //! competition in `adding_competitions.rs`. Beside them are adding blocks' in `adding_blocks.rs`;
 //! adding a tournament's players' in `adding_players.rs`; archiving tournaments' in
 //! `archiving_tournaments.rs`; the tournament a request asks about, in `team_requests.rs`; and what

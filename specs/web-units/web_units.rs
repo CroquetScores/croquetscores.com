@@ -68,7 +68,7 @@ mod marks;
 #[path = "support/clock.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod scenario_clock;
-#[path = "../infrastructure/support/database.rs"]
+#[path = "../infrastructure/support/database/database.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod scenario_database;
 #[path = "support/scenario_folders.rs"]

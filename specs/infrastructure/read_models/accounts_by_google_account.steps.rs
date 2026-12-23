@@ -1,9 +1,9 @@
 //! The steps of `read_models/accounts_by_google_account.feature`, carried out against the read model over
 //! Postgres. They share the world of what keeps accounts, in
-//! `infrastructure/support/keeping_accounts.rs`, over what keeps them, in
-//! `infrastructure/support/kept_accounts.rs`; the read model's own are in
-//! `infrastructure/support/by_google.rs`. Not a harness of cargo's: cucumber reads the feature and
-//! calls them, and there are no tests besides (AI.md section 1).
+//! `infrastructure/support/postgres/keeping_accounts.rs`, over what keeps them, in
+//! `infrastructure/support/postgres/kept_accounts.rs`; the read model's own are in
+//! `infrastructure/support/read_models/by_google.rs`. Not a harness of cargo's: cucumber reads the
+//! feature and calls them, and there are no tests besides (AI.md section 1).
 use crate::keeping_accounts;
 
 use cucumber::World;

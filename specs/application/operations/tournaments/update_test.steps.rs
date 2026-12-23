@@ -1,9 +1,9 @@
 //! The steps of `update_test.feature`, carried out against the application's tournaments over
 //! Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Correcting a test has its own steps in
-//! `application/support/tournaments/updating_tests.rs`, and shares those of correcting any
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Correcting a test has its own steps
+//! in `application/support/tournaments/updating_tests.rs`, and shares those of correcting any
 //! competition in `updating_competitions.rs`. Beside them are adding tests' in `adding_tests.rs`,
 //! and what every feature about adding a competition shares in `adding_competitions.rs`; adding
 //! teams' in `adding_teams.rs`, and their players' in `adding_team_players.rs`; archiving

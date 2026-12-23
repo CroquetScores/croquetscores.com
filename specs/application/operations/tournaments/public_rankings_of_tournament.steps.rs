@@ -1,11 +1,12 @@
 //! The steps of `public_rankings_of_tournament.feature`, carried out against the application's
 //! tournaments over Postgres. They are in the infrastructure crate's runner because they put the
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
-//! behind them, in `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may
-//! name; this puts the two together and defines no steps of its own. Reading a tournament's
-//! rankings has its own steps in `application/support/tournaments/reading_public_rankings.rs`, kept
-//! as every public page is in `reading_tournament_pages.rs`. Beside them are adding a tournament's
-//! players' in `adding_players.rs`; changing a player's world ranking name in
+//! behind them, in `infrastructure/support/postgres/postgres_accounts.rs`, which only the
+//! infrastructure may name; this puts the two together and defines no steps of its own. Reading a
+//! tournament's rankings has its own steps in
+//! `application/support/tournaments/reading_public_rankings.rs`, kept as every public page is in
+//! `reading_tournament_pages.rs`. Beside them are adding a tournament's players' in
+//! `adding_players.rs`; changing a player's world ranking name in
 //! `changing_world_ranking_names.rs`, and a team player's in
 //! `changing_team_player_world_ranking_names.rs`; archiving competitions' in
 //! `archiving_competitions.rs`; adding blocks' in `adding_blocks.rs`, knockouts' in

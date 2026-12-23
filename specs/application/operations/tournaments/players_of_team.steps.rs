@@ -1,11 +1,11 @@
 //! The steps of `players_of_team.feature`, carried out against the application's tournaments over
 //! Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Listing a team's players has its own steps in
-//! `application/support/tournaments/listing_team_players.rs`. Beside them are adding a tournament's
-//! players' in `adding_players.rs`, which describe a player; adding a team's players' in
-//! `adding_team_players.rs`, and archiving them in `archiving_team_players.rs`; adding teams' in
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Listing a team's players has its own
+//! steps in `application/support/tournaments/listing_team_players.rs`. Beside them are adding a
+//! tournament's players' in `adding_players.rs`, which describe a player; adding a team's players'
+//! in `adding_team_players.rs`, and archiving them in `archiving_team_players.rs`; adding teams' in
 //! `adding_teams.rs`, and archiving them in `archiving_teams.rs`; archiving tournaments' in
 //! `archiving_tournaments.rs`; moving a team's players' in `moving_team_players.rs`; making a test
 //! and its games directly in `asking_games.rs`; what every request about a team shares in

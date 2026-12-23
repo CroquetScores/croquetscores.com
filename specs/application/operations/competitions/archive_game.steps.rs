@@ -1,9 +1,9 @@
 //! The steps of `archive_game.feature`, carried out against the application's tournaments over
 //! Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Archiving a game has its own steps in
-//! `application/support/competitions/archiving_games.rs`, the game a request names
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Archiving a game has its own steps
+//! in `application/support/competitions/archiving_games.rs`, the game a request names
 //! `game_requests.rs`'s, and adding one, the games a competition has among it, `adding_games.rs`'s.
 //! Entering a player, who a competition has, and what it last recorded, are entering a player's, in
 //! `entering_players.rs`, and whether it recorded anything more is `competition_requests.rs`'s. The

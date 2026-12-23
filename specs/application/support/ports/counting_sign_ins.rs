@@ -1,7 +1,7 @@
 //! The world and the steps of the failed sign ins' feature. What stands behind "a record of failed
 //! sign ins" is for the infrastructure's steps to say
-//! (`specs/infrastructure/support/postgres_failed_sign_ins.rs`), since the feature is written
-//! for any record and these steps may name none.
+//! (`specs/infrastructure/support/postgres/postgres_failed_sign_ins.rs`), since the feature is
+//! written for any record and these steps may name none.
 use std::sync::Arc;
 
 use croquetscores_application::ports::failed_sign_ins::{FailedSignIns, MostAnHour, SignInAttempt};

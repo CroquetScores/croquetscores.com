@@ -1,6 +1,7 @@
 //! The steps of `read_models/tournaments_by_address.feature`, carried out against the read model over Postgres,
-//! with a world of its own, in `infrastructure/support/by_address.rs`. Not a harness of cargo's:
-//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! with a world of its own, in `infrastructure/support/read_models/by_address.rs`. Not a harness of
+//! cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
+//! section 1).
 use crate::by_address;
 
 use by_address::Addresses;

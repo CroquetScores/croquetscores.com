@@ -1,13 +1,13 @@
 //! The steps of `remove_player.feature`, carried out against the application's tournaments over
 //! Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Removing a competition's player has its own
-//! steps in `application/support/competitions/removing_competition_players.rs`; withdrawing one, in
-//! `withdrawing_competition_players.rs`; entering a player, and who a competition has and in what
-//! order, are entering a player's, in `entering_players.rs`; and the competition a request asks
-//! about is found as correcting one finds it, in `updating_competitions.rs`. The player named is
-//! found as every request about a competition's player finds them, in `competition_requests.rs`,
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Removing a competition's player has
+//! its own steps in `application/support/competitions/removing_competition_players.rs`; withdrawing
+//! one, in `withdrawing_competition_players.rs`; entering a player, and who a competition has and
+//! in what order, are entering a player's, in `entering_players.rs`; and the competition a request
+//! asks about is found as correcting one finds it, in `updating_competitions.rs`. The player named
+//! is found as every request about a competition's player finds them, in `competition_requests.rs`,
 //! and what the competition last recorded is read as entering a player reads it, in
 //! `entering_players.rs`. Beside them are adding blocks' in `adding_blocks.rs`, knockouts' in
 //! `adding_knockouts.rs`, and what every feature about adding a competition shares in

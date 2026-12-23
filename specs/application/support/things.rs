@@ -1,9 +1,9 @@
 //! The world and the steps of the aggregate repository's feature, about an example thing that
 //! exists only to exercise what every repository of things shares. What stands behind "an aggregate
 //! repository of example things", the store the repository keeps things in, is for the
-//! infrastructure's steps to say (`specs/infrastructure/support/postgres_things.rs`), since
-//! the feature is written for any store and these steps may name none. Included by the steps of the
-//! feature.
+//! infrastructure's steps to say (`specs/infrastructure/support/postgres/postgres_things.rs`),
+//! since the feature is written for any store and these steps may name none. Included by the steps
+//! of the feature.
 use std::collections::HashMap;
 use std::fmt;
 use std::str::FromStr;

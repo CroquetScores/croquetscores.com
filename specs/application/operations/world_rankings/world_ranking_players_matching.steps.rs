@@ -1,8 +1,8 @@
 //! The steps of `world_ranking_players_matching.feature`, carried out against the application's
 //! accounts over Postgres. They are in the infrastructure crate's runner because they put the
 //! application's steps, in `application/support/`, in front of what the infrastructure stands up
-//! behind them, in `infrastructure/support/postgres_accounts.rs` and beside it, which only the
-//! infrastructure may name; this puts the two together and defines no steps of its own. The
+//! behind them, in `infrastructure/support/postgres/postgres_accounts.rs` and beside it, which only
+//! the infrastructure may name; this puts the two together and defines no steps of its own. The
 //! finding's own steps are in
 //! `application/support/world_rankings/finding_world_ranking_players.rs`, and those every feature
 //! about the world rankings shares in `application/support/world_rankings/world_rankings.rs`. Not a

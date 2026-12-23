@@ -1,9 +1,9 @@
 //! The steps of `games_of_competition.feature`, carried out against the application's tournaments
 //! over Postgres. They are in the infrastructure crate's runner because they put the application's
 //! steps, in `application/support/`, in front of what the infrastructure stands up behind them, in
-//! `infrastructure/support/postgres_accounts.rs`, which only the infrastructure may name; this puts
-//! the two together and defines no steps of its own. Listing a competition's games has its own
-//! steps in `application/support/competitions/listing_games.rs`. Adding a game is
+//! `infrastructure/support/postgres/postgres_accounts.rs`, which only the infrastructure may name;
+//! this puts the two together and defines no steps of its own. Listing a competition's games has
+//! its own steps in `application/support/competitions/listing_games.rs`. Adding a game is
 //! `adding_games.rs`'s, archiving one `archiving_games.rs`'s, withdrawing one
 //! `withdrawing_games.rs`'s, withdrawing a player `withdrawing_competition_players.rs`'s, and the
 //! game a request names `game_requests.rs`'s. Entering a player is `entering_players.rs`'s, and the

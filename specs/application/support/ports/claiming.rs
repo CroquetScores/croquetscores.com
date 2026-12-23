@@ -1,9 +1,9 @@
 //! The world and the steps of the handled requests' feature, which the Postgres record's is held to
 //! as well, adding steps of its own: so they are written in the same words, and each step is
 //! defined once, here. What stands behind "a record of handled requests" is for the
-//! infrastructure's steps to say (`specs/infrastructure/support/postgres_claiming.rs`), since
-//! the feature is written for any record and these steps may name none. Included by the steps of
-//! both features.
+//! infrastructure's steps to say (`specs/infrastructure/support/postgres/postgres_claiming.rs`),
+//! since the feature is written for any record and these steps may name none. Included by the steps
+//! of both features.
 use std::sync::Arc;
 
 use croquetscores_application::mediator::failure::Failure;

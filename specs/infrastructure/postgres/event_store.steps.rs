@@ -1,7 +1,8 @@
 //! The steps of `postgres/event_store.feature`, carried out against the Postgres event store: the
 //! event store's, in `application/support/ports/event_stores.rs`, and those keeping events in
-//! Postgres adds, in `infrastructure/support/postgres_event_stores.rs`. Not a harness of cargo's:
-//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
+//! Postgres adds, in `infrastructure/support/postgres/postgres_event_stores.rs`. Not a harness of
+//! cargo's: cucumber reads the feature and calls them, and there are no tests besides (AI.md
+//! section 1).
 use crate::event_stores;
 use crate::postgres_event_stores;
 

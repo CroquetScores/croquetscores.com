@@ -1,9 +1,9 @@
 //! The steps of `cli/tournaments_added.feature`, carried out against the script's own function over
 //! the tournaments read model on a database of the scenario's own, made from events as
-//! `tournaments.feature` makes it (`support/held_tournaments.rs`), with a mail sender the scenario
-//! can read and take down. What the email lists is read from the email itself, a line to each
-//! tournament under the heading of its website's section. Not a harness of cargo's: cucumber reads
-//! the feature and calls them, and there are no tests besides (AI.md section 1).
+//! `tournaments.feature` makes it (`support/read_models/held_tournaments.rs`), with a mail sender
+//! the scenario can read and take down. What the email lists is read from the email itself, a line
+//! to each tournament under the heading of its website's section. Not a harness of cargo's:
+//! cucumber reads the feature and calls them, and there are no tests besides (AI.md section 1).
 use crate::held_tournaments;
 
 use std::str::FromStr;

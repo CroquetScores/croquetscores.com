@@ -75,7 +75,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A file that includes a file of the infrastructure's steps is named
       Given a file of the application's steps holding
         """
-        #[path = "../../infrastructure/support/database.rs"]
+        #[path = "../../infrastructure/support/database/database.rs"]
         mod database;
         """
       When it is checked
@@ -99,7 +99,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A file that uses what a runner includes of the infrastructure's under a name of the runner's is named
       Given a runner of the application's holding
         """
-        #[path = "../infrastructure/support/postgres_things.rs"]
+        #[path = "../infrastructure/support/postgres/postgres_things.rs"]
         mod kept_things;
         """
       And a file of the application's steps saying "use crate::kept_things::Kept;"
@@ -172,7 +172,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A file that only says where the infrastructure's steps are is not named
       Given a file of the application's steps holding
         """
-        // What stands behind it is for specs/infrastructure/support/database.rs to say,
+        // What stands behind it is for specs/infrastructure/support/database/database.rs to say,
         // which was once `use crate::database::ScenarioDatabase;` here.
         /* Nor here, where `use croquetscores_infrastructure::unit_of_work;` is said
            in a comment of more than one line, /* one inside another */ and sqlx::query too. */
@@ -203,7 +203,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A runner that includes a file of the infrastructure's steps and defines a step is named
       Given a runner of the application's holding
         """
-        #[path = "../infrastructure/support/database.rs"]
+        #[path = "../infrastructure/support/database/database.rs"]
         mod database;
 
         #[given(expr = "a database")]
@@ -226,7 +226,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A runner that defines a step by cucumber's whole name is named
       Given a runner of the application's holding
         """
-        #[path = "../infrastructure/support/database.rs"]
+        #[path = "../infrastructure/support/database/database.rs"]
         mod database;
 
         #[cucumber::when(expr = "it is kept")]
@@ -238,7 +238,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A runner that defines a step after another attribute on the same line is named
       Given a runner of the application's holding
         """
-        #[path = "../infrastructure/support/database.rs"]
+        #[path = "../infrastructure/support/database/database.rs"]
         mod database;
 
         #[allow(unused)] #[ given(expr = "a database")]
@@ -250,7 +250,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A runner that defines a step through cucumber's builder is named
       Given a runner of the application's holding
         """
-        #[path = "../infrastructure/support/database.rs"]
+        #[path = "../infrastructure/support/database/database.rs"]
         mod database;
 
         fn main() {
@@ -272,7 +272,7 @@ Feature: The specs of a layer name nothing of the layers outside it
     Scenario: A runner that includes a file of the infrastructure's steps and defines none is not named
       Given a runner of the application's holding
         """
-        #[path = "../infrastructure/support/database.rs"]
+        #[path = "../infrastructure/support/database/database.rs"]
         mod database;
         #[path = "support/things.rs"]
         mod things;
