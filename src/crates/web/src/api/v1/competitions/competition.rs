@@ -275,13 +275,20 @@ pub async fn competition(
     .await
 }
 
-// The competition as the API says it: where the site shows it, and where the API tells of its
-// games, which every competition has, of its players, which a test has none of since they are its
-// teams', and of its standings, which only a block and a Swiss have, so that a competition that
-// has none says none.
+// The competition as the API says it: where the site shows it, the rounds a block is played in,
+// and where the API tells of its games, which every competition has, of its players, which a test
+// has none of since they are its teams', and of its standings, which only a block and a Swiss
+// have, so that a competition that has none says none. The rounds are said here and not in the
+// head, which the games, the players and the standings begin with too, since they are what the
+// competition is played as and not which competition it is.
 fn competition_said(read: &CompetitionToTell, named: &Named) -> (String, ReadOnlyDate) {
     let mut fields = head_of(&read.competition, named);
     fields.push(("uri", text(&uri_of(&read.address))));
+    if read.competition.kind == "block"
+        && let Some(rounds) = read.rounds
+    {
+        fields.push(("rounds", rounds.to_string()));
+    }
     fields.push((
         "games",
         text(&games_href(&named.tournament, &named.competition)),

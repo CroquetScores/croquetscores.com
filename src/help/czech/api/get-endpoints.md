@@ -65,6 +65,8 @@ Odpovídá polem `countries`, u každé země `code` (například `au`), `name` 
 
 Říká `name`, `kind`, `href`, `uri` a `changedAt` soutěže a kde API vypráví o jejích hrách (`games`), o jejích hráčích (`players`), což test neříká, protože jeho hráči jsou hráči jeho týmů, a u bloku a švýcarského systému, které jako jediné je mají, o jejím pořadí (`standings`).
 
+Blok říká také `rounds`, kola, ve kterých se hraje: kolikrát se každí dva jeho hráči utkají. Žádný jiný druh soutěže to neříká.
+
 ## Hráči soutěže {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`

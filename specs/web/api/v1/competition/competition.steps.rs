@@ -331,7 +331,12 @@ async fn the_competition_read_says_where_its_part_is(world: &mut WebWorld, part:
     );
 }
 
-#[then(regex = r"^the competition read says no (standings|players)$")]
+#[then(expr = "the competition read says it is played in {int} round(s)")]
+async fn the_competition_read_says_it_is_played_in_rounds(world: &mut WebWorld, rounds: i64) {
+    assert_eq!(competition_read(world, "rounds"), Some(&json!(rounds)));
+}
+
+#[then(regex = r"^the competition read says no (standings|players|rounds)$")]
 async fn the_competition_read_says_no(world: &mut WebWorld, part: String) {
     assert_eq!(competition_read(world, &part), None);
 }

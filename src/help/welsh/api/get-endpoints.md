@@ -65,6 +65,8 @@ Mae'n ateb gyda `countries`, pob un â `code` (fel `au`), `name` a `regions`, po
 
 Mae'n dweud `name`, `kind`, `href`, `uri` a `changedAt` y gystadleuaeth, a ble mae'r API yn sôn am ei gemau (`games`), am ei chwaraewyr (`players`), nad yw prawf yn ei ddweud gan mai chwaraewyr ei dimau yw ei chwaraewyr, ac, ar gyfer bloc a Swistir, sef yr unig rai sydd â hi, am ei safleoedd (`standings`).
 
+Mae bloc hefyd yn dweud `rounds`, y rowndiau y caiff ei chwarae ynddynt: sawl gwaith y mae pob dau o'i chwaraewyr yn cwrdd. Nid oes unrhyw fath arall o gystadleuaeth yn ei ddweud.
+
 ## Chwaraewyr cystadleuaeth {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`

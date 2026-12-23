@@ -65,6 +65,8 @@ Svarer med `countries`, hvert med `code` (som `au`), `name` og `regions`, hver m
 
 Sier konkurransens `name`, `kind`, `href`, `uri` og `changedAt`, og hvor API-et forteller om partiene dens (`games`), om spillerne dens (`players`), som en test ikke sier fordi spillerne dens er lagenes, og, for en blokk og en sveitsisk, som er de eneste som har det, om stillingen (`standings`).
 
+En blokk sier også `rounds`, rundene den spilles i: hvor mange ganger hver to av spillerne dens møtes. Ingen annen type konkurranse sier det.
+
 ## En konkurranses spillere {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`

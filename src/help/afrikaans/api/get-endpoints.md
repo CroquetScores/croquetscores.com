@@ -65,6 +65,8 @@ Antwoord met `countries`, elk met `code` (soos `au`), `name` en `regions`, elk m
 
 Sê die kompetisie se `name`, `kind`, `href`, `uri`, `changedAt`, en waar die API van sy spelle vertel (`games`), van sy spelers (`players`), wat 'n toets nie sê nie omdat sy spelers sy spanne s'n is, en, vir 'n blok en 'n Switserse kompetisie, wat die enigste is wat dit het, van sy stand (`standings`).
 
+'n Blok sê ook `rounds`, die rondtes waarin dit gespeel word: hoeveel keer elke twee van sy spelers mekaar ontmoet. Geen ander soort kompetisie sê dit nie.
+
 ## 'n Kompetisie se spelers {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`

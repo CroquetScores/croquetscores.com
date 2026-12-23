@@ -65,6 +65,8 @@ Responde con `countries`, cada uno con `code` (como `au`), `name` y `regions`, c
 
 Dice el `name`, el `kind`, el `href`, la `uri` y el `changedAt` de la competición, y dónde habla la API de sus partidas (`games`), de sus jugadores (`players`), que una prueba no dice porque sus jugadores son los de sus equipos, y, en un bloque y un suizo, que son los únicos que la tienen, de su clasificación (`standings`).
 
+Un bloque dice también `rounds`, las rondas en que se juega: cuántas veces se enfrentan cada dos de sus jugadores. Ningún otro tipo de competición lo dice.
+
 ## Los jugadores de una competición {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`

@@ -56,7 +56,8 @@ type PlayerRow = (
     Option<i64>,
 );
 
-// A tournament's address, and a competition of it where it has the one asked for.
+// A tournament's address, and a competition of it where it has the one asked for, with the rounds
+// a block is played in, which no other kind keeps.
 type CompetitionRow = (
     String,
     Option<String>,
@@ -65,6 +66,7 @@ type CompetitionRow = (
     Option<String>,
     Option<bool>,
     Option<i64>,
+    Option<i32>,
 );
 
 // Every team's players are read at once and shared out, so that a tournament of many teams is two
@@ -251,7 +253,7 @@ impl Asked for TournamentContents {
         // competition is told apart from no tournament at all.
         let row: Option<CompetitionRow> = sqlx::query_as(
             "select t.address, c.competition_id, n.name, c.kind, c.slug, c.archived,
-                    round(extract(epoch from c.changed_at) * 1000)::bigint
+                    round(extract(epoch from c.changed_at) * 1000)::bigint, c.rounds
                from tournaments t
                left join competitions c
                  on c.competition_id = $3 and c.tournament_id = t.tournament_id
@@ -263,7 +265,7 @@ impl Asked for TournamentContents {
         .bind(competition)
         .fetch_optional(&mut *connection.get())
         .await?;
-        let Some((address, id, name, kind, slug, archived, changed_at)) = row else {
+        let Some((address, id, name, kind, slug, archived, changed_at, rounds)) = row else {
             return Ok(CompetitionOfApps::NoTournament);
         };
         let (Some(id), Some(name), Some(kind), Some(slug), Some(false), Some(changed_at)) =
@@ -273,6 +275,7 @@ impl Asked for TournamentContents {
         };
         Ok(CompetitionOfApps::Competition {
             address: address_of(&address, &kind, &slug),
+            rounds: rounds.and_then(|rounds| u64::try_from(rounds).ok()),
             head: CompetitionHead {
                 id,
                 name,

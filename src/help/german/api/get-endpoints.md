@@ -65,6 +65,8 @@ Antwortet mit `countries`, jedes mit `code` (wie `au`), `name` und `regions`, je
 
 Sagt `name`, `kind`, `href`, `uri` und `changedAt` des Wettbewerbs und wo die API von seinen Spielen erzählt (`games`), von seinen Spielern (`players`), was ein Test nicht sagt, da seine Spieler die seiner Teams sind, und, bei einem Block und einem Schweizer System, die als einzige sie haben, von seinem Stand (`standings`).
 
+Ein Block sagt auch `rounds`, die Runden, in denen er gespielt wird: wie oft je zwei seiner Spieler aufeinandertreffen. Keine andere Art von Wettbewerb sagt es.
+
 ## Die Spieler eines Wettbewerbs {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`

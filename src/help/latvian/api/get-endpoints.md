@@ -65,6 +65,8 @@ Atbild ar `countries`, katra ar `code` (piemēram, `au`), `name` un `regions`, k
 
 Saka sacensību `name`, `kind`, `href`, `uri` un `changedAt`, un kur API stāsta par tās partijām (`games`), par tās spēlētājiem (`players`), ko tests nesaka, jo tā spēlētāji ir tā komandu spēlētāji, un, grupai un Šveices sistēmai, kurām vienīgajām tas ir, par tās kārtību (`standings`).
 
+Grupa saka arī `rounds`, kārtas, kurās tā tiek spēlēta: cik reizes tiekas katri divi tās spēlētāji. Neviens cits sacensību veids to nesaka.
+
 ## Sacensību spēlētāji {#competition-players}
 
 `GET /api/v1/tournaments/{id}/competitions/{id}/players`
