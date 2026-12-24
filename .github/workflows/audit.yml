@@ -41,7 +41,7 @@ jobs:
       # its version, so that a change to the version above builds the new one. A pull request's
       # run reads what main's scheduled run saved.
       - id: cargo-audit
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/cargo-audit
           key: cargo-audit-${{ env.CARGO_AUDIT_VERSION }}

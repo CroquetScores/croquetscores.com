@@ -104,7 +104,7 @@ jobs:
       # within the day: delete-old-artifacts.yml deletes every artifact a day old, so a week's
       # report is kept no longer than any other run's.
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zap-report
           path: |
