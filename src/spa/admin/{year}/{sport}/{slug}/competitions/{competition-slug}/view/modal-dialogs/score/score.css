@@ -9,10 +9,24 @@
 }
 
 /* An Advantage game's row has a player, their hoops and their target on one
-   line, the two numbers each a few characters and so narrow, the player the
-   rest, so that it fits across a phone. */
+   line, so that it fits across a phone. The two numbers are a few characters
+   each, but their fields are as wide as "Hoops" and "Target" need, lifted or
+   not, with room to spare for a typeface wider than most, since a label cut
+   short leaves the two alike. The player has the rest. */
 .score-row-advantage {
-  grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem;
+  grid-template-columns: minmax(0, 1fr) 5.5rem 5.5rem;
+}
+
+/* The narrowest phones have no room left for the player beside the two, so
+   who is chosen could not be read: the player goes above them instead. */
+@media (width < 22rem) {
+  .score-row-advantage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .score-row-advantage > :first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .score-beat {

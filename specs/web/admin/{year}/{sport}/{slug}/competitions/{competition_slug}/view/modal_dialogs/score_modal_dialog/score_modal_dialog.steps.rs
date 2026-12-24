@@ -271,6 +271,84 @@ async fn the_sides_is_at_least_pixels_tall(
     .await;
 }
 
+#[when(regex = r#"^the (winner|loser)'s "(Hoops|Target)" is given the focus$"#)]
+async fn the_sides_is_given_the_focus(world: &mut WebWorld, side: String, which: String) {
+    number_field_of(world, &side, &which)
+        .focus()
+        .await
+        .unwrap_or_else(|failure| {
+            panic!("The {side}'s {which} could not be given the focus: {failure}")
+        });
+}
+
+// A label too long for its field is drawn with an ellipsis, which changes none of its words, so
+// it is the room its words need against the room it has that says whether it is cut short.
+async fn label_shown_in_full(world: &WebWorld, field: Locator) {
+    let label = field.locator(".field-label");
+    eventually(world, || async {
+        let (needed, given): (f64, f64) = read(
+            label
+                .evaluate(
+                    "(element) => [element.scrollWidth, element.clientWidth]",
+                    (),
+                )
+                .await,
+            "The label could not be measured",
+        )?;
+        // A label that is not drawn has no width to be cut short, and would pass as shown.
+        if given > 0.0 && needed <= given {
+            Ok(())
+        } else {
+            Err(format!("It needs {needed} pixels and has {given}."))
+        }
+    })
+    .await;
+}
+
+#[then(regex = r#"^the label of the (winner|loser)'s "(Hoops|Target)" is shown in full$"#)]
+async fn the_label_of_the_sides_is_shown_in_full(
+    world: &mut WebWorld,
+    side: String,
+    which: String,
+) {
+    label_shown_in_full(world, number_box_of(world, &side, &which)).await;
+}
+
+#[then(regex = r"^the label of the (winner|loser)'s player is shown in full$")]
+async fn the_label_of_the_sides_player_is_shown_in_full(world: &mut WebWorld, side: String) {
+    let player = dialog_of(world).locator(format!("label.field-box:has(#field-{side})"));
+    label_shown_in_full(world, player).await;
+}
+
+#[then(regex = r#"^the (winner|loser)'s "Hoops" is as wide as the (winner|loser)'s "Target"$"#)]
+async fn the_sides_hoops_is_as_wide_as_the_target(
+    world: &mut WebWorld,
+    side: String,
+    other: String,
+) {
+    let world = &*world;
+    eventually(world, || async {
+        let hoops = box_of(
+            &number_box_of(world, &side, "Hoops"),
+            "The hoops are not drawn.",
+        )
+        .await?
+        .width;
+        let target = box_of(
+            &number_box_of(world, &other, "Target"),
+            "The target is not drawn.",
+        )
+        .await?
+        .width;
+        if (hoops - target).abs() < 1.0 {
+            Ok(())
+        } else {
+            Err(format!("They are {hoops} and {target} pixels wide."))
+        }
+    })
+    .await;
+}
+
 // A side's three fields share a line when each's box spans the same height as the others', as a
 // row of a grid does; one that wrapped would be below.
 #[then(regex = r"^the (winner|loser)'s player, hoops and target are on one line$")]

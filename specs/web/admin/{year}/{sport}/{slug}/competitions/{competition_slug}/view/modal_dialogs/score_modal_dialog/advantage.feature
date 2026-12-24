@@ -44,6 +44,8 @@ Feature: A game in an Advantage competition asks for hoops and targets
     gives up the room, since a list cut short is read whole when it is opened.
     The width is chosen for the English words, and a longer word in another
     language may still be cut short.
+    On the narrowest phones the three do not fit on one line with the player
+    still readable, so the player has a line of their own above the two.
 
     A "w" typed after the winner's hoops or after the winner's target declares
     that side the winner, as "6w" does for a score (`score.feature`), and can
@@ -146,6 +148,17 @@ Feature: A game in an Advantage competition asks for hoops and targets
         | 1200  | winner | Target |
         | 1200  | loser  | Hoops  |
         | 1200  | loser  | Target |
+
+    Scenario Outline: A side's player can be read on the narrowest phones
+      Given a viewport 320 pixels wide
+      And the scores of "Block G" in "Spring Open" are open
+      When "Add Score" is pressed
+      Then the label of the <side>'s player is shown in full
+
+      Examples:
+        | side   |
+        | winner |
+        | loser  |
 
     Scenario Outline: A side's hoops and target are the same width
       Given the scores of "Block G" in "Spring Open" are open
