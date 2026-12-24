@@ -38,6 +38,13 @@ Feature: A game in an Advantage competition asks for hoops and targets
     winner on equal scoring fractions, which is typed on a phone's keyboard of
     letters and not a keypad of numbers.
 
+    "Hoops" and "Target" are each read in full, whether the label lies in an
+    empty field or is lifted above one being typed in, since the two fields
+    are told apart by nothing else. They are the same width, and the player
+    gives up the room, since a list cut short is read whole when it is opened.
+    The width is chosen for the English words, and a longer word in another
+    language may still be cut short.
+
     A "w" typed after the winner's hoops or after the winner's target declares
     that side the winner, as "6w" does for a score (`score.feature`), and can
     only be used where the two scoring fractions are equal (`add_game.feature`).
@@ -99,6 +106,51 @@ Feature: A game in an Advantage competition asks for hoops and targets
       Given the scores of "Block G" in "Spring Open" are open
       When "Add Score" is pressed
       Then the <side>'s player, hoops and target are on one line
+
+      Examples:
+        | side   |
+        | winner |
+        | loser  |
+
+    Scenario Outline: The label of an empty field is shown in full
+      Given a viewport <width> pixels wide
+      And the scores of "Block G" in "Spring Open" are open
+      When "Add Score" is pressed
+      Then the label of the <side>'s "<field>" is shown in full
+
+      Examples:
+        | width | side   | field  |
+        | 375   | winner | Hoops  |
+        | 375   | winner | Target |
+        | 375   | loser  | Hoops  |
+        | 375   | loser  | Target |
+        | 1200  | winner | Hoops  |
+        | 1200  | winner | Target |
+        | 1200  | loser  | Hoops  |
+        | 1200  | loser  | Target |
+
+    Scenario Outline: The label of a field being typed in is shown in full
+      Given a viewport <width> pixels wide
+      And the scores of "Block G" in "Spring Open" are open
+      And "Add Score" is pressed
+      When the <side>'s "<field>" is given the focus
+      Then the label of the <side>'s "<field>" is shown in full
+
+      Examples:
+        | width | side   | field  |
+        | 375   | winner | Hoops  |
+        | 375   | winner | Target |
+        | 375   | loser  | Hoops  |
+        | 375   | loser  | Target |
+        | 1200  | winner | Hoops  |
+        | 1200  | winner | Target |
+        | 1200  | loser  | Hoops  |
+        | 1200  | loser  | Target |
+
+    Scenario Outline: A side's hoops and target are the same width
+      Given the scores of "Block G" in "Spring Open" are open
+      When "Add Score" is pressed
+      Then the <side>'s "Hoops" is as wide as the <side>'s "Target"
 
       Examples:
         | side   |
