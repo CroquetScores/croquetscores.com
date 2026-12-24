@@ -18,10 +18,13 @@
 }
 
 /* The narrowest phones have no room left for the player beside the two, so
-   who is chosen could not be read: the player goes above them instead. */
+   who is chosen could not be read: the player goes above them instead. A
+   lifted label stands above its field, so the lines are far enough apart that
+   it is not drawn over the player's box or the ring round it. */
 @media (width < 22rem) {
   .score-row-advantage {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-4);
   }
 
   .score-row-advantage > :first-child {

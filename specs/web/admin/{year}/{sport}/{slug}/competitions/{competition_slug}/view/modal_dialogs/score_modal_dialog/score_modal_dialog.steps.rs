@@ -320,6 +320,43 @@ async fn the_label_of_the_sides_player_is_shown_in_full(world: &mut WebWorld, si
     label_shown_in_full(world, player).await;
 }
 
+// Clear of the ring drawn round the player while it has the focus as well as of its box, which
+// stands five pixels outside it: a label drawn over the ring breaks it.
+#[then(
+    regex = r#"^the label of the (winner|loser)'s "(Hoops|Target)" is clear of the (winner|loser)'s player$"#
+)]
+async fn the_label_of_the_sides_is_clear_of_the_player(
+    world: &mut WebWorld,
+    side: String,
+    which: String,
+    above: String,
+) {
+    const RING: f64 = 5.0;
+    let world = &*world;
+    eventually(world, || async {
+        let label = box_of(
+            &number_box_of(world, &side, &which).locator(".field-label"),
+            "The label is not drawn.",
+        )
+        .await?;
+        let player = box_of(
+            &dialog_of(world).locator(format!("label.field-box:has(#field-{above})")),
+            "The player is not drawn.",
+        )
+        .await?;
+        let ends = player.y + player.height + RING;
+        if label.y >= ends {
+            Ok(())
+        } else {
+            Err(format!(
+                "The label begins at {} and the player ends at {ends}.",
+                label.y
+            ))
+        }
+    })
+    .await;
+}
+
 #[then(regex = r#"^the (winner|loser)'s "Hoops" is as wide as the (winner|loser)'s "Target"$"#)]
 async fn the_sides_hoops_is_as_wide_as_the_target(
     world: &mut WebWorld,

@@ -160,6 +160,20 @@ Feature: A game in an Advantage competition asks for hoops and targets
         | winner |
         | loser  |
 
+    Scenario Outline: A lifted label is clear of the player above it on the narrowest phones
+      Given a viewport 320 pixels wide
+      And the scores of "Block G" in "Spring Open" are open
+      And "Add Score" is pressed
+      When the <side>'s "<field>" is given the focus
+      Then the label of the <side>'s "<field>" is clear of the <side>'s player
+
+      Examples:
+        | side   | field  |
+        | winner | Hoops  |
+        | winner | Target |
+        | loser  | Hoops  |
+        | loser  | Target |
+
     Scenario Outline: A side's hoops and target are the same width
       Given the scores of "Block G" in "Spring Open" are open
       When "Add Score" is pressed
