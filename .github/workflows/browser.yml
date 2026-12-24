@@ -41,7 +41,7 @@ jobs:
 
       # playwright-rs's driver and the Chromium it drives, kept between runs,
       # as ci.yml keeps them and under the same key.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cache/playwright-rust

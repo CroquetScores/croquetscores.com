@@ -139,7 +139,7 @@ jobs:
       # playwright-rs's driver and the Chromium it drives, kept between runs as docs/SETUP.md §8.2
       # asks. Keyed on Cargo.lock, which says the crate's version and so the driver's and the
       # browser's.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cache/playwright-rust
@@ -248,7 +248,7 @@ jobs:
         working-directory: src
 
       # Saved by the job that misses it, so that the shards, which only restore it, find it.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cache/playwright-rust
@@ -302,7 +302,7 @@ jobs:
 
       # Every program of the build, without the lists of what each was built from that cargo
       # writes beside them.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: web
           path: |
@@ -341,7 +341,7 @@ jobs:
       # To the root, so that each file is where it was built: the programs in src/target/debug,
       # and the admin and the help in dist. The runner was built here, at the same path, and
       # finds the repository by it.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: web
 
@@ -349,7 +349,7 @@ jobs:
       - run: chmod +x src/target/debug/croquetscores-* src/target/debug/deps/web
 
       # The driver the runner was built to find, and the browser, as web-build saved them.
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: |
             ~/.cache/playwright-rust
@@ -378,7 +378,7 @@ jobs:
 
       # What this shard's sites were asked, for the routes job, which says which of the site's
       # routes no scenario of any shard reached.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: route-hits-web-${{ matrix.shard }}
           path: reports/route-hits
@@ -405,13 +405,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: web
 
       - run: chmod +x src/target/debug/croquetscores-site src/target/debug/croquetscores-check-routes
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: route-hits-*
           path: route-hits

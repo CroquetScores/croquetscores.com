@@ -92,7 +92,7 @@ jobs:
       # could have written is one the deploy can start from. Building from nothing each time would
       # make every deploy take most of the hour; a third party's action named by a tag that could
       # be moved, on any workflow that runs on main, would undo this.
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         id: cache
         with:
           path: |
@@ -108,7 +108,7 @@ jobs:
 
       # Not saved again where it was found whole: a cache's key cannot be written twice.
       - if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             ~/.cargo/registry
@@ -136,7 +136,7 @@ jobs:
             croquetscores-change-site-key \
             croquetscores-database-access
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: programs
           path: ${{ runner.temp }}/programs.tar.gz
@@ -179,7 +179,7 @@ jobs:
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: programs
           path: ${{ runner.temp }}
