@@ -24,6 +24,20 @@ Se o diálogo não consegue ler os jogadores da competição, ele diz "Não foi 
 
 O que é recusado é dito abaixo do campo a que se refere: um vencedor ou perdedor não escolhido, um resultado não digitado ou que não começa com um dígito, o mesmo jogador nos dois lados, um resultado de perdedor marcado como ganho, ou um resultado de vencedor menor que o do perdedor. Em um mata-mata, dois jogadores que não estão sorteados para se enfrentar são recusados acima dos campos.
 
+## Inserir um resultado em uma competição Advantage {#entering-an-advantage-score}
+
+Em uma competição jogada como **Advantage Croquet de Golfe**, cada jogador joga até uma meta própria. Por isso, **Adicionar resultado** pede os arcos que cada jogador fez e a meta até a qual jogava, em vez de pontos. Escolher os jogadores, adicionar o jogo e fechar o diálogo funcionam como acima.
+
+![O diálogo Adicionar resultado em uma competição Advantage, preenchido](images/add-advantage-score-dialog.png)
+
+Cada jogador tem a sua própria linha: **Vencedor**, **Arcos** e **Meta**, depois "venceu", depois **Perdedor**, **Arcos** e **Meta**. Os quatro números são necessários e são inteiros: os arcos não passam da meta, e a meta é de pelo menos 1. Um jogo interrompido pelo tempo é inserido do mesmo modo, com os arcos feitos até o jogo parar.
+
+Você nunca digita uma percentagem. O site calcula o SF% de cada jogador, os seus arcos como percentagem da sua meta, arredondado ao número inteiro mais próximo, e o mostra com os arcos e a meta ao lado. 5 arcos de uma meta de 6 vencem 5 de 8, mostrados como "83% (5/6)" e "63% (5/8)". O vencedor é o jogador com o SF% mais alto, que nem sempre é o que fez mais arcos.
+
+Quando os dois jogadores têm o mesmo SF%, como 3 de 6 e 4 de 8, que são ambos 50%, digite um "w" minúsculo depois dos arcos ou da meta do vencedor, como "3w", para dizer quem ganhou. É a única marca aceita aqui, e é recusada quando o vencedor já está à frente. Sem "w" o jogo é recusado, exceto em um grupo ou um suíço que permite empates, onde é guardado como empate.
+
+**Editar** abre o diálogo com os arcos e as metas como foram digitados.
+
 ## A chave de um mata-mata precisa estar preenchida antes {#draw-filled-first}
 
 Um mata-mata só é disputado depois que todas as vagas da sua chave têm um jogador ou um bye. Até então, Adicionar resultado explica por que não é possível adicionar resultados, em vez de abrir o diálogo.

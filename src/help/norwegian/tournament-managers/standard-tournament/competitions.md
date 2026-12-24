@@ -18,9 +18,9 @@ En blokk spør hva hver kamp er **best av**, hvor mange **runder** den spilles o
 
 **Best av** begynner på 1. Best av 3 vinnes av den som vinner to partier. Det kan være et partall, siden en spiller i en blokk rangeres etter partiene de vinner, og en kamp på to partier delt én hver er et resultat som alle andre.
 
-**Runder** er hvor mange ganger hvert par av spillere i blokken møtes, med en kamp i hver runde. Det begynner på **Enkel serie**, som nesten alltid er det en blokk vil ha: hver spiller spiller mot hver annen én gang. Velg **Dobbel serie** eller **Trippel serie** bare for en blokk der de møtes igjen, to eller tre ganger i alt. En blokk som allerede spilles over mer enn tre runder, viser ingen av de tre som valgt, og beholder rundene sine med mindre du velger en.
+**Runder** er hvor mange ganger hvert par av spillere i blokken møtes, med en kamp i hver runde. Det begynner på **Enkel serie**, som nesten alltid er det en blokk vil ha: hver spiller spiller mot hver annen én gang. Velg **Dobbel serie** eller **Trippel serie** bare for en blokk der de møtes igjen, to eller tre ganger i alt.
 
-**Uavgjortregler** er hvordan spillere som har vunnet samme andel av kampene sine, skilles. Det finnes tre måter, og blokker i én turnering kan bruke ulike, siden reglementene er ulike. **Nettopartier, så nettobuer, så hvem som slo hvem** er slik blokker alltid har vært rangert, og er der en ny blokk begynner: spillere likt på vunne kamper skilles av nettopartiene sine, de som fortsatt er like, av nettobuene sine, og de som fortsatt er like, av hvem som slo hvem blant dem. Der hver kamp er ett enkelt parti, utelates nettopartier. **Hvem som slo hvem** ser bare på kampene de like spillerne spilte mot hverandre. **Annet** er for reglement nettstedet ikke kjenner, og skiller ingen. Spillere som ikke kan skilles, deler en plassering, vist som =2, og siden sier under rutenettet hvordan spillere som er like, skilles.
+**Uavgjortregler** er hvordan spillere som har vunnet samme andel av kampene sine, skilles. Det finnes tre måter, og blokker i én turnering kan bruke ulike, siden reglementene er ulike. **Nettopartier, så nettobuer, så hvem som slo hvem** er slik blokker alltid har vært rangert, og er der en ny blokk begynner: spillere likt på vunne kamper skilles av nettopartiene sine, de som fortsatt er like, av nettobuene sine, og de som fortsatt er like, av hvem som slo hvem blant dem. Der hver kamp er ett enkelt parti, utelates nettopartier. I en konkurranse der det er krysset av for **Advantage Golfcroquet**, lyder dette valget **Nettopartier, så netto SF%, så hvem som slo hvem**, siden netto SF%, prosentpoengene en spiller har fått minus dem som er oppnådd mot spilleren, trer i stedet for nettobuer. **Hvem som slo hvem** ser bare på kampene de like spillerne spilte mot hverandre. **Annet** er for reglement nettstedet ikke kjenner, og skiller ingen. Spillere som ikke kan skilles, deler en plassering, vist som =2, og siden sier under rutenettet hvordan spillere som er like, skilles.
 
 ![Dialogen Legg til konkurranse for en blokk](images/add-competition-block.png)
 
@@ -50,15 +50,17 @@ På en utslagning som allerede er lagt til, viser **Rediger** den samme knappen,
 
 ### Hvordan den spilles og telles
 
-Hvert slag spør om de samme fire tingene under formen sin.
+Under formen sin spør hvert slag om hvordan det spilles og telles.
+
+**Advantage Golfcroquet.** Det spørres bare om dette i Golfcroquet, der nettstedet tilbyr det. Kryss av for dette for en konkurranse der hver spiller spiller til sitt eget mål, slik at hvert resultat legges inn som buer og et mål og telles som en prosent: se [Å legge inn et resultat i en Advantage-konkurranse](scores.md#entering-an-advantage-score). En Advantage-konkurranse spilles ikke også med handicap og teller ikke med i verdensrangeringene, så når du krysser av for dette, forsvinner de to spørsmålene, og når du krysser av for **Spilles med handicap**, forsvinner dette. Når et parti er lagret i konkurransen, arkiverte og trukne medregnet, kan den ikke lenger byttes til eller fra Advantage.
 
 **Spilles med handicap.** Kryss av for dette for en konkurranse spilt med handicap.
 
 **Tillater uavgjort.** Kryss av for dette der et parti kan ende uten at noen av spillerne er vinneren. De fleste konkurranser tillater det ikke. Der det er avkrysset, beholdes et resultat lagt inn med like poeng og uten merke som uavgjort; der det ikke er det, må et parti med like poeng si hvem som vant det med et merke etter vinnerens poengsum, som «6w». En kamp i en utslagning har alltid en vinner, så et uavgjort parti avgjør ikke en.
 
-**Teller med i verdensrangeringene.** Spørres det bare om der det kan telles: en konkurranse i Association croquet eller Golfcroquet som verken spilles med handicap eller tillater uavgjort. Det er avkrysset til å begynne med, så fjern avkryssingen for en konkurranse som ikke skal telle.
+**Teller med i verdensrangeringene.** Spørres det bare om der det kan telles: en konkurranse i Association croquet eller Golfcroquet som verken spilles som Advantage eller med handicap, og som ikke tillater uavgjort. Det er avkrysset til å begynne med, så fjern avkryssingen for en konkurranse som ikke skal telle.
 
-**Maksimalt antall buer.** Det høyeste antallet buer et parti i konkurransen spilles til, et helt tall på minst 1. Det begynner på det vanlige for idretten, 26, eller 13 i Golfcroquet, så endre det for en konkurranse spilt kortere, som en blokk med partier på 14 buer. Tøm det for en konkurranse hvis partier ikke spilles til et antall buer. En konkurranse spilt til et annet enn det vanlige antallet sier det på sin offentlige side, som «Spilt til 14 buer».
+**Maksimalt antall buer.** Det høyeste antallet buer et parti i konkurransen spilles til, et helt tall på minst 1. Det begynner på det vanlige for idretten, 26, eller 13 i Golfcroquet, så endre det for en konkurranse spilt kortere, som en blokk med partier på 14 buer. Tøm det for en konkurranse hvis partier ikke spilles til et antall buer. En konkurranse spilt til et annet enn det vanlige antallet sier det på sin offentlige side, som «Spilt til 14 buer». En Advantage-konkurranse sier det ikke, siden hver spiller har sitt eget mål.
 
 ### Å legge til flere på én gang
 

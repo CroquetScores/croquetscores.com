@@ -1,7 +1,8 @@
 //! The walk through the guide for tournament managers, in one language, taking each picture at
 //! the moment the guide describes it: the "Spring Open", played by single players, and then the
 //! "Trans-Tasman Tests", played by teams, each created through the admin's own forms and dialogs
-//! as a manager creates one. The port of the walk in `scripts/help-screenshots.mjs`, with its
+//! as a manager creates one, with the "Autumn Golf" between them for a score in Advantage Golf
+//! Croquet. The port of the walk in `scripts/help-screenshots.mjs`, with its
 //! example names and scores, which are the same in every language so that a picture in one can be
 //! held beside another's.
 //!
@@ -9,6 +10,7 @@
 //! buttons and tabs by what the language says on them ([`Words`]).
 
 // Each part of the walk in a module of its own, beside what every part of it does here.
+mod autumn_golf;
 mod people;
 mod spring_open_competitions;
 mod spring_open_players;
@@ -37,12 +39,17 @@ pub const MANAGER: &str = "manager@example.com";
 /// holds only it, as the guide's picture of the list does.
 pub const TEAMS_MANAGER: &str = "teams@example.com";
 
+/// The manager who creates the Autumn Golf, an account of its own so that no other picture's list
+/// holds it.
+pub const ADVANTAGE_MANAGER: &str = "golf@example.com";
+
 /// Every account the walk signs in as or names, and what each is called.
-pub const ACCOUNTS: [(&str, &str); 4] = [
+pub const ACCOUNTS: [(&str, &str); 5] = [
     (MANAGER, "Sam Someone"),
     ("alex@example.com", "Alex Another"),
     ("chris@example.com", "Chris Third"),
     (TEAMS_MANAGER, "Terry Teams"),
+    (ADVANTAGE_MANAGER, "Gale Golf"),
 ];
 
 const DIALOG: &str = "dialog[open]";
@@ -181,7 +188,8 @@ pub async fn walk(walking: Walking<'_>) -> Result<Vec<String>, String> {
 /// A browser window of its own, asking for the language with `tag`, with the one typeface every
 /// picture is drawn in. The site's own stack asks the machine for its system font, which is
 /// different on each machine and wide on some, so text would wrap where the English pictures'
-/// did not.
+/// did not. It is set by script on the page's root and not in a style element, which the site's
+/// content security policy refuses, leaving the pictures in the machine's font with nothing said.
 async fn new_context(
     browser: &Browser,
     base_url: &str,
@@ -212,9 +220,10 @@ async fn new_context(
     context
         .add_init_script(&format!(
             r#"document.addEventListener("DOMContentLoaded", () => {{
-                const style = document.createElement("style");
-                style.textContent = ':root {{ --font-body: "Ubuntu Sans", {script_font}, system-ui, sans-serif; }}';
-                document.head.append(style);
+                document.documentElement.style.setProperty(
+                    "--font-body",
+                    '"Ubuntu Sans", {script_font}, system-ui, sans-serif',
+                );
             }});"#
         ))
         .await?;
@@ -413,6 +422,7 @@ impl Walk {
 
     async fn everything(&mut self) -> Step {
         self.standard().await?;
+        self.advantage().await?;
         self.teams().await
     }
 

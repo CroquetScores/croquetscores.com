@@ -24,6 +24,18 @@ Si no se pueden leer los jugadores, el diálogo lo dice sobre los campos, con «
 
 Pulsa **Añadir partida**. La partida se añade, el diálogo dice cuál y los campos se vacían para la siguiente, porque los resultados llegan en tanda, leídos de un tablón al final de una sesión. Pulsa **Cancelar** cuando estén todos.
 
+## Introducir un resultado en un test Advantage {#entering-an-advantage-score}
+
+Un test se juega como Advantage cuando **Advantage Golf Croquet** está marcado en el diálogo que lo añade o lo cambia, en la pestaña **Tests**. Entonces cada jugador juega hasta un objetivo propio, así que **Añadir resultado** pide los aros que hizo cada jugador y el objetivo hasta el que jugaba, en lugar de unos puntos. Elegir a los jugadores, añadir la partida y cerrar el diálogo se hace como se explica arriba.
+
+Cada jugador tiene su propia línea: **Ganador**, **Aros** y **Objetivo**, después "ganó a", después **Perdedor**, **Aros** y **Objetivo**. Hacen falta los cuatro números, y son enteros: no más aros que el objetivo, y un objetivo de al menos 1. Una partida detenida por el tiempo se introduce igual, con los aros hechos cuando se paró el juego.
+
+Nunca escribes un porcentaje. El sitio calcula el SF% de cada jugador, sus aros como porcentaje de su objetivo, redondeado al entero más cercano, y lo muestra con los aros y el objetivo al lado. 5 aros de un objetivo de 6 ganan a 5 de 8, y se muestran como "83% (5/6)" y "63% (5/8)". El ganador es el jugador con el SF% más alto, que no siempre es el que hizo más aros.
+
+Cuando los dos jugadores tienen el mismo SF%, como 3 de 6 y 4 de 8, que son ambos el 50%, escribe una "w" minúscula detrás de los aros o del objetivo del ganador, como "3w", para decir quién ganó. Es la única marca que se admite aquí, y se rechaza cuando el ganador ya va por delante. Sin "w" la partida se rechaza, salvo en un test que permita empates, donde se guarda como empate.
+
+**Editar** abre el diálogo con los aros y los objetivos tal como se escribieron.
+
 ## Partidos
 
 Dos jugadores que se enfrentan juegan un partido al mejor de lo que diga el test. Las partidas entre ellos son las partidas de ese partido, y una partida entre dos jugadores cuyo partido ya está decidido se rechaza: uno de ellos ha ganado más partidas de las que el otro podría ganar todavía, o se han jugado todas las partidas del partido.

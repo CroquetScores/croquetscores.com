@@ -24,6 +24,20 @@ Ja dialogs nevar nolasīt sacensību spēlētājus, tas saka "Spēlētājus neva
 
 Kas tiek noraidīts, tiek teikts zem lauka, uz kuru tas attiecas: neizvēlēts uzvarētājs vai zaudētājs, neievadīts rezultāts vai tāds, kas nesākas ar ciparu, viens un tas pats spēlētājs abās vietās, zaudētāja rezultāts, atzīmēts kā uzvarēts, vai uzvarētāja rezultāts, kas atpaliek no zaudētāja. Izslēgšanas turnīrā divi spēlētāji, kas nav izlozēti tikties, tiek noraidīti virs laukiem.
 
+## Rezultāta ievadīšana Advantage sacensībās {#entering-an-advantage-score}
+
+Sacensībās, kurām atzīmēts **Advantage golfa krokets**, katrs spēlētājs spēlē līdz savam mērķim. Tāpēc **Pievienot rezultātu** rezultāta vietā prasa vārtiņus, ko katrs spēlētājs guvis, un mērķi, līdz kuram viņš spēlēja. Spēlētāju izvēle, partijas pievienošana un dialoga aizvēršana notiek tāpat kā iepriekš aprakstīts.
+
+![Aizpildīts dialogs Pievienot rezultātu Advantage sacensībās](images/add-advantage-score-dialog.png)
+
+Katram spēlētājam ir sava rinda: **Uzvarētājs**, **Vārtiņi** un **Mērķis**, tad "uzvarēja", tad **Zaudētājs**, **Vārtiņi** un **Mērķis**. Vajadzīgi visi četri skaitļi, un tie ir veseli skaitļi: vārtiņu nav vairāk par mērķi, un mērķis ir vismaz 1. Laika dēļ apturēta partija tiek ievadīta tāpat, ar vārtiņiem, kas bija gūti, kad spēle tika apturēta.
+
+Procentu jūs nekad nerakstāt. Vietne aprēķina katra spēlētāja SF%, viņa vārtiņus kā procentu no viņa mērķa, noapaļotu līdz tuvākajam veselajam skaitlim, un rāda to ar vārtiņiem un mērķi blakus. 5 vārtiņi no mērķa 6 uzvar 5 no 8, un tie tiek rādīti kā "83% (5/6)" un "63% (5/8)". Uzvarētājs ir spēlētājs ar augstāko SF%, un tas ne vienmēr ir tas, kuram vairāk vārtiņu.
+
+Ja abiem spēlētājiem ir vienāds SF%, piemēram, gan 3 no 6, gan 4 no 8 ir 50%, aiz uzvarētāja vārtiņiem vai mērķa ierakstiet mazo "w", piemēram, "3w", lai pateiktu, kurš uzvarēja. Tā ir vienīgā atzīme, ko šeit pieņem, un tā tiek noraidīta, ja uzvarētājs jau ir priekšā. Bez "w" partija tiek noraidīta, izņemot grupā vai Šveices sistēmā, kas pieļauj neizšķirtus rezultātus; tur tā tiek saglabāta kā neizšķirta.
+
+**Labot** atver dialogu ar vārtiņiem un mērķiem tā, kā tie tika ierakstīti.
+
 ## Izslēgšanas turnīra izlozei vispirms jābūt aizpildītai {#draw-filled-first}
 
 Izslēgšanas turnīrs tiek spēlēts tikai tad, kad katra izlozes vieta satur spēlētāju vai bye. Līdz tam Pievienot rezultātu paskaidro, kāpēc rezultātus nevar pievienot, nevis atver dialogu.

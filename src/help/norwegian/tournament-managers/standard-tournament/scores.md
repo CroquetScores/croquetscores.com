@@ -24,6 +24,20 @@ Hvis dialogen ikke kan lese konkurransens spillere, sier den «Spillerne kunne i
 
 Det som avvises, sies under feltet det gjelder: en vinner eller taper som ikke er valgt, et resultat som ikke er skrevet eller ikke begynner med et siffer, den samme spilleren som begge, en taperens poengsum merket som vunnet, eller en vinners poengsum bak taperens. I en utslagning avvises to spillere som ikke er trukket til å møtes, over feltene.
 
+## Å legge inn et resultat i en Advantage-konkurranse {#entering-an-advantage-score}
+
+I en konkurranse som spilles som **Advantage Golfcroquet**, spiller hver spiller til sitt eget mål. **Legg til resultat** spør derfor om buene hver spiller gikk, og målet de spilte til, i stedet for en poengsum. Du velger spillerne, legger til partiet og lukker dialogen som beskrevet over.
+
+![Dialogen Legg til resultat i en Advantage-konkurranse, utfylt](images/add-advantage-score-dialog.png)
+
+Hver spiller har sin egen linje: **Vinner**, **Buer** og **Mål**, så «slo», så **Taper**, **Buer** og **Mål**. Alle fire tallene trengs, og de er hele tall: ikke flere buer enn målet, og et mål på minst 1. Et parti som stoppes av tiden, legges inn på samme måte, med buene som var gått da spillet stoppet.
+
+Du skriver aldri en prosent. Nettstedet regner ut hver spillers SF%, buene som prosent av målet, til nærmeste hele tall, og viser den med buene og målet ved siden av. 5 buer med mål 6 slår 5 med mål 8, vist som «83% (5/6)» og «63% (5/8)». Vinneren er spilleren med høyest SF%, og det er ikke alltid den med flest buer.
+
+Der begge spillerne har samme SF%, slik både 3 av 6 og 4 av 8 er 50%, skriver du en liten «w» etter vinnerens buer eller mål, som «3w», for å si hvem som vant. Det er det eneste merket som godtas her, og det avvises der vinneren allerede ligger foran. Uten «w» avvises partiet, unntatt i en blokk eller en sveitsisk som tillater uavgjort, der det beholdes som uavgjort.
+
+**Rediger** åpner dialogen med buene og målene slik de ble skrevet.
+
 ## En utslagnings trekning må fylles først {#draw-filled-first}
 
 En utslagning spilles først når hver plass i trekningen har en spiller eller en bye. Til da forklarer Legg til resultat hvorfor resultater ikke kan legges til, heller enn å åpne dialogen.

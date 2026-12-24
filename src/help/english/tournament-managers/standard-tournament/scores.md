@@ -24,6 +24,20 @@ If the dialog cannot read the competition's players, it says "The players could 
 
 What is refused is said beneath the field it is about: a winner or loser not chosen, a score not typed or not beginning with a digit, the same player as both, a loser's score marked as won, or a winner's score behind the loser's. In a knockout, two players who are not drawn to meet are refused above the fields.
 
+## Entering a score in an Advantage competition {#entering-an-advantage-score}
+
+In a competition played as **Advantage Golf Croquet**, each player plays to a target of their own. **Add Score** therefore asks for the hoops each player made and the target they were playing to, in place of a score. Choosing the players, adding the game and closing the dialog are as above.
+
+![The Add Score dialog in an Advantage competition, filled in](images/add-advantage-score-dialog.png)
+
+Each player has a line of their own: **Winner**, **Hoops** and **Target**, then "beat", then **Loser**, **Hoops** and **Target**. All four numbers are needed, and they are whole numbers: hoops no more than the target, and a target of at least 1. A game stopped by time is entered the same way, with the hoops made when play stopped.
+
+You never type a percentage. The site works out each player's SF%, or scoring fraction, which is their hoops as a percentage of their target, to the nearest whole number, and shows it with the hoops and target beside it. 5 hoops of a target of 6 beat 5 of 8, shown as "83% (5/6)" and "63% (5/8)". The winner is the player with the higher SF%, who is not always the one with more hoops.
+
+Where both players have the same SF%, as 3 of 6 and 4 of 8 are both 50%, type a small "w" after the winner's hoops or target, as "3w", to say who won. It is the only mark taken here, and it is refused where the winner is already ahead. With no "w" the game is refused, except in a block or a Swiss that allows drawn results, where it is kept as a draw.
+
+**Edit** opens the dialog with the hoops and targets as they were typed.
+
 ## A knockout's draw has to be filled first {#draw-filled-first}
 
 A knockout is played only once every place in its draw holds a player or a bye. Until then, Add Score explains why scores cannot be added rather than opening the dialog.

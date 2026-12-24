@@ -24,6 +24,20 @@ As die dialoog nie die kompetisie se spelers kan lees nie, sê dit "Die spelers 
 
 Wat geweier word, word onder die veld gesê waaroor dit gaan: 'n wenner of verloorder wat nie gekies is nie, punte wat nie getik is nie of nie met 'n syfer begin nie, dieselfde speler as albei, 'n verloorder se punte wat as gewen gemerk is, of 'n wenner se punte wat agter die verloorder s'n is. In 'n uitskakeling word twee spelers wat nie getrek is om teen mekaar te speel nie, bo die velde geweier.
 
+## Hoe om 'n uitslag in 'n Advantage-kompetisie in te voer {#entering-an-advantage-score}
+
+In 'n kompetisie wat as **Advantage Golf Croquet** gespeel word, speel elke speler na 'n teiken van hul eie. **Voeg uitslag by** vra dus die poorte wat elke speler gemaak het en die teiken waarna hulle gespeel het, in plaas van punte. Om die spelers te kies, die spel by te voeg en die dialoog toe te maak, werk soos hierbo.
+
+![Die dialoog Voeg uitslag by in 'n Advantage-kompetisie, ingevul](images/add-advantage-score-dialog.png)
+
+Elke speler het 'n reël van hul eie: **Wenner**, **Poorte** en **Teiken**, dan "het gewen teen", dan **Verloorder**, **Poorte** en **Teiken**. Al vier getalle is nodig, en hulle is heelgetalle: nie meer poorte as die teiken nie, en 'n teiken van minstens 1. 'n Spel wat deur tyd gestop is, word op dieselfde manier ingevoer, met die poorte wat gemaak was toe die spel gestop het.
+
+Jy tik nooit 'n persentasie nie. Die webwerf werk elke speler se SF% uit, hul poorte as 'n persentasie van hul teiken, tot die naaste heelgetal, en wys dit met die poorte en die teiken langsaan. 5 poorte uit 'n teiken van 6 wen teen 5 uit 8, gewys as "83% (5/6)" en "63% (5/8)". Die wenner is die speler met die hoër SF%, en dit is nie altyd die een met die meeste poorte nie.
+
+Waar albei spelers dieselfde SF% het, soos 3 uit 6 en 4 uit 8 wat albei 50% is, tik 'n klein "w" ná die wenner se poorte of teiken, soos "3w", om te sê wie gewen het. Dit is die enigste merk wat hier aanvaar word, en dit word geweier waar die wenner reeds voor is. Sonder 'n "w" word die spel geweier, behalwe in 'n blok of 'n Switserse kompetisie wat gelykopuitslae toelaat, waar dit as gelykop gehou word.
+
+**Wysig** maak die dialoog oop met die poorte en teikens soos hulle getik is.
+
 ## 'n Uitskakeling se rooster moet eers gevul wees {#draw-filled-first}
 
 'n Uitskakeling word eers gespeel wanneer elke plek in sy rooster 'n speler of 'n bye het. Tot dan verduidelik Voeg uitslag by hoekom uitslae nie bygevoeg kan word nie, eerder as om die dialoog oop te maak.

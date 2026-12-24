@@ -18,9 +18,9 @@ Grupa jautā, kāds ir katra mača **labākais no**, cik **kārtās** tā tiek s
 
 **Labākais no** sākas ar 1. Labākais no 3 tiek uzvarēts, uzvarot divas partijas. Tas var būt pāra skaitlis, jo grupā spēlētājs tiek ranžēts pēc uzvarētajām partijām, un mačs ar divām partijām, kas dalītas pa vienai, ir tāds pats rezultāts kā jebkurš cits.
 
-**Kārtas** ir tas, cik reižu katrs spēlētāju pāris grupā tiekas, ar mačiem katrā kārtā. Tas sākas ar **Viena apļa turnīrs**, un tas ir gandrīz vienmēr tas, ko grupa vēlas: katrs spēlētājs spēlē ar katru citu vienu reizi. Izvēlieties **Divu apļu turnīrs** vai **Trīs apļu turnīrs** tikai grupai, kurā viņi tiekas atkal, kopā divas vai trīs reizes. Grupai, kas jau tiek spēlēta vairāk nekā trīs kārtās, neviena no trim iespējām nav izvēlēta, un tā saglabā savas kārtas, ja vien neizvēlaties kādu no tām.
+**Kārtas** ir tas, cik reižu katrs spēlētāju pāris grupā tiekas, ar mačiem katrā kārtā. Tas sākas ar **Viena apļa turnīrs**, un tas ir gandrīz vienmēr tas, ko grupa vēlas: katrs spēlētājs spēlē ar katru citu vienu reizi. Izvēlieties **Divu apļu turnīrs** vai **Trīs apļu turnīrs** tikai grupai, kurā viņi tiekas atkal, kopā divas vai trīs reizes.
 
-**Neizšķirta rezultāta izšķiršana** ir tas, kā tiek šķirti spēlētāji, kas uzvarējuši vienādu daļu savu maču. Ir trīs veidi, un viena turnīra grupas var izmantot dažādus, jo noteikumi atšķiras. **Partiju starpība, tad vārtiņu starpība, tad kurš kuru uzvarēja** ir tā, kā grupas vienmēr ir ranžētas, un ar to sākas jauna grupa: spēlētāji ar vienādu uzvarēto maču skaitu tiek šķirti pēc partiju starpības, tie, kas joprojām vienādi, pēc vārtiņu starpības, un tie, kas joprojām vienādi, pēc tā, kurš kuru starp viņiem uzvarēja. Kur katrs mačs ir viena partija, partiju starpība tiek izlaista. **Kurš kuru uzvarēja** skatās tikai uz mačiem, ko vienādie spēlētāji spēlēja viens pret otru. **Cits** ir noteikumiem, ko vietne nezina, un nešķir nevienu. Spēlētāji, ko nevar šķirt, dala vietu, kas tiek rādīta kā =2, un lapa zem režģa saka, kā vienādie spēlētāji tiek šķirti.
+**Neizšķirta rezultāta izšķiršana** ir tas, kā tiek šķirti spēlētāji, kas uzvarējuši vienādu daļu savu maču. Ir trīs veidi, un viena turnīra grupas var izmantot dažādus, jo noteikumi atšķiras. **Partiju starpība, tad vārtiņu starpība, tad kurš kuru uzvarēja** ir tā, kā grupas vienmēr ir ranžētas, un ar to sākas jauna grupa: spēlētāji ar vienādu uzvarēto maču skaitu tiek šķirti pēc partiju starpības, tie, kas joprojām vienādi, pēc vārtiņu starpības, un tie, kas joprojām vienādi, pēc tā, kurš kuru starp viņiem uzvarēja. Kur katrs mačs ir viena partija, partiju starpība tiek izlaista. Sacensībās, kurām atzīmēts **Advantage golfa krokets**, šī izvēle skan **Partiju starpība, tad SF% starpība, tad kurš kuru uzvarēja**, jo vārtiņu starpības vietā ir SF% starpība: procentpunkti, ko spēlētājs guvis, mīnus tie, kas gūti pret viņu. **Kurš kuru uzvarēja** skatās tikai uz mačiem, ko vienādie spēlētāji spēlēja viens pret otru. **Cits** ir noteikumiem, ko vietne nezina, un nešķir nevienu. Spēlētāji, ko nevar šķirt, dala vietu, kas tiek rādīta kā =2, un lapa zem režģa saka, kā vienādie spēlētāji tiek šķirti.
 
 ![Dialogs Pievienot sacensības grupai](images/add-competition-block.png)
 
@@ -50,15 +50,17 @@ Izslēgšanas turnīram, kas jau ir pievienots, **Labot** rāda to pašu pogu, u
 
 ### Kā tiek spēlēts un skaitīts
 
-Katrs veids zem savas formas jautā tās pašas četras lietas.
+Katrs veids zem savas formas jautā, kā tas tiek spēlēts un skaitīts.
+
+**Advantage golfa krokets.** Tiek prasīts tikai Golfa kroketā, ja vietne to piedāvā. Atzīmējiet to sacensībām, kurās katrs spēlētājs spēlē līdz savam mērķim, tāpēc katrs rezultāts tiek ievadīts kā vārtiņi un mērķis un skaitīts kā procents: skatiet [Rezultāta ievadīšana Advantage sacensībās](scores.md#entering-an-advantage-score). Advantage sacensības netiek vienlaikus spēlētas ar handikapiem un netiek ieskaitītas pasaules rangā, tāpēc, atzīmējot šo, abi šie jautājumi pazūd, bet, atzīmējot **Spēlē ar handikapiem**, pazūd šis. Tiklīdz sacensībās ir saglabāta kāda partija, arī arhivēta vai atsaukta, tās vairs nevar pārslēgt uz Advantage vai no tā.
 
 **Spēlē ar handikapiem.** Atzīmējiet to sacensībām, kas tiek spēlētas ar handikapiem.
 
 **Pieļauj neizšķirtus rezultātus.** Atzīmējiet to, kur partija var beigties bez uzvarētāja. Lielākā daļa sacensību to nepieļauj. Kur tas atzīmēts, rezultāts, kas ievadīts ar vienādiem punktiem un bez atzīmes, tiek saglabāts kā neizšķirts; kur nē, partijai ar vienādiem punktiem jāsaka, kurš to uzvarēja, ar atzīmi aiz uzvarētāja rezultāta, piemēram, "6w". Izslēgšanas turnīra mačam vienmēr ir uzvarētājs, tāpēc neizšķirta partija to neizšķir.
 
-**Ieskaita pasaules rangā.** Tiek prasīts tikai tur, kur to var ieskaitīt: Asociācijas kroketa vai Golfa kroketa sacensībām, kas netiek spēlētas ar handikapiem un nepieļauj neizšķirtus rezultātus. Sākumā tas ir atzīmēts, tāpēc noņemiet atzīmi sacensībām, kas nav jāieskaita.
+**Ieskaita pasaules rangā.** Tiek prasīts tikai tur, kur to var ieskaitīt: Asociācijas kroketa vai Golfa kroketa sacensībām, kas netiek spēlētas ne kā Advantage, ne ar handikapiem un nepieļauj neizšķirtus rezultātus. Sākumā tas ir atzīmēts, tāpēc noņemiet atzīmi sacensībām, kas nav jāieskaita.
 
-**Maksimālais vārtiņu skaits.** Vislielākais vārtiņu skaits, līdz kuram tiek spēlēta partija sacensībās, vesels skaitlis vismaz 1. Tas sākas ar sporta veida parasto, 26, vai 13 Golfa kroketā, tāpēc mainiet to sacensībām, kas tiek spēlētas īsāk, piemēram, grupai ar 14 vārtiņu partijām. Iztukšojiet to sacensībām, kuru partijas netiek spēlētas līdz vārtiņu skaitam. Sacensības, kas tiek spēlētas līdz citam skaitam nekā parastais, to saka savā publiskajā lapā, piemēram, "Spēlē līdz 14 vārtiņiem".
+**Maksimālais vārtiņu skaits.** Vislielākais vārtiņu skaits, līdz kuram tiek spēlēta partija sacensībās, vesels skaitlis vismaz 1. Tas sākas ar sporta veida parasto, 26, vai 13 Golfa kroketā, tāpēc mainiet to sacensībām, kas tiek spēlētas īsāk, piemēram, grupai ar 14 vārtiņu partijām. Iztukšojiet to sacensībām, kuru partijas netiek spēlētas līdz vārtiņu skaitam. Sacensības, kas tiek spēlētas līdz citam skaitam nekā parastais, to saka savā publiskajā lapā, piemēram, "Spēlē līdz 14 vārtiņiem". Advantage sacensības to nesaka, jo katram spēlētājam ir savs mērķis.
 
 ### Vairāku pievienošana uzreiz
 

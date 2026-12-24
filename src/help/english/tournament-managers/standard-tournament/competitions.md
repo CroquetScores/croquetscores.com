@@ -18,9 +18,9 @@ A block asks what each match is the **best of**, how many **rounds** it is playe
 
 **Best of** begins on 1. The best of 3 is won by whoever wins two games. It may be an even number, since in a block a player is ranked by the games they win, and a match of two games shared one each is a result like any other.
 
-**Rounds** is how many times each pair of players in the block meet, with a match in each round. It begins on **Single Round Robin**, which is almost always what a block wants: every player plays every other once. Choose **Double Round Robin** or **Triple Round Robin** only for a block in which they meet again, two or three times in all. A block that is already played in more than three rounds shows none of the three chosen, and keeps its rounds unless you choose one.
+**Rounds** is how many times each pair of players in the block meet, with a match in each round. It begins on **Single Round Robin**, which is almost always what a block wants: every player plays every other once. Choose **Double Round Robin** or **Triple Round Robin** only for a block in which they meet again, two or three times in all.
 
-**Tie Breaks** is how players who have won the same share of their matches are told apart. There are three ways, and blocks of one tournament can use different ones, since regulations differ. **Net games then net hoops then who beat who** is how blocks have always been ranked, and is where a new block begins: players level on matches won are told apart by their net games, those still level by their net hoops, and those still level by who beat who among them. Where each match is a single game, net games are left out. **Who beat who** looks only at the matches the players level played against one another. **Other** is for regulations the site does not know, and tells nobody apart. Players who cannot be told apart share a place, shown as =2, and the page says beneath the grid how players level are told apart.
+**Tie Breaks** is how players who have won the same share of their matches are told apart. There are three ways, and blocks of one tournament can use different ones, since regulations differ. **Net games then net hoops then who beat who** is how blocks have always been ranked, and is where a new block begins: players level on matches won are told apart by their net games, those still level by their net hoops, and those still level by who beat who among them. Where each match is a single game, net games are left out. In a competition ticked as **Advantage Golf Croquet** this choice reads **Net games then net SF% then who beat who**, since net SF%, the percentage points a player made less those made against them, takes the place of net hoops. **Who beat who** looks only at the matches the players level played against one another. **Other** is for regulations the site does not know, and tells nobody apart. Players who cannot be told apart share a place, shown as =2, and the page says beneath the grid how players level are told apart.
 
 ![The Add Competition dialog for a block](images/add-competition-block.png)
 
@@ -50,15 +50,17 @@ On a knockout that is already added, **Edit** shows the same button, and the los
 
 ### How it is played and counted
 
-Every kind asks the same four things beneath its shape.
+Beneath its shape, every kind asks how it is played and counted.
+
+**Advantage Golf Croquet.** Asked only in Golf Croquet, where the website offers it. Tick this for a competition in which each player plays to a target of their own, so that each score is entered as hoops and a target and counted as a percentage: see [Entering a score in an Advantage competition](scores.md#entering-an-advantage-score). An Advantage competition is not played with handicaps as well and does not count toward world rankings, so ticking this takes those two questions away, and ticking **Played with handicaps** takes this one away. Once a game is kept in the competition, archived and withdrawn ones included, it cannot be switched to or from Advantage.
 
 **Played with handicaps.** Tick this for a competition played with handicaps.
 
 **Allows drawn results.** Tick this where a game can end with neither player the winner. Most competitions do not allow it. Where it is ticked, a score entered with equal points and no mark is kept as a draw; where it is not, a game on equal points has to say who won it by a mark after the winner's score, such as "6w". A knockout's match always has a winner, so a drawn game does not decide one.
 
-**Counts toward world rankings.** Asked only where it can be counted: a competition in Association Croquet or Golf Croquet that is neither played with handicaps nor allows drawn results. It is ticked to begin with, so untick it for a competition that is not to count.
+**Counts toward world rankings.** Asked only where it can be counted: a competition in Association Croquet or Golf Croquet that is not played as Advantage or with handicaps and does not allow drawn results. It is ticked to begin with, so untick it for a competition that is not to count.
 
-**Maximum hoops.** The most hoops a game in the competition is played to, a whole number of at least 1. It begins on the usual for the sport, 26, or 13 in Golf Croquet, so change it for a competition played shorter, such as a block of 14 hoop games. Empty it for a competition whose games are not played to a number of hoops. A competition played to other than the usual number says so on its public page, as "Played to 14 hoops".
+**Maximum hoops.** The most hoops a game in the competition is played to, a whole number of at least 1. It begins on the usual for the sport, 26, or 13 in Golf Croquet, so change it for a competition played shorter, such as a block of 14 hoop games. Empty it for a competition whose games are not played to a number of hoops. A competition played to other than the usual number says so on its public page, as "Played to 14 hoops". An Advantage competition does not say so, since each player has a target of their own.
 
 ### Adding several at once
 

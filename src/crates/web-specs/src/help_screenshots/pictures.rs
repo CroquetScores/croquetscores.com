@@ -55,6 +55,7 @@ const CATALOGUE: &[(&str, &str)] = &[
     (STANDARD, "admin-list"),
     (STANDARD, "admin-list-archived"),
     (STANDARD, "edit-tournament"),
+    (STANDARD, "add-advantage-score-dialog"),
     (TEAMS, "new-tournament"),
     (TEAMS, "tournament-page-empty"),
     (TEAMS, "tests-tab-two-teams-needed"),
