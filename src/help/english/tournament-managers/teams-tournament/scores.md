@@ -24,6 +24,18 @@ If the players cannot be read, the dialog says so above the fields, with "The pl
 
 Press **Add Game**. The game is added, the dialog says which, and the fields are emptied for the next, since scores come in a batch read off a board at the end of a session. Press **Cancel** once they are all in.
 
+## Entering a score in an Advantage test {#entering-an-advantage-score}
+
+A test is played as Advantage where **Advantage Golf Croquet** is ticked in the dialog that adds or changes it, on the **Tests** tab. Each player then plays to a target of their own, so **Add Score** asks for the hoops each player made and the target they were playing to, in place of a score. Choosing the players, adding the game and closing the dialog are as above.
+
+Each player has a line of their own: **Winner**, **Hoops** and **Target**, then "beat", then **Loser**, **Hoops** and **Target**. All four numbers are needed, and they are whole numbers: hoops no more than the target, and a target of at least 1. A game stopped by time is entered the same way, with the hoops made when play stopped.
+
+You never type a percentage. The site works out each player's SF%, or scoring fraction, which is their hoops as a percentage of their target, to the nearest whole number, and shows it with the hoops and target beside it. 5 hoops of a target of 6 beat 5 of 8, shown as "83% (5/6)" and "63% (5/8)". The winner is the player with the higher SF%, who is not always the one with more hoops.
+
+Where both players have the same SF%, as 3 of 6 and 4 of 8 are both 50%, type a small "w" after the winner's hoops or target, as "3w", to say who won. It is the only mark taken here, and it is refused where the winner is already ahead. With no "w" the game is refused, except in a test that allows drawn results, where it is kept as a draw.
+
+**Edit** opens the dialog with the hoops and targets as they were typed.
+
 ## Matches
 
 Two players who meet play a match of the test's best-of. The games between them are the games of that match, and a game between two players whose match is already decided is refused: one of them has won more games than the other could still win, or every game of it has been played.

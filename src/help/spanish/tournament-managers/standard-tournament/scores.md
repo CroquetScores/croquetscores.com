@@ -24,6 +24,20 @@ Si el diálogo no puede leer los jugadores de la competición, dice «No se han 
 
 Lo que se rechaza se dice bajo el campo al que se refiere: un ganador o un perdedor sin elegir, un resultado sin escribir o que no empieza por un dígito, el mismo jugador en ambos lados, los puntos del perdedor marcados como ganados, o los puntos del ganador por detrás de los del perdedor. En una eliminatoria, dos jugadores a los que no les toca enfrentarse se rechazan encima de los campos.
 
+## Introducir un resultado en una competición Advantage {#entering-an-advantage-score}
+
+En una competición que se juega como **Advantage Golf Croquet**, cada jugador juega hasta un objetivo propio. Por eso **Añadir resultado** pide los aros que hizo cada jugador y el objetivo hasta el que jugaba, en lugar de unos puntos. Elegir a los jugadores, añadir la partida y cerrar el diálogo se hace como se explica arriba.
+
+![El diálogo Añadir resultado en una competición Advantage, rellenado](images/add-advantage-score-dialog.png)
+
+Cada jugador tiene su propia línea: **Ganador**, **Aros** y **Objetivo**, después "ganó a", después **Perdedor**, **Aros** y **Objetivo**. Hacen falta los cuatro números, y son enteros: no más aros que el objetivo, y un objetivo de al menos 1. Una partida detenida por el tiempo se introduce igual, con los aros hechos cuando se paró el juego.
+
+Nunca escribes un porcentaje. El sitio calcula el SF% de cada jugador, sus aros como porcentaje de su objetivo, redondeado al entero más cercano, y lo muestra con los aros y el objetivo al lado. 5 aros de un objetivo de 6 ganan a 5 de 8, y se muestran como "83% (5/6)" y "63% (5/8)". El ganador es el jugador con el SF% más alto, que no siempre es el que hizo más aros.
+
+Cuando los dos jugadores tienen el mismo SF%, como 3 de 6 y 4 de 8, que son ambos el 50%, escribe una "w" minúscula detrás de los aros o del objetivo del ganador, como "3w", para decir quién ganó. Es la única marca que se admite aquí, y se rechaza cuando el ganador ya va por delante. Sin "w" la partida se rechaza, salvo en un grupo o un suizo que permita empates, donde se guarda como empate.
+
+**Editar** abre el diálogo con los aros y los objetivos tal como se escribieron.
+
 ## El cuadro de una eliminatoria tiene que estar completo {#draw-filled-first}
 
 Una eliminatoria se juega solo cuando cada plaza de su cuadro tiene un jugador o un bye. Hasta entonces, Añadir resultado explica por qué no se pueden añadir resultados en vez de abrir el diálogo.

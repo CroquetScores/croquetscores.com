@@ -24,6 +24,20 @@ Kann der Dialog die Spieler des Wettbewerbs nicht lesen, sagt er „The players 
 
 Was abgelehnt wird, steht unter dem Feld, um das es geht: ein nicht gewählter Sieger oder Verlierer, nicht eingegebene oder nicht mit einer Ziffer beginnende Punkte, derselbe Spieler als beides, als gewonnen markierte Punkte des Verlierers oder Punkte des Siegers, die hinter denen des Verlierers liegen. In einem K.-o.-Turnier werden zwei Spieler, die nicht gegeneinander gelost sind, über den Feldern abgelehnt.
 
+## Ein Ergebnis in einem Advantage-Wettbewerb eingeben {#entering-an-advantage-score}
+
+In einem Wettbewerb, der als **Advantage Golf Croquet** gespielt wird, spielt jeder Spieler bis zu einem eigenen Ziel. **Ergebnis hinzufügen** fragt daher statt nach Punkten nach den Toren, die jeder Spieler erzielt hat, und nach dem Ziel, bis zu dem er gespielt hat. Die Spieler wählen, das Spiel hinzufügen und den Dialog schließen Sie wie oben beschrieben.
+
+![Der Dialog Ergebnis hinzufügen in einem Advantage-Wettbewerb, ausgefüllt](images/add-advantage-score-dialog.png)
+
+Jeder Spieler hat eine eigene Zeile: **Sieger**, **Tore** und **Ziel**, dann „schlug“, dann **Verlierer**, **Tore** und **Ziel**. Alle vier Zahlen sind nötig, und es sind ganze Zahlen: nicht mehr Tore als das Ziel und ein Ziel von mindestens 1. Ein durch die Zeit beendetes Spiel wird genauso eingegeben, mit den Toren, die bis zum Abbruch erzielt waren.
+
+Einen Prozentsatz geben Sie nie ein. Die Seite errechnet den SF% jedes Spielers, seine Tore als Prozentsatz seines Ziels, auf die nächste ganze Zahl gerundet, und zeigt ihn mit den Toren und dem Ziel daneben. 5 Tore bei einem Ziel von 6 schlagen 5 bei 8, angezeigt als „83% (5/6)“ und „63% (5/8)“. Sieger ist der Spieler mit dem höheren SF%, und das ist nicht immer der mit mehr Toren.
+
+Haben beide Spieler denselben SF%, wie 3 von 6 und 4 von 8 beide 50% sind, geben Sie hinter den Toren oder dem Ziel des Siegers ein kleines „w“ ein, etwa „3w“, um zu sagen, wer gewonnen hat. Es ist die einzige Markierung, die hier angenommen wird, und sie wird abgelehnt, wenn der Sieger ohnehin vorn liegt. Ohne „w“ wird das Spiel abgelehnt, außer in einem Block oder einem Schweizer System, das Unentschieden zulässt; dort wird es als Unentschieden gespeichert.
+
+**Bearbeiten** öffnet den Dialog mit den Toren und Zielen, wie sie eingegeben wurden.
+
 ## Die Auslosung eines K.-o.-Turniers muss zuerst gefüllt sein {#draw-filled-first}
 
 Ein K.-o.-Turnier wird erst gespielt, wenn jeder Platz seiner Auslosung einen Spieler oder ein Freilos hat. Bis dahin erklärt Ergebnis hinzufügen, warum keine Ergebnisse hinzugefügt werden können, statt den Dialog zu öffnen.

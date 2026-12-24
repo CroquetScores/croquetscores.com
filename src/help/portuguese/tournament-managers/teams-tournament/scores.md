@@ -24,6 +24,18 @@ Se não for possível ler os jogadores, o diálogo diz isso acima dos campos, co
 
 Pressione **Adicionar jogo**. O jogo é adicionado, o diálogo diz qual, e os campos são esvaziados para o próximo, porque os resultados chegam em lote, lidos de um quadro no fim de uma sessão. Pressione **Cancelar** quando todos estiverem inseridos.
 
+## Inserir um resultado em um teste Advantage {#entering-an-advantage-score}
+
+Um teste é jogado como Advantage quando **Advantage Croquet de Golfe** está marcado no diálogo que o adiciona ou altera, na aba **Testes**. Cada jogador joga então até uma meta própria, por isso **Adicionar resultado** pede os arcos que cada jogador fez e a meta até a qual jogava, em vez de pontos. Escolher os jogadores, adicionar o jogo e fechar o diálogo funcionam como acima.
+
+Cada jogador tem a sua própria linha: **Vencedor**, **Arcos** e **Meta**, depois "venceu", depois **Perdedor**, **Arcos** e **Meta**. Os quatro números são necessários e são inteiros: os arcos não passam da meta, e a meta é de pelo menos 1. Um jogo interrompido pelo tempo é inserido do mesmo modo, com os arcos feitos até o jogo parar.
+
+Você nunca digita uma percentagem. O site calcula o SF% de cada jogador, os seus arcos como percentagem da sua meta, arredondado ao número inteiro mais próximo, e o mostra com os arcos e a meta ao lado. 5 arcos de uma meta de 6 vencem 5 de 8, mostrados como "83% (5/6)" e "63% (5/8)". O vencedor é o jogador com o SF% mais alto, que nem sempre é o que fez mais arcos.
+
+Quando os dois jogadores têm o mesmo SF%, como 3 de 6 e 4 de 8, que são ambos 50%, digite um "w" minúsculo depois dos arcos ou da meta do vencedor, como "3w", para dizer quem ganhou. É a única marca aceita aqui, e é recusada quando o vencedor já está à frente. Sem "w" o jogo é recusado, exceto em um teste que permite empates, onde é guardado como empate.
+
+**Editar** abre o diálogo com os arcos e as metas como foram digitados.
+
 ## Partidas
 
 Dois jogadores que se enfrentam disputam uma partida do melhor de do teste. Os jogos entre eles são os jogos dessa partida, e um jogo entre dois jogadores cuja partida já está decidida é recusado: um deles ganhou mais jogos do que o outro ainda poderia ganhar, ou todos os jogos dela foram disputados.

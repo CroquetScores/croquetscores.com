@@ -24,6 +24,18 @@ Können die Spieler nicht gelesen werden, sagt der Dialog das über den Feldern,
 
 Drücken Sie **Spiel hinzufügen**. Das Spiel wird hinzugefügt, der Dialog sagt welches, und die Felder werden für das nächste geleert, weil Ergebnisse am Ende einer Sitzung im Schwung von einer Tafel abgelesen werden. Drücken Sie **Abbrechen**, wenn alle drin sind.
 
+## Ein Ergebnis in einem Advantage-Test eingeben {#entering-an-advantage-score}
+
+Ein Test wird als Advantage gespielt, wenn **Advantage Golf Croquet** in dem Dialog angehakt ist, der ihn auf dem Reiter **Tests** hinzufügt oder ändert. Jeder Spieler spielt dann bis zu einem eigenen Ziel, daher fragt **Ergebnis hinzufügen** statt nach Punkten nach den Toren, die jeder Spieler erzielt hat, und nach dem Ziel, bis zu dem er gespielt hat. Die Spieler wählen, das Spiel hinzufügen und den Dialog schließen Sie wie oben beschrieben.
+
+Jeder Spieler hat eine eigene Zeile: **Sieger**, **Tore** und **Ziel**, dann „schlug“, dann **Verlierer**, **Tore** und **Ziel**. Alle vier Zahlen sind nötig, und es sind ganze Zahlen: nicht mehr Tore als das Ziel und ein Ziel von mindestens 1. Ein durch die Zeit beendetes Spiel wird genauso eingegeben, mit den Toren, die bis zum Abbruch erzielt waren.
+
+Einen Prozentsatz geben Sie nie ein. Die Seite errechnet den SF% jedes Spielers, seine Tore als Prozentsatz seines Ziels, auf die nächste ganze Zahl gerundet, und zeigt ihn mit den Toren und dem Ziel daneben. 5 Tore bei einem Ziel von 6 schlagen 5 bei 8, angezeigt als „83% (5/6)“ und „63% (5/8)“. Sieger ist der Spieler mit dem höheren SF%, und das ist nicht immer der mit mehr Toren.
+
+Haben beide Spieler denselben SF%, wie 3 von 6 und 4 von 8 beide 50% sind, geben Sie hinter den Toren oder dem Ziel des Siegers ein kleines „w“ ein, etwa „3w“, um zu sagen, wer gewonnen hat. Es ist die einzige Markierung, die hier angenommen wird, und sie wird abgelehnt, wenn der Sieger ohnehin vorn liegt. Ohne „w“ wird das Spiel abgelehnt, außer in einem Test, der Unentschieden zulässt; dort wird es als Unentschieden gespeichert.
+
+**Bearbeiten** öffnet den Dialog mit den Toren und Zielen, wie sie eingegeben wurden.
+
 ## Begegnungen
 
 Zwei Spieler, die aufeinandertreffen, spielen eine Begegnung über das Best of des Tests. Die Spiele zwischen ihnen sind die Spiele dieser Begegnung, und ein Spiel zwischen zwei Spielern, deren Begegnung schon entschieden ist, wird abgelehnt: Einer von ihnen hat mehr Spiele gewonnen, als der andere noch gewinnen könnte, oder jedes Spiel der Begegnung ist gespielt.

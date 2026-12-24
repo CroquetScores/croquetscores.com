@@ -24,6 +24,18 @@ Tryck på **Lägg till parti**. Partiet läggs till, dialogrutan säger vilket, 
 
 Om spelarna inte kan läsas säger dialogrutan det ovanför fälten, med "Spelarna kunde inte läsas in. Stäng den här dialogrutan och öppna den igen.", i stället för att erbjuda ingen. Gör som den säger.
 
+## Skriva in ett resultat i en Advantage-landskamp {#entering-an-advantage-score}
+
+En landskamp spelas som Advantage när **Advantage Golfcroquet** är förbockat i dialogrutan som lägger till eller ändrar den, på fliken **Landskamper**. Varje spelare spelar då till ett eget mål, så **Lägg till resultat** frågar efter bågarna varje spelare gjorde och målet de spelade till, i stället för poäng. Du väljer spelarna, lägger till partiet och stänger dialogrutan som ovan.
+
+Varje spelare har en egen rad: **Vinnare**, **Bågar** och **Mål**, sedan "slog", sedan **Förlorare**, **Bågar** och **Mål**. Alla fyra talen behövs, och de är heltal: inte fler bågar än målet, och ett mål på minst 1. Ett parti som stoppas av tiden skrivs in på samma sätt, med de bågar som var gjorda när spelet stoppades.
+
+Du skriver aldrig någon procentsats. Webbplatsen räknar ut varje spelares SF%, bågarna som procent av målet, till närmaste heltal, och visar den med bågarna och målet bredvid. 5 bågar med målet 6 slår 5 med målet 8 och visas som "83% (5/6)" och "63% (5/8)". Vinnaren är spelaren med högst SF%, och det är inte alltid den med flest bågar.
+
+Där båda spelarna har samma SF%, som när 3 av 6 och 4 av 8 båda är 50%, skriver du ett litet "w" efter vinnarens bågar eller mål, som "3w", för att säga vem som vann. Det är den enda markering som godtas här, och den godtas inte där vinnaren redan ligger före. Utan "w" godtas partiet inte, utom i en landskamp som tillåter oavgjorda resultat, där det sparas som oavgjort.
+
+**Redigera** öppnar dialogrutan med bågarna och målen som de skrevs.
+
 ## Matcher
 
 Två spelare som möts spelar en match på landskampens bäst av. Partierna mellan dem är den matchens partier, och ett parti mellan två spelare vars match redan är avgjord godtas inte: en av dem har vunnit fler partier än den andra fortfarande kan vinna, eller varje parti i den har spelats.
