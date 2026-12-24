@@ -1,4 +1,4 @@
-//! What judges whoever is registering, and says whether a password has been breached, for a site
+//! What judges whoever is registering or asking for a way back in, and says whether a password has been breached, for a site
 //! with the test control (`test_control/reader_check.feature`): never Google, and never Have I Been
 //! Pwned, which a spec run has no business asking, but whatever the scenario says.
 //!
@@ -23,7 +23,7 @@ use croquetscores_domain::refused::Refused;
 use serde_json::Value;
 
 use super::answering::{body_of, refused};
-use crate::readers::reader_check::{Judgement, ReaderCheck};
+use crate::readers::reader_check::{GuardedForm, Judgement, ReaderCheck};
 
 /// A key of the scenarios' own, so that a page asks for Google's script as it would with
 /// reCAPTCHA's, and a scenario can tell the stand-in is what judges.
@@ -64,13 +64,22 @@ impl FromStr for Service {
     }
 }
 
+/// A token the stand-in was asked to judge, and the form it came with.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TokenAsked {
+    /// The token, as the page sent it.
+    pub token: String,
+    /// The form it was judged for.
+    pub form: GuardedForm,
+}
+
 // What a scenario has said, and what the stand-in was asked.
 #[derive(Debug)]
 struct Told {
     judgement: Judgement,
     recaptcha_down: bool,
     have_i_been_pwned_down: bool,
-    tokens: Vec<String>,
+    tokens: Vec<TokenAsked>,
 }
 
 impl Default for Told {
@@ -111,7 +120,7 @@ impl StandInReaderCheck {
 
     /// The tokens the stand-in was asked to judge, in the order it was asked.
     #[must_use]
-    pub fn tokens(&self) -> Vec<String> {
+    pub fn tokens(&self) -> Vec<TokenAsked> {
         self.lock().tokens.clone()
     }
 
@@ -131,22 +140,25 @@ impl StandInReaderCheck {
 impl ReaderCheck for StandInReaderCheck {
     // Every token is kept, a blank one and one asked while reCAPTCHA is down included, since a
     // scenario asks what the page sent and not what was judged. A form carrying no token, or a
-    // blank one, is not judged here exactly as it is not by reCAPTCHA. Taken down, it is refused
-    // with reCAPTCHA's own code, so that the page tells it from a judgement as it tells
-    // reCAPTCHA's.
-    async fn judge(&self, token: Option<&str>) -> Result<Judgement, Refused> {
+    // blank one, is not judged here exactly as it is not by reCAPTCHA, whose own check never asks
+    // Google about one, so that holds whether or not it is down. Taken down, it is refused with
+    // reCAPTCHA's own code, so that the page tells it from a judgement as it tells reCAPTCHA's.
+    async fn judge(&self, form: GuardedForm, token: Option<&str>) -> Result<Judgement, Refused> {
         let mut told = self.lock();
         if let Some(token) = token {
-            told.tokens.push(token.to_owned());
+            told.tokens.push(TokenAsked {
+                token: token.to_owned(),
+                form,
+            });
+        }
+        if token.is_none_or(|token| token.trim().is_empty()) {
+            return Ok(Judgement::NoJudgement);
         }
         if told.recaptcha_down {
             return Err(Refused::new(
                 "RecaptchaReaderCheck.Unreachable",
                 "The scenario has taken reCAPTCHA down.",
             ));
-        }
-        if token.is_none_or(|token| token.trim().is_empty()) {
-            return Ok(Judgement::NoJudgement);
         }
         Ok(told.judgement)
     }
@@ -224,11 +236,17 @@ async fn tell(stand_in: Arc<StandInReaderCheck>, request: Request) -> Response {
 }
 
 // Every token, a blank one and one asked while reCAPTCHA was down included, since a scenario asks
-// what the page sent, and not only what was judged.
+// what the page sent, and not only what was judged. Beside them, in the same order, what Google
+// would have been told the form of each was.
 fn tokens(stand_in: &StandInReaderCheck) -> Response {
+    let (tokens, actions): (Vec<_>, Vec<_>) = stand_in
+        .tokens()
+        .into_iter()
+        .map(|asked| (asked.token, asked.form.action()))
+        .unzip();
     (
         [(CONTENT_TYPE, "application/json; charset=utf-8")],
-        serde_json::json!({ "tokens": stand_in.tokens() }).to_string(),
+        serde_json::json!({ "tokens": tokens, "actions": actions }).to_string(),
     )
         .into_response()
 }

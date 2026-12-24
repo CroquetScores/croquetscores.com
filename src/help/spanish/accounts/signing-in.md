@@ -24,7 +24,7 @@ Pulsa **¿Olvidaste tu contraseña?** en la página de inicio de sesión, escrib
 
 El enlace para establecer una contraseña nueva funciona una vez y durante una hora. Ábrelo, escribe la contraseña nueva dos veces y pulsa **Establecer mi contraseña nueva**. Establecer una contraseña nueva cierra la sesión de la cuenta en todas partes, en todos los dispositivos, porque puede que la establezcas porque otra persona entró. Después inicia sesión con la contraseña que elegiste.
 
-Pedir que se te envíe una forma de volver a entrar está limitado, para que la página no pueda usarse para llenar la bandeja de entrada de alguien.
+Pedir que se te envíe una forma de volver a entrar está limitado, para que la página no pueda usarse para llenar la bandeja de entrada de alguien. La página necesita los scripts activados, igual que el registro. [Scripts y cookies](../readers/scripting-and-cookies.md) lo explica mejor.
 
 ## Cerrar sesión
 

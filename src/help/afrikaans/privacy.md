@@ -111,7 +111,7 @@ Die openbare bladsye gebruik Cloudflare se webontleding, wat tel hoe dikwels bla
 
 ### Koekies
 
-Die webwerf stel 'n koekie om jou aangemeld te hou, en ander om te onthou wat jy gekies het: die tema, die taal, hoe jy lyste gesorteer het, die land, streek en sport waarop jy gefiltreer het, die toernooie wat jy onlangs oopgemaak het, sodat die tuisblad hulle kan lys, die aansig van 'n kompetisie, watter notas en kommentaar jy gelees het, en wat jy gesê het oor kennisgewings van wat nuut is. Terwyl jy met Google aanmeld, hou dit nog een totdat jy terug is. Hulle is nodig sodat die webwerf kan doen wat jy gevra het en word nie gebruik om jou te volg nie. Registrasie gebruik Google reCAPTCHA om mense van programme te onderskei, wat Google onder sy eie bepalings bedryf.
+Die webwerf stel 'n koekie om jou aangemeld te hou, en ander om te onthou wat jy gekies het: die tema, die taal, hoe jy lyste gesorteer het, die land, streek en sport waarop jy gefiltreer het, die toernooie wat jy onlangs oopgemaak het, sodat die tuisblad hulle kan lys, die aansig van 'n kompetisie, watter notas en kommentaar jy gelees het, en wat jy gesê het oor kennisgewings van wat nuut is. Terwyl jy met Google aanmeld, hou dit nog een totdat jy terug is. Hulle is nodig sodat die webwerf kan doen wat jy gevra het en word nie gebruik om jou te volg nie. Registrasie en 'n pad terug in vra gebruik Google reCAPTCHA om mense van programme te onderskei, wat Google onder sy eie bepalings bedryf.
 
 ### Advertensies
 

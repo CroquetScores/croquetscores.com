@@ -178,8 +178,9 @@ Feature: A reader signs in with their email address and password
     with their email address typed and the password not coming, so the way on
     is put among the form's buttons rather than beneath the form. It is drawn
     as every button but the submit button is, because the submit button is the
-    only one that looks like the way forward. It is still a link to the forgot
-    password page, so it works with scripting off.
+    only one that looks like the way forward. It is still a link, so following it
+    needs no scripting, but the forgot password page does, and a reader without
+    it is told so there, so it is pressed here with scripting on.
 
     Scenario: The dialog's buttons include one to the forgot password page
       Given a viewport 1200 pixels wide
@@ -203,7 +204,7 @@ Feature: A reader signs in with their email address and password
 
     Scenario: Pressing the forgot password button opens the forgot password page
       Given a viewport 1200 pixels wide
-      And the sign in page is open
+      And the sign in page is open with scripting on
       When the forgot password button is pressed
       Then the forgot password page is shown
 

@@ -111,7 +111,7 @@ De offentlige sidene bruker Cloudflares nettanalyse, som teller hvor ofte sider 
 
 ### Informasjonskapsler
 
-Nettstedet setter en informasjonskapsel for å holde deg innlogget, og andre for å huske hva du valgte: temaet, språket, hvordan du sorterte lister, landet, regionen og idretten du filtrerte på, turneringene du nylig åpnet, slik at hjemmesiden kan vise dem, visningen av en konkurranse, hvilke notater og kommentarer du har lest, og hva du har sagt om varsler om hva som er nytt. Mens du logger inn med Google, har det en til, til du er tilbake. De trengs for at nettstedet skal gjøre det du ba om, og brukes ikke til å følge deg. Registrering bruker Google reCAPTCHA for å skille mennesker fra programmer, som Google driver på sine egne vilkår.
+Nettstedet setter en informasjonskapsel for å holde deg innlogget, og andre for å huske hva du valgte: temaet, språket, hvordan du sorterte lister, landet, regionen og idretten du filtrerte på, turneringene du nylig åpnet, slik at hjemmesiden kan vise dem, visningen av en konkurranse, hvilke notater og kommentarer du har lest, og hva du har sagt om varsler om hva som er nytt. Mens du logger inn med Google, har det en til, til du er tilbake. De trengs for at nettstedet skal gjøre det du ba om, og brukes ikke til å følge deg. Registrering og å be om en vei inn igjen bruker Google reCAPTCHA for å skille mennesker fra programmer, som Google driver på sine egne vilkår.
 
 ### Reklame
 

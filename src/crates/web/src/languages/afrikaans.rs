@@ -304,6 +304,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("javaScriptRequired.title", "Skripte word benodig"),
     ("javaScriptRequired.explanation", "Registrasie vereis dat skripte vir hierdie webwerf aangeskakel is, sodat dit kan nagaan dat die persoon wat registreer 'n mens is. Skakel dit aan, en registreer dan weer."),
     ("javaScriptRequired.register", "Terug na registrasie"),
+    ("javaScriptRequired.forgotPassword.explanation", "Om 'n pad terug in te vra, vereis dat skripte vir hierdie webwerf aangeskakel is, sodat dit kan nagaan dat die persoon wat vra 'n mens is. Skakel dit aan, en vra dan weer."),
+    ("javaScriptRequired.forgotPassword.back", "Terug na 'n pad terug in vra"),
     ("javaScriptRequired.home", "Terug na {siteName}"),
 
     ("errors.backHome", "Terug na {siteName}"),

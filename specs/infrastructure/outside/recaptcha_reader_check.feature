@@ -1,9 +1,10 @@
-Feature: Judging whether whoever is registering is a person, with reCAPTCHA
+Feature: Judging whether whoever sent a form is a person, with reCAPTCHA
 
-  Registering is guarded by reCAPTCHA v3. Google's script runs in the reader's
-  browser and hands the form a token; the site sends the token to Google, with
-  its secret key, and is answered with a score between 0 and 1 — how likely
-  Google thinks it is that a person, rather than a program, filled the form in.
+  Registering, and asking for a way back in, are guarded by reCAPTCHA v3.
+  Google's script runs in the reader's browser and hands the form a token; the
+  site sends the token to Google, with its secret key, and is answered with a
+  score between 0 and 1 — how likely Google thinks it is that a person, rather
+  than a program, filled the form in.
 
   The failure code names reCAPTCHA because reCAPTCHA is what this is. Nothing
   stands between the application and it, and nothing is meant to: judging a
@@ -38,15 +39,25 @@ Feature: Judging whether whoever is registering is a person, with reCAPTCHA
 
   Rule: An answer for another form is worth nothing
 
-    An answer is only trusted if it says it was for this site's registering.
-    One for anything else is an answer about another form, and however well it
-    scores it says nothing about this one.
+    An answer is only trusted if it says it was for the form being judged. One
+    for anything else is an answer about another form, and however well it
+    scores it says nothing about this one. That holds between the two forms the
+    site guards as well: a token asked for on one is worth nothing on the other.
 
-    Scenario: An answer for something other than registering is not a person
+    Scenario Outline: An answer for <answered>, judged for <form>, is <judged>
       Given reCAPTCHA scores the token "a token" at 0.9
-      And reCAPTCHA says the answer was for signing in
-      When "a token" is judged
-      Then the reader is judged not a person
+      And reCAPTCHA says the answer was for <answered>
+      When "a token" is judged for <form>
+      Then the reader is judged <judged>
+
+      Examples:
+        | form                     | answered                 | judged       |
+        | registering              | registering              | a person     |
+        | asking for a way back in | asking for a way back in | a person     |
+        | registering              | asking for a way back in | not a person |
+        | asking for a way back in | registering              | not a person |
+        | registering              | signing in               | not a person |
+        | asking for a way back in | signing in               | not a person |
 
   Rule: A token Google will not accept is not a person
 
@@ -74,6 +85,28 @@ Feature: Judging whether whoever is registering is a person, with reCAPTCHA
       And reCAPTCHA will not accept the token "a token"
       When "a token" is judged
       Then the reader is judged not a person
+
+  Rule: A token too long to be Google's is not a person, and is not sent to Google
+
+    Google answers a request far too large with a failure, which reads as Google
+    not being reached, and asking for a way back in goes ahead when it is not
+    (`forgot_password.feature`). A program could send such a token to be let
+    through unjudged. A token is a few thousand characters, so one several times
+    that is nothing Google made, and is judged without asking.
+
+    Scenario: A token too long to be Google's is not a person
+      Given reCAPTCHA answers with a failure
+      When a token too long to be Google's is judged
+      Then the reader is judged not a person
+
+    Scenario: A token too long to be Google's is not sent to Google
+      When a token too long to be Google's is judged
+      Then reCAPTCHA was sent nothing
+
+    Scenario: The longest token that could be Google's is sent to Google
+      Given reCAPTCHA scores the longest token that could be Google's at 0.9
+      When the longest token that could be Google's is judged
+      Then the reader is judged a person
 
   Rule: No token is no judgement
 

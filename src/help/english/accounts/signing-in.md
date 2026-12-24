@@ -24,7 +24,7 @@ Press **Forgot Password?** on the sign in page, give your email address, and pre
 
 The link to set a new password works once, and for an hour. Open it, type the new password twice, and press **Set my new password**. Setting a new password signs the account out everywhere, on every device, because you may be setting it since somebody else got in. Then sign in with the password you chose.
 
-A request to be sent a way back in is limited, so that the page cannot be used to fill somebody's inbox.
+A request to be sent a way back in is limited, so that the page cannot be used to fill somebody's inbox. The page needs scripting switched on, as registering does. [Scripting and cookies](../readers/scripting-and-cookies.md) says more.
 
 ## Signing out
 

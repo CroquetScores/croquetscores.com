@@ -24,7 +24,7 @@ Pwyswch **Wedi anghofio'r cyfrinair?** ar y dudalen mewngofnodi, rhowch eich cyf
 
 Mae'r ddolen i osod cyfrinair newydd yn gweithio unwaith, ac am awr. Agorwch hi, teipiwch y cyfrinair newydd ddwywaith, a phwyswch **Gosod fy nghyfrinair newydd**. Mae gosod cyfrinair newydd yn allgofnodi'r cyfrif ym mhobman, ar bob dyfais, oherwydd efallai eich bod yn ei osod am fod rhywun arall wedi mynd i mewn. Yna mewngofnodwch gyda'r cyfrinair a ddewisoch.
 
-Mae terfyn ar nifer y ceisiadau i gael ffordd yn ôl i mewn, fel na ellir defnyddio'r dudalen i lenwi mewnflwch rhywun.
+Mae terfyn ar nifer y ceisiadau i gael ffordd yn ôl i mewn, fel na ellir defnyddio'r dudalen i lenwi mewnflwch rhywun. Mae angen sgriptio ymlaen ar y dudalen, fel wrth gofrestru. Mae [Sgriptio a chwcis](../readers/scripting-and-cookies.md) yn dweud mwy.
 
 ## Allgofnodi
 

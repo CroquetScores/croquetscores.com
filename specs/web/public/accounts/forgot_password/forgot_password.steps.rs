@@ -1,6 +1,7 @@
 //! A reader who has forgotten their password, in a real browser: asking for a way back in,
 //! following the link that arrives, and choosing a new password.
 use std::collections::HashMap;
+use std::sync::atomic::Ordering;
 
 use cucumber::{given, then, when};
 use playwright_rs::APIResponse;
@@ -8,18 +9,29 @@ use playwright_rs::protocol::FetchOptions;
 use url::Url;
 
 use crate::support::asking::headers::telling;
+use crate::support::browsing::browser::with_scripting;
+use crate::support::browsing::network::network_idle;
 use crate::support::locales::languages::unmarked;
 use crate::support::locales::words::words_for;
 use crate::support::on_pages::pages::{loaded, opened};
 use crate::support::running::control::{
-    QueuedEmail, ask_for_a_way_back, check_password_of, emails_for, latest_link_to,
-    say_ways_back_were_asked,
+    QueuedEmail, actions_judged, ask_for_a_way_back, check_password_of, emails_for, latest_link_to,
+    say_ways_back_were_asked, tokens_judged,
 };
+use crate::support::stand_ins::recaptcha::action_asked_for;
 use crate::support::world::WebWorld;
 
 const FORGOT_PASSWORD: &str = "/account/forgot-password";
 const SET_NEW_PASSWORD: &str = "/account/set-new-password";
 const DIALOG: &str = "section.dialog";
+
+// What Google is told the form is.
+const ACTION: &str = "forgot_password";
+
+// The field Google's script fills in, and a token it might have: for a form sent by the scenario
+// and not by the page, which has no script to fill it.
+const TOKEN_FIELD: &str = "recaptchaToken";
+const A_TOKEN: &str = "a token reCAPTCHA's script filled in";
 
 // Opening it ---------------------------------------------------------------------------------
 
@@ -27,26 +39,37 @@ async fn open(world: &WebWorld) {
     opened(world, FORGOT_PASSWORD).await;
 }
 
-#[given("the forgot password page is open")]
-async fn the_forgot_password_page_is_open(world: &mut WebWorld) {
-    open(world).await;
-}
-
-#[when("the forgot password page is opened")]
-async fn the_forgot_password_page_is_opened(world: &mut WebWorld) {
-    open(world).await;
+// The scenarios' browser has scripting switched off unless a step asks for it back, so this is only
+// the opening; it is said because it is what the scenario is about. Waited for until the refresh
+// that takes the reader away has, so that a step after it reads the page they came to.
+#[given("the reader is sent from the forgot password page to be told why")]
+#[when("the forgot password page is opened with scripting off")]
+async fn the_forgot_password_page_is_opened_with_scripting_off(world: &mut WebWorld) {
+    world
+        .page()
+        .goto(&format!("{}{FORGOT_PASSWORD}", world.base_url), None)
+        .await
+        .unwrap_or_else(|failure| panic!("{FORGOT_PASSWORD} would not open: {failure}"));
+    world
+        .page()
+        .wait_for_url("**/account/java-script-required*", None)
+        .await
+        .unwrap_or_else(|failure| panic!("The reader was not sent away: {failure}"));
 }
 
 // A header saying the request was forwarded from somewhere else, which the scenarios' application
 // is told to believe.
-#[given("the forgot password page is open from another IP address")]
+#[given("the forgot password page is open with scripting on from another IP address")]
 async fn the_forgot_password_page_is_open_from_another_ip_address(world: &mut WebWorld) {
+    with_scripting(world, None).await;
     telling(world, "x-forwarded-for", "198.51.100.7").await;
     open(world).await;
 }
 
 #[then("the forgot password page is shown")]
 async fn the_forgot_password_page_is_shown(world: &mut WebWorld) {
+    // Still there once the page has settled: a refresh that was going to happen would have by then.
+    network_idle(world).await;
     let at = Url::parse(&world.page().url()).expect("the page's address");
     assert_eq!(at.path(), FORGOT_PASSWORD);
     let heading = world
@@ -102,6 +125,31 @@ async fn the_reader_asks_for_a_way_back_in_for(world: &mut WebWorld, address: St
     ask(world, &address).await;
 }
 
+// A form sent with nothing in the token field, which is what a browser that never ran the script
+// sends. Scripting is on all the same, because a reader without it is sent away before the form
+// arrives: this is the half of the rule about a form that reaches the site unjudged.
+#[when(expr = "an asking for a way back in for {string} arrives without reCAPTCHA's judgement")]
+async fn an_asking_arrives_without_recaptchas_judgement(world: &mut WebWorld, address: String) {
+    world.recaptcha_blocked.store(true, Ordering::SeqCst);
+    with_scripting(world, None).await;
+    ask(world, &address).await;
+}
+
+#[then("the token was asked for as one for asking for a way back in")]
+async fn the_token_was_asked_for_as_one_for_asking_for_a_way_back_in(world: &mut WebWorld) {
+    assert_eq!(action_asked_for(world).await.as_deref(), Some(ACTION));
+}
+
+#[then("the token was judged as one for asking for a way back in")]
+async fn the_token_was_judged_as_one_for_asking_for_a_way_back_in(_world: &mut WebWorld) {
+    assert_eq!(actions_judged().await, [ACTION]);
+}
+
+#[then("reCAPTCHA judged no token")]
+async fn recaptcha_judged_no_token(_world: &mut WebWorld) {
+    assert_eq!(tokens_judged().await, Vec::<String>::new());
+}
+
 /// The fields of a form, written as a browser writes them, since the browser's request context is
 /// given its body as text here and not as fields.
 fn form_of(fields: &[(&str, &str)]) -> String {
@@ -155,15 +203,11 @@ async fn the_reader_goes_back_and_asks_again(world: &mut WebWorld) {
         world,
         action,
         &[("sec-fetch-site", "same-origin")],
-        form_of(&[("emailAddress", address)]),
+        form_of(&[("emailAddress", address), (TOKEN_FIELD, A_TOKEN)]),
         false,
     )
     .await;
-    assert!(
-        answer.status() < 500,
-        "It was answered {}.",
-        answer.status()
-    );
+    assert!(answer.ok(), "It was answered {}.", answer.status());
 }
 
 // Asked for as something in front of the site asks: the host the reader typed is forwarded from
@@ -178,7 +222,7 @@ async fn asked_with_host(world: &WebWorld, address: &str, host: &str) -> APIResp
             ("x-forwarded-host", host),
             ("sec-fetch-site", "same-origin"),
         ],
-        form_of(&[("emailAddress", address)]),
+        form_of(&[("emailAddress", address), (TOKEN_FIELD, A_TOKEN)]),
         true,
     )
     .await

@@ -10,10 +10,10 @@ O site define um cookie para manter você conectado e outros para lembrar o que 
 
 Um navegador que recusa cookies ainda pode ler um torneio. Ele esquecerá as suas escolhas, e quais notas você já leu, a cada visita e não consegue continuar conectado.
 
-## Cadastrar-se exige scripts
+## Cadastrar-se e pedir um jeito de voltar a entrar exigem scripts
 
-Cadastrar-se é o único lugar em que os scripts são necessários. O site pede ao Google reCAPTCHA que distinga uma pessoa de um programa, e isso roda como um script no seu navegador. Se os scripts estiverem desativados quando você abrir a página de cadastro, você é levado a uma página que diz isso, antes de preencher qualquer coisa. Ative os scripts para este site e depois use **Voltar ao cadastro**.
+Os scripts são necessários para se cadastrar e para pedir um jeito de voltar a uma conta em que você não consegue entrar. O site pede ao Google reCAPTCHA que distinga uma pessoa de um programa, e isso roda como um script no seu navegador. Se os scripts estiverem desativados quando você abrir uma dessas duas páginas, você é levado a uma página que diz isso, antes de preencher qualquer coisa. Ative os scripts para este site e depois use **Voltar ao cadastro** ou **Voltar ao pedido para entrar de novo**.
 
-Pedir um jeito de voltar a uma conta em que você não consegue entrar não exige scripts.
+Definir uma nova senha pelo link que você recebe por e-mail não exige scripts.
 
 A seguir: volte para [Ajuda para leitores](index.md).

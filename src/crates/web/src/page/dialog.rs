@@ -192,7 +192,7 @@ pub struct Dialog {
     /// so a cancel button did nothing for a reader, and is not offered.
     pub elsewhere: Vec<Elsewhere>,
     /// What the form sends that the reader never fills in, by the name it is sent under, in the
-    /// order given: the token reCAPTCHA's script hands the register page, say. They travel inside
+    /// order given: the token reCAPTCHA's script hands a form it guards, say. They travel inside
     /// the form, because that is what a browser sends, and nothing outside it would be sent at
     /// all.
     pub hidden: Vec<(String, String)>,

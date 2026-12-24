@@ -111,7 +111,7 @@ Veřejné stránky používají webovou analytiku Cloudflare, která počítá, 
 
 ### Cookies
 
-Web nastavuje cookie, aby vás udržel přihlášené, a další, aby si pamatoval, co jste zvolili: motiv, jazyk, jak jste seřadili seznamy, zemi, region a sport, podle nichž jste filtrovali, turnaje, které jste v poslední době otevřeli, aby je mohla vypsat domovská stránka, pohled na soutěž, které poznámky a komentáře jste četli a co jste řekli o upozorněních na novinky. Když se přihlašujete přes Google, uchovává ještě jedno, dokud se nevrátíte. Jsou potřeba, aby web dělal, o co jste požádali, a nepoužívají se ke sledování vás. Registrace používá Google reCAPTCHA k rozlišení lidí od programů, což Google provozuje podle vlastních podmínek.
+Web nastavuje cookie, aby vás udržel přihlášené, a další, aby si pamatoval, co jste zvolili: motiv, jazyk, jak jste seřadili seznamy, zemi, region a sport, podle nichž jste filtrovali, turnaje, které jste v poslední době otevřeli, aby je mohla vypsat domovská stránka, pohled na soutěž, které poznámky a komentáře jste četli a co jste řekli o upozorněních na novinky. Když se přihlašujete přes Google, uchovává ještě jedno, dokud se nevrátíte. Jsou potřeba, aby web dělal, o co jste požádali, a nepoužívají se ke sledování vás. Registrace a žádost o cestu zpět používají Google reCAPTCHA k rozlišení lidí od programů, což Google provozuje podle vlastních podmínek.
 
 ### Reklama
 

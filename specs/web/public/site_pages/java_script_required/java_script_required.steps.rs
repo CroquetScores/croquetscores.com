@@ -1,4 +1,5 @@
-//! The page a reader without scripting is sent to from the register page, which says why.
+//! The page a reader without scripting is sent to from the register page and the forgot password
+//! page, which says why.
 use cucumber::{then, when};
 use url::Url;
 
@@ -21,7 +22,7 @@ async fn the_java_script_required_page_is_opened(world: &mut WebWorld) {
 async fn the_java_script_required_page_is_shown(world: &mut WebWorld) {
     world
         .page()
-        .wait_for_url(&format!("**{JAVA_SCRIPT_REQUIRED}"), None)
+        .wait_for_url(&format!("**{JAVA_SCRIPT_REQUIRED}*"), None)
         .await
         .unwrap_or_else(|failure| {
             panic!(
@@ -42,7 +43,17 @@ async fn the_register_page_is_shown(world: &mut WebWorld) {
 
 #[then("the reader is told registering needs scripting switched on")]
 async fn the_reader_is_told_registering_needs_scripting_switched_on(world: &mut WebWorld) {
-    let said = "Registering needs scripting switched on for this site, so that it can check that whoever is registering is a person. Switch it on, then register again.";
+    says(world, "Registering needs scripting switched on for this site, so that it can check that whoever is registering is a person. Switch it on, then register again.").await;
+}
+
+#[then("the reader is told asking for a way back in needs scripting switched on")]
+async fn the_reader_is_told_asking_for_a_way_back_in_needs_scripting_switched_on(
+    world: &mut WebWorld,
+) {
+    says(world, "Asking for a way back in needs scripting switched on for this site, so that it can check that whoever is asking is a person. Switch it on, then ask again.").await;
+}
+
+async fn says(world: &WebWorld, said: &str) {
     let content = world
         .page()
         .locator("main")
@@ -65,6 +76,18 @@ async fn offers_a_way_to(world: &WebWorld, path: &str) {
 #[then("the page offers a way to the register page")]
 async fn the_page_offers_a_way_to_the_register_page(world: &mut WebWorld) {
     offers_a_way_to(world, "/account/register").await;
+}
+
+#[then("the page offers a way to the forgot password page")]
+async fn the_page_offers_a_way_to_the_forgot_password_page(world: &mut WebWorld) {
+    offers_a_way_to(world, "/account/forgot-password").await;
+}
+
+#[then("the page offers no way to the register page")]
+async fn the_page_offers_no_way_to_the_register_page(world: &mut WebWorld) {
+    let links = world.page().locator(r#"main a[href="/account/register"]"#);
+    let found = links.count().await.expect("the links counted");
+    assert_eq!(found, 0, "The page offers a way to the register page.");
 }
 
 #[then("the page offers a way to the home page")]

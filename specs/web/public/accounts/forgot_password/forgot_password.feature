@@ -55,37 +55,221 @@ Feature: A reader who has forgotten their password is sent a way back in
   twice sends one email, which is asked for once and counted once towards the
   address's limit.
 
-  Nobody needs to be signed in, and none of it needs scripting.
+  Those limits do nothing about a first email to each of many addresses, so the
+  asking is guarded by reCAPTCHA as registering is (`register.feature`): it
+  judges whether whoever sent the form is a person before anything is sent. An
+  asking judged not to be from a person is refused, and says so above the
+  fields. It is told that and not to check its email, because a person judged
+  wrongly would otherwise wait for an email that never comes, and it gives
+  nothing away: the judging is of who is asking, and is made without looking at
+  whether the address has an account.
+
+  reCAPTCHA runs in the browser, so this page needs scripting, and a reader
+  without it is sent to be told so before filling anything in, as
+  `java_script_required.feature` specifies. The page could let such a reader ask
+  unjudged, but a program would then only have to leave the judgement out, and
+  the check would stop nobody. Setting the new password is not guarded, and
+  needs no scripting: whoever has the link has shown the address is theirs.
+
+  When the site cannot reach reCAPTCHA, the asking goes ahead unjudged, still
+  held to the limits, and the administrator is told. This is where it parts from
+  registering, which is suspended: a new reader can register another day, but a
+  reader with an account would be shut out of it for as long as the outage
+  lasted. It is the site not reaching Google that lets an asking through. A form
+  that arrives with no judgement to ask about is turned away whether Google is
+  up or not, or leaving it out would again be the way round.
+
+  An asking is counted against its IP address before it is judged, so that a
+  program refused over and over is stopped by the limit, and Google is not asked
+  about it for ever.
+
+  Nobody needs to be signed in. These scenarios ask with scripting on, and stand
+  in for reCAPTCHA as `register.feature` does. It judges a person unless the
+  scenario says otherwise.
 
   Each scenario has a database and an application of its own. What one
   scenario registers, and how often it has asked from this browser's IP
   address, must not be there for the next to find.
 
-  Rule: The page needs no scripting
+  Rule: reCAPTCHA must judge the reader a person
 
-    Scenario: The forgot password page does not send a reader without scripting away
+    A judgement is only good for the form it was asked for
+    (`recaptcha_reader_check.feature`), so the page asks for one for asking for a
+    way back in, and the site judges it as one.
+
+    Scenario: An asking judged to be from a person is sent an email
       Given a viewport 1200 pixels wide
-      When the forgot password page is opened
-      Then the forgot password page is shown
+      And reCAPTCHA judges the reader a person
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then "nobody@example.com" is sent a link to register
+
+    Scenario: The token judged is asked for as the form is sent
+      Given a viewport 1200 pixels wide
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then reCAPTCHA judged a token asked for once the form was filled in
+
+    Scenario: The page asks for a token for asking for a way back in
+      Given a viewport 1200 pixels wide
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then the token was asked for as one for asking for a way back in
+
+    Scenario: The token is judged as one for asking for a way back in
+      Given a viewport 1200 pixels wide
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then the token was judged as one for asking for a way back in
+
+    Scenario Outline: An asking judged not to be from a person is refused above the fields, for <whose> address
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed
+      And reCAPTCHA judges the reader not a person
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "<address>"
+      Then the message "This did not look like it came from a person. Try again, and if it keeps happening, wait a few minutes and come back." is above the fields
+
+      Examples:
+        | whose        | address             |
+        | an account's | someone@example.com |
+        | nobody's     | nobody@example.com  |
+
+    Scenario Outline: An asking judged not to be from a person sends nothing to <address>
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed
+      And reCAPTCHA judges the reader not a person
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "<address>"
+      Then nothing is sent to "<address>" for a way back in
+
+      Examples:
+        | address             |
+        | someone@example.com |
+        | nobody@example.com  |
+
+    Scenario: What was typed is put back for a reader judged not to be a person
+      Given a viewport 1200 pixels wide
+      And reCAPTCHA judges the reader not a person
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then the email address field holds "nobody@example.com"
+
+    Scenario Outline: An asking judged not to be from a person sends nothing on the website <host>
+      Given a viewport 1200 pixels wide
+      And a site served as "<host>"
+      And reCAPTCHA judges the reader not a person
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then nothing is sent to "nobody@example.com" for a way back in
+
+      Examples:
+        | host               |
+        | croquetscores.com  |
+        | gateballscores.com |
+
+    Scenario Outline: An asking judged to be from a person is sent an email on the website <host>
+      Given a viewport 1200 pixels wide
+      And a site served as "<host>"
+      And reCAPTCHA judges the reader a person
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then "nobody@example.com" is sent a link to register
+
+      Examples:
+        | host               |
+        | croquetscores.com  |
+        | gateballscores.com |
+
+  Rule: An asking that arrives without a judgement is turned away
+
+    Google's script can load and still never answer, since it fetches the rest
+    of itself from another host, which a content blocker or a poor connection can
+    stop. The form is held for 10 seconds and then sent without a token, or the
+    button would do nothing for ever and the reader would not be told why.
+
+    Scenario: An asking without reCAPTCHA's judgement is sent to be told why
+      Given a viewport 1200 pixels wide
+      When an asking for a way back in for "nobody@example.com" arrives without reCAPTCHA's judgement
+      Then the java script required page is shown
+
+    Scenario: Nothing is sent for an asking without a judgement
+      Given a viewport 1200 pixels wide
+      When an asking for a way back in for "nobody@example.com" arrives without reCAPTCHA's judgement
+      Then nothing is sent to "nobody@example.com" for a way back in
+
+    Scenario: Nothing is sent for an asking without a judgement while reCAPTCHA cannot be reached
+      Given a viewport 1200 pixels wide
+      And reCAPTCHA cannot be reached
+      When an asking for a way back in for "nobody@example.com" arrives without reCAPTCHA's judgement
+      Then nothing is sent to "nobody@example.com" for a way back in
+
+    Scenario: A reader whose browser gets no answer from Google's script is sent to be told why
+      Given a viewport 1200 pixels wide
+      And the forgot password page is open with scripting on
+      And Google's script never answers
+      When the reader asks for a way back in for "nobody@example.com"
+      Then the java script required page is shown
+
+  Rule: An asking goes ahead while the site cannot reach reCAPTCHA
+
+    Scenario: A reader is sent a link while reCAPTCHA cannot be reached
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed
+      And reCAPTCHA cannot be reached
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "someone@example.com"
+      Then "someone@example.com" is sent a link to set a new password
+
+    Scenario: A reader is told to check their email while reCAPTCHA cannot be reached
+      Given a viewport 1200 pixels wide
+      And reCAPTCHA cannot be reached
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then the reader is told to check their email
+
+    Scenario: The administrator is emailed when reCAPTCHA cannot be reached
+      Given a viewport 1200 pixels wide
+      And reCAPTCHA cannot be reached
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then the administrator is emailed that "reCAPTCHA" cannot be reached
+
+    Scenario: An IP address is still held to its limit while reCAPTCHA cannot be reached
+      Given a viewport 1200 pixels wide
+      And reCAPTCHA cannot be reached
+      And this IP address has asked for a way back in 10 times in the last hour
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then the reader is told to try again later
+
+    Scenario: An address is still held to its limit while reCAPTCHA cannot be reached
+      Given a viewport 1200 pixels wide
+      And "someone@example.com" has an account, confirmed
+      And reCAPTCHA cannot be reached
+      And "someone@example.com" has been emailed 3 times in the last hour
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "someone@example.com"
+      Then nothing more is sent to "someone@example.com"
 
   Rule: The page says the same whether or not the address has an account
 
     Scenario: An address with an account is told to check their email
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com"
       Then the reader is told to check their email
 
     Scenario: An address with no account is told the same
       Given a viewport 1200 pixels wide
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "nobody@example.com"
       Then the reader is told to check their email
 
     Scenario: Being told to check their email is on the panel
       Given a viewport 1200 pixels wide
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "nobody@example.com"
       Then the page is on the panel
 
@@ -94,13 +278,13 @@ Feature: A reader who has forgotten their password is sent a way back in
     Scenario: An address with an account is sent a link to set a new password
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com"
       Then "someone@example.com" is sent a link to set a new password
 
     Scenario: An address with no account is sent a link to register
       Given a viewport 1200 pixels wide
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "nobody@example.com"
       Then "nobody@example.com" is sent a link to register
 
@@ -109,14 +293,14 @@ Feature: A reader who has forgotten their password is sent a way back in
     Scenario: An unconfirmed address is sent the link to confirm it again
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, not confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com"
       Then "someone@example.com" is sent the link to confirm the email address
 
     Scenario: An unconfirmed address is told the same as everybody else
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, not confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com"
       Then the reader is told to check their email
 
@@ -125,7 +309,7 @@ Feature: A reader who has forgotten their password is sent a way back in
     Scenario: Pressing the button twice sends one link
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       And the reader asks for a way back in for "someone@example.com"
       When the reader goes back and asks again
       Then one link to set a new password has been sent to "someone@example.com"
@@ -142,7 +326,7 @@ Feature: A reader who has forgotten their password is sent a way back in
     Scenario: An asking sent with a request id the page did not make sends a link
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       And the form's request id is written over with one 10000 characters long
       When the reader asks for a way back in for "someone@example.com"
       Then "someone@example.com" is sent a link to set a new password
@@ -190,7 +374,7 @@ Feature: A reader who has forgotten their password is sent a way back in
     Scenario Outline: A link to set a new password is on the website's address
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com", on the website "<host>"
       Then the link sent to "someone@example.com" is on the address of the website "<host>"
 
@@ -202,14 +386,14 @@ Feature: A reader who has forgotten their password is sent a way back in
 
     Scenario: A link to register is on the website's address
       Given a viewport 1200 pixels wide
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "nobody@example.com", on the website "gateballscores.com"
       Then the link sent to "nobody@example.com" is on the address of the website "gateballscores.com"
 
     Scenario: Nothing is sent when it is asked for with a host that is no website's
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com", with the host "elsewhere.example"
       Then nothing is sent to "someone@example.com" for a way back in
 
@@ -312,7 +496,7 @@ Feature: A reader who has forgotten their password is sent a way back in
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
       And "someone@example.com" has been emailed 3 times in the last hour
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com"
       Then nothing more is sent to "someone@example.com"
 
@@ -320,7 +504,7 @@ Feature: A reader who has forgotten their password is sent a way back in
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
       And "someone@example.com" has been emailed 3 times in the last hour
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "  SOMEONE@Example.com  "
       Then nothing more is sent to "someone@example.com"
 
@@ -328,14 +512,14 @@ Feature: A reader who has forgotten their password is sent a way back in
       Given a viewport 1200 pixels wide
       And "someone@example.com" has an account, confirmed
       And "someone@example.com" has been emailed 3 times in the last hour
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com"
       Then the reader is told to check their email
 
     Scenario: An IP address that asks more than 10 times an hour is told to try later
       Given a viewport 1200 pixels wide
       And this IP address has asked for a way back in 10 times in the last hour
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "nobody@example.com"
       Then the reader is told to try again later
 
@@ -344,14 +528,14 @@ Feature: A reader who has forgotten their password is sent a way back in
       And "someone@example.com" has an account, confirmed
       And "someone@example.com" has been emailed 3 times in the last hour
       And an hour and a minute have passed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com"
       Then "someone@example.com" is sent a link to set a new password
 
     Scenario: Another IP address is not held to this one's limit
       Given a viewport 1200 pixels wide
       And this IP address has asked for a way back in 10 times in the last hour
-      And the forgot password page is open from another IP address
+      And the forgot password page is open with scripting on from another IP address
       When the reader asks for a way back in for "nobody@example.com"
       Then the reader is told to check their email
 
@@ -359,14 +543,30 @@ Feature: A reader who has forgotten their password is sent a way back in
       Given a viewport 1200 pixels wide
       And this IP address has asked for a way back in 10 times in the last hour
       And an hour and a minute have passed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "nobody@example.com"
       Then the reader is told to check their email
+
+    Scenario: An asking judged not to be from a person counts towards the IP address's limit
+      Given a viewport 1200 pixels wide
+      And this IP address has asked for a way back in 9 times in the last hour
+      And reCAPTCHA judges the reader not a person
+      And the forgot password page is open with scripting on
+      And the reader asks for a way back in for "nobody@example.com"
+      When the reader asks for a way back in for "nobody@example.com"
+      Then the reader is told to try again later
+
+    Scenario: An asking past the IP address's limit is not judged
+      Given a viewport 1200 pixels wide
+      And this IP address has asked for a way back in 10 times in the last hour
+      And the forgot password page is open with scripting on
+      When the reader asks for a way back in for "nobody@example.com"
+      Then reCAPTCHA judged no token
 
   Rule: The page is in the reader's language
 
     Scenario: Every word in the dialog is in the test locale
       Given a viewport 1200 pixels wide
       And a browser that asks for "en-XA"
-      When the forgot password page is opened
+      When the forgot password page is opened with scripting on
       Then every word in the dialog is in the test locale

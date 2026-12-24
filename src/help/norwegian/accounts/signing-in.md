@@ -24,7 +24,7 @@ Trykk **Glemt passord?** på innloggingssiden, oppgi e-postadressen din, og tryk
 
 Lenken for å lage et nytt passord fungerer én gang, og i en time. Åpne den, skriv det nye passordet to ganger, og trykk **Lagre mitt nye passord**. Å lage et nytt passord logger kontoen ut overalt, på alle enheter, fordi du kanskje lager det siden noen andre kom inn. Logg så inn med passordet du valgte.
 
-En forespørsel om å få tilsendt en vei inn igjen er begrenset, slik at siden ikke kan brukes til å fylle noens innboks.
+En forespørsel om å få tilsendt en vei inn igjen er begrenset, slik at siden ikke kan brukes til å fylle noens innboks. Siden trenger at skripting er slått på, slik registrering gjør. [Skripting og informasjonskapsler](../readers/scripting-and-cookies.md) sier mer.
 
 ## Logge ut
 

@@ -293,6 +293,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("javaScriptRequired.title", "Mae angen sgriptio"),
     ("javaScriptRequired.explanation", "Mae cofrestru angen sgriptio wedi'i droi ymlaen ar gyfer y wefan hon, fel y gall wirio mai person sy'n cofrestru. Trowch ef ymlaen, yna cofrestrwch eto."),
     ("javaScriptRequired.register", "Yn ôl at gofrestru"),
+    ("javaScriptRequired.forgotPassword.explanation", "Mae gofyn am ffordd yn ôl i mewn angen sgriptio wedi'i droi ymlaen ar gyfer y wefan hon, fel y gall wirio mai person sy'n gofyn. Trowch ef ymlaen, yna gofynnwch eto."),
+    ("javaScriptRequired.forgotPassword.back", "Yn ôl at ofyn am ffordd i mewn"),
     ("javaScriptRequired.home", "Yn ôl i {siteName}"),
 
     ("errors.backHome", "Yn ôl i {siteName}"),

@@ -9,6 +9,9 @@ Feature: Registering, confirming and setting a password wait while a service the
   checked, is the very thing each is there to stop — so nothing is recorded,
   and the reader is told to try again later.
 
+  Asking for a way back in asks reCAPTCHA too, and is not held up when it does
+  not answer, for the reasons `forgot_password.feature` gives.
+
   A reader registering is sent to /account/registrations-suspended, which says
   registering is suspended for now. A reader confirming or setting a password
   is not: that page would tell them about something they were not doing. Their

@@ -314,6 +314,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("javaScriptRequired.title", "Απαιτείται JavaScript"),
     ("javaScriptRequired.explanation", "Η εγγραφή απαιτεί να είναι ενεργοποιημένη η εκτέλεση σεναρίων (JavaScript) για αυτή την ιστοσελίδα, ώστε να μπορεί να ελέγξει ότι όποιος εγγράφεται είναι άνθρωπος. Ενεργοποιήστε την και εγγραφείτε ξανά."),
     ("javaScriptRequired.register", "Πίσω στην εγγραφή"),
+    ("javaScriptRequired.forgotPassword.explanation", "Για να ζητήσετε τρόπο επανεισόδου πρέπει να είναι ενεργοποιημένη η εκτέλεση σεναρίων (JavaScript) για αυτή την ιστοσελίδα, ώστε να μπορεί να ελέγξει ότι όποιος τον ζητά είναι άνθρωπος. Ενεργοποιήστε την και ζητήστε τον ξανά."),
+    ("javaScriptRequired.forgotPassword.back", "Πίσω στο αίτημα επανεισόδου"),
     ("javaScriptRequired.home", "Πίσω στο {siteName}"),
 
     ("errors.backHome", "Πίσω στο {siteName}"),

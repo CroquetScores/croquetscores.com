@@ -10,10 +10,10 @@ Web nastavuje cookie, aby vás udržel přihlášené, a další, aby si pamatov
 
 Prohlížeč, který cookies odmítá, může turnaj stále číst. Při každé návštěvě zapomene vaše volby a které poznámky jste četli a nemůže zůstat přihlášený.
 
-## Registrace potřebuje skriptování
+## Registrace a žádost o cestu zpět potřebují skriptování
 
-Registrace je jediné místo, kde se skriptování potřebuje. Web se ptá Google reCAPTCHA, aby poznal člověka od programu, a to běží jako skript ve vašem prohlížeči. Pokud je skriptování při otevření stránky registrace vypnuté, budete poslání na stránku, která to říká, dřív než cokoli vyplníte. Zapněte skriptování pro tento web a pak přejděte **Zpět k registraci**.
+Skriptování potřebuje registrace a žádost o cestu zpět do účtu, k němuž se nemůžete přihlásit. Web se ptá Google reCAPTCHA, aby poznal člověka od programu, a to běží jako skript ve vašem prohlížeči. Pokud je skriptování při otevření jedné z těchto dvou stránek vypnuté, budete poslání na stránku, která to říká, dřív než cokoli vyplníte. Zapněte skriptování pro tento web a pak přejděte **Zpět k registraci** nebo **Zpět k žádosti o cestu zpět**.
 
-Žádost o cestu zpět do účtu, k němuž se nemůžete přihlásit, skriptování nepotřebuje.
+Nastavení nového hesla z odkazu, který vám přijde e-mailem, skriptování nepotřebuje.
 
 Další: zpět na [Nápovědu pro čtenáře](index.md).

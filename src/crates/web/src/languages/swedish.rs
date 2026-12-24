@@ -300,6 +300,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("javaScriptRequired.title", "JavaScript krävs"),
     ("javaScriptRequired.explanation", "För att registrera dig måste JavaScript vara aktiverat för den här webbplatsen, så att den kan kontrollera att den som registrerar sig är en människa. Aktivera det och registrera dig sedan igen."),
     ("javaScriptRequired.register", "Tillbaka till registreringen"),
+    ("javaScriptRequired.forgotPassword.explanation", "För att be om en väg in måste JavaScript vara aktiverat för den här webbplatsen, så att den kan kontrollera att den som ber om det är en människa. Aktivera det och be sedan om det igen."),
+    ("javaScriptRequired.forgotPassword.back", "Tillbaka till att be om en väg in"),
     ("javaScriptRequired.home", "Tillbaka till {siteName}"),
 
     ("errors.backHome", "Tillbaka till {siteName}"),

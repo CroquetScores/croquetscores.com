@@ -1,6 +1,7 @@
-//! The composition root, in `serving/server.rs`: what judges whoever is registering.
+//! The composition root, in `serving/server.rs`: what judges whoever is registering or asking
+//! for a way back in.
 
-use crate::readers::reader_check::{Judgement, ReaderCheck};
+use crate::readers::reader_check::{GuardedForm, Judgement, ReaderCheck};
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_domain::refused::Refused;
@@ -38,9 +39,9 @@ pub(super) struct Recaptcha {
 
 #[async_trait]
 impl ReaderCheck for Recaptcha {
-    async fn judge(&self, token: Option<&str>) -> Result<Judgement, Refused> {
+    async fn judge(&self, form: GuardedForm, token: Option<&str>) -> Result<Judgement, Refused> {
         use recaptcha_reader_check::Judgement as Judged;
-        Ok(match self.check.judge(token).await? {
+        Ok(match self.check.judge(token, form.action()).await? {
             Judged::APerson => Judgement::APerson,
             Judged::NotAPerson => Judgement::NotAPerson,
             Judged::NoJudgement => Judgement::NoJudgement,
@@ -58,7 +59,7 @@ pub(super) struct EveryReaderAPerson;
 
 #[async_trait]
 impl ReaderCheck for EveryReaderAPerson {
-    async fn judge(&self, _token: Option<&str>) -> Result<Judgement, Refused> {
+    async fn judge(&self, _form: GuardedForm, _token: Option<&str>) -> Result<Judgement, Refused> {
         Ok(Judgement::APerson)
     }
 

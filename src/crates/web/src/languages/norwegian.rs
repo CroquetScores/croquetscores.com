@@ -302,6 +302,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("javaScriptRequired.title", "Skripting trengs"),
     ("javaScriptRequired.explanation", "Registreringen trenger at skripting er slått på for dette nettstedet, slik at det kan sjekke at den som registrerer seg er et menneske. Slå det på, og registrer deg så på nytt."),
     ("javaScriptRequired.register", "Tilbake til registreringen"),
+    ("javaScriptRequired.forgotPassword.explanation", "Å be om en vei inn igjen trenger at skripting er slått på for dette nettstedet, slik at det kan sjekke at den som ber om det er et menneske. Slå det på, og be så om det på nytt."),
+    ("javaScriptRequired.forgotPassword.back", "Tilbake til å be om en vei inn igjen"),
     ("javaScriptRequired.home", "Tilbake til {siteName}"),
 
     ("errors.backHome", "Tilbake til {siteName}"),

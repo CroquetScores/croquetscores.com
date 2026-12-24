@@ -223,7 +223,7 @@ Feature: A reader is spoken to in their own language
       Given a viewport 1200 pixels wide
       And a site served as "gateballscores.com"
       And "someone@example.com" has an account, confirmed
-      And the forgot password page is open
+      And the forgot password page is open with scripting on
       When the reader asks for a way back in for "someone@example.com"
       Then the reader is told to check their email
       And the way back to the home page names the site "Gateball Scores"

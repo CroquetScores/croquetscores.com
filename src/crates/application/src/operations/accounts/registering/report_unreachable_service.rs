@@ -1,8 +1,9 @@
 //! Telling the site's administrator that a service the site needs cannot be reached: reCAPTCHA,
-//! which registering asks whether whoever registers is a person, or Have I Been Pwned, which
-//! confirming and setting a password ask whether a password has been breached. When one cannot be
-//! reached, what asked it goes no further, and the administrator is told, so that the site is not
-//! quietly turning people away.
+//! which registering and asking for a way back in ask whether whoever is asking is a person, or Have
+//! I Been Pwned, which confirming and setting a password ask whether a password has been breached.
+//! When one cannot be reached, what asked it goes no further, except that a way back in is still
+//! sent. The administrator is told, so that the site is not quietly turning people away, or letting
+//! them by unjudged.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;

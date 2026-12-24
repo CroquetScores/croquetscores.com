@@ -292,6 +292,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("javaScriptRequired.title", "لازم تشغّل السكربتات"),
     ("javaScriptRequired.explanation", "التسجيل محتاج السكربتات تكون شغّالة للموقع ده، عشان نتأكّد إن اللي بيسجّل إنسان. شغّلها وبعدين سجّل تاني."),
     ("javaScriptRequired.register", "ارجع للتسجيل"),
+    ("javaScriptRequired.forgotPassword.explanation", "طلب طريقة ترجع بيها محتاج السكربتات تكون شغّالة للموقع ده، عشان نتأكّد إن اللي بيطلب إنسان. شغّلها وبعدين اطلب تاني."),
+    ("javaScriptRequired.forgotPassword.back", "ارجع لطلب طريقة الرجوع"),
     ("javaScriptRequired.home", "ارجع إلى {siteName}"),
 
     ("errors.backHome", "ارجع إلى {siteName}"),

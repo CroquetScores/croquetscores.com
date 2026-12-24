@@ -24,7 +24,7 @@ Nospiediet **Aizmirsu paroli?** pierakstīšanās lapā, norādiet savu e-pasta 
 
 Saite jaunas paroles iestatīšanai darbojas vienu reizi un vienu stundu. Atveriet to, ievadiet jauno paroli divreiz un nospiediet **Iestatīt manu jauno paroli**. Jaunas paroles iestatīšana izraksta kontu visur, katrā ierīcē, jo jūs to iestatāt, iespējams, tāpēc, ka kāds cits tika iekšā. Tad pierakstieties ar izvēlēto paroli.
 
-Pieprasījums nosūtīt ceļu atpakaļ ir ierobežots, lai lapu nevarētu izmantot kāda iesūtnes pārpildīšanai.
+Pieprasījums nosūtīt ceļu atpakaļ ir ierobežots, lai lapu nevarētu izmantot kāda iesūtnes pārpildīšanai. Lapai vajadzīgi ieslēgti skripti, tāpat kā reģistrējoties. [Skripti un sīkdatnes](../readers/scripting-and-cookies.md) saka vairāk.
 
 ## Izrakstīšanās
 

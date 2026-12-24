@@ -10,10 +10,10 @@ Die Website setzt ein Cookie, das Sie angemeldet hält, und weitere, die sich me
 
 Ein Browser, der Cookies ablehnt, kann trotzdem ein Turnier lesen. Er vergisst bei jedem Besuch Ihre Einstellungen und welche Notizen Sie gelesen haben, und er kann nicht angemeldet bleiben.
 
-## Das Registrieren braucht Skripte
+## Das Registrieren und ein Weg zurück ins Konto brauchen Skripte
 
-Das Registrieren ist die einzige Stelle, an der Skripte nötig sind. Die Website bittet Google reCAPTCHA, einen Menschen von einem Programm zu unterscheiden, und das läuft als Skript in Ihrem Browser. Sind die Skripte aus, wenn Sie die Registrierungsseite öffnen, werden Sie auf eine Seite geleitet, die das sagt, bevor Sie etwas ausgefüllt haben. Schalten Sie Skripte für diese Website ein und gehen Sie dann **Zurück zur Registrierung**.
+Skripte sind nötig, um sich zu registrieren und um einen Weg zurück in ein Konto anzufordern, in das Sie sich nicht anmelden können. Die Website bittet Google reCAPTCHA, einen Menschen von einem Programm zu unterscheiden, und das läuft als Skript in Ihrem Browser. Sind die Skripte aus, wenn Sie eine der beiden Seiten öffnen, werden Sie auf eine Seite geleitet, die das sagt, bevor Sie etwas ausgefüllt haben. Schalten Sie Skripte für diese Website ein und gehen Sie dann **Zurück zur Registrierung** oder **Zurück zum Anfordern eines Wegs ins Konto**.
 
-Einen Weg zurück in ein Konto anzufordern, in das Sie sich nicht anmelden können, braucht keine Skripte.
+Ein neues Passwort über den Link festzulegen, den Sie per E-Mail erhalten, braucht keine Skripte.
 
 Weiter: zurück zur [Hilfe für Leser](index.md).

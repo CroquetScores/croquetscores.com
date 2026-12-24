@@ -1,12 +1,12 @@
 @postgres
 Feature: A site with the test control never asks reCAPTCHA or Have I Been Pwned
 
-  A site asks two services outside it about whoever is registering: Google's
-  reCAPTCHA, whether they are a person, and Have I Been Pwned, whether the
-  password they chose has been breached. A spec run has no business asking
-  either. It would send what the scenario made up across the internet, and be
-  answered by whatever the service made of it that day, which is not what any
-  scenario is about.
+  A site asks two services outside it about its readers: Google's reCAPTCHA,
+  whether whoever is registering or asking for a way back in is a person, and
+  Have I Been Pwned, whether a password they chose has been breached. A spec
+  run has no business asking either. It would send what the scenario made up
+  across the internet, and be answered by whatever the service made of it that
+  day, which is not what any scenario is about.
 
   So a site with the test control has a stand-in for both, which judges a
   reader as the scenario says, keeps the tokens it was asked to judge, says no
@@ -145,7 +145,28 @@ Feature: A site with the test control never asks reCAPTCHA or Have I Been Pwned
       When the token "a token" is judged
       Then the first token kept is "a token"
 
+    Scenario Outline: The form a token was judged for is kept with it
+      Given the stand-in
+      When the token "a token" is judged for <form>
+      Then the first token kept was judged for <form>
+
+      Examples:
+        | form                     |
+        | registering              |
+        | asking for a way back in |
+
   Rule: A service taken down cannot be reached until it is brought back
+
+    A form carrying no token is not judged, and is not refused either, as
+    reCAPTCHA's own check never asks Google about one. Were it refused, a
+    scenario would see a form with no token let through where the site itself
+    turns it away.
+
+    Scenario: A form carrying no token is not judged while reCAPTCHA is down
+      Given the stand-in
+      And "reCAPTCHA" is taken down
+      When a form carrying no token is judged
+      Then there is no judgement
 
     Scenario: reCAPTCHA taken down cannot judge
       Given the stand-in
