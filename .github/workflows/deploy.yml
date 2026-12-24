@@ -80,6 +80,12 @@ jobs:
           sudo chown "$USER" /srv/croquetscores
           cp -a "$GITHUB_WORKSPACE" /srv/croquetscores/site
 
+      # Installed outright, since rustup is giving up installing a toolchain that is only asked
+      # about. With none named it is the one src/rust-toolchain.toml names, and rustup itself is
+      # left at the version the runner has.
+      - run: rustup toolchain install --no-self-update
+        working-directory: /srv/croquetscores/site/src
+
       - run: rustup show active-toolchain
         working-directory: /srv/croquetscores/site/src
 
