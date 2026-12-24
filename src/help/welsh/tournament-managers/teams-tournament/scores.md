@@ -24,6 +24,18 @@ Pwyswch **Ychwanegu gêm**. Caiff y gêm ei hychwanegu, mae'r ddeialog yn dweud 
 
 Os na ellir darllen y chwaraewyr, mae'r ddeialog yn dweud hynny uwchben y meysydd, gyda "Ni ellid darllen y chwaraewyr. Caewch y deialog hwn a'i agor eto.", yn hytrach na chynnig neb. Gwnewch fel y mae'n ei ddweud.
 
+## Rhoi canlyniad i mewn mewn prawf Advantage {#entering-an-advantage-score}
+
+Chwaraeir prawf fel Advantage lle mae **Golf Croquet Advantage** wedi'i dicio yn y ddeialog sy'n ei ychwanegu neu'n ei newid, ar y tab **Profion**. Yna mae pob chwaraewr yn chwarae i'w darged ei hun, felly mae **Ychwanegu sgôr** yn gofyn am y cylchau a wnaeth pob chwaraewr a'r targed yr oedd yn chwarae iddo, yn lle sgôr. Mae dewis y chwaraewyr, ychwanegu'r gêm a chau'r ddeialog yn gweithio fel uchod.
+
+Mae gan bob chwaraewr ei linell ei hun: **Enillydd**, **Cylchau** a **Targed**, yna "a gurodd", yna **Collwr**, **Cylchau** a **Targed**. Mae angen y pedwar rhif, ac maent yn gyfanrifau: dim mwy o gylchau na'r targed, a tharged o 1 o leiaf. Rhoddir gêm a ataliwyd gan amser i mewn yn yr un ffordd, â'r cylchau a wnaed erbyn i'r chwarae ddod i ben.
+
+Nid ydych byth yn teipio canran. Mae'r safle'n cyfrifo SF% pob chwaraewr, sef ei gylchau fel canran o'i darged, i'r cyfanrif agosaf, ac yn ei ddangos â'r cylchau a'r targed wrth ei ochr. Mae 5 cylch o darged o 6 yn curo 5 o 8, a ddangosir fel "83% (5/6)" a "63% (5/8)". Yr enillydd yw'r chwaraewr â'r SF% uchaf, ac nid hwnnw yw'r un â'r mwyaf o gylchau bob tro.
+
+Lle mae gan y ddau chwaraewr yr un SF%, fel y mae 3 o 6 a 4 o 8 ill dau'n 50%, teipiwch "w" fach ar ôl cylchau neu darged yr enillydd, fel "3w", i ddweud pwy a enillodd. Dyma'r unig farc a dderbynnir yma, ac fe'i gwrthodir lle mae'r enillydd eisoes ar y blaen. Heb "w" gwrthodir y gêm, ac eithrio mewn prawf sy'n caniatáu canlyniadau cyfartal, lle cedwir hi fel gêm gyfartal.
+
+Mae **Golygu** yn agor y ddeialog â'r cylchau a'r targedau fel y'u teipiwyd.
+
 ## Gemau
 
 Mae dau chwaraewr sy'n cwrdd yn chwarae gêm yr orau o sydd gan y prawf. Y gemau unigol rhyngddynt yw gemau unigol y gêm honno, a gwrthodir gêm unigol rhwng dau chwaraewr y mae eu gêm eisoes wedi'i phenderfynu: mae un ohonynt wedi ennill mwy o gemau unigol nag y gallai'r llall ei ennill o hyd, neu mae pob gêm unigol ohoni wedi'i chwarae.

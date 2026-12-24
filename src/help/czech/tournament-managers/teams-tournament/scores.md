@@ -24,6 +24,18 @@ Pokud se hráči nedají přečíst, dialog to řekne nad poli větou „Hráče
 
 Stiskněte **Přidat hru**. Hra je přidána, dialog řekne která a pole se vyprázdní pro další, protože skóre přicházejí v dávce přečtené z tabule na konci kola. Až budou všechna přidána, stiskněte **Zrušit**.
 
+## Zadání skóre v testu Advantage {#entering-an-advantage-score}
+
+Test se hraje jako Advantage, když je v dialogu, kterým se přidává nebo mění na kartě **Testy**, zaškrtnuto **Advantage golfový kroket**. Každý hráč pak hraje do vlastního cíle, a proto se **Přidat skóre** místo skóre ptá na branky, které každý hráč dal, a na cíl, do kterého hrál. Výběr hráčů, přidání hry i zavření dialogu fungují, jak je popsáno výše.
+
+Každý hráč má vlastní řádek: **Vítěz**, **Branky** a **Cíl**, potom „porazil(a)“, potom **Poražený**, **Branky** a **Cíl**. Potřeba jsou všechna čtyři čísla a jsou to celá čísla: branek nesmí být víc než cíl a cíl je alespoň 1. Hra zastavená časem se zadává stejně, s brankami danými do chvíle, kdy se přestalo hrát.
+
+Procento nikdy nepíšete. Web spočítá SF% každého hráče, tedy jeho branky jako procento jeho cíle, zaokrouhlené na nejbližší celé číslo, a zobrazí ho s brankami a cílem vedle. 5 branek z cíle 6 porazí 5 z 8 a zobrazí se jako „83% (5/6)“ a „63% (5/8)“. Vítězem je hráč s vyšším SF%, a to nemusí být ten, kdo dal víc branek.
+
+Kde mají oba hráči stejné SF%, například 3 z 6 i 4 z 8 je 50%, napište za branky nebo cíl vítěze malé „w“, například „3w“, a tím řeknete, kdo vyhrál. Je to jediná značka, která se tu bere, a odmítne se, když vítěz už vede. Bez „w“ se hra odmítne, kromě testu, který povoluje remízy; tam se uloží jako remíza.
+
+**Upravit** otevře dialog s brankami a cíli tak, jak byly napsány.
+
 ## Zápasy
 
 Dva hráči, kteří se potkají, hrají zápas o nejlepší z počtu her testu. Hry mezi nimi jsou hrami tohoto zápasu a hra mezi dvěma hráči, jejichž zápas je již rozhodnutý, je odmítnuta: jeden z nich vyhrál víc her, než kolik by druhý ještě mohl vyhrát, nebo se odehrály všechny hry.

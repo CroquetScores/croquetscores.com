@@ -24,6 +24,20 @@ Om dialogrutan inte kan läsa tävlingens spelare säger den "Spelarna kunde int
 
 Det som inte godtas sägs under det fält det gäller: en vinnare eller förlorare som inte valts, ett resultat som inte skrivits eller inte börjar med en siffra, samma spelare som båda, en förlorares resultat markerat som vunnet, eller en vinnares resultat lägre än förlorarens. I en utslagning godtas inte två spelare som inte är lottade att mötas, och det sägs ovanför fälten.
 
+## Skriva in ett resultat i en Advantage-tävling {#entering-an-advantage-score}
+
+I en tävling som spelas som **Advantage Golfcroquet** spelar varje spelare till ett eget mål. **Lägg till resultat** frågar därför efter bågarna varje spelare gjorde och målet de spelade till, i stället för poäng. Du väljer spelarna, lägger till partiet och stänger dialogrutan som ovan.
+
+![Dialogrutan Lägg till resultat i en Advantage-tävling, ifylld](images/add-advantage-score-dialog.png)
+
+Varje spelare har en egen rad: **Vinnare**, **Bågar** och **Mål**, sedan "slog", sedan **Förlorare**, **Bågar** och **Mål**. Alla fyra talen behövs, och de är heltal: inte fler bågar än målet, och ett mål på minst 1. Ett parti som stoppas av tiden skrivs in på samma sätt, med de bågar som var gjorda när spelet stoppades.
+
+Du skriver aldrig någon procentsats. Webbplatsen räknar ut varje spelares SF%, bågarna som procent av målet, till närmaste heltal, och visar den med bågarna och målet bredvid. 5 bågar med målet 6 slår 5 med målet 8 och visas som "83% (5/6)" och "63% (5/8)". Vinnaren är spelaren med högst SF%, och det är inte alltid den med flest bågar.
+
+Där båda spelarna har samma SF%, som när 3 av 6 och 4 av 8 båda är 50%, skriver du ett litet "w" efter vinnarens bågar eller mål, som "3w", för att säga vem som vann. Det är den enda markering som godtas här, och den godtas inte där vinnaren redan ligger före. Utan "w" godtas partiet inte, utom i ett block eller en schweizer som tillåter oavgjorda resultat, där det sparas som oavgjort.
+
+**Redigera** öppnar dialogrutan med bågarna och målen som de skrevs.
+
 ## En utslagnings lottning måste fyllas först {#draw-filled-first}
 
 En utslagning spelas först när varje plats i dess lottning har en spelare eller en bye. Till dess förklarar Lägg till resultat varför resultat inte kan läggas till, i stället för att öppna dialogrutan.

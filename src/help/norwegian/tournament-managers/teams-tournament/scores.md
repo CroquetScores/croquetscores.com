@@ -24,6 +24,18 @@ Hvis spillerne ikke kan leses, sier dialogen det over feltene, med «Spillerne k
 
 Trykk på **Legg til parti**. Partiet legges til, dialogen sier hvilket, og feltene tømmes for det neste, siden resultater kommer i en bunke lest av en tavle ved slutten av en økt. Trykk på **Avbryt** når de alle er lagt inn.
 
+## Å skrive inn et resultat i en Advantage-test {#entering-an-advantage-score}
+
+En test spilles som Advantage når det er krysset av for **Advantage Golfcroquet** i dialogen som legger den til eller endrer den, på fanen **Tester**. Da spiller hver spiller til sitt eget mål, så **Legg til resultat** spør om buene hver spiller gikk, og målet de spilte til, i stedet for en poengsum. Du velger spillerne, legger til partiet og lukker dialogen som beskrevet over.
+
+Hver spiller har sin egen linje: **Vinner**, **Buer** og **Mål**, så «slo», så **Taper**, **Buer** og **Mål**. Alle fire tallene trengs, og de er hele tall: ikke flere buer enn målet, og et mål på minst 1. Et parti som stoppes av tiden, legges inn på samme måte, med buene som var gått da spillet stoppet.
+
+Du skriver aldri en prosent. Nettstedet regner ut hver spillers SF%, buene som prosent av målet, til nærmeste hele tall, og viser den med buene og målet ved siden av. 5 buer med mål 6 slår 5 med mål 8, vist som «83% (5/6)» og «63% (5/8)». Vinneren er spilleren med høyest SF%, og det er ikke alltid den med flest buer.
+
+Der begge spillerne har samme SF%, slik både 3 av 6 og 4 av 8 er 50%, skriver du en liten «w» etter vinnerens buer eller mål, som «3w», for å si hvem som vant. Det er det eneste merket som godtas her, og det avvises der vinneren allerede ligger foran. Uten «w» avvises partiet, unntatt i en test som tillater uavgjort, der det beholdes som uavgjort.
+
+**Rediger** åpner dialogen med buene og målene slik de ble skrevet.
+
 ## Kamper
 
 To spillere som møtes, spiller en kamp av testens best av. Partiene mellom dem er partiene i den kampen, og et parti mellom to spillere der kampen allerede er avgjort, avvises: en av dem har vunnet flere partier enn den andre fortsatt kunne vinne, eller hvert parti i den er spilt.

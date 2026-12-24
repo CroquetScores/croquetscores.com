@@ -24,6 +24,20 @@ Os na all y ddeialog ddarllen chwaraewyr y gystadleuaeth, mae'n dweud "Ni ellid 
 
 Dywedir beth a wrthodir o dan y maes y mae'n ymwneud ag ef: enillydd neu gollwr heb ei ddewis, sgôr heb ei theipio neu nad yw'n dechrau â digid, yr un chwaraewr fel y ddau, sgôr collwr wedi'i marcio fel un a enillwyd, neu sgôr enillydd y tu ôl i sgôr y collwr. Mewn cystadleuaeth cnoc-owt, gwrthodir dau chwaraewr nad ydynt wedi'u tynnu i gwrdd uwchben y meysydd.
 
+## Rhoi canlyniad i mewn mewn cystadleuaeth Advantage {#entering-an-advantage-score}
+
+Mewn cystadleuaeth a chwaraeir fel **Golf Croquet Advantage**, mae pob chwaraewr yn chwarae i'w darged ei hun. Felly mae **Ychwanegu sgôr** yn gofyn am y cylchau a wnaeth pob chwaraewr a'r targed yr oedd yn chwarae iddo, yn lle sgôr. Mae dewis y chwaraewyr, ychwanegu'r gêm a chau'r ddeialog yn gweithio fel uchod.
+
+![Y ddeialog Ychwanegu sgôr mewn cystadleuaeth Advantage, wedi'i llenwi](images/add-advantage-score-dialog.png)
+
+Mae gan bob chwaraewr ei linell ei hun: **Enillydd**, **Cylchau** a **Targed**, yna "a gurodd", yna **Collwr**, **Cylchau** a **Targed**. Mae angen y pedwar rhif, ac maent yn gyfanrifau: dim mwy o gylchau na'r targed, a tharged o 1 o leiaf. Rhoddir gêm a ataliwyd gan amser i mewn yn yr un ffordd, â'r cylchau a wnaed erbyn i'r chwarae ddod i ben.
+
+Nid ydych byth yn teipio canran. Mae'r safle'n cyfrifo SF% pob chwaraewr, sef ei gylchau fel canran o'i darged, i'r cyfanrif agosaf, ac yn ei ddangos â'r cylchau a'r targed wrth ei ochr. Mae 5 cylch o darged o 6 yn curo 5 o 8, a ddangosir fel "83% (5/6)" a "63% (5/8)". Yr enillydd yw'r chwaraewr â'r SF% uchaf, ac nid hwnnw yw'r un â'r mwyaf o gylchau bob tro.
+
+Lle mae gan y ddau chwaraewr yr un SF%, fel y mae 3 o 6 a 4 o 8 ill dau'n 50%, teipiwch "w" fach ar ôl cylchau neu darged yr enillydd, fel "3w", i ddweud pwy a enillodd. Dyma'r unig farc a dderbynnir yma, ac fe'i gwrthodir lle mae'r enillydd eisoes ar y blaen. Heb "w" gwrthodir y gêm, ac eithrio mewn bloc neu Swisaidd sy'n caniatáu canlyniadau cyfartal, lle cedwir hi fel gêm gyfartal.
+
+Mae **Golygu** yn agor y ddeialog â'r cylchau a'r targedau fel y'u teipiwyd.
+
 ## Rhaid llenwi siart cystadleuaeth cnoc-owt yn gyntaf {#draw-filled-first}
 
 Chwaraeir cystadleuaeth cnoc-owt dim ond unwaith y bydd gan bob lle yn ei siart chwaraewr neu bye. Hyd hynny, mae Ychwanegu canlyniad yn egluro pam na ellir ychwanegu canlyniadau yn hytrach nag agor y ddeialog.

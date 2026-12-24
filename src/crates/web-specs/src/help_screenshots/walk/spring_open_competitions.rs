@@ -74,9 +74,14 @@ impl Walk {
         self.shoot(STANDARD, "competitions-tab", self.panel()).await
     }
 
-    // A competition's page, reached by its name on the Competitions tab.
+    // A competition's page of the Spring Open.
     pub(super) async fn open(&self, name: &str) -> Step {
-        self.goto(SPRING_OPEN).await?;
+        self.open_in(SPRING_OPEN, name).await
+    }
+
+    // A competition's page, reached by its name on the Competitions tab of `tournament`.
+    pub(super) async fn open_in(&self, tournament: &str, name: &str) -> Step {
+        self.goto(tournament).await?;
         Self::click(&self.tab("admin.view.competitions")).await?;
         Self::click(
             &self
@@ -185,8 +190,10 @@ impl Walk {
         Ok(())
     }
 
+    // The Edit of a score's own row, since the competition's heading has an Edit before it, which
+    // opens the competition's dialog.
     pub(super) async fn edit_score(&mut self) -> Step {
-        Self::click(&self.button("admin.scores.edit").first()).await?;
+        Self::click(&self.row_button("26tp", "admin.scores.edit")).await?;
         self.wait_for(DIALOG).await?;
         self.shoot(STANDARD, "edit-score-dialog", self.dialog())
             .await?;

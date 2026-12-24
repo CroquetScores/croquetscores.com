@@ -18,9 +18,9 @@ Blok se ptá, z kolika her se každý zápas hraje (**Nejlepší z**), v kolika 
 
 **Nejlepší z** začíná na 1. Nejlepší ze 3 vyhraje ten, kdo vyhraje dvě hry. Může to být sudé číslo, protože v bloku se hráč řadí podle her, které vyhraje, a zápas o dvou hrách rozdělených jedna ku jedné je výsledek jako každý jiný.
 
-**Kola** je, kolikrát se každá dvojice hráčů v bloku potká, s jedním zápasem v každém kole. Začíná na **Jednou každý s každým**, což je téměř vždy to, co blok chce: každý hráč hraje s každým jiným jednou. **Dvakrát každý s každým** nebo **Třikrát každý s každým** zvolte jen u bloku, ve kterém se potkávají znovu, celkem dvakrát nebo třikrát. Blok, který se už hraje na více než tři kola, nemá vybranou žádnou z těchto tří možností a svá kola si ponechá, pokud některou nezvolíte.
+**Kola** je, kolikrát se každá dvojice hráčů v bloku potká, s jedním zápasem v každém kole. Začíná na **Jednou každý s každým**, což je téměř vždy to, co blok chce: každý hráč hraje s každým jiným jednou. **Dvakrát každý s každým** nebo **Třikrát každý s každým** zvolte jen u bloku, ve kterém se potkávají znovu, celkem dvakrát nebo třikrát.
 
-**Rozhodování shody** je, jak se rozliší hráči, kteří vyhráli stejný podíl svých zápasů. Jsou tři způsoby a bloky jednoho turnaje mohou používat různé, protože pravidla se liší. **Rozdíl her, poté rozdíl branek, poté vzájemný zápas** je způsob, jakým se bloky řadily vždy, a je to, na čem nový blok začíná: hráči se stejným počtem vyhraných zápasů se rozliší podle rozdílu her, ti, kteří jsou stále shodní, podle rozdílu branek a ti, kteří jsou stále shodní, podle vzájemného zápasu mezi nimi. Kde je každý zápas jednou hrou, rozdíl her se vynechává. **Vzájemný zápas** hledí jen na zápasy, které shodní hráči odehráli mezi sebou. **Jiné** je pro pravidla, která web nezná, a nerozliší nikoho. Hráči, které nelze rozlišit, sdílejí místo, zobrazené jako =2, a stránka pod mřížkou říká, jak se shodní hráči rozlišují.
+**Rozhodování shody** je, jak se rozliší hráči, kteří vyhráli stejný podíl svých zápasů. Jsou tři způsoby a bloky jednoho turnaje mohou používat různé, protože pravidla se liší. **Rozdíl her, poté rozdíl branek, poté vzájemný zápas** je způsob, jakým se bloky řadily vždy, a je to, na čem nový blok začíná: hráči se stejným počtem vyhraných zápasů se rozliší podle rozdílu her, ti, kteří jsou stále shodní, podle rozdílu branek a ti, kteří jsou stále shodní, podle vzájemného zápasu mezi nimi. Kde je každý zápas jednou hrou, rozdíl her se vynechává. V soutěži, kde je zaškrtnuto **Advantage golfový kroket**, zní tato volba **Rozdíl her, poté rozdíl SF%, poté vzájemný zápas**, protože místo rozdílu branek se bere rozdíl SF%, tedy procentní body, které hráč získal, minus ty, které získali soupeři proti němu. **Vzájemný zápas** hledí jen na zápasy, které shodní hráči odehráli mezi sebou. **Jiné** je pro pravidla, která web nezná, a nerozliší nikoho. Hráči, které nelze rozlišit, sdílejí místo, zobrazené jako =2, a stránka pod mřížkou říká, jak se shodní hráči rozlišují.
 
 ![Dialog Přidat soutěž pro blok](images/add-competition-block.png)
 
@@ -50,15 +50,17 @@ U pavouka, který už je přidán, **Upravit** ukazuje stejné tlačítko a pavo
 
 ### Jak se hraje a počítá
 
-Každý druh se pod svým tvarem ptá na stejné čtyři věci.
+Každý druh se pod svým tvarem ptá, jak se hraje a počítá.
+
+**Advantage golfový kroket.** Zjišťuje se jen v Golfovém kroketu, a to tam, kde to web nabízí. Zaškrtněte u soutěže, v níž každý hráč hraje do vlastního cíle, takže se každé skóre zadává jako branky a cíl a počítá se jako procento: viz [Zadání skóre v soutěži Advantage](scores.md#entering-an-advantage-score). Soutěž Advantage se nehraje zároveň s handicapy a nepočítá se do světových žebříčků, takže po zaškrtnutí tyto dvě otázky zmizí, a když zaškrtnete **Hraje se s handicapy**, zmizí tato. Jakmile je v soutěži uložena hra, včetně archivovaných a skrečovaných, nelze ji na Advantage ani zpět přepnout.
 
 **Hraje se s handicapy.** Zaškrtněte u soutěže hrané s handicapy.
 
 **Povoluje remízy.** Zaškrtněte tam, kde hra může skončit tak, že nikdo z hráčů není vítěz. Většina soutěží to nepovoluje. Kde je zaškrtnuto, skóre zadané se stejnými body a bez značky se uloží jako remíza; kde ne, hra se stejnými body musí říct, kdo ji vyhrál, značkou za skóre vítěze, například „6w“. Zápas v pavouku má vždy vítěze, takže remizovaná hra žádný nerozhodne.
 
-**Počítá se do světových žebříčků.** Zjišťuje se jen tam, kde se to dá započítat: soutěž v Asociačním kroketu nebo Golfovém kroketu, která se nehraje s handicapy a nepovoluje remízy. Na začátku je zaškrtnuto, takže u soutěže, která se počítat nemá, odškrtněte.
+**Počítá se do světových žebříčků.** Zjišťuje se jen tam, kde se to dá započítat: soutěž v Asociačním kroketu nebo Golfovém kroketu, která se nehraje jako Advantage ani s handicapy a nepovoluje remízy. Na začátku je zaškrtnuto, takže u soutěže, která se počítat nemá, odškrtněte.
 
-**Nejvyšší počet branek.** Nejvyšší počet branek, do kolika se hra v soutěži hraje, celé číslo alespoň 1. Začíná na obvyklém pro sport, 26, nebo 13 v Golfovém kroketu, takže změňte u soutěže hrané kratší, například blok her o 14 brankách. Vyprázdněte u soutěže, jejíž hry se nehrají do počtu branek. Soutěž hraná do jiného než obvyklého počtu to říká na své veřejné stránce, jako „Počet branek ve hře: 14“.
+**Nejvyšší počet branek.** Nejvyšší počet branek, do kolika se hra v soutěži hraje, celé číslo alespoň 1. Začíná na obvyklém pro sport, 26, nebo 13 v Golfovém kroketu, takže změňte u soutěže hrané kratší, například blok her o 14 brankách. Vyprázdněte u soutěže, jejíž hry se nehrají do počtu branek. Soutěž hraná do jiného než obvyklého počtu to říká na své veřejné stránce, jako „Počet branek ve hře: 14“. Soutěž Advantage to neříká, protože každý hráč má vlastní cíl.
 
 ### Přidání několika najednou
 

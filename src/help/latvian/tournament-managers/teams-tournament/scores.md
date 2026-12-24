@@ -24,6 +24,18 @@ Ja spēlētājus nevar nolasīt, dialogs to saka virs laukiem ar "Spēlētājus 
 
 Nospiediet **Pievienot partiju**. Partija tiek pievienota, dialogs saka, kura, un lauki tiek iztukšoti nākamajai, jo rezultāti nāk kopā, nolasīti no dēļa sesijas beigās. Kad tie visi ir ievadīti, nospiediet **Atcelt**.
 
+## Rezultāta ievadīšana Advantage testā {#entering-an-advantage-score}
+
+Tests tiek spēlēts kā Advantage, ja dialogā, kas to pievieno vai maina cilnē **Testi**, ir atzīmēts **Advantage golfa krokets**. Tad katrs spēlētājs spēlē līdz savam mērķim, tāpēc **Pievienot rezultātu** rezultāta vietā prasa vārtiņus, ko katrs spēlētājs guvis, un mērķi, līdz kuram viņš spēlēja. Spēlētāju izvēle, partijas pievienošana un dialoga aizvēršana notiek tāpat kā iepriekš aprakstīts.
+
+Katram spēlētājam ir sava rinda: **Uzvarētājs**, **Vārtiņi** un **Mērķis**, tad "uzvarēja", tad **Zaudētājs**, **Vārtiņi** un **Mērķis**. Vajadzīgi visi četri skaitļi, un tie ir veseli skaitļi: vārtiņu nav vairāk par mērķi, un mērķis ir vismaz 1. Laika dēļ apturēta partija tiek ievadīta tāpat, ar vārtiņiem, kas bija gūti, kad spēle tika apturēta.
+
+Procentu jūs nekad nerakstāt. Vietne aprēķina katra spēlētāja SF%, viņa vārtiņus kā procentu no viņa mērķa, noapaļotu līdz tuvākajam veselajam skaitlim, un rāda to ar vārtiņiem un mērķi blakus. 5 vārtiņi no mērķa 6 uzvar 5 no 8, un tie tiek rādīti kā "83% (5/6)" un "63% (5/8)". Uzvarētājs ir spēlētājs ar augstāko SF%, un tas ne vienmēr ir tas, kuram vairāk vārtiņu.
+
+Ja abiem spēlētājiem ir vienāds SF%, piemēram, gan 3 no 6, gan 4 no 8 ir 50%, aiz uzvarētāja vārtiņiem vai mērķa ierakstiet mazo "w", piemēram, "3w", lai pateiktu, kurš uzvarēja. Tā ir vienīgā atzīme, ko šeit pieņem, un tā tiek noraidīta, ja uzvarētājs jau ir priekšā. Bez "w" partija tiek noraidīta, izņemot testā, kas pieļauj neizšķirtus rezultātus; tur tā tiek saglabāta kā neizšķirta.
+
+**Labot** atver dialogu ar vārtiņiem un mērķiem tā, kā tie tika ierakstīti.
+
 ## Mači
 
 Divi spēlētāji, kas tiekas, spēlē mačus, kuru formāts ir testa "labākais no". Partijas starp viņiem ir šī mača partijas, un partija starp diviem spēlētājiem, kuru mačs jau ir izšķirts, tiek atteikta: viens no viņiem ir uzvarējis vairāk partiju, nekā otrs vēl varētu uzvarēt, vai ir nospēlēta katra tā partija.
