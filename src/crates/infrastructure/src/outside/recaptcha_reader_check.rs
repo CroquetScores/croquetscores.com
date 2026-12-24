@@ -1,4 +1,4 @@
-//! Judging whether whoever is registering is a person, with reCAPTCHA v3. Google's script runs in
+//! Judging whether whoever sent a form is a person, with reCAPTCHA v3. Google's script runs in
 //! the reader's browser and hands the form a token; this sends that token to Google with the site's
 //! secret key, and Google answers with a score between 0 and 1: how likely it thinks it is that a
 //! person rather than a program filled the form in.
@@ -20,15 +20,17 @@ use crate::outside::outside_answer::read_at_most;
 pub const RECAPTCHA_SITE_VERIFY: &str = "https://www.google.com/recaptcha/api/siteverify";
 
 /// How long to wait for it: long enough for Google on a slow day, and short enough that a reader
-/// registering is not left waiting on it rather than told to try again.
+/// sending a form is not left waiting on it rather than told to try again.
 pub const DEFAULT_WAIT: Duration = Duration::from_secs(3);
 
 /// The score at and above which a reader is taken to be a person.
 pub const PERSON_SCORE: f64 = 0.5;
 
-/// What the token is minted for, and what Google's answer has to say it was for. An answer for
-/// something else is an answer about another form, replayed here.
-pub const REGISTERING: &str = "register";
+/// The longest a token may be and still be one of Google's, in bytes. Theirs are a few thousand, and
+/// this leaves room for them to grow. Google answers a request far too large with a failure, which
+/// is no judgement, so a longer one is not sent: a caller that lets a reader nobody could judge
+/// through would otherwise be got past by sending one.
+pub const LONGEST_TOKEN: usize = 16 * 1024;
 
 // The most of an answer that is read. One of Google's is a few hundred bytes; an answer that runs
 // on past this is not one, and is not read to its end to find out.
@@ -94,16 +96,21 @@ impl RecaptchaReaderCheck {
         })
     }
 
-    /// What to make of whoever sent a form carrying `token`.
+    /// What to make of whoever sent a form carrying `token`, which has to have been minted for
+    /// `action`: an answer for something else is an answer about another form, replayed here.
     ///
     /// # Errors
     ///
     /// `RecaptchaReaderCheck.Unreachable` when Google could not be reached, so that a reader nobody
     /// judged is neither let through nor turned away here.
-    pub async fn judge(&self, token: Option<&str>) -> Result<Judgement, Refused> {
+    pub async fn judge(&self, token: Option<&str>, action: &str) -> Result<Judgement, Refused> {
         let Some(token) = token.filter(|token| !token.trim().is_empty()) else {
             return Ok(Judgement::NoJudgement);
         };
+
+        if token.len() > LONGEST_TOKEN {
+            return Ok(Judgement::NotAPerson);
+        }
 
         let answer = self.ask(token).await?;
 
@@ -115,7 +122,7 @@ impl RecaptchaReaderCheck {
         }
         // An answer for another form says nothing about this one, however good its score, so it is
         // worth no more than no answer at all.
-        if answer.get("action").and_then(Value::as_str) != Some(REGISTERING) {
+        if answer.get("action").and_then(Value::as_str) != Some(action) {
             return Ok(Judgement::NotAPerson);
         }
         // A score that is not a number is no score.

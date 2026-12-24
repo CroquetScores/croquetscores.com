@@ -10,10 +10,10 @@ The site sets a cookie to keep you signed in, and others to remember what you ch
 
 A browser that refuses cookies can still read a tournament. It will forget your choices, and which notes you have read, at each visit, and it cannot stay signed in.
 
-## Registering needs scripting
+## Registering, and asking for a way back in, need scripting
 
-Registering is the one place scripting is needed. The site asks Google's reCAPTCHA to tell a person from a program, and that runs as a script in your browser. If scripting is off when you open the register page, you are sent to a page that says so, before you have filled anything in. Switch scripting on for this site, then go **Back to registering**.
+Scripting is needed to register, and to ask for a way back into an account you cannot sign in to. The site asks Google's reCAPTCHA to tell a person from a program, and that runs as a script in your browser. If scripting is off when you open either page, you are sent to a page that says so, before you have filled anything in. Switch scripting on for this site, then go **Back to registering** or **Back to asking for a way back in**.
 
-Asking for a way back into an account you cannot sign in to does not need scripting.
+Setting a new password from the link you are emailed does not need scripting.
 
 Next: back to [Help for readers](index.md).

@@ -5,6 +5,7 @@ use std::net::{IpAddr, Ipv6Addr};
 use cucumber::{given, then};
 
 use crate::support::asking::headers::telling;
+use crate::support::browsing::browser::with_scripting;
 use crate::support::locales::languages::unmarked;
 use crate::support::locales::words::words_for;
 use crate::support::running::control::say_ways_back_were_asked;
@@ -48,6 +49,8 @@ async fn it_is_counted_as_coming_from(world: &mut WebWorld, ip_address: String) 
     if !chain.is_empty() {
         telling(world, "x-forwarded-for", &chain).await;
     }
+    // The page sends a reader without scripting away before they can ask.
+    with_scripting(world, None).await;
     let page = world.page();
     page.goto(&format!("{}/account/forgot-password", world.base_url), None)
         .await

@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::outside::recaptcha_reader_check::{
-    Judgement, RecaptchaReaderCheck,
+    Judgement, LONGEST_TOKEN, RecaptchaReaderCheck,
 };
 use cucumber::{World, given, then, when};
 use fake_recaptcha::{Answering, Asked, FakeRecaptcha};
@@ -22,6 +22,24 @@ const SCENARIOS_WAIT: Duration = Duration::from_millis(500);
 /// What the scenarios' site sends as its secret key. It is nobody's: what matters is that whatever
 /// the check was given is what Google is sent.
 const SITE_SECRET_KEY: &str = "the scenarios' secret key";
+
+/// What Google is told each form is, by what the scenarios call it. Signing in is one the site does
+/// not guard, and so one no answer should be for.
+///
+/// # Panics
+///
+/// Where `form` is none the scenarios speak of.
+fn action_of(form: &str) -> &'static str {
+    match form {
+        "registering" => "register",
+        "asking for a way back in" => "forgot_password",
+        "signing in" => "signIn",
+        other => panic!("{other:?} is no form the scenarios speak of."),
+    }
+}
+
+/// The form judged where a scenario does not say which, since it is about something else.
+const ANY_FORM: &str = "registering";
 
 #[derive(Debug, Default, World)]
 struct Judging {
@@ -48,9 +66,9 @@ impl Judging {
     /// # Panics
     ///
     /// Where no fake of reCAPTCHA, with the check in front of it, has been started.
-    async fn judge(&mut self, token: Option<&str>) {
+    async fn judge(&mut self, token: Option<&str>, form: &str) {
         let check = self.check.as_ref().expect("There is no fake of reCAPTCHA.");
-        match check.judge(token).await {
+        match check.judge(token, action_of(form)).await {
             Ok(judgement) => self.judgement = Some(judgement),
             Err(refusal) => self.refusal = Some(refusal),
         }
@@ -116,15 +134,19 @@ fn recaptcha_scores(world: &mut Judging, token: String, score: f64) {
     world.fake().scores(token, score);
 }
 
-/// Has the fake say the answer was for signing in.
+/// Has the fake say the answer was for `form`.
 ///
 /// # Panics
 ///
-/// Where no fake of reCAPTCHA has been started, or where a lock on what the fake was told has been
-/// poisoned by a panic while it was held.
-#[given(expr = "reCAPTCHA says the answer was for signing in")]
-fn the_answer_was_for_signing_in(world: &mut Judging) {
-    world.fake().says_the_answer_was_for("signIn");
+/// Where no fake of reCAPTCHA has been started, or `form` is none the scenarios speak of, or where
+/// a lock on what the fake was told has been poisoned by a panic while it was held.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[given(regex = r"^reCAPTCHA says the answer was for (.+)$")]
+fn the_answer_was_for(world: &mut Judging, form: String) {
+    world.fake().says_the_answer_was_for(action_of(&form));
 }
 
 /// Has the fake refuse `token`.
@@ -193,7 +215,64 @@ fn answers_with_a_page(world: &mut Judging) {
 /// Where no fake of reCAPTCHA, with the check in front of it, has been started.
 #[when(expr = "{string} is judged")]
 async fn is_judged(world: &mut Judging, token: String) {
-    world.judge(Some(&token)).await;
+    world.judge(Some(&token), ANY_FORM).await;
+}
+
+/// Has the check judge `token`, sent with `form`.
+///
+/// # Panics
+///
+/// Where no fake of reCAPTCHA, with the check in front of it, has been started, or `form` is none
+/// the scenarios speak of.
+#[when(regex = r#"^"([^"]*)" is judged for (.+)$"#)]
+async fn is_judged_for(world: &mut Judging, token: String, form: String) {
+    world.judge(Some(&token), &form).await;
+}
+
+/// Has the fake score the longest token the check takes for one of Google's at `score`.
+///
+/// # Panics
+///
+/// Where no fake of reCAPTCHA has been started, or where a lock on what the fake was told has been
+/// poisoned by a panic while it was held.
+#[given(expr = "reCAPTCHA scores the longest token that could be Google's at {float}")]
+fn recaptcha_scores_the_longest_token(world: &mut Judging, score: f64) {
+    world.fake().scores("t".repeat(LONGEST_TOKEN), score);
+}
+
+/// Has the check judge the longest token it takes for one of Google's.
+///
+/// # Panics
+///
+/// Where no fake of reCAPTCHA, with the check in front of it, has been started.
+#[when(expr = "the longest token that could be Google's is judged")]
+async fn the_longest_token_is_judged(world: &mut Judging) {
+    world
+        .judge(Some(&"t".repeat(LONGEST_TOKEN)), ANY_FORM)
+        .await;
+}
+
+/// Has the check judge a token one longer than it takes for one of Google's.
+///
+/// # Panics
+///
+/// Where no fake of reCAPTCHA, with the check in front of it, has been started.
+#[when(expr = "a token too long to be Google's is judged")]
+async fn a_token_too_long_is_judged(world: &mut Judging) {
+    world
+        .judge(Some(&"t".repeat(LONGEST_TOKEN + 1)), ANY_FORM)
+        .await;
+}
+
+/// Checks reCAPTCHA was asked nothing.
+///
+/// # Panics
+///
+/// Where it was asked, or no fake of it has been started, or a lock on what it was told has been
+/// poisoned.
+#[then(expr = "reCAPTCHA was sent nothing")]
+fn was_sent_nothing(world: &mut Judging) {
+    assert_eq!(world.fake().asked().len(), 0);
 }
 
 /// Has the check judge a reader who sent no token.
@@ -203,7 +282,7 @@ async fn is_judged(world: &mut Judging, token: String) {
 /// Where no fake of reCAPTCHA, with the check in front of it, has been started.
 #[when(expr = "no token is judged")]
 async fn no_token_is_judged(world: &mut Judging) {
-    world.judge(None).await;
+    world.judge(None, ANY_FORM).await;
 }
 
 // What was made of the reader ---------------------------------------------

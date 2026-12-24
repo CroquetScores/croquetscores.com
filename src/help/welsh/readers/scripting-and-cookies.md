@@ -10,10 +10,10 @@ Mae'r safle'n gosod cwci i'ch cadw wedi mewngofnodi, ac eraill i gofio'r hyn a d
 
 Gall porwr sy'n gwrthod cwcis ddarllen twrnamaint o hyd. Bydd yn anghofio eich dewisiadau, a pha nodiadau rydych wedi'u darllen, ym mhob ymweliad, ac ni all eich cadw wedi mewngofnodi.
 
-## Mae cofrestru angen sgriptio
+## Mae cofrestru a gofyn am ffordd yn ôl i mewn angen sgriptio
 
-Cofrestru yw'r unig le y mae angen sgriptio. Mae'r safle'n gofyn i Google reCAPTCHA wahaniaethu person oddi wrth raglen, ac mae hynny'n rhedeg fel sgript yn eich porwr. Os bydd sgriptio wedi'i ddiffodd pan fyddwch yn agor y dudalen gofrestru, cewch eich anfon i dudalen sy'n dweud hynny, cyn i chi lenwi dim. Trowch sgriptio ymlaen ar gyfer y safle hwn, yna ewch **Yn ôl at gofrestru**.
+Mae angen sgriptio i gofrestru, ac i ofyn am ffordd yn ôl i gyfrif na allwch fewngofnodi iddo. Mae'r safle'n gofyn i Google reCAPTCHA wahaniaethu person oddi wrth raglen, ac mae hynny'n rhedeg fel sgript yn eich porwr. Os bydd sgriptio wedi'i ddiffodd pan fyddwch yn agor un o'r ddwy dudalen, cewch eich anfon i dudalen sy'n dweud hynny, cyn i chi lenwi dim. Trowch sgriptio ymlaen ar gyfer y safle hwn, yna ewch **Yn ôl at gofrestru** neu **Yn ôl at ofyn am ffordd i mewn**.
 
-Nid oes angen sgriptio i ofyn am ffordd yn ôl i gyfrif na allwch fewngofnodi iddo.
+Nid oes angen sgriptio i osod cyfrinair newydd o'r ddolen a gewch drwy e-bost.
 
 Nesaf: yn ôl i [Cymorth i ddarllenwyr](index.md).

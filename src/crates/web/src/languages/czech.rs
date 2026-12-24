@@ -303,6 +303,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("javaScriptRequired.title", "Je potřeba skriptování"),
     ("javaScriptRequired.explanation", "Registrace vyžaduje zapnuté skriptování pro tento web, aby se dalo ověřit, že se registruje člověk. Zapněte ho a zaregistrujte se znovu."),
     ("javaScriptRequired.register", "Zpět k registraci"),
+    ("javaScriptRequired.forgotPassword.explanation", "Žádost o cestu zpět vyžaduje zapnuté skriptování pro tento web, aby se dalo ověřit, že žádá člověk. Zapněte ho a požádejte znovu."),
+    ("javaScriptRequired.forgotPassword.back", "Zpět k žádosti o cestu zpět"),
     ("javaScriptRequired.home", "Zpět na {siteName}"),
 
     ("errors.backHome", "Zpět na {siteName}"),

@@ -211,6 +211,14 @@ Feature: Registering an account
       When a registration for "someone@example.com" arrives without reCAPTCHA's judgement
       Then the java script required page is shown
 
+    Scenario: A reader whose browser gets no answer from Google's script is sent to be told why
+      Given a viewport 1200 pixels wide
+      And the register page is open with scripting on
+      And Google's script never answers
+      And the register form is filled in for "someone@example.com"
+      When the dialog is submitted
+      Then the java script required page is shown
+
     Scenario: Nothing is recorded of a registration without a judgement
       Given a viewport 1200 pixels wide
       When a registration for "someone@example.com" arrives without reCAPTCHA's judgement

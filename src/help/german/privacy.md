@@ -111,7 +111,7 @@ Die öffentlichen Seiten verwenden die Webanalyse von Cloudflare, die zählt, wi
 
 ### Cookies
 
-Die Website setzt ein Cookie, das Sie angemeldet hält, und weitere, die sich merken, was Sie gewählt haben: die Darstellung, die Sprache, wie Sie Listen sortiert haben, das Land, die Region und die Sportart, nach denen Sie gefiltert haben, die Turniere, die Sie zuletzt geöffnet haben, damit die Startseite sie auflisten kann, die Ansicht eines Wettbewerbs, welche Notizen und Kommentare Sie gelesen haben und was Sie zu den Hinweisen auf Neues gesagt haben. Solange Sie sich mit Google anmelden, behält sie noch eines, bis Sie zurück sind. Sie sind nötig, damit die Website tut, was Sie verlangt haben, und werden nicht benutzt, um Ihnen zu folgen. Beim Registrieren wird Google reCAPTCHA verwendet, um Menschen von Programmen zu unterscheiden; Google betreibt es nach eigenen Bedingungen.
+Die Website setzt ein Cookie, das Sie angemeldet hält, und weitere, die sich merken, was Sie gewählt haben: die Darstellung, die Sprache, wie Sie Listen sortiert haben, das Land, die Region und die Sportart, nach denen Sie gefiltert haben, die Turniere, die Sie zuletzt geöffnet haben, damit die Startseite sie auflisten kann, die Ansicht eines Wettbewerbs, welche Notizen und Kommentare Sie gelesen haben und was Sie zu den Hinweisen auf Neues gesagt haben. Solange Sie sich mit Google anmelden, behält sie noch eines, bis Sie zurück sind. Sie sind nötig, damit die Website tut, was Sie verlangt haben, und werden nicht benutzt, um Ihnen zu folgen. Beim Registrieren und beim Anfordern eines Wegs zurück ins Konto wird Google reCAPTCHA verwendet, um Menschen von Programmen zu unterscheiden; Google betreibt es nach eigenen Bedingungen.
 
 ### Werbung
 

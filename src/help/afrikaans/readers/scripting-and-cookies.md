@@ -10,10 +10,10 @@ Die werf stel 'n koekie om jou aangemeld te hou, en ander om te onthou wat jy ge
 
 'n Blaaier wat koekies weier, kan steeds 'n toernooi lees. Dit sal jou keuses, en watter notas jy gelees het, by elke besoek vergeet, en dit kan nie aangemeld bly nie.
 
-## Registrasie het skrip nodig
+## Registrasie en 'n pad terug in vra het skrip nodig
 
-Registrasie is die enigste plek waar skrip nodig is. Die werf vra Google reCAPTCHA om 'n mens van 'n program te onderskei, en dit loop as 'n skrip in jou blaaier. As skrip af is wanneer jy die registrasiebladsy oopmaak, word jy gestuur na 'n bladsy wat dit sê, voordat jy enigiets ingevul het. Skakel skrip aan vir hierdie werf, en gaan dan **Terug na registrasie**.
+Om te registreer, en om 'n pad terug te vra in 'n rekening waarby jy nie kan aanmeld nie, het skrip nodig. Die werf vra Google reCAPTCHA om 'n mens van 'n program te onderskei, en dit loop as 'n skrip in jou blaaier. As skrip af is wanneer jy een van die twee bladsye oopmaak, word jy gestuur na 'n bladsy wat dit sê, voordat jy enigiets ingevul het. Skakel skrip aan vir hierdie werf, en gaan dan **Terug na registrasie** of **Terug na 'n pad terug in vra**.
 
-Om 'n weg terug in 'n rekening te vra waarby jy nie kan aanmeld nie, het nie skrip nodig nie.
+Om 'n nuwe wagwoord te stel vanaf die skakel wat jy per e-pos kry, het nie skrip nodig nie.
 
 Volgende: terug na [Hulp vir lesers](index.md).

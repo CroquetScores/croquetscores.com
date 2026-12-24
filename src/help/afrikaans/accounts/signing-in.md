@@ -24,7 +24,7 @@ Druk **Wagwoord vergeet?** op die aanmeldbladsy, gee jou e-posadres, en druk **S
 
 Die skakel om 'n nuwe wagwoord te stel werk een keer, en vir 'n uur. Maak dit oop, tik die nuwe wagwoord twee keer, en druk **Stel my nuwe wagwoord**. Wanneer 'n nuwe wagwoord gestel word, word die rekening oral afgemeld, op elke toestel, omdat jy dit dalk stel omdat iemand anders ingekom het. Meld dan aan met die wagwoord wat jy gekies het.
 
-'n Versoek om 'n manier terug in gestuur te kry, is beperk, sodat die bladsy nie gebruik kan word om iemand se inkassie vol te maak nie.
+'n Versoek om 'n manier terug in gestuur te kry, is beperk, sodat die bladsy nie gebruik kan word om iemand se inkassie vol te maak nie. Die bladsy het skrip nodig, soos registrasie. [Skrip en koekies](../readers/scripting-and-cookies.md) sê meer.
 
 ## Afmeld
 

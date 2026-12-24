@@ -65,7 +65,7 @@ use sha2::{Digest, Sha256};
 
 use crate::discovery::web_app_manifest;
 use crate::page::{account_menu, layout, text_size_script};
-use crate::public::accounts::{api_keys, register};
+use crate::public::accounts::{api_keys, recaptcha, register};
 use crate::public::lists::{tournament_lists, year};
 use crate::public::site_pages::help_search_panel;
 use crate::public::tournaments::{commentary, competition_pages, print_pieces};
@@ -84,7 +84,7 @@ const PAGE_SCRIPTS: [&str; 17] = [
     tournament_lists::TO_FOLLOWS_FROM,
     tournament_lists::REGIONS_SCRIPT,
     competition_pages::PRINT_BUTTON_SCRIPT,
-    register::RECAPTCHA_SCRIPT,
+    recaptcha::RECAPTCHA_SCRIPT,
     register::GOOGLE_TERMS_SCRIPT,
     year::MONTHS_SCRIPT,
     commentary::COMMENT_SCRIPT,

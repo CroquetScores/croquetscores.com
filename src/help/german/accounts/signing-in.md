@@ -24,7 +24,7 @@ Drücken Sie auf der Anmeldeseite **Passwort vergessen?**, geben Sie Ihre E-Mail
 
 Der Link zum Festlegen eines neuen Passworts funktioniert einmal und eine Stunde lang. Öffnen Sie ihn, tippen Sie das neue Passwort zweimal ein und drücken Sie **Mein neues Passwort festlegen**. Mit einem neuen Passwort wird das Konto überall abgemeldet, auf jedem Gerät, denn vielleicht legen Sie es fest, weil jemand anderes hineingekommen ist. Melden Sie sich danach mit dem Passwort an, das Sie gewählt haben.
 
-Die Anforderung eines Wegs zurück ins Konto ist begrenzt, damit die Seite nicht dazu benutzt werden kann, jemandes Postfach zu füllen.
+Die Anforderung eines Wegs zurück ins Konto ist begrenzt, damit die Seite nicht dazu benutzt werden kann, jemandes Postfach zu füllen. Für die Seite müssen Skripte eingeschaltet sein, wie für das Registrieren. [Skripte und Cookies](../readers/scripting-and-cookies.md) sagt mehr dazu.
 
 ## Abmelden
 

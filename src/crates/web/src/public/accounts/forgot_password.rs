@@ -9,14 +9,20 @@
 //! written to is limited too, but that is the operation's, and past it the page says what it always
 //! says.
 //!
-//! It needs no scripting and nobody signed in.
+//! Those limits do nothing about a first email to each of many addresses, so the page is guarded by
+//! reCAPTCHA as registering is (`register.rs`), and needs scripting as it does. What differs is an
+//! outage: when Google cannot be reached the asking goes ahead unjudged, held to the limits still,
+//! since suspending it would shut readers out of accounts they already have. A form with no token
+//! is turned away even then, or leaving the token out would be the way round the check.
+//!
+//! It needs nobody signed in.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{Request, State};
-use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, VARY};
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, VARY};
 use axum::http::{Extensions, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -28,8 +34,13 @@ use crate::page::dialog::{Dialog, Field, Kind, Problems, render_dialog};
 use crate::page::form::{Form, Submitted, Typed, submit_form, typed_in};
 use crate::page::layout::{Frame, Shell, encoded_component, render};
 use crate::page::theme::theme_of;
-use crate::public::{PublicPages, minted_request_id, request_id_from};
+use crate::public::accounts::recaptcha::{
+    RECAPTCHA, TOKEN_FIELD, not_a_person, recaptcha_script, token_field,
+};
+use crate::public::site_pages::java_script_required::JAVA_SCRIPT_REQUIRED_FOR_A_WAY_BACK_IN;
+use crate::public::{PublicPages, minted_request_id, report_unreachable, request_id_from};
 use crate::readers::reader::{has_password, reader_known, signed_in};
+use crate::readers::reader_check::{GuardedForm, Judgement};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::requests::trusted_proxy::address_of;
@@ -68,16 +79,42 @@ fn form_for(speaking: &Speaking<'_>, request_id: &str, typed: &Typed) -> Dialog 
         }],
         submit: say("forgotPassword.submit"),
         elsewhere: Vec::new(),
-        hidden: Vec::new(),
+        hidden: vec![token_field()],
         notice: None,
         problems: None,
         alternative: None,
     }
 }
 
+// The form, with the script that asks Google for its token. A reader without scripting cannot be
+// judged, so they are sent to be told so before they fill anything in rather than after.
+fn form_page(pages: &PublicPages, extensions: &Extensions, dialog: &Dialog) -> String {
+    let body = format!(
+        "{}{}",
+        render_dialog(dialog),
+        recaptcha_script(
+            pages.reader_check.site_key(),
+            GuardedForm::AskingForAWayBackIn
+        ),
+    );
+    page_of(
+        pages,
+        extensions,
+        &body,
+        Frame::Bare,
+        Some(JAVA_SCRIPT_REQUIRED_FOR_A_WAY_BACK_IN),
+    )
+}
+
 // The page with `body` in it, drawn in `frame`: the dialog brings its own frame, and what is said
-// once it is sent is read on the panel.
-fn page_of(pages: &PublicPages, extensions: &Extensions, body: &str, frame: Frame) -> String {
+// once it is sent is read on the panel. `without_scripting` is where a reader without it is sent.
+fn page_of(
+    pages: &PublicPages,
+    extensions: &Extensions,
+    body: &str,
+    frame: Frame,
+    without_scripting: Option<&str>,
+) -> String {
     let speaking = speaking_of(extensions);
     let title = speaking.say("forgotPassword.title", &HashMap::new());
     render(
@@ -105,7 +142,7 @@ fn page_of(pages: &PublicPages, extensions: &Extensions, body: &str, frame: Fram
             path: FORGOT_PASSWORD_PATH,
             frame,
             body,
-            without_scripting: None,
+            without_scripting,
             administrator_email_address: &pages.administrator_email_address,
             version: pages.version,
         },
@@ -148,10 +185,7 @@ pub fn register_forgot_password_page(
             let extensions = request.extensions();
             let speaking = speaking_of(extensions);
             let dialog = form_for(&speaking, &minted_request_id(), &Typed::new());
-            sent(
-                StatusCode::OK,
-                page_of(&shown, extensions, &render_dialog(&dialog), Frame::Bare),
-            )
+            sent(StatusCode::OK, form_page(&shown, extensions, &dialog))
         })
         .post(
             move |State(mediator): State<Arc<Mediator>>,
@@ -202,8 +236,37 @@ async fn ask(
         };
         return Ok(sent(
             StatusCode::TOO_MANY_REQUESTS,
-            page_of(pages, extensions, &render_dialog(&held), Frame::Bare),
+            form_page(pages, extensions, &held),
         ));
+    }
+
+    // Judged once it is counted, so that a program turned away over and over is stopped by the
+    // limit, and Google is not asked about it for ever.
+    let judgement = pages
+        .reader_check
+        .judge(
+            GuardedForm::AskingForAWayBackIn,
+            typed.get(TOKEN_FIELD).map(String::as_str),
+        )
+        .await;
+    match judgement {
+        Ok(Judgement::APerson) => {}
+        Ok(Judgement::NotAPerson) => {
+            let refused = not_a_person(dialog, &speaking);
+            return Ok(sent(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                form_page(pages, extensions, &refused),
+            ));
+        }
+        Ok(Judgement::NoJudgement) => {
+            return Ok((
+                StatusCode::SEE_OTHER,
+                [(LOCATION, JAVA_SCRIPT_REQUIRED_FOR_A_WAY_BACK_IN)],
+            )
+                .into_response());
+        }
+        // Let through, where registering is suspended: the page's documentation says why.
+        Err(_) => report_unreachable(mediator, RECAPTCHA, extensions, requested_at).await,
     }
 
     let command = ResetPassword::new(
@@ -214,7 +277,7 @@ async fn ask(
         at,
     )
     .map_err(|refused| Failed(Box::new(refused)))?;
-    let show = |shown: &Dialog| page_of(pages, extensions, &render_dialog(shown), Frame::Bare);
+    let show = |shown: &Dialog| form_page(pages, extensions, shown);
     let submitted = submit_form(
         Form {
             dialog,
@@ -247,6 +310,6 @@ async fn ask(
     );
     Ok(sent(
         StatusCode::OK,
-        page_of(pages, extensions, &body, Frame::Panel),
+        page_of(pages, extensions, &body, Frame::Panel, None),
     ))
 }

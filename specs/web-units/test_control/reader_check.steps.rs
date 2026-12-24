@@ -20,11 +20,11 @@ use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::ports::accounts::breached_passwords::BreachedPasswords;
 use croquetscores_domain::refused::Refused;
 use croquetscores_infrastructure::events::site_events::SiteEvents;
-use croquetscores_web::readers::reader_check::{Judgement, ReaderCheck};
+use croquetscores_web::readers::reader_check::{GuardedForm, Judgement, ReaderCheck};
 use croquetscores_web::serving::server::Application;
 use croquetscores_web::test_control::TEST_CONTROL_HEADER;
 use croquetscores_web::test_control::reader_check::{
-    STAND_IN_SITE_KEY, Service, StandInReaderCheck,
+    STAND_IN_SITE_KEY, Service, StandInReaderCheck, TokenAsked,
 };
 use cucumber::{World, given, then, when};
 use serde_json::json;
@@ -140,12 +140,25 @@ impl ReaderCheckSite {
     /// # Panics
     ///
     /// Where the scenario made no stand-in, or it kept no token `nth`.
-    fn told(&self, nth: usize) -> String {
+    fn told(&self, nth: usize) -> TokenAsked {
         let tokens = self.stand_in().tokens();
         tokens
             .get(nth)
             .cloned()
             .unwrap_or_else(|| panic!("Token {} was not kept, of {tokens:?}.", nth + 1))
+    }
+}
+
+/// The form a scenario names.
+///
+/// # Panics
+///
+/// Where `name` is no form the site guards.
+fn form_called(name: &str) -> GuardedForm {
+    match name {
+        "registering" => GuardedForm::Registering,
+        "asking for a way back in" => GuardedForm::AskingForAWayBackIn,
+        other => panic!("{other:?} is no form the site guards."),
     }
 }
 
@@ -341,7 +354,38 @@ fn the_stand_in_is_put_back(world: &mut ReaderCheckSite) {
 #[given(expr = "the token {string} is judged")]
 #[when(expr = "the token {string} is judged")]
 async fn the_token_is_judged(world: &mut ReaderCheckSite, token: String) {
-    world.judged = Some(world.stand_in().judge(Some(&token)).await);
+    world.judged = Some(
+        world
+            .stand_in()
+            .judge(GuardedForm::Registering, Some(&token))
+            .await,
+    );
+}
+
+/// Has the stand-in judge `form` carrying `token`, and keeps what it judged.
+///
+/// # Panics
+///
+/// Where the scenario made no stand-in, or `form` is no form the site guards.
+#[when(regex = r#"^the token "([^"]*)" is judged for (.+)$"#)]
+async fn the_token_is_judged_for(world: &mut ReaderCheckSite, token: String, form: String) {
+    let form = form_called(&form);
+    world.judged = Some(world.stand_in().judge(form, Some(&token)).await);
+}
+
+/// Checks the first token the stand-in kept was judged for `form`.
+///
+/// # Panics
+///
+/// Where the scenario made no stand-in, or it kept no token, or kept it for another form, or `form`
+/// is no form the site guards.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "cucumber hands a step what it captured by value"
+)]
+#[then(regex = r"^the first token kept was judged for (.+)$")]
+fn the_first_token_kept_was_judged_for(world: &mut ReaderCheckSite, form: String) {
+    assert_eq!(world.told(0).form, form_called(&form));
 }
 
 /// Has the stand-in judge a form carrying no token, and keeps what it judged.
@@ -351,7 +395,7 @@ async fn the_token_is_judged(world: &mut ReaderCheckSite, token: String) {
 /// Where the scenario made no stand-in.
 #[when("a form carrying no token is judged")]
 async fn a_form_carrying_no_token_is_judged(world: &mut ReaderCheckSite) {
-    world.judged = Some(world.stand_in().judge(None).await);
+    world.judged = Some(world.stand_in().judge(GuardedForm::Registering, None).await);
 }
 
 /// Has the site judge a form carrying `token`, with whatever it judges readers with, and keeps what
@@ -363,7 +407,13 @@ async fn a_form_carrying_no_token_is_judged(world: &mut ReaderCheckSite) {
 #[given(expr = "the site judges a form carrying the token {string}")]
 #[when(expr = "the site judges a form carrying the token {string}")]
 async fn the_site_judges_a_form_carrying_the_token(world: &mut ReaderCheckSite, token: String) {
-    world.judged = Some(world.site().reader_check.judge(Some(&token)).await);
+    world.judged = Some(
+        world
+            .site()
+            .reader_check
+            .judge(GuardedForm::Registering, Some(&token))
+            .await,
+    );
 }
 
 /// Has the site judge a form carrying no token, and keeps what it judged.
@@ -373,7 +423,13 @@ async fn the_site_judges_a_form_carrying_the_token(world: &mut ReaderCheckSite, 
 /// Where the site was not started.
 #[when("the site judges a form carrying no token")]
 async fn the_site_judges_a_form_carrying_no_token(world: &mut ReaderCheckSite) {
-    world.judged = Some(world.site().reader_check.judge(None).await);
+    world.judged = Some(
+        world
+            .site()
+            .reader_check
+            .judge(GuardedForm::Registering, None)
+            .await,
+    );
 }
 
 /// Asks the stand-in whether `password` has been breached, and keeps the answer.
@@ -538,7 +594,7 @@ fn the_password_is_told_not_to_have_been_breached(world: &mut ReaderCheckSite) {
 )]
 #[then(expr = "the first token kept is {string}")]
 fn the_first_token_kept_is(world: &mut ReaderCheckSite, token: String) {
-    assert_eq!(world.told(0), token);
+    assert_eq!(world.told(0).token, token);
 }
 
 /// Checks the second token the stand-in kept is `token`.
@@ -553,7 +609,7 @@ fn the_first_token_kept_is(world: &mut ReaderCheckSite, token: String) {
 )]
 #[then(expr = "the second token kept is {string}")]
 fn the_second_token_kept_is(world: &mut ReaderCheckSite, token: String) {
-    assert_eq!(world.told(1), token);
+    assert_eq!(world.told(1).token, token);
 }
 
 /// Checks the stand-in kept no token.
@@ -563,7 +619,7 @@ fn the_second_token_kept_is(world: &mut ReaderCheckSite, token: String) {
 /// Where the scenario made no stand-in, or it kept a token.
 #[then("no token is kept")]
 fn no_token_is_kept(world: &mut ReaderCheckSite) {
-    assert_eq!(world.stand_in().tokens(), Vec::<String>::new());
+    assert_eq!(world.stand_in().tokens(), Vec::<TokenAsked>::new());
 }
 
 /// What the runner carries out of these steps: `test_control/reader_check.feature`, on the runner's

@@ -24,7 +24,7 @@ Clique em **Esqueci a senha?** na página de entrada, informe o seu endereço de
 
 O link para definir uma nova senha funciona uma vez e por uma hora. Abra-o, digite a nova senha duas vezes e clique em **Definir minha nova senha**. Definir uma nova senha desconecta a conta em todos os lugares, em todos os dispositivos, porque você pode estar definindo-a depois de alguém ter entrado na conta. Depois entre com a senha que escolheu.
 
-O pedido de uma forma de voltar a entrar é limitado, para que a página não possa ser usada para encher a caixa de entrada de alguém.
+O pedido de uma forma de voltar a entrar é limitado, para que a página não possa ser usada para encher a caixa de entrada de alguém. A página precisa dos scripts ativados, assim como o cadastro. [Scripts e cookies](../readers/scripting-and-cookies.md) explica melhor.
 
 ## Saindo
 

@@ -11,6 +11,7 @@ pub mod forgot_password;
 pub mod google_offer;
 pub mod new_confirmation_link;
 pub mod profile;
+pub(crate) mod recaptcha;
 pub mod register;
 pub mod registrations_suspended;
 pub mod set_new_password;

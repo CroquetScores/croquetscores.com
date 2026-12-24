@@ -111,7 +111,7 @@ De offentliga sidorna använder Cloudflares webbanalys, som räknar hur ofta sid
 
 ### Kakor
 
-Webbplatsen sätter en kaka för att hålla dig inloggad, och andra för att komma ihåg vad du valde: temat, språket, hur du sorterade listor, landet, regionen och sporten du filtrerade på, turneringarna du nyligen öppnade, så att startsidan kan lista dem, vyn av en tävling, vilka anteckningar och kommentarer du har läst och vad du har sagt om aviseringar om nyheter. När du loggar in med Google sparar den ytterligare en, tills du är tillbaka. De behövs för att webbplatsen ska göra det du bad om och används inte för att följa dig. Vid registrering används Google reCAPTCHA för att skilja människor från program, vilket Google driver under egna villkor.
+Webbplatsen sätter en kaka för att hålla dig inloggad, och andra för att komma ihåg vad du valde: temat, språket, hur du sorterade listor, landet, regionen och sporten du filtrerade på, turneringarna du nyligen öppnade, så att startsidan kan lista dem, vyn av en tävling, vilka anteckningar och kommentarer du har läst och vad du har sagt om aviseringar om nyheter. När du loggar in med Google sparar den ytterligare en, tills du är tillbaka. De behövs för att webbplatsen ska göra det du bad om och används inte för att följa dig. Vid registrering och när någon ber om en väg in används Google reCAPTCHA för att skilja människor från program, vilket Google driver under egna villkor.
 
 ### Reklam
 

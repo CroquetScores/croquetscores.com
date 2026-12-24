@@ -111,7 +111,7 @@ Publiskās lapas izmanto Cloudflare tīmekļa analītiku, kas skaita, cik bieži
 
 ### Sīkdatnes
 
-Vietne iestata sīkdatni, lai jūs paliktu pierakstījies, un citas, lai atcerētos jūsu izvēles: motīvu, valodu, to, kā kārtojāt sarakstus, valsti, reģionu un sporta veidu, pēc kā filtrējāt, turnīrus, ko pēdējā laikā atvērāt, lai sākumlapa varētu tos uzskaitīt, sacensību skatu, kuras piezīmes un reportāžas esat izlasījis, un ko esat teicis par paziņojumiem par jaunumiem. Kamēr pierakstāties ar Google, tā glabā vēl vienu, līdz atgriežaties. Tās ir vajadzīgas, lai vietne darītu to, ko lūdzāt, un netiek izmantotas, lai jums sekotu. Reģistrēšanās izmanto Google reCAPTCHA, lai atšķirtu cilvēkus no programmām, ko Google vada pēc saviem noteikumiem.
+Vietne iestata sīkdatni, lai jūs paliktu pierakstījies, un citas, lai atcerētos jūsu izvēles: motīvu, valodu, to, kā kārtojāt sarakstus, valsti, reģionu un sporta veidu, pēc kā filtrējāt, turnīrus, ko pēdējā laikā atvērāt, lai sākumlapa varētu tos uzskaitīt, sacensību skatu, kuras piezīmes un reportāžas esat izlasījis, un ko esat teicis par paziņojumiem par jaunumiem. Kamēr pierakstāties ar Google, tā glabā vēl vienu, līdz atgriežaties. Tās ir vajadzīgas, lai vietne darītu to, ko lūdzāt, un netiek izmantotas, lai jums sekotu. Reģistrēšanās un ceļa atpakaļ pieprasīšana izmanto Google reCAPTCHA, lai atšķirtu cilvēkus no programmām, ko Google vada pēc saviem noteikumiem.
 
 ### Reklāma
 

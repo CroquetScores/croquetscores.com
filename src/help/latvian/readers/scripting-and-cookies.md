@@ -10,10 +10,10 @@ Vietne iestata sīkdatni, lai jūs paliktu pierakstījies, un citas, lai atcerē
 
 Pārlūks, kas sīkdatnes noraida, tomēr var lasīt turnīru. Tas katrā apmeklējumā aizmirsīs jūsu izvēles un to, kuras piezīmes esat izlasījis, un nevar paturēt jūs pierakstītu.
 
-## Reģistrēšanās prasa skriptus
+## Reģistrēšanās un ceļa atpakaļ pieprasīšana prasa skriptus
 
-Reģistrēšanās ir vienīgā vieta, kur vajadzīgi skripti. Vietne lūdz Google reCAPTCHA atšķirt cilvēku no programmas, un tas darbojas kā skripts jūsu pārlūkā. Ja skripti ir izslēgti, kad atverat reģistrēšanās lapu, jūs tiekat aizsūtīts uz lapu, kas to pasaka, vēl pirms esat kaut ko aizpildījis. Ieslēdziet skriptus šai vietnei, tad dodieties **Atpakaļ uz reģistrēšanos**.
+Skripti vajadzīgi, lai reģistrētos un lai pieprasītu ceļu atpakaļ kontā, kurā nevarat pierakstīties. Vietne lūdz Google reCAPTCHA atšķirt cilvēku no programmas, un tas darbojas kā skripts jūsu pārlūkā. Ja skripti ir izslēgti, kad atverat kādu no šīm divām lapām, jūs tiekat aizsūtīts uz lapu, kas to pasaka, vēl pirms esat kaut ko aizpildījis. Ieslēdziet skriptus šai vietnei, tad dodieties **Atpakaļ uz reģistrēšanos** vai **Atpakaļ uz ceļa atpakaļ pieprasīšanu**.
 
-Ceļa atpakaļ pieprasīšanai kontā, kurā nevarat pierakstīties, skripti nav vajadzīgi.
+Jaunas paroles iestatīšanai no saites, ko saņemat e-pastā, skripti nav vajadzīgi.
 
 Tālāk: atpakaļ uz [Palīdzība lasītājiem](index.md).

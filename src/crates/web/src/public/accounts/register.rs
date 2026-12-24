@@ -49,6 +49,9 @@ use crate::page::form::{Typed, refused_form, typed_in};
 use crate::page::layout::{Frame, Shell, encoded_component, render};
 use crate::page::theme::theme_of;
 use crate::public::accounts::google_offer::{GOOGLE_PATH, refusal_from_google, with_google};
+use crate::public::accounts::recaptcha::{
+    RECAPTCHA, TOKEN_FIELD, not_a_person, recaptcha_script, token_field,
+};
 use crate::public::accounts::registrations_suspended::REGISTRATIONS_SUSPENDED_PATH;
 use crate::public::site_pages::java_script_required::JAVA_SCRIPT_REQUIRED_PATH;
 use crate::public::site_pages::terms_of_use::{
@@ -60,7 +63,7 @@ use crate::public::{
     PublicPages, given_once, minted_request_id, report_unreachable, request_id_from,
 };
 use crate::readers::reader::{has_password, reader_known, signed_in};
-use crate::readers::reader_check::Judgement;
+use crate::readers::reader_check::{GuardedForm, Judgement};
 use crate::requests::body::said_in;
 use crate::requests::requested_at::RequestedAt;
 use crate::serving::errors::Failed;
@@ -69,12 +72,6 @@ use crate::writing::escape::escape;
 
 /// Where the page is.
 pub const REGISTER_PATH: &str = "/account/register";
-
-/// The field reCAPTCHA's script fills in, and the form sends back.
-pub const TOKEN_FIELD: &str = "recaptchaToken";
-
-/// The name reCAPTCHA is told to the administrator by, as their email says it.
-const RECAPTCHA: &str = "reCAPTCHA";
 
 /// The router given, with the page on it: shown, and sent.
 ///
@@ -189,70 +186,12 @@ fn form_for(speaking: &Speaking<'_>, request_id: &str, typed: &Typed, google: Go
         ],
         submit: speaking.say("register.submit", &nothing),
         elsewhere: Vec::new(),
-        // Empty until the script fills it in, and sent empty by a browser that has no script to
-        // fill it: what arrives with nothing in it is a reader nobody judged, which is not the
-        // same as one judged not to be a person.
-        hidden: vec![(TOKEN_FIELD.to_owned(), String::new())],
+        hidden: vec![token_field()],
         notice: None,
         problems: None,
         alternative: offer(speaking, google),
     }
 }
-
-// Google's script, asked for by the page when there is a key to ask it with. It is the one script
-// the public side loads, and the page works without it in every way but this: a reader who does
-// not run it is told so.
-//
-// The token is asked for as the form is sent, not as the page opens. A token lasts two minutes and
-// is good once, so one asked for on arrival would be stale for a reader who took their time, and
-// missing for one who sent the form before it came. A browser in which Google's script never
-// arrived sends the form as it is, with no token, and is told the page needs scripting.
-//
-// The form is held while the token is asked for, and a second press in that time does nothing:
-// sending it again would ask for a second token.
-fn script(site_key: Option<&str>) -> String {
-    let Some(site_key) = site_key else {
-        return String::new();
-    };
-    format!(
-        r#"
-    <script src="https://www.google.com/recaptcha/api.js?render={}"></script>
-    <script data-token-field="{}" data-site-key="{}">{RECAPTCHA_SCRIPT}</script>"#,
-        escape(site_key),
-        escape(TOKEN_FIELD),
-        escape(site_key),
-    )
-}
-
-// What asks Google for a token as the form is sent. The same on every page, so that the policy for
-// what a page may run can name it by its hash (requests/security_headers.rs): the field and the key are
-// given beside it, on its element.
-pub(crate) const RECAPTCHA_SCRIPT: &str = r#"
-      (function () {
-        var said = document.currentScript.dataset;
-        var token = document.getElementsByName(said.tokenField)[0];
-        var form = token.form;
-        var asking = false;
-        form.addEventListener("submit", function (event) {
-          if (typeof grecaptcha === "undefined") return;
-          event.preventDefault();
-          if (asking) return;
-          asking = true;
-          grecaptcha.ready(function () {
-            grecaptcha
-              .execute(said.siteKey, { action: "register" })
-              .then(
-                function (made) { token.value = made; },
-                function () { token.value = ""; },
-              )
-              .then(function () {
-                asking = false;
-                form.submit();
-              });
-          });
-        });
-      })();
-    "#;
 
 // The offer to register with Google carries the box as it is followed, ticked or not as it is
 // then. Without scripting it carries nothing, and the reader is brought back to tick it, which is
@@ -302,7 +241,7 @@ fn show(
     let body = format!(
         "{}{}{}",
         render_dialog(dialog),
-        script(pages.reader_check.site_key()),
+        recaptcha_script(pages.reader_check.site_key(), GuardedForm::Registering),
         google_script(dialog.alternative.is_some()),
     );
     let drawn = render(
@@ -379,7 +318,10 @@ async fn send(
 
     let Ok(judgement) = pages
         .reader_check
-        .judge(typed.get(TOKEN_FIELD).map(String::as_str))
+        .judge(
+            GuardedForm::Registering,
+            typed.get(TOKEN_FIELD).map(String::as_str),
+        )
         .await
     else {
         // Nobody judged, and a registration nobody judged is the thing the check is there to
@@ -393,13 +335,7 @@ async fn send(
         // reader Google will not stand behind.
         Judgement::NoJudgement => return Ok(see_other(JAVA_SCRIPT_REQUIRED_PATH)),
         Judgement::NotAPerson => {
-            let refused = Dialog {
-                problems: Some(Problems {
-                    messages: vec![speaking.say("Registration.NotAPerson", &HashMap::new())],
-                    autofocus: true,
-                }),
-                ..dialog
-            };
+            let refused = not_a_person(dialog, &speaking);
             return Ok(show(
                 pages,
                 extensions,

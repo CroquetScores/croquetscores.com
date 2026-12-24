@@ -303,6 +303,8 @@ const WRITTEN: &[(&str, &str)] = &[
     ("javaScriptRequired.title", "Nepieciešami skripti"),
     ("javaScriptRequired.explanation", "Reģistrēšanās prasa, lai šai vietnei būtu ieslēgti skripti, lai varētu pārbaudīt, ka reģistrētājs ir cilvēks. Ieslēdziet tos un reģistrējieties vēlreiz."),
     ("javaScriptRequired.register", "Atpakaļ uz reģistrēšanos"),
+    ("javaScriptRequired.forgotPassword.explanation", "Lai pieprasītu ceļu atpakaļ, šai vietnei jābūt ieslēgtiem skriptiem, lai varētu pārbaudīt, ka pieprasītājs ir cilvēks. Ieslēdziet tos un pieprasiet vēlreiz."),
+    ("javaScriptRequired.forgotPassword.back", "Atpakaļ uz ceļa atpakaļ pieprasīšanu"),
     ("javaScriptRequired.home", "Atpakaļ uz {siteName}"),
 
     ("errors.backHome", "Atpakaļ uz {siteName}"),

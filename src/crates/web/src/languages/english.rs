@@ -459,6 +459,14 @@ const WRITTEN: &[(&str, &str)] = &[
         "Registering needs scripting switched on for this site, so that it can check that whoever is registering is a person. Switch it on, then register again.",
     ),
     ("javaScriptRequired.register", "Back to registering"),
+    (
+        "javaScriptRequired.forgotPassword.explanation",
+        "Asking for a way back in needs scripting switched on for this site, so that it can check that whoever is asking is a person. Switch it on, then ask again.",
+    ),
+    (
+        "javaScriptRequired.forgotPassword.back",
+        "Back to asking for a way back in",
+    ),
     ("javaScriptRequired.home", "Back to {siteName}"),
 
     ("errors.backHome", "Back to {siteName}"),

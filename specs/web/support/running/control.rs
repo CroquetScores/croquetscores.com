@@ -307,13 +307,20 @@ pub async fn tell_recaptcha(said: &RecaptchaSaid) {
     );
 }
 
+#[derive(Deserialize)]
+struct Judged {
+    tokens: Vec<String>,
+    actions: Vec<String>,
+}
+
 /// The tokens the site's reCAPTCHA has been asked to judge.
 pub async fn tokens_judged() -> Vec<String> {
-    #[derive(Deserialize)]
-    struct Tokens {
-        tokens: Vec<String>,
-    }
-    ask("/recaptcha/tokens").await.json::<Tokens>().tokens
+    ask("/recaptcha/tokens").await.json::<Judged>().tokens
+}
+
+/// What each of those tokens was judged as having been asked for, in the same order.
+pub async fn actions_judged() -> Vec<String> {
+    ask("/recaptcha/tokens").await.json::<Judged>().actions
 }
 
 /// What the site keeps of an account: its id, its name, and whether its address is confirmed.

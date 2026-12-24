@@ -24,7 +24,7 @@ Stiskněte **Zapomenuté heslo?** na stránce přihlášení, zadejte svou e-mai
 
 Odkaz pro nastavení nového hesla funguje jednou a hodinu. Otevřete ho, napište nové heslo dvakrát a stiskněte **Nastavit nové heslo**. Nastavení nového hesla odhlásí účet všude, na každém zařízení, protože ho nastavujete možná proto, že se dovnitř dostal někdo jiný. Pak se přihlaste heslem, které jste zvolili.
 
-Žádost o zaslání cesty zpět je omezená, aby se stránka nedala použít k zaplnění něčí schránky.
+Žádost o zaslání cesty zpět je omezená, aby se stránka nedala použít k zaplnění něčí schránky. Stránka potřebuje zapnuté skriptování, stejně jako registrace. Více říká [Skriptování a cookies](../readers/scripting-and-cookies.md).
 
 ## Odhlášení
 

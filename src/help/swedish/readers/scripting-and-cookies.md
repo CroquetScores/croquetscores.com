@@ -10,10 +10,10 @@ Webbplatsen sätter en kaka för att hålla dig inloggad, och andra för att kom
 
 En webbläsare som vägrar kakor kan ändå läsa en turnering. Den glömmer dina val, och vilka anteckningar du har läst, vid varje besök, och den kan inte hålla dig inloggad.
 
-## Att registrera sig kräver JavaScript
+## Att registrera sig och att be om en väg in kräver JavaScript
 
-Att registrera sig är det enda stället där JavaScript behövs. Webbplatsen ber Googles reCAPTCHA skilja en person från ett program, och det körs som JavaScript i din webbläsare. Om JavaScript är avstängt när du öppnar registreringssidan skickas du till en sida som säger det, innan du har fyllt i något. Slå på JavaScript för den här webbplatsen och gå sedan **Tillbaka till registreringen**.
+JavaScript behövs för att registrera sig och för att be om en väg in till ett konto du inte kan logga in på. Webbplatsen ber Googles reCAPTCHA skilja en person från ett program, och det körs som JavaScript i din webbläsare. Om JavaScript är avstängt när du öppnar någon av de två sidorna skickas du till en sida som säger det, innan du har fyllt i något. Slå på JavaScript för den här webbplatsen och gå sedan **Tillbaka till registreringen** eller **Tillbaka till att be om en väg in**.
 
-Att be om ett sätt att komma tillbaka till ett konto du inte kan logga in på kräver inte JavaScript.
+Att skapa ett nytt lösenord från länken du får med e-post kräver inte JavaScript.
 
 Nästa: tillbaka till [Hjälp för läsare](index.md).

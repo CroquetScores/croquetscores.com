@@ -24,7 +24,7 @@ Tryck på **Glömt lösenord?** på inloggningssidan, ange din e-postadress och 
 
 Länken för att ange ett nytt lösenord fungerar en gång, och i en timme. Öppna den, skriv det nya lösenordet två gånger och tryck på **Spara mitt nya lösenord**. När du anger ett nytt lösenord loggas kontot ut överallt, på alla enheter, eftersom du kanske gör det för att någon annan har tagit sig in. Logga sedan in med det lösenord du valde.
 
-Att be om en väg tillbaka in är begränsat, så att sidan inte kan användas för att fylla någons inkorg.
+Att be om en väg tillbaka in är begränsat, så att sidan inte kan användas för att fylla någons inkorg. Sidan kräver att JavaScript är aktiverat, precis som registreringen. [JavaScript och kakor](../readers/scripting-and-cookies.md) berättar mer.
 
 ## Logga ut
 

@@ -147,6 +147,22 @@ async fn the_register_page_is_opened(world: &mut WebWorld) {
     open_register(world).await;
 }
 
+// Asking for a way back in needs scripting as registering does.
+async fn open_forgot_password_with_scripting(world: &mut WebWorld) {
+    with_scripting(world, None).await;
+    opened(world, "/account/forgot-password").await;
+}
+
+#[given("the forgot password page is open with scripting on")]
+async fn the_forgot_password_page_is_open_with_scripting_on(world: &mut WebWorld) {
+    open_forgot_password_with_scripting(world).await;
+}
+
+#[when("the forgot password page is opened with scripting on")]
+async fn the_forgot_password_page_is_opened_with_scripting_on(world: &mut WebWorld) {
+    open_forgot_password_with_scripting(world).await;
+}
+
 // The admin's front door. /admin itself only sends the reader here.
 #[given("the admin is open")]
 async fn the_admin_is_open(world: &mut WebWorld) {
