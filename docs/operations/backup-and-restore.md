@@ -43,7 +43,7 @@ It exits with failure whenever anything failed, so the scheduler can show it, an
 
 ## 3. Setting it up
 
-On Tim's computer, in `.env`:
+On Tim's computer, in `.env` (on Linux, some of these go in a file of their own instead: see "Setting it up on Linux", below):
 
 - **`WEBSITE_DATABASE_URL`** — The website's database, as reached through the tunnel below. Only ever read
 - **`DATABASE_BACKUP_FOLDER`** — The folder a file is written to each run. **It must be there already**: it is not made, so a disk that is not plugged in fails
@@ -100,6 +100,8 @@ The tunnel needs a key of its own, because the scheduled task cannot type a pass
 
 ### Running it every day
 
+This is for Windows. For Linux, see "Setting it up on Linux", below.
+
 Task Scheduler cannot keep a tunnel up by itself, so the task runs a short script that opens the tunnel, takes the backup, and closes the tunnel. Keep the script outside the repository, as `C:\Backups\backup-with-tunnel.ps1` or wherever suits, because it has the server's address in it. **Change the three values at the top** (`999.9.999.99` is a stand-in for the server's address).
 
 ```powershell
@@ -134,16 +136,215 @@ and set to run when the computer is on and whether or not Tim is signed in, and 
 
 **Run the script once by hand** from a PowerShell window and read what it says before trusting the schedule, and then run the task from Task Scheduler once with "Run", to see that it works without anyone signed in to answer a question.
 
+### Setting it up on Linux
+
+The same in outline, a tunnel, `npm run db:backup` and a schedule, with cron in place of Task Scheduler. The parts are kept outside the repository, because they have the server's address and passwords in them:
+
+- **`~/.config/croquetscores/backup.env`** — The settings of the scheduled backup, `SMTP_*` among them
+- **`~/.local/bin/croquetscores-backup-with-tunnel`** — The script cron runs
+- **`~/.ssh/croquetscores_backup`** — The tunnel's key
+- **`~/.local/state/croquetscores/backup.log`** — What the last scheduled run said, and only the last
+
+**1. Make the folders and the tunnel's key.** The backup folder is made here because the backup does not make it:
+
+```bash
+mkdir -p ~/.local/bin ~/.config/croquetscores ~/Backups
+install -d -m 700 ~/.ssh ~/Backups/croquetscores
+ssh-keygen -t ed25519 -N '' -C croquetscores-backup -f ~/.ssh/croquetscores_backup
+cat ~/.ssh/croquetscores_backup.pub
+```
+
+Add the public half to `deploy`'s keys on the server, with the restrictions, as step 2 of "Reaching the website's database" says. Then open the tunnel once by hand and say yes to the server's fingerprint. It prints nothing after that, which is it working, and `Ctrl+C` closes it:
+
+```bash
+ssh -N -i ~/.ssh/croquetscores_backup deploy@<the server's address>
+```
+
+**2. `pg_dump` and `pg_restore`.** Ubuntu's own may be older than the server's 18, as Ubuntu 24.04's 16 is, and would be refused. Postgres's own packages have 18, once its [package repository](https://www.postgresql.org/download/linux/ubuntu/) has been added to the computer as that page says:
+
+```bash
+sudo apt install postgresql-client-18
+pg_dump --version
+```
+
+In the repository's `.env`, make `PG_DUMP_PATH` blank. `npm run db:restore` reads that file and not `backup.env`, and what `.env.example` gives it is a Windows path, beside which there is no `pg_restore` to find.
+
+**3. The settings.** Save as `~/.config/croquetscores/backup.env`, with the values filled in. Each is `NAME=value` with no quotes, read as it is written, so `~` and `$HOME` are not understood and the paths are written whole. The script uses these in place of the repository's `.env`, which still gives the rest. **Keep `SMTP_*` here and not in `.env`**, where they would have the development site send real emails.
+
+```
+SMTP_HOST=
+SMTP_PORT=
+SMTP_USER_NAME=
+SMTP_PASSWORD=
+BACKUP_SSH_TO=deploy@<the server's address>
+WEBSITE_DATABASE_URL=postgres://croquetscores:<the password>@127.0.0.1:55432/croquetscores
+ADMINISTRATOR_EMAIL_ADDRESS=croquetscores@gmail.com
+BACKUP_SSH_KEY=/home/<you>/.ssh/croquetscores_backup
+DATABASE_BACKUP_FOLDER=/home/<you>/Backups/croquetscores
+PG_DUMP_PATH=/usr/bin/pg_dump
+REPOSITORY=/path/to/croquetscores.com
+```
+
+**4. The script.** Save as `~/.local/bin/croquetscores-backup-with-tunnel`. It finds node through nvm where nvm is installed, and otherwise on cron's own `PATH`:
+
+```bash
+#!/bin/bash
+# Run by cron: opens the SSH tunnel to the website's database, runs
+# npm run db:backup, and closes the tunnel. See section 3 of
+# docs/operations/backup-and-restore.md in the repository.
+#
+# db:backup emails how it went. This emails only where it never got that far,
+# as when it does not build, so that no failure goes unsaid.
+set -uo pipefail
+umask 077
+
+settings=${CROQUETSCORES_BACKUP_SETTINGS:-$HOME/.config/croquetscores/backup.env}
+state=$HOME/.local/state/croquetscores
+mkdir -p "$state"
+
+# Read as text and not as shell, so that no mark in a password means anything,
+# and trimmed, as the site trims its own. What is exported here is used in
+# place of the repository's .env.
+while IFS= read -r line || [ -n "$line" ]; do
+  [[ $line =~ ^([A-Z_]+)=[[:space:]]*(.*)$ ]] || continue
+  name=${BASH_REMATCH[1]}
+  value=${BASH_REMATCH[2]}
+  export "$name=${value%"${value##*[![:space:]]}"}"
+done < "$settings"
+
+missing=()
+for name in REPOSITORY BACKUP_SSH_TO BACKUP_SSH_KEY WEBSITE_DATABASE_URL \
+  DATABASE_BACKUP_FOLDER PG_DUMP_PATH ADMINISTRATOR_EMAIL_ADDRESS \
+  SMTP_HOST SMTP_PORT SMTP_USER_NAME SMTP_PASSWORD; do
+  [ -n "${!name:-}" ] || missing+=("$name")
+done
+
+quoted() { local text=${1//\\/\\\\}; printf '"%s"' "${text//\"/\\\"}"; }
+
+email_failure() {
+  case " ${missing[*]} " in
+    *" SMTP_"* | *" ADMINISTRATOR_"*) echo "No email can be sent."; return ;;
+  esac
+  # Port 465 is encrypted from the start, and any other once it is asked to be.
+  local scheme=smtp message
+  [ "$SMTP_PORT" = 465 ] && scheme=smtps
+  message=$(mktemp)
+  # Every line ends as email's do, since a mail server may refuse one that
+  # does not.
+  sed 's/\r*$/\r/' > "$message" <<MESSAGE
+From: <$ADMINISTRATOR_EMAIL_ADDRESS>
+To: <$ADMINISTRATOR_EMAIL_ADDRESS>
+Subject: WARNING: Croquet Scores database backup FAILED
+Date: $(date -R)
+Content-Type: text/plain; charset=utf-8
+
+The backup failed before it could start.
+
+$1
+
+The log is $state/backup.log on $(hostname).
+MESSAGE
+  # The user name and password go in by a pipe, not on the command line.
+  printf 'user = %s\n' "$(quoted "$SMTP_USER_NAME:$SMTP_PASSWORD")" |
+    curl --config - --silent --show-error --ssl-reqd --max-time 60 \
+      --url "$scheme://$SMTP_HOST:$SMTP_PORT" \
+      --mail-from "$ADMINISTRATOR_EMAIL_ADDRESS" \
+      --mail-rcpt "$ADMINISTRATOR_EMAIL_ADDRESS" --upload-file "$message" ||
+    echo "The administrator could not be told."
+  rm -f "$message"
+}
+
+exec 9>"$state/backup.lock"
+if ! flock -n 9; then
+  why="An earlier backup is still running, and may be stuck."
+  echo "$why"
+  email_failure "$why"
+  exit 1
+fi
+
+# The log is opened here and not by cron, which would empty the log of a run
+# that is still going. Run by hand, it is said on the screen.
+[ -t 1 ] || exec > "$state/backup.log" 2>&1
+date
+
+if [ ${#missing[@]} -gt 0 ]; then
+  why="Not set in $settings: ${missing[*]}"
+  echo "$why"
+  email_failure "$why"
+  exit 1
+fi
+
+said=$(mktemp)
+tunnel=
+finish() {
+  [ -n "$tunnel" ] && kill "$tunnel" 2>/dev/null
+  rm -f "$said"
+}
+trap finish EXIT
+
+# cron's PATH has neither node nor cargo. rustup's cargo goes first, since one
+# of the computer's own would not read src/rust-toolchain.toml.
+export NVM_DIR=$HOME/.nvm
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" >/dev/null
+PATH=$HOME/.cargo/bin:$PATH
+
+ssh -N -L 127.0.0.1:55432:127.0.0.1:5432 -i "$BACKUP_SSH_KEY" \
+  -o IdentitiesOnly=yes -o BatchMode=yes -o ExitOnForwardFailure=yes \
+  -o ConnectTimeout=20 -o ServerAliveInterval=30 "$BACKUP_SSH_TO" 9>&- &
+tunnel=$!
+for _ in $(seq 60); do
+  kill -0 "$tunnel" 2>/dev/null || break
+  [ -n "$(ss -Hltn 'sport = :55432')" ] && break
+  sleep 0.5
+done
+
+# Run whether or not the tunnel opened: it then emails that it could not connect.
+{ cd "$REPOSITORY" && npm run db:backup; } 2>&1 | tee "$said"
+code=$?
+
+if [ "$code" -ne 0 ] && ! grep -qE '^The backup (worked|failed)\.' "$said"; then
+  email_failure "$(tail -n 15 "$said")"
+fi
+exit "$code"
+```
+
+Let nobody else read the settings, and make the script one that can be run:
+
+```bash
+chmod 600 ~/.config/croquetscores/backup.env
+chmod 700 ~/.local/bin/croquetscores-backup-with-tunnel
+```
+
+**5. Run it once by hand,** and see that it says the backup worked and that the email arrives (Email, below):
+
+```bash
+~/.local/bin/croquetscores-backup-with-tunnel
+```
+
+**6. The schedule.** `crontab -e`, and add this line, which is two in the morning by the computer's own time:
+
+```
+0 2 * * * "$HOME/.local/bin/croquetscores-backup-with-tunnel"
+```
+
+The script opens its own log, so the line does not. `crontab -l` shows that cron has it. The morning after, look for the email and read the log.
+
+What to know about it:
+
+- **A run that is missed is not made up.** Cron does not catch up after the computer was off or asleep at two, as Task Scheduler can.
+- **Where the home folder is encrypted, somebody has to be signed in.** The folder is only readable then, so cron finds no script and sends no email. A locked screen is still signed in.
+- **With an `SMTP_` setting blank, the script stops** and says which in the log. It makes no backup and cannot email.
+
 ### Email
 
-Each run emails `ADMINISTRATOR_EMAIL_ADDRESS` through Brevo, in the same way as the website's own emails. That works from this computer when its `.env` has the four `SMTP_` settings above, with the same values as the website's. The subject says how it went:
+Each run emails `ADMINISTRATOR_EMAIL_ADDRESS` through Brevo, in the same way as the website's own emails. That works from this computer when its `.env`, or `backup.env` on Linux, has the four `SMTP_` settings above, with the same values as the website's. The subject says how it went:
 
 - **A success:** `Croquet Scores database backup worked`
 - **A failure:** `WARNING: Croquet Scores database backup FAILED`. Any failure, whichever step it was, so a subject that begins `WARNING:` is the one to read.
 
 **With none of the four `SMTP_` settings in `.env`, nothing is sent.** The email is written as a file in `temp/emails/` of this repository, as the website's are in development, and nothing arrives in `croquetscores@gmail.com`. The screen and the scheduler's last result still say how it went. A part-set mail server (some of the four, not all) stops the script starting, and says which are missing.
 
-**Check it once, by hand:** run `npm run db:backup` (with the tunnel up) and see that the success email arrives in `croquetscores@gmail.com`, and not in the spam folder. If it lands in spam, mark it as not spam, and make a filter for the subject `Croquet Scores database backup`. Do not rely on a failure email arriving until you have seen a success one.
+**Check it once, by hand:** run `npm run db:backup` (with the tunnel up), or on Linux `~/.local/bin/croquetscores-backup-with-tunnel`, which opens the tunnel itself, and see that the success email arrives in `croquetscores@gmail.com`, and not in the spam folder. If it lands in spam, mark it as not spam, and make a filter for the subject `Croquet Scores database backup`. Do not rely on a failure email arriving until you have seen a success one.
 
 ## 4. What must be kept by hand, away from the website's machine
 
@@ -218,7 +419,7 @@ What you need: a file of the folder (the newest, unless it is the newest that is
 
 6. **Start the site** and look at it: the home page, a tournament, sign in with an account you know, and read a name that is personal to an account. A name that cannot be read means the wrong `ACCOUNT_ENCRYPTION_KEY`.
 7. **Sign-ins and emails.** Everybody has been signed out. Emails that were waiting were not copied and are not sent; whoever asked for a link, such as a password reset, asks again.
-8. **Point the backup at the new website** (`WEBSITE_DATABASE_URL`), and run `npm run db:backup`. It makes a file of its own, as every run does, and the first of the new website.
+8. **Point the backup at the new website** (`WEBSITE_DATABASE_URL`), and run `npm run db:backup`. On Linux the setting is the one in `backup.env`, with `BACKUP_SSH_TO` if the server's address is new, and what is run is `~/.local/bin/croquetscores-backup-with-tunnel` (§3). It makes a file of its own, as every run does, and the first of the new website.
 
 ### 7.1 Loading a file onto the Kamatera server
 
