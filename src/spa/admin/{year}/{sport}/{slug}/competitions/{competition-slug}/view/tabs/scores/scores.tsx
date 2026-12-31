@@ -11,6 +11,7 @@ import { ScoreDialog } from "../../modal-dialogs/score/score.js";
 import { idInAddress, refusalOf } from "../../../../../../../../shared/api.js";
 import "../../../../../../../../shared/lists/listed.css";
 import "./scores.css";
+import { useOneAtATime } from "../../../../../../../../shared/useOneAtATime.js";
 import { useListed } from "../../../../../../../../shared/lists/useListed.js";
 import { Pencil } from "../../../../../../../../shared/icons/Pencil.js";
 import { TrashCan } from "../../../../../../../../shared/icons/TrashCan.js";
@@ -117,6 +118,10 @@ export const ScoresTab = ({
   teams,
 }: Props): React.JSX.Element => {
   const [acting, setActing] = useState(false);
+  // Whether a knockout's draw is being asked about, for Add Score. Apart from
+  // `acting`, so that its answer is not taken for the end of something else
+  // being done.
+  const [askingDraw, setAskingDraw] = useState(false);
   const [adding, setAdding] = useState(false);
   // Why Add Score did not open the dialog, said until OK is pressed.
   const [unfilled, setUnfilled] = useState(false);
@@ -133,11 +138,15 @@ export const ScoresTab = ({
 
   const { listed, asking, answered, askAgain } = useListed<Listed>(at, "games");
 
+  const settled = !acting && answered === asking;
+  const { begin } = useOneAtATime(settled);
+
   // None asks first: each is undone by another, and nothing is lost.
   const act = async (
     game: Listed,
     action: "archive" | "restore" | "withdraw" | "unwithdraw" | "up" | "down",
   ): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     setRefused(undefined);
     // Said beneath a score the reader pressed Restore on, since a long list
@@ -413,10 +422,7 @@ export const ScoresTab = ({
   );
 
   return (
-    <section
-      className="stack scores-tab"
-      aria-busy={acting || answered !== asking}
-    >
+    <section className="stack scores-tab" aria-busy={!settled || askingDraw}>
       {/* Above the list rather than beneath it, where a long one would push
           it off a phone's screen. */}
       <p>
@@ -429,9 +435,9 @@ export const ScoresTab = ({
               setAdding(true);
               return;
             }
-            setActing(true);
+            setAskingDraw(true);
             void drawFilled(tournament, competition).then((filled) => {
-              setActing(false);
+              setAskingDraw(false);
               if (filled) setAdding(true);
               else setUnfilled(true);
             });

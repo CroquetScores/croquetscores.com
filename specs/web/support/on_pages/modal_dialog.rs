@@ -171,17 +171,25 @@ async fn the_dialogs_button_is(world: &mut WebWorld, place: String, words: Strin
     );
 }
 
+/// The open dialog's button with `words`, waiting for a dialog to open. The words are read as a
+/// pattern, the whole of the button's words and nothing more.
+///
+/// # Panics
+///
+/// Where no dialog opens.
+pub async fn button_in_dialog(world: &WebWorld, words: &str) -> Locator {
+    opened(world).await;
+    world.page().locator(format!(
+        "{OPEN} >> {BUTTONS} >> internal:has-text={}",
+        pattern_in_selector(&format!("^{words}$"))
+    ))
+}
+
 #[given(expr = "{string} is pressed in the modal dialog")]
 #[when(expr = "{string} is pressed in the modal dialog")]
 async fn is_pressed_in_the_modal_dialog(world: &mut WebWorld, words: String) {
-    opened(world).await;
-    // The words are read as a pattern, the whole of the button's words and nothing more.
-    world
-        .page()
-        .locator(format!(
-            "{OPEN} >> {BUTTONS} >> internal:has-text={}",
-            pattern_in_selector(&format!("^{words}$"))
-        ))
+    button_in_dialog(world, &words)
+        .await
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{words} could not be pressed: {failure}"));
@@ -195,11 +203,7 @@ async fn is_pressed_in_the_modal_dialog(world: &mut WebWorld, words: String) {
 /// Where no dialog opens, or the button is not as the step says in the time `retried` gives it.
 #[then(regex = r#"^"([^"]*)" (can|cannot) be pressed in the modal dialog$"#)]
 async fn can_be_pressed_in_the_modal_dialog(world: &mut WebWorld, words: String, can: String) {
-    opened(world).await;
-    let button = world.page().locator(format!(
-        "{OPEN} >> {BUTTONS} >> internal:has-text={}",
-        pattern_in_selector(&format!("^{words}$"))
-    ));
+    let button = button_in_dialog(world, &words).await;
     let (button, expected, words) = (&button, can == "can", &words);
     retried(|| async move {
         if said(button.is_enabled().await)? == expected {

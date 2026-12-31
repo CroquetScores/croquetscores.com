@@ -9,6 +9,7 @@ use crate::admin_home_tournaments::answer_to;
 use crate::support::asking::http::client;
 use crate::support::locales::languages::unmarked;
 use crate::support::locales::words::words_for;
+use crate::support::on_pages::pressed_twice::press_twice_at_once;
 use crate::support::running::control::session_for;
 use crate::support::world::WebWorld;
 
@@ -214,6 +215,13 @@ async fn save_is_pressed_for_the_key(world: &mut WebWorld, heading: String) {
         .await
         .unwrap_or_else(|failure| panic!("Save could not be pressed: {failure}"));
     answered.status().await;
+}
+
+#[given(expr = "Save is pressed twice at once for the key {string}")]
+#[when(expr = "Save is pressed twice at once for the key {string}")]
+async fn save_is_pressed_twice_at_once_for_the_key(world: &mut WebWorld, heading: String) {
+    let save = key_called(world, &heading).locator(r#"button[type="submit"]"#);
+    press_twice_at_once(&save, &format!("Save for {heading}")).await;
 }
 
 #[then(expr = "the key {string} is refused with {string}")]

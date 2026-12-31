@@ -143,6 +143,7 @@ async fn the_minutes_field_says_the_minutes_are_needed(world: &mut WebWorld) {
     attribute_comes_to_be(&message, "data-refused", "DatabaseAccess.MinutesNeeded").await;
 }
 
+#[given(expr = "the minutes field is refused as {string}")]
 #[then(expr = "the minutes field is refused as {string}")]
 async fn the_minutes_field_is_refused_as(world: &mut WebWorld, code: String) {
     let message = world.page().locator("#field-minutes-message");

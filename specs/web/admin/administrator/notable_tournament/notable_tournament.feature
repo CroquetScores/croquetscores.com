@@ -140,6 +140,30 @@ Feature: The page where an administrator judges a national or an international t
       When the page at "/admin/administrator/notable-tournament?url=2026/ac/spring-open" is opened
       Then the page says the tournament is neither national nor international
 
+  Rule: Yes pressed twice asks once
+
+    The managers are emailed that the status was removed, so a second press by
+    mistake is passed over while the first is being answered, and the button
+    does not ask again until it has been.
+
+    Scenario: Yes pressed twice removes the status once
+      Given the tournament "Spring Open" is national
+      And the page at "/admin/administrator/notable-tournament?url=2026/ac/spring-open" is open
+      And the page's button "Remove national event status" is pressed
+      When "Yes, remove it" is pressed twice at once in the modal dialog
+      Then the page says the tournament is neither national nor international
+      And the site was asked for one change
+
+    Scenario: The button does not ask again while the last is being answered
+      Given the tournament "Spring Open" is national
+      And the page at "/admin/administrator/notable-tournament?url=2026/ac/spring-open" is open
+      And the page's button "Remove national event status" is pressed
+      And the answer to the next change is held back
+      And "Yes, remove it" is pressed twice at once in the modal dialog
+      And "Cancel" is pressed in the modal dialog
+      When the page's button "Remove national event status" is pressed
+      Then no modal dialog is open
+
   Rule: A tournament there is not is refused
 
     Scenario: A tournament nothing is found at is refused

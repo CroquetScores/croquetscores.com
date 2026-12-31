@@ -17,6 +17,7 @@ use crate::support::locales::marks::unmarked_within;
 use crate::support::browsing::ordinals::ordinal;
 use crate::support::browsing::matching::{exact_role, exactly};
 use crate::support::browsing::page_reads::{attached_within, attribute_within, read, trimmed};
+use crate::support::on_pages::pressed_twice::press_twice_at_once;
 use crate::support::on_pages::tournament_page::{
     Tab, eventually, open_tab, retried, settled, tab_panel,
 };
@@ -125,20 +126,15 @@ async fn is_pressed_on_the_competition(world: &mut WebWorld, option: String, nam
         .unwrap_or_else(|failure| panic!("{option} on {name} could not be pressed: {failure}"));
 }
 
-// Both presses made before the page can draw anything between them, which is as quick as a hand
-// can be and quicker: presses made one after the other by the scenario might each find the one
-// before it answered, and pass whether or not the second is passed over.
-#[when(expr = "{string} is pressed twice at once on the competition {string}")]
+#[when(regex = r#"^"([^"]*)" is pressed twice at once on the (?:competition|test) "([^"]*)"$"#)]
 async fn is_pressed_twice_at_once(world: &mut WebWorld, option: String, name: String) {
     let world = &*world;
     eventually(world, || offers_once(world, &name, &option)).await;
-    option_of(world, &name, &option)
-        .evaluate::<bool>(
-            "(button) => { button.click(); button.click(); return true; }",
-            (),
-        )
-        .await
-        .unwrap_or_else(|failure| panic!("{option} on {name} could not be pressed: {failure}"));
+    press_twice_at_once(
+        &option_of(world, &name, &option),
+        &format!("{option} on {name}"),
+    )
+    .await;
 }
 
 // Where the tab sends what is done to a competition: archived, restored or moved.

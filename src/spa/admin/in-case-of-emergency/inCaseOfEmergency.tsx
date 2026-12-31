@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { refusalOf } from "../shared/api.js";
 import { Field, type Refusal } from "../shared/forms/Field.js";
 import { ModalDialog } from "../shared/dialogs/ModalDialog.js";
+import { useOneAtATime } from "../shared/useOneAtATime.js";
 import { knows, say } from "../shared/words.js";
 
 // The page where somebody who has come to take the site over asks the people
@@ -72,6 +73,7 @@ export const InCaseOfEmergency = (): React.JSX.Element => {
   // confirmed, because what is sent cannot be taken back.
   const [asking, setAsking] = useState(false);
   const [sending, setSending] = useState(false);
+  const { free, begin } = useOneAtATime(!sending);
   const [sent, setSent] = useState(false);
   const [refused, setRefused] = useState<string | undefined>();
   // Said by whoever asks, and not by the site: the box is ticked to say they
@@ -111,6 +113,7 @@ export const InCaseOfEmergency = (): React.JSX.Element => {
   }, [sent]);
 
   const send = async (): Promise<void> => {
+    if (!begin()) return;
     setSending(true);
     setRefused(undefined);
     try {
@@ -185,6 +188,9 @@ export const InCaseOfEmergency = (): React.JSX.Element => {
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
+            // Not while the last is being sent, whose answer closes the
+            // dialog, whatever the message says by then.
+            if (!free()) return;
             setRefused(undefined);
             if (!emailed) {
               setUnticked(true);

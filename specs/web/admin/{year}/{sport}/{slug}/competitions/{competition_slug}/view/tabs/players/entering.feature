@@ -469,3 +469,32 @@ Feature: Players are entered in a competition from its players tab
       And "Sam Someone" is chosen to add
       When "Add Player" is pressed
       Then nothing is said beneath the drop-down of players to add
+
+  Rule: Add Player pressed twice asks once
+
+    Bye most of all, which can be added as often as it is wanted, so a second
+    press by mistake would put a second in the draw. It is passed over until
+    the first is done (`moving.feature`).
+
+    Scenario: Add Player pressed twice adds one bye
+      Given "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
+      And the players of "Final Stage" in "Spring Open" are open
+      And "Bye" is chosen to add
+      When "Add Player" is pressed twice at once
+      Then the player "Bye" is listed
+      And the site was asked for one change
+
+  Rule: A player chosen while the list is being asked for again stays chosen
+
+    The next player can be chosen as soon as the last has been entered, before
+    the list says so. Add Player is passed over until it does, so the choice
+    is kept for it, and nobody is left out who was thought to be entered.
+
+    Scenario: A player chosen before the list comes back is still chosen
+      Given the players of "Block A" in "Spring Open" are open
+      And "Sam Someone" is chosen to add
+      And the next list of the competition's players is held back
+      And "Add Player" is pressed twice at once
+      And "Alex Another" is chosen to add
+      When the answer held back is let through
+      Then "Alex Another" is still chosen to add

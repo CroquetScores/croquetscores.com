@@ -11,6 +11,7 @@ import {
 } from "../../../../../../../../shared/forms/optionFace.js";
 import { idInAddress } from "../../../../../../../../shared/api.js";
 import { aboutPlayer } from "../../../../../../../../shared/people/aboutPlayer.js";
+import { useOneAtATime } from "../../../../../../../../shared/useOneAtATime.js";
 import { useDragToPlace } from "../../../../../../../../shared/lists/useDragToPlace.js";
 import "../../../../../../../../shared/lists/listed.css";
 
@@ -140,19 +141,25 @@ export const CompetitionPlayersTab = ({
         : Promise.resolve([]),
     ]).then(([players, ofTheTournament, games]) => {
       if (!current) return;
-      setListed(players);
-      setOffered(
-        (ofTheTournament ?? []).filter(
-          (player) =>
-            !player.archived &&
-            !(players ?? []).some(
-              ({ tournamentPlayer }) => tournamentPlayer === player.id,
-            ),
-        ),
+      const canBeAdded = (ofTheTournament ?? []).filter(
+        (player) =>
+          !player.archived &&
+          !(players ?? []).some(
+            ({ tournamentPlayer }) => tournamentPlayer === player.id,
+          ),
       );
+      setListed(players);
+      setOffered(canBeAdded);
       // Only a game in use fixes the draw: an archived one counts for nothing.
       setPlayed((games ?? []).some(({ archived }) => !archived));
-      setChosen("");
+      // Whoever is chosen stays chosen where they can still be added, since
+      // the next can be chosen before this has come back.
+      setChosen((now) =>
+        (now === BYE && kind === "knockout") ||
+        canBeAdded.some(({ id }) => id === now)
+          ? now
+          : "",
+      );
       setAnswered(asking);
     });
     return () => {
@@ -160,7 +167,11 @@ export const CompetitionPlayersTab = ({
     };
   }, [at, ofTournament, kind, asking]);
 
+  const settled = !acting && answered === asking;
+  const { free, begin } = useOneAtATime(settled);
+
   const done = async (sending: () => Promise<unknown>): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     // Asked again whether or not it was done, since the list is to say who
     // the players are now.
@@ -196,6 +207,9 @@ export const CompetitionPlayersTab = ({
     const moving = playing[from];
     const there = playing[to];
     if (moving === undefined || there === undefined) return;
+    // Not redrawn in an order that is not going to be asked for, where
+    // something was pressed while they were being dragged.
+    if (!free()) return;
     const place = listed.indexOf(there) + 1;
     const others = listed.filter((each) => each !== moving);
     const put = others.indexOf(there) + (to > from ? 1 : 0);
@@ -232,6 +246,9 @@ export const CompetitionPlayersTab = ({
           body: JSON.stringify({ player: idInAddress(chosen) }),
         },
       );
+      // Nobody, now that they have been answered for, unless another has been
+      // chosen since.
+      setChosen((now) => (now === chosen ? "" : now));
       if (response.ok) {
         setRefused([]);
         // Back to the drop-down, so that the next can be chosen and added
@@ -268,7 +285,9 @@ export const CompetitionPlayersTab = ({
         if (action === "carryForward") {
           setCarrying(player);
         } else if (action === "remove" || action === "withdraw") {
-          setConfirming({ player, action });
+          // Not asked while something else is being done, as nothing is done
+          // then: a bye is named by its order, which may be about to change.
+          if (free()) setConfirming({ player, action });
         } else {
           void act(player, action);
         }
@@ -302,7 +321,7 @@ export const CompetitionPlayersTab = ({
   const drag = useDragToPlace(
     playingList,
     playing.map(({ id, order }) => `${id}@${String(order)}`).join(" "),
-    !acting && answered === asking,
+    settled,
     putInPlace,
   );
   // A knockout is decided by its draw, so has no standings to carry anything
@@ -356,10 +375,7 @@ export const CompetitionPlayersTab = ({
   );
 
   return (
-    <section
-      className="stack competition-players-tab"
-      aria-busy={acting || answered !== asking}
-    >
+    <section className="stack competition-players-tab" aria-busy={!settled}>
       {canSetPlayers ? null : (
         <p className="listed-all">{say("admin.losers.readOnly")}</p>
       )}

@@ -148,6 +148,47 @@ Feature: The page for asking to take over the site
       When the dialog is confirmed
       Then the page says the message was sent
 
+  Rule: Confirming twice sends once
+
+    The message goes to two people who may be grieving, so a second press by
+    mistake is passed over while the first is being answered. The dialog works
+    again once it has been, refused or not, and Send does not ask again until
+    then, so that a message changed since is not thought to have been sent.
+
+    @browser @postgres
+    Scenario: The dialog confirmed twice sends the message once
+      Given the page "in case of emergency" is open
+      And the answer "Tim asked me to look after the site" is typed
+      And the box is ticked
+      And the button "Send" is pressed
+      When "Yes, send it" is pressed twice at once in the modal dialog
+      Then the page says the message was sent
+      And the site was asked for one change
+
+    @browser @postgres
+    Scenario: Send does not ask again while the last is being answered
+      Given the page "in case of emergency" is open
+      And the answer "Tim asked me to look after the site" is typed
+      And the box is ticked
+      And the button "Send" is pressed
+      And the answer to the next change is held back
+      And "Yes, send it" is pressed twice at once in the modal dialog
+      And "Cancel" is pressed in the modal dialog
+      When "Send" is pressed twice at once
+      Then no modal dialog is open
+
+    @browser @postgres
+    Scenario: The dialog works again after a refusal
+      Given the page "in case of emergency" is open
+      And the answer "" is typed
+      And the box is ticked
+      And the button "Send" is pressed
+      And the dialog is confirmed
+      And the answer "Tim asked me to look after the site" is typed
+      And the button "Send" is pressed
+      When the dialog is confirmed
+      Then the page says the message was sent
+
   Rule: Once it is sent the page says so and asks nothing more
 
     The person has done what the page is for. Leaving the question and the

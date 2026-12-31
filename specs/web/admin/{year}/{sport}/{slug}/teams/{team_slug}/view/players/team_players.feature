@@ -278,6 +278,28 @@ Feature: The players of a team, on the team's page
       When "Restore" is pressed on the player "Sam Someone"
       Then the player "Sam Someone" is not listed among the archived
 
+  Rule: Nothing more is done to a player until the list says what was done
+
+    A press is passed over while the one before it is being done, as it is for
+    a competition (`competitions_tab.feature`), so that a button pressed twice
+    by mistake asks once.
+
+    Background:
+      Given "organiser@example.com" has added the player "Sam Someone" to the team "Australia" of "Spring Tests"
+      And "organiser@example.com" has added the player "Alex Another" to the team "Australia" of "Spring Tests"
+      And "organiser@example.com" has added the player "Chris Third" to the team "Australia" of "Spring Tests"
+      And the players of the team "Australia" in "Spring Tests" are open
+
+    Scenario: Up pressed twice moves a player one place
+      When "Up" is pressed twice at once on the player "Chris Third"
+      Then the second player listed is "Chris Third"
+      And the site was asked for one change
+
+    Scenario: A button works again once the list says what was done
+      Given "Up" is pressed on the player "Chris Third"
+      When "Up" is pressed on the player "Chris Third"
+      Then the first player listed is "Chris Third"
+
   Rule: Every word the page says is in the reader's language
 
     The test locale shows it (`language.feature`). A player's name is what

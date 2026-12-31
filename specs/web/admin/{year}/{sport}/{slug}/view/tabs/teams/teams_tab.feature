@@ -366,6 +366,28 @@ Feature: The teams tab of a tournament's page
       When the teams of "Spring Tests" are opened
       Then the team "Australia" is not listed among the archived
 
+  Rule: Nothing more is done to a team until the list says what was done
+
+    A press is passed over while the one before it is being done, as it is for
+    a competition (`competitions_tab.feature`), so that a button pressed twice
+    by mistake asks once.
+
+    Background:
+      Given "organiser@example.com" has added the team "Australia" to "Spring Tests"
+      And "organiser@example.com" has added the team "England" to "Spring Tests"
+      And "organiser@example.com" has added the team "Scotland" to "Spring Tests"
+      And the teams of "Spring Tests" are open
+
+    Scenario: Up pressed twice moves a team one place
+      When "Up" is pressed twice at once on the team "Scotland"
+      Then the second team listed is "Scotland"
+      And the site was asked for one change
+
+    Scenario: A button works again once the list says what was done
+      Given "Up" is pressed on the team "Scotland"
+      When "Up" is pressed on the team "Scotland"
+      Then the first team listed is "Scotland"
+
   Rule: Every word the tab says is in the reader's language
 
     The test locale shows it (`language.feature`). A team's name and its short

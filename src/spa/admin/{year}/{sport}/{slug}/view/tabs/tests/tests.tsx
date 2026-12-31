@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useAdvantageOffered } from "../../../../../../shared/lists/useAdvantageOffered.js";
 import { dayWritten } from "../../../../../../shared/dates.js";
+import { useOneAtATime } from "../../../../../../shared/useOneAtATime.js";
 import { knows, say } from "../../../../../../shared/words.js";
 import { TestDialog, type TestAsItIs } from "../../modal-dialogs/test/test.js";
 import {
@@ -155,7 +156,11 @@ export const TestsTab = ({
     };
   }, [at, ofTournament, part, asking]);
 
+  const settled = !acting && answered === asking;
+  const { begin } = useOneAtATime(settled);
+
   const act = async (test: Listed, action: Action): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     setRefused(undefined);
     // Asked again whether or not it was done, since the list is to say what
@@ -235,10 +240,7 @@ export const TestsTab = ({
   const canAdd = teamsInUse === undefined || teamsInUse >= 2;
 
   return (
-    <section
-      className="stack tests-tab"
-      aria-busy={acting || answered !== asking}
-    >
+    <section className="stack tests-tab" aria-busy={!settled}>
       {part === "manager" ? (
         canAdd ? (
           <p>

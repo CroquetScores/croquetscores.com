@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { idInAddress } from "../../shared/api.js";
 import { Field, type Refusal } from "../../shared/forms/Field.js";
+import { useOneAtATime } from "../../shared/useOneAtATime.js";
 import { knows, say } from "../../shared/words.js";
 import "./apiKeys.css";
 
@@ -57,12 +58,19 @@ const KeyRow = ({
   readonly made: Key;
   readonly saved: () => void;
 }): React.JSX.Element => {
-  const [perMinute, setPerMinute] = useState(String(made.perMinute));
-  const [perDay, setPerDay] = useState(String(made.perDay));
+  // What has been typed, and until something is, what the site says.
+  const [minuteTyped, setPerMinute] = useState<string | undefined>();
+  const [dayTyped, setPerDay] = useState<string | undefined>();
+  const perMinute = minuteTyped ?? String(made.perMinute);
+  const perDay = dayTyped ?? String(made.perDay);
   const [refused, setRefused] = useState<readonly Refusal[]>([]);
+  const [saving, setSaving] = useState(false);
+  const { begin } = useOneAtATime(!saving);
   const form = `limits-${idInAddress(made.id)}`;
 
   const save = async (): Promise<void> => {
+    if (!begin()) return;
+    setSaving(true);
     setRefused([]);
     try {
       const response = await fetch("/api/site/api-keys/limits", {
@@ -79,10 +87,21 @@ const KeyRow = ({
           perDay: Number(perDay),
         }),
       });
-      if (response.ok) saved();
-      else setRefused(await refusalsOf(response));
+      if (response.ok) {
+        // As the site holds them, and not as they were typed, unless something
+        // else has been typed since, which is still to be saved.
+        setPerMinute((now) =>
+          (now ?? perMinute) === perMinute ? String(Number(perMinute)) : now,
+        );
+        setPerDay((now) =>
+          (now ?? perDay) === perDay ? String(Number(perDay)) : now,
+        );
+        saved();
+      } else setRefused(await refusalsOf(response));
     } catch {
       setRefused([refusal("Unknown")]);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -251,11 +270,8 @@ export const ApiKeys = (): React.JSX.Element => {
               </thead>
               <tbody>
                 {theirs.map((made) => (
-                  // Keyed by the limits it holds as well as the key, so that
-                  // a row is drawn afresh with what the site now says once a
-                  // save has changed them, and not with what was typed.
                   <KeyRow
-                    key={`${made.id}-${String(made.perMinute)}-${String(made.perDay)}`}
+                    key={made.id}
                     made={made}
                     saved={() => setAsked(asked + 1)}
                   />

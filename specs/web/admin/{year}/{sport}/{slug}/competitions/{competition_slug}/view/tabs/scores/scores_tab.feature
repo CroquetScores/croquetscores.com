@@ -592,6 +592,26 @@ Feature: The scores tab of a competition's page
       When the scores of "Block A" in "Spring Open" are opened
       Then the score of "Sam Someone" beating "Alex Another" is not listed among the archived
 
+  Rule: Nothing more is done to a score until the list says what was done
+
+    A press is passed over while the one before it is being done, as it is for
+    a competition (`competitions_tab.feature`), so that a button pressed twice
+    by mistake asks once.
+
+    Background:
+      Given "Sam Someone" has beaten "Alex Another" 26 to 17 in "Block A" of "Spring Open"
+      And the scores of "Block A" in "Spring Open" are open
+
+    Scenario: Archive pressed twice asks once
+      When "Archive" is pressed twice at once on the score of "Sam Someone" beating "Alex Another"
+      Then the score of "Sam Someone" beating "Alex Another" is listed among the archived
+      And the site was asked for one change
+
+    Scenario: A button works again once the list says what was done
+      Given "Archive" is pressed on the score of "Sam Someone" beating "Alex Another"
+      When "Restore" is pressed on the score of "Sam Someone" beating "Alex Another"
+      Then the score of "Sam Someone" beating "Alex Another" is not struck through
+
   Rule: In a block or a Swiss, a score is withdrawn, and its withdrawal reversed
 
     Scenario: A score in a block offers Withdraw

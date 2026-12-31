@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAdvantageOffered } from "../../../../../../shared/lists/useAdvantageOffered.js";
 import { knows, say } from "../../../../../../shared/words.js";
@@ -14,6 +14,7 @@ import {
 import { idInAddress } from "../../../../../../shared/api.js";
 import "../../../../../../shared/lists/listed.css";
 import { sectionsChanged } from "../../../sectionsChanged.js";
+import { useOneAtATime } from "../../../../../../shared/useOneAtATime.js";
 import { useListed } from "../../../../../../shared/lists/useListed.js";
 import { useDragToPlace } from "../../../../../../shared/lists/useDragToPlace.js";
 import { Pencil } from "../../../../../../shared/icons/Pencil.js";
@@ -77,23 +78,14 @@ export const CompetitionsTab = ({
   );
   const inUseList = useRef<HTMLUListElement>(null);
 
-  // Whether something pressed is still being done, until the list says what was
-  // done. A ref beside `acting`, since a second press can come before the first
-  // has been drawn, and would find `acting` as it was.
-  const underway = useRef(false);
   const settled = !acting && answered === asking;
-  // As the tab is drawn settled and not after, so that it never looks ready
-  // for a press it would pass over.
-  useLayoutEffect(() => {
-    if (settled) underway.current = false;
-  }, [settled]);
+  const { free, begin } = useOneAtATime(settled);
 
   // `action` is the last segment of the address, with what it says after it.
   const act = async (competition: Listed, action: string): Promise<void> => {
     // Nor while the list is asked for again for any other reason, as when the
     // dialog has kept a competition.
-    if (underway.current || !settled) return;
-    underway.current = true;
+    if (!begin()) return;
     setActing(true);
     // Asked again whether or not it was done, since the list is to say what
     // the competitions are now.
@@ -132,7 +124,7 @@ export const CompetitionsTab = ({
     if (moving === undefined || to < 0 || to >= inUse.length) return;
     // Not redrawn in an order that is not going to be asked for, where
     // something was pressed while it was being dragged.
-    if (underway.current || !settled) return;
+    if (!free()) return;
     const others = inUse.filter((each) => each !== moving);
     redraw([...others.slice(0, to), moving, ...others.slice(to), ...archived]);
     void act(moving, `move?place=${String(to + 1)}`);

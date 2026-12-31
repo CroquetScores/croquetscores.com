@@ -135,6 +135,38 @@ Feature: The API keys page, where an administrator changes the limits of a key
       When the API keys administrator page is opened
       Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "60"
 
+  Rule: Save pressed twice asks once
+
+    A press is passed over while the one before it is being answered, and
+    Save works again once it has been, refused or not.
+
+    Scenario: Save pressed twice changes the limits once
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And the API keys administrator page is open
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      When Save is pressed twice at once for the key "Sam Someone: CroquetUniverse"
+      Then the site was asked for one change
+
+    Scenario: What is typed while Save is being answered is kept
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And the API keys administrator page is open
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And the answer to the next change is held back
+      And Save is pressed twice at once for the key "Sam Someone: CroquetUniverse"
+      And "180" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      When the answer held back is let through
+      Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "180"
+
+    Scenario: Save works again after a refusal
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And the API keys administrator page is open
+      And "0" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And Save is pressed for the key "Sam Someone: CroquetUniverse"
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      When Save is pressed for the key "Sam Someone: CroquetUniverse"
+      And the API keys administrator page is opened
+      Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "120"
+
   Rule: Only an administrator is told whose keys there are
 
     Scenario: A reader who is not an administrator is refused

@@ -16,6 +16,7 @@ import {
 } from "../../../../../../shared/forms/optionFace.js";
 import { idInAddress } from "../../../../../../shared/api.js";
 import "../../../../../../shared/lists/listed.css";
+import { useOneAtATime } from "../../../../../../shared/useOneAtATime.js";
 import { useListed } from "../../../../../../shared/lists/useListed.js";
 import { useDragToPlace } from "../../../../../../shared/lists/useDragToPlace.js";
 
@@ -79,12 +80,16 @@ export const PlayersTab = ({
     "players",
   );
 
+  const settled = !acting && answered === asking;
+  const { free, begin } = useOneAtATime(settled);
+
   // None asks first: each is undone by pressing the other way, and nothing is
   // lost, but for archiving one who is in competitions, which asks.
   const act = async (
     player: Listed,
     action: "up" | "down" | "archive" | "restore",
   ): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     try {
       await fetch(`${v1}/${idInAddress(player.id)}/${action}`, {
@@ -109,6 +114,9 @@ export const PlayersTab = ({
   const putInPlace = (from: number, to: number): void => {
     const moving = inUse[from];
     if (moving === undefined || to < 0 || to >= inUse.length) return;
+    // Not redrawn in an order that is not going to be asked for, where
+    // something was pressed while they were being dragged.
+    if (!begin()) return;
     const others = inUse.filter((each) => each !== moving);
     redraw([...others.slice(0, to), moving, ...others.slice(to), ...archived]);
     setActing(true);
@@ -139,7 +147,9 @@ export const PlayersTab = ({
         if (action === "edit") {
           setDialog(player);
         } else if (action === "archive" && player.competitions.length > 0) {
-          setArchiving(player);
+          // Not asked while something else is being done, as nothing is done
+          // then: what it asks about is the player as the list said they were.
+          if (free()) setArchiving(player);
         } else {
           void act(player, action);
         }
@@ -170,7 +180,7 @@ export const PlayersTab = ({
   const drag = useDragToPlace(
     inUseList,
     inUse.map(({ id }) => id).join(" "),
-    !acting && answered === asking,
+    settled,
     putInPlace,
   );
 
@@ -261,10 +271,7 @@ export const PlayersTab = ({
   );
 
   return (
-    <section
-      className="stack players-tab"
-      aria-busy={acting || answered !== asking}
-    >
+    <section className="stack players-tab" aria-busy={!settled}>
       {/* Above the list rather than beneath it, where a long one would push
           it off a phone's screen. */}
       {manages ? (

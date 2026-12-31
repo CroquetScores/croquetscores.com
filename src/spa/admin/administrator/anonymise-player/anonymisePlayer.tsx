@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Field } from "../../shared/forms/Field.js";
 import { ModalDialog } from "../../shared/dialogs/ModalDialog.js";
 import { refusalOf } from "../../shared/api.js";
+import { useOneAtATime } from "../../shared/useOneAtATime.js";
 import { knows, say } from "../../shared/words.js";
 import "./anonymisePlayer.css";
 
@@ -87,6 +88,7 @@ export const AnonymisePlayer = (): React.JSX.Element => {
   const [searching, setSearching] = useState(false);
   const [asking, setAsking] = useState(false);
   const [acting, setActing] = useState(false);
+  const { free, begin } = useOneAtATime(!acting);
   const [anonymised, setAnonymised] = useState<Done | undefined>();
   // The administrator's comment, a copy of the email that asked, which is
   // about the players ticked when it was written and no others: forgotten once
@@ -172,6 +174,7 @@ export const AnonymisePlayer = (): React.JSX.Element => {
     chosen: readonly Found[],
     writing: readonly Written[],
   ): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     setRefused(undefined);
     try {
@@ -421,7 +424,9 @@ export const AnonymisePlayer = (): React.JSX.Element => {
                 title={say("admin.hover.anonymisePlayer.anonymise")}
                 disabled={chosen.length + chosenWriting.length === 0}
                 onClick={() => {
-                  setAsking(true);
+                  // Not while the last are being anonymised, whose answer
+                  // closes the dialog, whoever it was asking about.
+                  if (free()) setAsking(true);
                 }}
               >
                 {say("admin.anonymisePlayer.anonymise")}
