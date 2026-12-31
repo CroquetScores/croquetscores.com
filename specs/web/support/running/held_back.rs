@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use cucumber::when;
+use cucumber::{given, when};
 use playwright_rs::protocol::{FetchOptions, FulfillOptions, Route};
 use tokio::sync::oneshot;
 use url::Url;
@@ -141,6 +141,30 @@ pub fn is_held_back(world: &WebWorld) -> bool {
         .is_some_and(|HeldBack(held)| held.lock().expect("what was held back").is_some())
 }
 
+/// Waits until the server has answered what is being held back, and so has done what it was asked,
+/// though the page has not been told.
+///
+/// # Panics
+///
+/// Where nothing is being held back, or the server has not answered in ten seconds.
+pub async fn has_been_answered(world: &WebWorld) {
+    let answered = || {
+        let HeldBack(held) = world.kept::<HeldBack>().expect("No answer was held back.");
+        held.lock()
+            .expect("what was held back")
+            .as_ref()
+            .is_some_and(|awaited| !awaited.is_empty())
+    };
+    for _ in 0..200 {
+        if answered() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    panic!("The server never answered what was to be held back.");
+}
+
+#[given("the answer held back is let through")]
 #[when("the answer held back is let through")]
 async fn the_answer_held_back_is_let_through(world: &mut WebWorld) {
     let held = world

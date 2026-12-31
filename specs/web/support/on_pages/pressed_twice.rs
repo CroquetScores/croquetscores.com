@@ -59,9 +59,11 @@ async fn is_pressed_twice_at_once_in_the_modal_dialog(world: &mut WebWorld, word
     press_twice_at_once(&button, &words).await;
 }
 
+// Cloudflare's count of the pages read is sent in the same way as a change, from every public page
+// and whenever it likes, and would be what was held back in place of what the reader asked for.
 #[given("the answer to the next change is held back")]
 async fn the_answer_to_the_next_change_is_held_back(world: &mut WebWorld) {
-    hold_back(world, "POST", |_| true).await;
+    hold_back(world, "POST", |path| !path.starts_with("/cdn-cgi/")).await;
 }
 
 #[then("the site was asked for one change")]

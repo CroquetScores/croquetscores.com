@@ -149,6 +149,7 @@ async fn add_key_is_pressed(world: &mut WebWorld) {
         .unwrap_or_else(|failure| panic!("No dialog opened: {failure}"));
 }
 
+#[given("Cancel is pressed in the dialog over the list")]
 #[when("Cancel is pressed in the dialog over the list")]
 async fn cancel_is_pressed_in_the_dialog_over_the_list(world: &mut WebWorld) {
     world

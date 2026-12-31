@@ -25,6 +25,7 @@ use std::collections::HashMap;
 
 use crate::languages::page_words::{Speaking, direction_attribute};
 use crate::page::account_menu::AccountMenu;
+use crate::page::sent_once_script::SENT_ONCE_SCRIPT;
 use crate::page::text_size_script::TEXT_SIZE_SCRIPT;
 use crate::page::theme::Theme;
 use crate::serving::assets::Assets;
@@ -299,7 +300,7 @@ pub fn render(assets: &Assets, shell: &Shell<'_>) -> String {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-{TEXT_SIZE_SCRIPT}    <title>{}</title>{description}{}
+{TEXT_SIZE_SCRIPT}{SENT_ONCE_SCRIPT}    <title>{}</title>{description}{}
     <link rel="stylesheet" href="{}" />{own_stylesheet}{WEB_ANALYTICS}
   </head>
   <body>{banner}{bar}{}{}{beneath}
