@@ -254,6 +254,8 @@ mod common_search_engines_search_engines;
 mod common_security_headers_security_headers;
 #[path = "common/security_txt/security_txt.steps.rs"]
 mod common_security_txt_security_txt;
+#[path = "common/sent_once/sent_once.steps.rs"]
+mod common_sent_once_sent_once;
 #[path = "common/session/session.steps.rs"]
 mod common_session_session;
 #[path = "common/site_fit_for_production/site_fit_for_production.steps.rs"]

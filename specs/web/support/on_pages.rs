@@ -9,6 +9,7 @@ pub mod modal_dialog;
 pub mod new_marks;
 pub mod pages;
 pub mod people;
+pub mod pressed_twice;
 pub mod public_pages;
 pub mod terms_box;
 pub mod tournament_lists;

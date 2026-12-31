@@ -34,7 +34,7 @@ Feature: The competitions tab of a tournament's page
   says what the competitions are now rather than what was pressed.
 
   Moving a competition several places with Up and Down is a press for each
-  place, so a competition in use can also be dragged into another place
+  place, each made once the list says what the last one did, so a competition in use can also be dragged into another place
   among those in use, with a mouse or a finger, by a handle at the start of
   its row, as a competition's player can (`{competition_slug}/view/tabs/players/`).
   Letting go puts it in the place of the row it was let go on, in one move,
@@ -505,6 +505,62 @@ Feature: The competitions tab of a tournament's page
       Given "Archive" is pressed on the competition "Plate"
       When "Archive" is pressed on the competition "Main Event"
       Then the competition "Main Event (1)" is listed among the archived
+
+  Rule: Nothing more is done to a competition until the list says what was done
+
+    A button pressed twice by a hand too quick for the site would ask twice.
+    Two requests to archive that reach the site together are both decided
+    before either is kept, so one is refused and the manager is told the
+    competition cannot be kept as it is, though it has been archived. Up
+    pressed twice by mistake moves a competition two places. So a press is
+    passed over while the one before it is still being answered, and until
+    the list has been asked for again, since until then it offers what could
+    be done before. A drag already waits for the same.
+
+    The buttons look as they did and keep the keyboard's place, since most
+    answers come before a change could be seen.
+
+    Background:
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has added the block "Block B" to "Spring Open"
+      And "organiser@example.com" has added the block "Block C" to "Spring Open"
+      And the competitions of "Spring Open" are open
+
+    Scenario: Archive pressed twice asks once
+      When "Archive" is pressed twice at once on the competition "Block A"
+      Then the competition "Block A (1)" is listed among the archived
+      And the site was asked to do 1 thing to a competition
+
+    Scenario: Archive pressed twice is not said to be refused
+      When "Archive" is pressed twice at once on the competition "Block A"
+      Then the competition "Block A (1)" is listed among the archived
+      And the competitions tab says nothing was refused
+
+    Scenario: Up pressed twice moves a competition one place
+      When "Up" is pressed twice at once on the competition "Block C"
+      Then the second competition listed is "Block C"
+      And the site was asked to do 1 thing to a competition
+
+    Scenario: Another competition's button is passed over too
+      Given the answer to the next thing done to a competition is held back
+      And "Archive" is pressed on the competition "Block A"
+      When "Archive" is pressed on the competition "Block B"
+      And the answer held back is let through
+      Then the competition "Block A (1)" is listed among the archived
+      And the site was asked to do 1 thing to a competition
+
+    Scenario: A button works again once the list says what was done
+      Given "Archive" is pressed on the competition "Block A"
+      And the competition "Block A (1)" is listed among the archived
+      When "Archive" is pressed on the competition "Block B"
+      Then the competition "Block B (1)" is listed among the archived
+
+    Scenario: A button works again after a request that never arrived
+      Given the next thing done to a competition never reaches the site
+      And "Archive" is pressed on the competition "Block A"
+      And the list of competitions has been asked for again
+      When "Archive" is pressed on the competition "Block A"
+      Then the competition "Block A (1)" is listed among the archived
 
   Rule: A scorer sees the competitions in use, and can only view them
 

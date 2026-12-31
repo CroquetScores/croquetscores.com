@@ -364,6 +364,28 @@ Feature: The tests tab of a tournament's page
       When "Restore" is pressed on the test "AUS v ENG (1)"
       Then the test "AUS v ENG (1)" is listed among the archived
 
+  Rule: Nothing more is done to a test until the list says what was done
+
+    A press is passed over while the one before it is being done, as it is for
+    a competition (`competitions_tab.feature`), so that a button pressed twice
+    by mistake asks once.
+
+    Background:
+      Given "organiser@example.com" has added the test between "Australia" and "England" to "Spring Tests"
+      And "organiser@example.com" has added the test between "England" and "Scotland" to "Spring Tests"
+      And "organiser@example.com" has added the test between "Australia" and "Scotland" to "Spring Tests"
+      And the tests of "Spring Tests" are open
+
+    Scenario: Up pressed twice moves a test one place
+      When "Up" is pressed twice at once on the test "AUS v SCO"
+      Then the second test listed is "AUS v SCO"
+      And the site was asked for one change
+
+    Scenario: A button works again once the list says what was done
+      Given "Up" is pressed on the test "AUS v SCO"
+      When "Up" is pressed on the test "AUS v SCO"
+      Then the first test listed is "AUS v SCO"
+
   Rule: A scorer sees the tests in use, and can only view them
 
     Scenario: A scorer sees a test in use

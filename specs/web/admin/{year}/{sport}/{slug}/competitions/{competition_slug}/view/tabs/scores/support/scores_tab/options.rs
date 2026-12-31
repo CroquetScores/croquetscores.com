@@ -3,6 +3,7 @@
 
 use crate::support::browsing::matching::exact_role;
 use crate::support::browsing::page_reads::read;
+use crate::support::on_pages::pressed_twice::press_twice_at_once;
 use crate::support::on_pages::tournament_page::{eventually, settled, tab_panel};
 use crate::support::world::WebWorld;
 use cucumber::{given, then, when};
@@ -71,6 +72,22 @@ async fn is_pressed_on_the_score_of_beating(
         .await
         .unwrap_or_else(|failure| panic!("{option} could not be pressed: {failure}"));
     settled(world).await;
+}
+
+#[when(
+    regex = r#"^"([^"]*)" is pressed twice at once on the score of "([^"]*)" beating "([^"]*)"$"#
+)]
+async fn is_pressed_twice_at_once_on_the_score_of_beating(
+    world: &mut WebWorld,
+    option: String,
+    winner: String,
+    loser: String,
+) {
+    settled(world).await;
+    let button = option_of(world, &option, &winner, &loser, None)
+        .await
+        .unwrap_or_else(|failure| panic!("{failure}"));
+    press_twice_at_once(&button, &option).await;
 }
 
 #[then(regex = r#"^the score of "([^"]*)" beating "([^"]*)" is (not )?struck through$"#)]

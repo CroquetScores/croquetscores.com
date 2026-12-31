@@ -134,6 +134,28 @@ Feature: The page where an administrator sees and sets the site's database acces
       When Turn off is pressed
       Then readers are told the usual sentence
 
+  Rule: A button pressed twice asks once
+
+    A press is passed over while the one before it is being answered, and the
+    buttons work again once it has been, refused or not.
+
+    Scenario: Turn off pressed twice turns access off once
+      Given database access is turned on
+      And the page at "/admin/administrator/database-status" is opened
+      And "30" is typed in the minutes field
+      When "Turn off" is pressed twice at once
+      Then the site was asked for one change
+
+    Scenario: Turn off works again after a refusal
+      Given database access is turned on
+      And the page at "/admin/administrator/database-status" is opened
+      And "1441" is typed in the minutes field
+      And Turn off is pressed
+      And the minutes field is refused as "DatabaseAccess.MinutesOutOfRange"
+      And "30" is typed in the minutes field
+      When Turn off is pressed
+      Then the page says database access is off
+
   Rule: The page still works while access is off
 
     Scenario: An administrator who is signed in is let through

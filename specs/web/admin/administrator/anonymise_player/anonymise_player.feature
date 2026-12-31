@@ -371,6 +371,50 @@ Feature: The page where an administrator anonymises a player
       When "Yes, anonymise them" is pressed in the modal dialog
       Then the player "Sam Someone" of "Spring Open" is not anonymised
 
+  Rule: Yes pressed twice asks once
+
+    Anonymising cannot be undone and is kept with its comment, so a second
+    press by mistake is passed over while the first is being answered. Yes
+    works again once it has been, refused or not. Nor does Anonymise ask again
+    until then: a dialog that closed having sent nothing would leave somebody
+    named who was thought to be anonymised.
+
+    Scenario: Yes pressed twice anonymises once
+      Given the page at "/admin/administrator/anonymise-player" is open
+      And the players to anonymise have been searched for "someone"
+      And the player listed to anonymise "Sam Someone" is ticked
+      And the page's button "Anonymise" is pressed
+      And "Please take my name off the site. Sam Someone" is written in the comment field
+      When "Yes, anonymise them" is pressed twice at once in the modal dialog
+      Then 1 player is listed to anonymise
+      And the site was asked for one change
+
+    Scenario: Anonymise does not ask again while the last is being answered
+      Given the page at "/admin/administrator/anonymise-player" is open
+      And the players to anonymise have been searched for "someone"
+      And the player listed to anonymise "Sam Someone" is ticked
+      And the page's button "Anonymise" is pressed
+      And "Please take my name off the site. Sam Someone" is written in the comment field
+      And the answer to the next change is held back
+      And "Yes, anonymise them" is pressed twice at once in the modal dialog
+      And "Cancel" is pressed in the modal dialog
+      When the page's button "Anonymise" is pressed
+      Then no modal dialog is open
+
+    Scenario: Yes works again after a refusal
+      Given the page at "/admin/administrator/anonymise-player" is open
+      And the players to anonymise have been searched for "someone"
+      And the player listed to anonymise "Sam Someone" is ticked
+      And the page's button "Anonymise" is pressed
+      And "Please take my name off the site. Sam Someone" is written in the comment field
+      And "admin@example.com" has had the role "Administrator" taken away
+      And "Yes, anonymise them" is pressed in the modal dialog
+      And the page says it is refused with "Account.NotAnAdministrator"
+      And "admin@example.com" has been given the role "Administrator"
+      And the page's button "Anonymise" is pressed
+      When "Yes, anonymise them" is pressed in the modal dialog
+      Then 1 player is listed to anonymise
+
   Rule: Every word the page says is in the reader's language
 
     The test locale shows it (`language.feature`). A number, a date, a name

@@ -11,7 +11,11 @@ use crate::support::locales::marks::{is_marked, unmarked_within};
 use crate::support::browsing::matching::{exact_role, exactly};
 use crate::support::on_pages::modal_dialog::{dialog_of, opened};
 use crate::support::browsing::page_reads::{attached_within, nth, read, trimmed};
-use crate::support::on_pages::tournament_page::{Tab, eventually, open_tab, tab_panel};
+use crate::support::on_pages::pressed_twice::press_twice_at_once;
+use crate::support::on_pages::tournament_page::{
+    Tab, eventually, open_tab, retried, settled, tab_panel,
+};
+use crate::support::running::held_back::{hold_back, is_held_back};
 use crate::support::world::WebWorld;
 
 // A team's list is drawn as a player's is, its rows, options and archived alike, so each step
@@ -117,7 +121,12 @@ async fn the_name_of_the_player_is_pressed(world: &mut WebWorld, name: String) {
 #[when(regex = r#"^"([^"]*)" is pressed on the (?:player|team) "([^"]*)"$"#)]
 async fn is_pressed_on_the_player(world: &mut WebWorld, option: String, name: String) {
     let world = &*world;
-    eventually(world, || async {
+    // The list does not settle while the scenario holds an answer back, and what is asked then is
+    // what a press does before it has.
+    if !is_held_back(world) {
+        settled(world).await;
+    }
+    retried(|| async {
         counted(
             &option_of(world, &name, &option),
             1,
@@ -130,6 +139,42 @@ async fn is_pressed_on_the_player(world: &mut WebWorld, option: String, name: St
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{option} on {name} could not be pressed: {failure}"));
+}
+
+#[when(regex = r#"^"([^"]*)" is pressed twice at once on the (?:player|team) "([^"]*)"$"#)]
+async fn is_pressed_twice_at_once_on_the_player(
+    world: &mut WebWorld,
+    option: String,
+    name: String,
+) {
+    settled(world).await;
+    press_twice_at_once(
+        &option_of(world, &name, &option),
+        &format!("{option} on {name}"),
+    )
+    .await;
+}
+
+// Where a list of players sends what is done to one of them.
+fn a_thing_done(path: &str) -> bool {
+    path.contains("/players/")
+        && [
+            "/archive",
+            "/restore",
+            "/withdraw",
+            "/unwithdraw",
+            "/remove",
+            "/up",
+            "/down",
+            "/move",
+        ]
+        .iter()
+        .any(|action| path.ends_with(action))
+}
+
+#[given("the answer to the next thing done to a player is held back")]
+async fn the_answer_to_the_next_thing_done_to_a_player_is_held_back(world: &mut WebWorld) {
+    hold_back(world, "POST", a_thing_done).await;
 }
 
 // Whatever the button is called in the reader's language, by what it does.
@@ -834,7 +879,7 @@ fn option_at(world: &WebWorld, place: &str, option: &str) -> Locator {
 }
 
 // The first has a step of its own, which reads only those in use.
-#[then(regex = r#"^the (second|third|fourth) player listed is "([^"]*)"$"#)]
+#[then(regex = r#"^the (second|third|fourth) (?:player|team) listed is "([^"]*)"$"#)]
 async fn the_nth_player_listed_is(world: &mut WebWorld, place: String, name: String) {
     let world = &*world;
     eventually(world, || async {

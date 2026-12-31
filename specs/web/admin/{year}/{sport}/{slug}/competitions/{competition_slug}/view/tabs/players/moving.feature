@@ -221,3 +221,25 @@ Feature: A player is moved to another place on the players tab
       And "organiser@example.com" has entered the player "Alex Another" in "Block A" of "Spring Open"
       When the players of "Block A" in "Spring Open" are opened
       Then the handle to drag the player "Sam Someone" says "Drag to put this player in another place" when pointed at
+
+  Rule: Nothing more is done to a player until the list says what was done
+
+    A press is passed over while the one before it is being done, as it is for
+    a competition (`competitions_tab.feature`), so that a button pressed twice
+    by mistake asks once.
+
+    Background:
+      Given "organiser@example.com" has entered the player "Sam Someone" in "Block A" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Block A" of "Spring Open"
+      And "organiser@example.com" has entered the player "Chris Third" in "Block A" of "Spring Open"
+      And the players of "Block A" in "Spring Open" are open
+
+    Scenario: Up pressed twice moves a player one place
+      When "Up" is pressed twice at once on the player "Chris Third"
+      Then the second player listed is "Chris Third"
+      And the site was asked for one change
+
+    Scenario: A button works again once the list says what was done
+      Given "Up" is pressed on the player "Chris Third"
+      When "Up" is pressed on the player "Chris Third"
+      Then the first player listed is "Chris Third"

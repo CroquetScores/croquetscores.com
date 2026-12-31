@@ -124,6 +124,21 @@ Feature: A player is removed, withdrawn and put back on the players tab
       When the question is declined
       Then the player "Sam Someone" is listed among those playing
 
+  Rule: Nothing is asked while something else is being done
+
+    A press is passed over until what was pressed before it is done
+    (`moving.feature`), and so is one that would ask first. A bye is removed
+    by its place in the order, which moving a player may be about to change.
+
+    Scenario: Remove does not ask while a player is being moved
+      Given "organiser@example.com" has entered the player "Sam Someone" in "Block A" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Block A" of "Spring Open"
+      And the players of "Block A" in "Spring Open" are open
+      And the answer to the next thing done to a player is held back
+      And "Up" is pressed on the player "Alex Another"
+      When "Remove" is pressed on the player "Sam Someone"
+      Then no modal dialog is open
+
   Rule: The withdrawn players are listed after those playing
 
     Scenario: The withdrawn players come after those playing

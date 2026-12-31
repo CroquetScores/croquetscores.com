@@ -8,6 +8,7 @@ import {
 } from "../../../../../../shared/forms/optionFace.js";
 import { idInAddress } from "../../../../../../shared/api.js";
 import "../../../../../../shared/lists/listed.css";
+import { useOneAtATime } from "../../../../../../shared/useOneAtATime.js";
 import { useListed } from "../../../../../../shared/lists/useListed.js";
 
 // The Teams tab (teams_tab.feature) of a tournament played by teams: the teams
@@ -57,7 +58,11 @@ export const TeamsTab = ({
 
   const { listed, asking, answered, askAgain } = useListed<Listed>(at, "teams");
 
+  const settled = !acting && answered === asking;
+  const { begin } = useOneAtATime(settled);
+
   const act = async (team: Listed, action: Action): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     try {
       await fetch(`${at}/${idInAddress(team.id)}/${action}`, {
@@ -175,10 +180,7 @@ export const TeamsTab = ({
   );
 
   return (
-    <section
-      className="stack teams-tab"
-      aria-busy={acting || answered !== asking}
-    >
+    <section className="stack teams-tab" aria-busy={!settled}>
       {/* Above the list rather than beneath it, where a long one would push
           it off a phone's screen. */}
       {manages ? (

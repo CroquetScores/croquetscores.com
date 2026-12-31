@@ -111,6 +111,32 @@ Feature: The API keys page, where an administrator changes the limits of a key
       And the API keys administrator page is opened
       Then the requests a minute of the key "Sam Someone: Inter-Counties" are "60"
 
+    Scenario: A key saved once shows what it has been changed to elsewhere
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And "someone@example.com" has made a key labelled "Inter-Counties"
+      And the API keys administrator page is open
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And Save is pressed for the key "Sam Someone: CroquetUniverse"
+      And the requests a minute of the key "Sam Someone: CroquetUniverse" have been changed to 50 elsewhere
+      And "90" is typed for the requests a minute of the key "Sam Someone: Inter-Counties"
+      And Save is pressed for the key "Sam Someone: Inter-Counties"
+      When the page has asked for the keys again
+      Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "50"
+
+    Scenario: A list of the keys that comes late does not undo a limit saved since
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And "someone@example.com" has made a key labelled "Inter-Counties"
+      And the API keys administrator page is open
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And the next list of the keys is held back
+      And Save is pressed for the key "Sam Someone: CroquetUniverse"
+      And the page has asked for the keys again
+      And "90" is typed for the requests a minute of the key "Sam Someone: Inter-Counties"
+      And Save is pressed for the key "Sam Someone: Inter-Counties"
+      And the page has asked for the keys again
+      When the answer held back is let through
+      Then the requests a minute of the key "Sam Someone: Inter-Counties" are "90"
+
   Rule: A limit that breaks a rule is said beneath its field and changes nothing
 
     Scenario: No requests a minute is refused beneath the field
@@ -134,6 +160,54 @@ Feature: The API keys page, where an administrator changes the limits of a key
       And Save is pressed for the key "Sam Someone: CroquetUniverse"
       When the API keys administrator page is opened
       Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "60"
+
+  Rule: Save pressed twice asks once
+
+    A press is passed over while the one before it is being answered, and
+    Save works again once it has been, refused or not. Where the limits have
+    been changed since, the press is for something else, and they are saved
+    once the last has been answered: the field would otherwise show a limit the
+    administrator had pressed Save for and the site did not have.
+
+    Scenario: Save pressed twice changes the limits once
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And the API keys administrator page is open
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      When Save is pressed twice at once for the key "Sam Someone: CroquetUniverse"
+      Then the site was asked for one change
+
+    Scenario: What is typed while Save is being answered is kept
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And the API keys administrator page is open
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And the answer to the next change is held back
+      And Save is pressed twice at once for the key "Sam Someone: CroquetUniverse"
+      And "180" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      When the answer held back is let through
+      Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "180"
+
+    Scenario: Another limit typed and saved while Save is being answered is saved after it
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And the API keys administrator page is open
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And the answer to the next change is held back
+      And Save is pressed twice at once for the key "Sam Someone: CroquetUniverse"
+      And "180" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And Save is pressed twice at once for the key "Sam Someone: CroquetUniverse"
+      And the answer held back is let through
+      And the page has asked for the keys again
+      When the API keys administrator page is opened
+      Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "180"
+
+    Scenario: Save works again after a refusal
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And the API keys administrator page is open
+      And "0" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And Save is pressed for the key "Sam Someone: CroquetUniverse"
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      When Save is pressed for the key "Sam Someone: CroquetUniverse"
+      And the API keys administrator page is opened
+      Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "120"
 
   Rule: Only an administrator is told whose keys there are
 

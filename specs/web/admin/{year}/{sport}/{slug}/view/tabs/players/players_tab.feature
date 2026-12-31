@@ -772,6 +772,55 @@ Feature: The players tab of a tournament's page
       When "Cancel" is pressed in the modal dialog
       Then no modal dialog is open
 
+  Rule: Nothing more is done to a player until the list says what was done
+
+    A button pressed twice by a hand too quick for the site would ask twice,
+    and the second would be refused or done as well as the first, so a press
+    is passed over until the first is done, as it is for a competition
+    (`competitions_tab.feature`). Nor does Archive ask about a player who is
+    in a competition until then, since what it asks about may be changing.
+
+    Background:
+      Given "organiser@example.com" has added the player "Sam Someone" to "Spring Open"
+      And "organiser@example.com" has added the player "Alex Another" to "Spring Open"
+      And "organiser@example.com" has added the player "Chris Third" to "Spring Open"
+
+    Scenario: Up pressed twice moves a player one place
+      Given the players of "Spring Open" are open
+      When "Up" is pressed twice at once on the player "Chris Third"
+      Then the second player listed is "Chris Third"
+      And the site was asked for one change
+
+    Scenario: Archive pressed twice asks once
+      Given the players of "Spring Open" are open
+      When "Archive" is pressed twice at once on the player "Sam Someone"
+      Then the player "Sam Someone" is listed among the archived
+      And the site was asked for one change
+
+    Scenario: A button works again once the list says what was done
+      Given the players of "Spring Open" are open
+      And "Up" is pressed on the player "Chris Third"
+      When "Up" is pressed on the player "Chris Third"
+      Then the first player listed is "Chris Third"
+
+    Scenario: Archive in the modal dialog pressed twice asks once
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block A" of "Spring Open"
+      And the players of "Spring Open" are open
+      And "Archive" is pressed on the player "Sam Someone"
+      When "Archive" is pressed twice at once in the modal dialog
+      Then the player "Sam Someone" is listed among the archived
+      And the site was asked for one change
+
+    Scenario: Archive does not ask while something else is being done
+      Given "organiser@example.com" has added the block "Block A" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Block A" of "Spring Open"
+      And the players of "Spring Open" are open
+      And the answer to the next thing done to a player is held back
+      And "Up" is pressed on the player "Chris Third"
+      When "Archive" is pressed on the player "Sam Someone"
+      Then no modal dialog is open
+
   Rule: Every word the tab says is in the reader's language
 
     The test locale shows it (`language.feature`). A player's name and what

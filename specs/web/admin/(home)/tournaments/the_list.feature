@@ -480,3 +480,23 @@ Feature: The admin lists the reader's tournaments
       And "Restore" is pressed for the tournament "Spring Open"
       When the admin is opened
       Then the tournament "Spring Open" is not struck through
+
+  Rule: Nothing more is done to a tournament until the list says what was done
+
+    A press is passed over while the one before it is being done, as it is for
+    a competition (`competitions_tab.feature`), so that a button pressed twice
+    by mistake asks once.
+
+    Background:
+      Given "organiser@example.com" has created the tournament "Spring Open"
+      And the admin is open
+
+    Scenario: Archive pressed twice asks once
+      When "Archive" is pressed twice at once for the tournament "Spring Open"
+      Then the tournament "Spring Open" is struck through
+      And the site was asked for one change
+
+    Scenario: A button works again once the list says what was done
+      Given "Archive" is pressed for the tournament "Spring Open"
+      When "Restore" is pressed for the tournament "Spring Open"
+      Then the tournament "Spring Open" is not struck through

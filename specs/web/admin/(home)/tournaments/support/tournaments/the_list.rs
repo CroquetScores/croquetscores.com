@@ -6,6 +6,7 @@ use crate::support::already_there::tournaments::change_tournament;
 use crate::support::browsing::evaluate_with::evaluate_with;
 use crate::support::browsing::matching::exactly;
 use crate::support::browsing::page_reads::read;
+use crate::support::on_pages::pressed_twice::press_twice_at_once;
 use crate::support::world::WebWorld;
 use cucumber::{given, then, when};
 use playwright_rs::protocol::Viewport;
@@ -140,6 +141,20 @@ async fn is_pressed_for_the_tournament(world: &mut WebWorld, option: String, nam
     if on_the_list(world.page()) {
         settled(world).await;
     }
+}
+
+#[when(expr = "{string} is pressed twice at once for the tournament {string}")]
+async fn is_pressed_twice_at_once_for_the_tournament(
+    world: &mut WebWorld,
+    option: String,
+    name: String,
+) {
+    settled(world).await;
+    press_twice_at_once(
+        &option_of(world, &name, &option),
+        &format!("{option} for {name}"),
+    )
+    .await;
 }
 
 #[then(expr = "the tournament {string} is listed")]

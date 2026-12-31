@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { idInAddress, refusalOf } from "../../shared/api.js";
 import { ModalDialog } from "../../shared/dialogs/ModalDialog.js";
+import { useOneAtATime } from "../../shared/useOneAtATime.js";
 import { knows, say } from "../../shared/words.js";
 
 // The page where an administrator judges a national or an international
@@ -35,6 +36,7 @@ export const NotableTournament = (): React.JSX.Element => {
   );
   const [asking, setAsking] = useState(false);
   const [acting, setActing] = useState(false);
+  const { free, begin } = useOneAtATime(!acting);
   // Counted up to read the tournament again once its status has been taken.
   const [reading, setReading] = useState(0);
 
@@ -79,6 +81,7 @@ export const NotableTournament = (): React.JSX.Element => {
           : undefined;
 
   const remove = async (judged: Judged): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     setRefused(undefined);
     try {
@@ -128,7 +131,9 @@ export const NotableTournament = (): React.JSX.Element => {
                 className="button"
                 title={say("admin.hover.notableTournament.remove")}
                 onClick={() => {
-                  setAsking(true);
+                  // Not while the status is being removed, whose answer
+                  // closes the dialog.
+                  if (free()) setAsking(true);
                 }}
               >
                 {say(`admin.notableTournament.remove${level}`)}

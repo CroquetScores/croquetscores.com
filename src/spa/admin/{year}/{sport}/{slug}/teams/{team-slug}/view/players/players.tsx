@@ -10,6 +10,7 @@ import {
   type TeamPlayerAsTheyAre,
 } from "../modal-dialogs/team-player/team-player.js";
 import { idInAddress } from "../../../../../../../shared/api.js";
+import { useOneAtATime } from "../../../../../../../shared/useOneAtATime.js";
 import { useListed } from "../../../../../../../shared/lists/useListed.js";
 import "../../../../../../../shared/lists/listed.css";
 
@@ -64,7 +65,11 @@ export const TeamPlayers = ({
     "players",
   );
 
+  const settled = !acting && answered === asking;
+  const { begin } = useOneAtATime(settled);
+
   const act = async (player: Listed, action: Action): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     try {
       await fetch(`${at}/${idInAddress(player.id)}/${action}`, {
@@ -170,10 +175,7 @@ export const TeamPlayers = ({
   );
 
   return (
-    <section
-      className="stack team-players"
-      aria-busy={acting || answered !== asking}
-    >
+    <section className="stack team-players" aria-busy={!settled}>
       {/* Above the list rather than beneath it, where a long one would push
           it off a phone's screen. */}
       {manages ? (

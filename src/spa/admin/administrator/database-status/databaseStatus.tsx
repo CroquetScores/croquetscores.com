@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { refusalOf } from "../../shared/api.js";
 import { Field, type Refusal } from "../../shared/forms/Field.js";
+import { useOneAtATime } from "../../shared/useOneAtATime.js";
 import { knows, say } from "../../shared/words.js";
 
 // The page where an administrator sees and sets whether the site may use its
@@ -30,6 +31,8 @@ export const DatabaseStatus = (): React.JSX.Element => {
   const [words, setWords] = useState("");
   const [refused, setRefused] = useState<readonly Refusal[]>([]);
   const [problem, setProblem] = useState<Refusal | undefined>(undefined);
+  const [sending, setSending] = useState(false);
+  const { begin } = useOneAtATime(!sending);
 
   // What the form starts from is what is there, so that changing the words
   // does not begin with them blank, and changing only the words keeps the
@@ -59,6 +62,8 @@ export const DatabaseStatus = (): React.JSX.Element => {
     what: "off" | "change" | "on",
     body: object,
   ): Promise<void> => {
+    if (!begin()) return;
+    setSending(true);
     setRefused([]);
     setProblem(undefined);
     try {
@@ -82,6 +87,8 @@ export const DatabaseStatus = (): React.JSX.Element => {
       else setProblem(refusal(code));
     } catch {
       setProblem(refusal("Unknown"));
+    } finally {
+      setSending(false);
     }
   };
 

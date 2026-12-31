@@ -18,6 +18,7 @@ use crate::support::locales::marks::{is_marked, unmarked_within};
 use crate::support::locales::words::words_for;
 use crate::support::on_pages::modal_dialog::{dialog_of, opened};
 use crate::support::on_pages::tournament_page::{eventually, settled, tab_panel};
+use crate::support::running::held_back::{hold_back, is_held_back};
 use crate::support::running::kept::kept_of;
 use crate::support::world::WebWorld;
 
@@ -282,11 +283,33 @@ async fn offered(world: &WebWorld) -> Result<Vec<String>, String> {
 
 #[given(expr = "{string} is chosen to add")]
 async fn is_chosen_to_add(world: &mut WebWorld, name: String) {
-    settled(world).await;
+    // The list does not settle while the scenario holds it back.
+    if !is_held_back(world) {
+        settled(world).await;
+    }
     drop_down(world)
         .select_option(SelectOption::Label(name.clone()), None)
         .await
         .unwrap_or_else(|failure| panic!("{name} could not be chosen: {failure}"));
+}
+
+#[given("the next list of the competition's players is held back")]
+async fn the_next_list_of_the_competitions_players_is_held_back(world: &mut WebWorld) {
+    hold_back(world, "GET", |path| {
+        path.contains("/competitions/") && path.ends_with("/players")
+    })
+    .await;
+}
+
+#[then(expr = "{string} is still chosen to add")]
+async fn is_still_chosen_to_add(world: &mut WebWorld, name: String) {
+    settled(world).await;
+    let chosen = drop_down(world)
+        .locator("option:checked")
+        .inner_text()
+        .await
+        .unwrap_or_else(|failure| panic!("Who is chosen could not be read: {failure}"));
+    assert_eq!(chosen.trim(), name);
 }
 
 #[when("nobody is chosen to add")]

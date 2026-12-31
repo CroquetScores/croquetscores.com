@@ -4,6 +4,7 @@ import { HelpLink } from "../shared/help/HelpLink.js";
 import { standardHelp } from "../shared/help/helpAddress.js";
 import { inCountryGroups } from "../shared/people/countryOrder.js";
 import { dated } from "../shared/dates.js";
+import { useOneAtATime } from "../shared/useOneAtATime.js";
 import { say } from "../shared/words.js";
 import { GroupedOptions } from "../shared/forms/GroupedOptions.js";
 import { Years } from "./Years.js";
@@ -392,6 +393,9 @@ export const Tournaments = ({ year, go }: Props): React.JSX.Element => {
 
   const language = document.documentElement.lang || "en";
 
+  const settled = !acting && answered === question;
+  const { begin } = useOneAtATime(settled);
+
   // Neither asks to be confirmed: each is undone by the other in one press,
   // and a question before something that can be put back is a question the
   // reader learns to press through.
@@ -399,6 +403,7 @@ export const Tournaments = ({ year, go }: Props): React.JSX.Element => {
     tournament: Listed,
     action: "archive" | "restore",
   ): Promise<void> => {
+    if (!begin()) return;
     setActing(true);
     // Asked again whether or not it was done, since the list is to say what
     // the tournament is now rather than what the reader pressed.
@@ -523,10 +528,7 @@ export const Tournaments = ({ year, go }: Props): React.JSX.Element => {
       />
       <main id="content">
         <div className="page">
-          <div
-            className="panel stack"
-            aria-busy={acting || answered !== question}
-          >
+          <div className="panel stack" aria-busy={!settled}>
             {/* Above the list rather than beneath it, where a long one would
                 push it off a phone's screen. Offered to every reader, since
                 anybody signed in can create a tournament and manage it. */}

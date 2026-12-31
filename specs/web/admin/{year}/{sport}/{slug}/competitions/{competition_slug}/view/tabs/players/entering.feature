@@ -45,7 +45,9 @@ Feature: Players are entered in a competition from its players tab
   whose every place is filled is refused with `Competition.DrawFull`
   (`enter_player.feature`). What it says is tied to the drop-down, so that a
   screen reader reads it with it, and it goes once another player is chosen,
-  since it was about the one chosen before. A refusal with no words of its own
+  since it was about the one chosen before. So whoever was refused stays chosen,
+  and is chosen again where another was while the site was answering, or it
+  would be read as being about them. A refusal with no words of its own
   is still said, in the words for one the tab cannot name, rather than the tab
   going on as though nothing were wrong.
 
@@ -464,8 +466,53 @@ Feature: Players are entered in a competition from its players tab
       When nobody is chosen to add
       Then nothing is said beneath the drop-down of players to add
 
+    Scenario: The player refused is chosen again where another was chosen meanwhile
+      Given "organiser@example.com" has added the player "Pat Fourth" to "Spring Open"
+      And "organiser@example.com" has added the player "Jo Fifth" to "Spring Open"
+      And "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Chris Third" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Pat Fourth" in "Final Stage" of "Spring Open"
+      And the players of "Final Stage" in "Spring Open" are open
+      And "Jo Fifth" is chosen to add
+      And the answer to the next change is held back
+      And "Add Player" is pressed twice at once
+      And "Bye" is chosen to add
+      When the answer held back is let through
+      Then "Jo Fifth" is still chosen to add
+
     Scenario: A player entered says nothing beneath the drop-down
       Given the players of "Block A" in "Spring Open" are open
       And "Sam Someone" is chosen to add
       When "Add Player" is pressed
       Then nothing is said beneath the drop-down of players to add
+
+  Rule: Add Player pressed twice asks once
+
+    Bye most of all, which can be added as often as it is wanted, so a second
+    press by mistake would put a second in the draw. It is passed over until
+    the first is done (`moving.feature`).
+
+    Scenario: Add Player pressed twice adds one bye
+      Given "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
+      And the players of "Final Stage" in "Spring Open" are open
+      And "Bye" is chosen to add
+      When "Add Player" is pressed twice at once
+      Then the player "Bye" is listed
+      And the site was asked for one change
+
+  Rule: A player chosen while the list is being asked for again stays chosen
+
+    The next player can be chosen as soon as the last has been entered, before
+    the list says so. Add Player is passed over until it does, so the choice
+    is kept for it, and nobody is left out who was thought to be entered.
+
+    Scenario: A player chosen before the list comes back is still chosen
+      Given the players of "Block A" in "Spring Open" are open
+      And "Sam Someone" is chosen to add
+      And the next list of the competition's players is held back
+      And "Add Player" is pressed twice at once
+      And "Alex Another" is chosen to add
+      When the answer held back is let through
+      Then "Alex Another" is still chosen to add
