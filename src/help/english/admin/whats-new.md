@@ -1,5 +1,35 @@
 # What's new for Tournament Managers
 
+## Released 2026-12-31
+
+### The tournament
+
+- **A button pressed twice does the thing once.** A double click on a button such as **Archive** or **Up** could send the change twice, and the site then said that it could not be kept when it had been, or moved a player two places. A second press is now passed over until the first is done and the list has been read again. If a button seems to do nothing, wait a moment and press it again. If it still does nothing, as it may where your connection was lost part-way, load the page again.
+
+- **A question is not asked while something else is being done.** **Remove** and **Withdraw** on a competition's **Players** tab, and **Archive** on the tournament's, wait until the last change is finished before they ask whether you are sure, so that the answer is about the player you pressed.
+
+### Competitions
+
+- **A block's rounds are chosen by name.** **Rounds** is now a choice of **Single Round Robin**, **Double Round Robin** and **Triple Round Robin**, where it was a number to type. A block that already has more than three rounds keeps them unless you choose one of these.
+
+- **A player who cannot be added stays chosen,** with the reason beneath, so you can see who it is about. The next player can be chosen while the last is still being added, and is no longer lost when the list comes back.
+
+### Scores
+
+- **Hoops and Target can be read in full** in the **Add Score** dialog of an Advantage competition, where both words were cut short. On a narrow phone the player has a line of their own above them.
+
+- **The help says how a competition is played as Advantage Golf Croquet,** in [Competitions](../tournament-managers/standard-tournament/competitions.md), and [how its scores are entered](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Your account
+
+- **Asking for a way back into your account needs scripting switched on,** as registering does, since the page now uses Google's reCAPTCHA to tell a person from a program.
+
+### Apps
+
+- **An app can do more of what you do here.** With your key it can read, edit and delete manager notes, list the scorers, the teams and their players, correct players, teams and tests, change a competition or make it another kind, and say what a player carries forward. A scorer's key may still do only what is done with scores. [The GET endpoints](../api/get-endpoints.md#managers-only) and [the POST endpoints](../api/post-endpoints.md) say how.
+
+- **An app can list [the tournaments you look after](../api/get-endpoints.md#my-tournaments),** so you can choose one rather than type its address.
+
 ## Released 2026-12-20
 
 ### Your account

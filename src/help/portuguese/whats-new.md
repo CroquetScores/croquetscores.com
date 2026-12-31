@@ -1,5 +1,27 @@
 # Novidades
 
+## Lançado em 2026-12-31
+
+- **Um botão pressionado duas vezes faz a coisa uma vez só.** Um clique duplo em um formulário podia enviá-lo duas vezes, de modo que duas chaves de API eram criadas e só a segunda era mostrada, ou quem escrevia não era levado ao comentário que tinha acabado de começar. O segundo toque agora é ignorado. Pressionar outra coisa, como outro tema, continua funcionando na hora.
+
+- **Pedir um jeito de voltar à sua conta exige scripts ativados.** A página agora usa o Google reCAPTCHA para distinguir uma pessoa de um programa, como o cadastro já fazia, para que não possa ser usada para enviar e-mails a desconhecidos. Se os scripts estiverem desativados, você fica sabendo antes de preencher qualquer coisa. Definir a nova senha, pelo link que você recebe por e-mail, não precisa deles. [Scripts e cookies](readers/scripting-and-cookies.md) diz mais.
+
+- **A página inicial abre mais rápido.** Encontrar os resultados recentes podia levar mais de um segundo, porque todos os jogos já guardados eram lidos para isso. Agora só os da última semana são lidos.
+
+- **A ajuda diz como manter um torneio à mão com um marcador,** [no Chrome em Android](readers/home-screen.md#a-bookmark-on-android) e [no Safari num iPhone ou num iPad](readers/home-screen.md#a-bookmark-on-an-iphone), já que o ícone do site na sua tela inicial sempre abre na página inicial.
+
+### Para desenvolvedores de aplicativos
+
+- **O que os organizadores de um torneio leem pode ser lido por um aplicativo:** [as notas de organizador, os anotadores, as equipes e os jogadores de cada equipe](api/get-endpoints.md#managers-only). A resposta é dada à chave de um organizador, ou a um organizador conectado, e a mais ninguém.
+
+- **Um aplicativo pode pedir [os torneios de quem chama](api/get-endpoints.md#callers-own),** aqueles que a pessoa organiza ou anota em um ano, e os anos em que ela tem algum. Também pode pedir os nomes dos torneios e das competições do site, para sugerir enquanto se digita.
+
+- **Mais coisas podem ser corrigidas.** [Os endpoints POST](api/post-endpoints.md) agora editam e apagam uma nota de organizador, corrigem um jogador, uma equipe, um jogador de equipe e um teste, mudam uma competição ou fazem dela outro tipo, e dizem o que um jogador traz de antes.
+
+- **Um bloco diz em quantas rodadas é jogado,** como `rounds`: quantas vezes cada dois dos seus jogadores se enfrentam.
+
+- **Um aplicativo pode perguntar [se o Advantage Golf Croquet é oferecido](api/get-endpoints.md#advantage)** pelo site a que ele pergunta, antes de enviar uma competição que seria recusada.
+
 ## Lançado em 2026-12-20
 
 - **Os torneios deste ano estão a um toque de qualquer página.** **Torneios**, entre os links depois de **Início**, leva aos torneios deste ano. No celular, também está na barra fixada, entre o ícone de casa e o botão do menu, para que um torneio ainda distante ou terminado há muito tempo não fique mais lá embaixo na página inicial.

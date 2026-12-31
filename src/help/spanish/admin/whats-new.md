@@ -1,5 +1,35 @@
 # Novedades para los gestores de torneo
 
+## Publicado el 2026-12-31
+
+### El torneo
+
+- **Un botón pulsado dos veces hace la acción una sola vez.** Un doble clic en un botón como **Archivar** o **Subir** podía enviar el cambio dos veces, y el sitio decía entonces que no podía guardarse cuando ya se había guardado, o movía a un jugador dos puestos. Una segunda pulsación ahora se pasa por alto hasta que la primera termina y la lista se vuelve a leer. Si parece que un botón no hace nada, espera un momento y vuelve a pulsarlo. Si sigue sin hacer nada, como puede pasar si tu conexión se cortó a medias, vuelve a cargar la página.
+
+- **No se te pregunta nada mientras se está haciendo otra cosa.** **Eliminar** y **Retirar**, en la pestaña **Jugadores** de una competición, y **Archivar**, en la del torneo, esperan a que termine el último cambio antes de preguntar si estás seguro, para que la respuesta sea sobre el jugador en el que pulsaste.
+
+### Competiciones
+
+- **Las rondas de un bloque se eligen por su nombre.** **Rondas** es ahora una elección entre **Liguilla simple**, **Liguilla doble** y **Liguilla triple**, donde antes había que escribir un número. Un bloque que ya tiene más de tres rondas las conserva, a menos que elijas una de estas.
+
+- **Un jugador que no se puede añadir sigue elegido,** con el motivo debajo, para que veas de quién se trata. El siguiente jugador puede elegirse mientras el anterior todavía se está añadiendo, y ya no se pierde cuando vuelve la lista.
+
+### Resultados
+
+- **Aros y Objetivo se leen mejor** en el diálogo **Añadir resultado** de una competición Advantage, donde las dos palabras aparecían cortadas. Los campos son más anchos, aunque «Objetivo» todavía puede quedar algo corto. En un teléfono estrecho, el jugador tiene una línea propia encima.
+
+- **La ayuda dice cómo se juega una competición como Advantage Golf Croquet,** en [Competiciones](../tournament-managers/standard-tournament/competitions.md), y [cómo se introducen sus resultados](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Tu cuenta
+
+- **Pedir un modo de volver a entrar en tu cuenta necesita los scripts activados,** como el registro, ya que la página usa ahora Google reCAPTCHA para distinguir a una persona de un programa.
+
+### Aplicaciones
+
+- **Una aplicación puede hacer más de lo que haces aquí.** Con tu clave puede leer, editar y borrar notas de gestor, listar los anotadores, los equipos y sus jugadores, corregir jugadores, equipos y tests, cambiar una competición o convertirla en otro tipo, y decir lo que arrastra un jugador. La clave de un anotador sigue pudiendo hacer solo lo que se hace con los resultados. [Los puntos finales GET](../api/get-endpoints.md#managers-only) y [los puntos finales POST](../api/post-endpoints.md) dicen cómo.
+
+- **Una aplicación puede listar [los torneos de los que te ocupas](../api/get-endpoints.md#my-tournaments),** para que elijas uno en lugar de escribir su dirección.
+
 ## Publicado el 2026-12-20
 
 ### Tu cuenta

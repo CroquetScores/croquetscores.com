@@ -1,5 +1,27 @@
 # Hva som er nytt
 
+## Utgitt 2026-12-31
+
+- **En knapp som trykkes to ganger, gjør det én gang.** Et dobbeltklikk i et skjema kunne sende det to ganger, slik at to API-nøkler ble laget og bare den andre ble vist, eller den som skrev, ikke kom til kommentaren de nettopp hadde startet. Det andre trykket blir nå forbigått. Trykker du på noe annet, for eksempel et annet tema, virker det fortsatt med en gang.
+
+- **Å be om en vei inn igjen i kontoen din trenger skripting.** Siden bruker nå Googles reCAPTCHA for å skille et menneske fra et program, slik registreringen gjør, så den ikke kan brukes til å sende e-post til fremmede. Er skripting av, får du vite det før du fyller ut noe. Å sette det nye passordet, fra lenken du får på e-post, trenger det ikke. [Skripting og informasjonskapsler](readers/scripting-and-cookies.md) sier mer.
+
+- **Forsiden åpnes raskere.** Å finne de siste resultatene kunne ta mer enn et sekund, siden hvert parti som noen gang er lagret, ble lest for dem. Nå leses bare den siste ukens.
+
+- **Hjelpen sier hvordan du har en turnering for hånden med et bokmerke,** [i Chrome på Android](readers/home-screen.md#a-bookmark-on-android) og [i Safari på en iPhone eller en iPad](readers/home-screen.md#a-bookmark-on-an-iphone), siden nettstedets ikon på startskjermen din alltid åpner forsiden.
+
+### For apputviklere
+
+- **Det en turnerings ledere leser, kan leses av en app:** [notatene fra ledere, poengførerne, lagene og spillerne på hvert lag](api/get-endpoints.md#managers-only). Det besvares til en leders nøkkel, eller til en leder som er logget inn, og til ingen andre.
+
+- **En app kan be om [turneringene til den som spør](api/get-endpoints.md#callers-own),** de som vedkommende leder eller fører poeng for i et år, og årene vedkommende har en i. Den kan også be om navnene på nettstedets turneringer og konkurranser, for å foreslå dem mens du skriver.
+
+- **Mer kan rettes.** [POST-endepunktene](api/post-endpoints.md) redigerer og sletter nå et notat fra en leder, retter en spiller, et lag, et lags spiller og en test, endrer en konkurranse eller gjør den om til et annet slag, og sier hva en spiller tar med seg.
+
+- **En blokk sier hvor mange runder den spilles i,** som `rounds`: hvor mange ganger hver to av spillerne møtes.
+
+- **En app kan spørre [om Advantage Golf Croquet tilbys](api/get-endpoints.md#advantage)** av nettstedet den spør, før den sender en konkurranse som ville blitt avvist.
+
 ## Utgitt 2026-12-20
 
 - **Årets turneringer er ett trykk unna fra hver side.** **Turneringer**, blant lenkene etter **Hjem**, fører til årets turneringer. På en telefon er den også i den festede linjen, mellom hjem-symbolet og menyknappen, slik at en turnering som er langt fram i tid eller for lengst ferdig, ikke lenger ligger langt nede på forsiden.

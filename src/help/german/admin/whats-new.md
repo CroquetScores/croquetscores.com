@@ -1,5 +1,35 @@
 # Was ist neu für Verantwortliche
 
+## Veröffentlicht am 31.12.2026
+
+### Das Turnier
+
+- **Eine Schaltfläche, die zweimal gedrückt wird, tut es einmal.** Ein Doppelklick auf eine Schaltfläche wie **Archivieren** oder **Nach oben** konnte die Änderung zweimal senden. Die Website sagte dann, sie könne nicht gespeichert werden, obwohl sie es war, oder verschob einen Spieler um zwei Plätze. Ein zweiter Druck wird jetzt übergangen, bis der erste erledigt und die Liste neu gelesen ist. Scheint eine Schaltfläche nichts zu tun, warten Sie einen Moment und drücken Sie sie noch einmal. Tut sie immer noch nichts, was vorkommen kann, wenn Ihre Verbindung mittendrin abgebrochen ist, laden Sie die Seite neu.
+
+- **Es wird nichts gefragt, solange etwas anderes erledigt wird.** **Entfernen** und **Zurückziehen** auf dem Reiter **Spieler** eines Wettbewerbs und **Archivieren** auf dem des Turniers warten, bis die letzte Änderung fertig ist, bevor sie fragen, ob Sie sicher sind, damit die Antwort dem Spieler gilt, bei dem Sie gedrückt haben.
+
+### Wettbewerbe
+
+- **Die Runden eines Blocks werden nach Namen gewählt.** **Runden** ist jetzt eine Auswahl aus **Einfaches Jeder-gegen-jeden**, **Doppeltes Jeder-gegen-jeden** und **Dreifaches Jeder-gegen-jeden**, wo bisher eine Zahl einzutippen war. Ein Block, der schon mehr als drei Runden hat, behält sie, solange Sie keine davon wählen.
+
+- **Ein Spieler, der nicht hinzugefügt werden kann, bleibt ausgewählt,** mit dem Grund darunter, sodass Sie sehen, um wen es geht. Der nächste Spieler kann gewählt werden, während der letzte noch hinzugefügt wird, und geht nicht mehr verloren, wenn die Liste zurückkommt.
+
+### Ergebnisse
+
+- **Tore und Ziel sind ganz zu lesen** im Dialog **Ergebnis hinzufügen** eines Advantage-Wettbewerbs, wo beide Wörter abgeschnitten waren. Auf einem schmalen Handy hat der Spieler eine eigene Zeile darüber.
+
+- **Die Hilfe sagt, wie ein Wettbewerb als Advantage Golf Croquet gespielt wird,** unter [Wettbewerbe](../tournament-managers/standard-tournament/competitions.md), und [wie seine Ergebnisse eingegeben werden](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Ihr Konto
+
+- **Einen Weg zurück ins Konto anzufordern braucht Skripte,** wie das Registrieren, da die Seite jetzt Google reCAPTCHA nutzt, um einen Menschen von einem Programm zu unterscheiden.
+
+### Apps
+
+- **Eine App kann mehr von dem tun, was Sie hier tun.** Mit Ihrem Schlüssel kann sie Notizen für Verantwortliche lesen, bearbeiten und löschen, die Ergebniserfasser, die Teams und ihre Spieler auflisten, Spieler, Teams und Tests korrigieren, einen Wettbewerb ändern oder zu einer anderen Art machen und festlegen, was ein Spieler übernimmt. Der Schlüssel eines Ergebniserfassers darf weiterhin nur, was mit Ergebnissen getan wird. [Die GET-Endpunkte](../api/get-endpoints.md#managers-only) und [die POST-Endpunkte](../api/post-endpoints.md) sagen wie.
+
+- **Eine App kann [die Turniere, die Sie betreuen](../api/get-endpoints.md#my-tournaments), auflisten,** sodass Sie eines auswählen können, statt seine Adresse einzutippen.
+
 ## Veröffentlicht am 20.12.2026
 
 ### Ihr Konto

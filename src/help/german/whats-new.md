@@ -1,5 +1,27 @@
 # Was ist neu
 
+## Veröffentlicht am 31.12.2026
+
+- **Eine Schaltfläche, die zweimal gedrückt wird, tut es einmal.** Ein Doppelklick in einem Formular konnte es zweimal senden, sodass zwei API-Schlüssel angelegt und nur der zweite gezeigt wurde oder jemand nicht zu dem Kommentar gelangte, den er gerade begonnen hatte. Der zweite Druck wird jetzt übergangen. Etwas anderes zu drücken, etwa eine andere Darstellung, wirkt weiterhin sofort.
+
+- **Einen Weg zurück ins Konto anzufordern braucht Skripte.** Die Seite nutzt jetzt Google reCAPTCHA, um einen Menschen von einem Programm zu unterscheiden, wie das Registrieren, damit sie nicht dazu benutzt werden kann, Fremden E-Mails zu schicken. Sind die Skripte aus, erfahren Sie es, bevor Sie etwas ausfüllen. Das neue Passwort über den Link zu setzen, den Sie per E-Mail bekommen, braucht sie nicht. [Skripte und Cookies](readers/scripting-and-cookies.md) sagt mehr.
+
+- **Die Startseite öffnet sich schneller.** Die jüngsten Ergebnisse zu finden konnte mehr als eine Sekunde dauern, weil dafür jedes je gespeicherte Spiel gelesen wurde. Jetzt werden nur die der letzten Woche gelesen.
+
+- **Die Hilfe sagt, wie Sie ein Turnier mit einem Lesezeichen griffbereit halten,** [in Chrome auf Android](readers/home-screen.md#a-bookmark-on-android) und [in Safari auf einem iPhone oder iPad](readers/home-screen.md#a-bookmark-on-an-iphone), da das Symbol der Website auf Ihrem Startbildschirm immer die Startseite öffnet.
+
+### Für App-Entwickler
+
+- **Was die Verantwortlichen eines Turniers lesen, kann eine App lesen:** [seine Notizen für Verantwortliche, seine Ergebniserfasser, seine Teams und die Spieler jedes Teams](api/get-endpoints.md#managers-only). Beantwortet wird es dem Schlüssel eines Verantwortlichen oder einem angemeldeten Verantwortlichen und sonst niemandem.
+
+- **Eine App kann nach [den eigenen Turnieren des Aufrufers](api/get-endpoints.md#callers-own) fragen,** also denen, die er in einem Jahr leitet oder deren Ergebnisse er erfasst, und nach den Jahren, in denen er eines hat. Sie kann auch nach den Namen der Turniere und Wettbewerbe der Website fragen, um beim Tippen einen vorzuschlagen.
+
+- **Mehr kann korrigiert werden.** [Die POST-Endpunkte](api/post-endpoints.md) bearbeiten und löschen jetzt eine Notiz für Verantwortliche, korrigieren einen Spieler, ein Team, den Spieler eines Teams und einen Test, ändern einen Wettbewerb oder machen ihn zu einer anderen Art und legen fest, was ein Spieler übernimmt.
+
+- **Ein Block nennt die Runden, in denen er gespielt wird,** als `rounds`: wie oft je zwei seiner Spieler aufeinandertreffen.
+
+- **Eine App kann fragen, [ob Advantage Golf Croquet angeboten wird](api/get-endpoints.md#advantage)** von der Website, die sie fragt, bevor sie einen Wettbewerb sendet, der abgelehnt würde.
+
 ## Veröffentlicht am 20.12.2026
 
 - **Die Turniere dieses Jahres sind von jeder Seite aus einen Klick entfernt.** **Turniere**, unter den Links nach **Startseite**, führt zu den Turnieren dieses Jahres. Auf dem Handy steht es auch in der festgepinnten Leiste, zwischen dem Haus und der Menü-Schaltfläche, sodass ein Turnier, das noch weit entfernt oder längst vorbei ist, nicht mehr weit unten auf der Startseite liegt.

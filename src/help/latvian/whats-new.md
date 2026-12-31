@@ -1,5 +1,27 @@
 # Kas jauns
 
+## Izlaists 2026-12-31
+
+- **Divreiz nospiesta poga izdara darbu vienreiz.** Dubultklikšķis veidlapā varēja to nosūtīt divreiz, tāpēc tika izveidotas divas API atslēgas un parādīta tikai otrā vai autors nenonāca pie tikko sāktās reportāžas. Otrais spiediens tagad tiek izlaists. Ja nospiežat ko citu, piemēram, citu motīvu, tas joprojām darbojas uzreiz.
+
+- **Lai pieprasītu ceļu atpakaļ savā kontā, jābūt ieslēgtiem skriptiem.** Lapa tagad izmanto Google reCAPTCHA, lai atšķirtu cilvēku no programmas, tāpat kā reģistrēšanās, tāpēc to nevar izmantot, lai sūtītu e-pastus svešiem cilvēkiem. Ja skripti ir izslēgti, to uzzināsiet, pirms kaut ko aizpildāt. Jaunas paroles iestatīšanai ar saiti, ko saņemat e-pastā, tie nav vajadzīgi. Vairāk stāsta lapa [Skripti un sīkdatnes](readers/scripting-and-cookies.md).
+
+- **Sākumlapa atveras ātrāk.** Neseno rezultātu atrašana varēja ilgt vairāk nekā sekundi, jo tam tika nolasīta katra jebkad saglabātā partija. Tagad tiek nolasītas tikai pēdējās nedēļas partijas.
+
+- **Palīdzība stāsta, kā turnīru paturēt pa rokai ar grāmatzīmi,** [pārlūkā Chrome Android ierīcē](readers/home-screen.md#a-bookmark-on-android) un [pārlūkā Safari iPhone tālrunī vai iPad planšetē](readers/home-screen.md#a-bookmark-on-an-iphone), jo vietnes ikona sākuma ekrānā vienmēr atver sākumlapu.
+
+### Lietotņu izstrādātājiem
+
+- **To, ko lasa turnīra pārvaldnieki, var lasīt arī lietotne:** [pārvaldnieka piezīmes, rezultātu ievadītājus, komandas un katras komandas spēlētājus](api/get-endpoints.md#managers-only). Atbildi saņem pārvaldnieka atslēga vai pieteicies pārvaldnieks, un neviens cits.
+
+- **Lietotne var pajautāt [paša izsaucēja turnīrus](api/get-endpoints.md#callers-own),** kurus viņš gada laikā pārvalda vai kuriem ievada rezultātus, un gadus, kuros viņam kāds ir. Tā var arī pajautāt vietnes turnīru un sacensību nosaukumus, lai tos ieteiktu rakstīšanas laikā.
+
+- **Var labot vairāk.** [POST galapunkti](api/post-endpoints.md) tagad labo un dzēš pārvaldnieka piezīmi, labo spēlētāju, komandu, komandas spēlētāju un testu, maina sacensības vai pārveido tās citā veidā un nosaka, ko spēlētājs pārnes.
+
+- **Grupa norāda, cik kārtās to spēlē,** kā `rounds`: cik reižu satiekas katri divi tās spēlētāji.
+
+- **Lietotne var pajautāt, [vai tiek piedāvāts Advantage Golf Croquet](api/get-endpoints.md#advantage)** vietnē, kurai tā jautā, pirms tā nosūta sacensības, kas tiktu noraidītas.
+
 ## Izlaists 2026-12-20
 
 - **Šī gada turnīri ir viena pieskāriena attālumā no jebkuras lapas.** **Turnīri**, starp saitēm aiz **Sākums**, ved uz šī gada turnīriem. Mobilajā ierīcē tā ir arī piespraustajā joslā, starp mājiņu un izvēlnes pogu, tāpēc turnīrs, kas vēl tālu priekšā vai sen beidzies, vairs nav tālu lejā sākumlapā.

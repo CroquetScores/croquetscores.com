@@ -1,5 +1,35 @@
 # Beth sy'n newydd i Reolwyr Twrnameintiau
 
+## Rhyddhawyd 2026-12-31
+
+### Y twrnamaint
+
+- **Mae botwm a gaiff ei bwyso ddwywaith yn gwneud y peth unwaith.** Gallai clic dwbl ar fotwm fel **Archifo** neu **I fyny** anfon y newid ddwywaith, ac yna byddai'r wefan yn dweud na ellid ei gadw er ei fod wedi'i gadw, neu'n symud chwaraewr ddau le. Anwybyddir ail bwysiad bellach nes bod y cyntaf wedi'i orffen a'r rhestr wedi'i darllen eto. Os yw'n ymddangos nad yw botwm yn gwneud dim, arhoswch eiliad a phwyswch ef eto. Os nad yw'n gwneud dim o hyd, fel y gall ddigwydd os collwyd eich cysylltiad hanner ffordd, llwythwch y dudalen eto.
+
+- **Ni ofynnir cwestiwn tra bo rhywbeth arall yn cael ei wneud.** Mae **Tynnu** a **Tynnu'n ôl** ar dab **Chwaraewyr** cystadleuaeth, ac **Archifo** ar dab y twrnamaint, yn aros nes bod y newid diwethaf wedi'i orffen cyn gofyn a ydych yn siŵr, fel bod yr ateb am y chwaraewr y gwnaethoch bwyso arno.
+
+### Cystadlaethau
+
+- **Dewisir rowndiau bloc wrth eu henw.** Mae **Rowndiau** bellach yn ddewis rhwng **Cystadleuaeth gron sengl**, **Cystadleuaeth gron ddwbl** a **Cystadleuaeth gron driphlyg**, lle'r oedd yn rhif i'w deipio. Mae bloc sydd eisoes â mwy na thair rownd yn eu cadw oni bai eich bod yn dewis un o'r rhain.
+
+- **Mae chwaraewr na ellir ei ychwanegu yn aros wedi'i ddewis,** gyda'r rheswm oddi tano, fel y gallwch weld am bwy y mae'n sôn. Gellir dewis y chwaraewr nesaf tra bo'r un diwethaf yn dal i gael ei ychwanegu, ac nid yw'n cael ei golli mwyach pan ddaw'r rhestr yn ôl.
+
+### Sgorau
+
+- **Gellir darllen Cylchau a Targed yn llawn** yn y ddeialog **Ychwanegu sgôr** mewn cystadleuaeth Advantage, lle'r oedd y ddau air wedi'u torri'n fyr. Ar ffôn cul mae gan y chwaraewr ei linell ei hun uwch eu pennau.
+
+- **Mae'r cymorth yn dweud sut y chwaraeir cystadleuaeth fel Advantage Golf Croquet,** yn [Cystadlaethau](../tournament-managers/standard-tournament/competitions.md), a [sut y rhoddir ei chanlyniadau i mewn](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Eich cyfrif
+
+- **Mae angen sgriptio i ofyn am ffordd yn ôl i'ch cyfrif,** fel y mae i gofrestru, gan fod y dudalen bellach yn defnyddio Google reCAPTCHA i wahaniaethu person oddi wrth raglen.
+
+### Apiau
+
+- **Gall ap wneud mwy o'r hyn yr ydych chi'n ei wneud yma.** Gyda'ch allwedd gall ddarllen, golygu a dileu nodiadau rheolwr, rhestru'r sgorwyr, y timau a'u chwaraewyr, cywiro chwaraewyr, timau a phrofion, newid cystadleuaeth neu ei gwneud yn fath arall, a dweud yr hyn y mae chwaraewr yn ei gario ymlaen. Dim ond yr hyn a wneir gyda sgorau y caiff allwedd sgoriwr ei wneud o hyd. Mae'r [terfynbwyntiau GET](../api/get-endpoints.md#managers-only) a'r [terfynbwyntiau POST](../api/post-endpoints.md) yn dweud sut.
+
+- **Gall ap restru [y twrnameintiau yr ydych yn gofalu amdanynt](../api/get-endpoints.md#my-tournaments),** fel y gallwch ddewis un yn hytrach na theipio ei gyfeiriad.
+
 ## Rhyddhawyd 2026-12-20
 
 ### Eich cyfrif

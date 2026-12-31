@@ -1,5 +1,35 @@
 # Hva er nytt for turneringsarrangører
 
+## Utgitt 2026-12-31
+
+### Turneringen
+
+- **En knapp som trykkes to ganger, gjør det én gang.** Et dobbeltklikk på en knapp som **Arkiver** eller **Opp** kunne sende endringen to ganger, og nettstedet sa da at den ikke kunne lagres selv om den var det, eller flyttet en spiller to plasser. Et nytt trykk blir nå forbigått til det første er ferdig og listen er lest på nytt. Hvis en knapp ikke ser ut til å gjøre noe, vent et øyeblikk og trykk igjen. Gjør den fortsatt ingenting, som kan skje hvis forbindelsen din ble brutt underveis, last siden på nytt.
+
+- **Du får ikke et spørsmål mens noe annet blir gjort.** **Fjern** og **Trekk** på fanen **Spillere** i en konkurranse, og **Arkiver** på den samme fanen i turneringen, venter til den siste endringen er ferdig før de spør om du er sikker, slik at svaret gjelder spilleren du trykket på.
+
+### Konkurranser
+
+- **En blokks runder velges ved navn.** **Runder** er nå et valg mellom **Enkel serie**, **Dobbel serie** og **Trippel serie**, der det før var et tall å skrive inn. En blokk som allerede har mer enn tre runder, beholder dem med mindre du velger en av disse.
+
+- **En spiller som ikke kan legges til, forblir valgt,** med grunnen under, slik at du ser hvem det gjelder. Den neste spilleren kan velges mens den forrige fortsatt legges til, og går ikke lenger tapt når listen kommer tilbake.
+
+### Resultater
+
+- **Buer og Mål kan leses i sin helhet** i dialogen **Legg til resultat** i en Advantage-konkurranse, der begge ordene ble kuttet. På en smal telefon har spilleren en egen linje over dem.
+
+- **Hjelpen sier hvordan en konkurranse spilles som Advantage Golf Croquet,** i [Konkurranser](../tournament-managers/standard-tournament/competitions.md), og [hvordan resultatene legges inn](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Kontoen din
+
+- **Å be om en vei inn igjen i kontoen din trenger skripting,** slik registreringen gjør, siden siden nå bruker Googles reCAPTCHA for å skille et menneske fra et program.
+
+### Apper
+
+- **En app kan gjøre mer av det du gjør her.** Med nøkkelen din kan den lese, redigere og slette notater fra ledere, liste poengførerne, lagene og spillerne deres, rette spillere, lag og tester, endre en konkurranse eller gjøre den om til et annet slag, og si hva en spiller tar med seg. En poengførers nøkkel kan fortsatt bare gjøre det som gjøres med resultater. [GET-endepunktene](../api/get-endpoints.md#managers-only) og [POST-endepunktene](../api/post-endpoints.md) sier hvordan.
+
+- **En app kan liste [turneringene du har ansvar for](../api/get-endpoints.md#my-tournaments),** slik at du kan velge en i stedet for å skrive adressen.
+
 ## Utgitt 2026-12-20
 
 ### Kontoen din

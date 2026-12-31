@@ -1,5 +1,35 @@
 # Kas jauns turnīru pārvaldniekiem
 
+## Izlaists 2026-12-31
+
+### Turnīrs
+
+- **Divreiz nospiesta poga izdara darbu vienreiz.** Dubultklikšķis uz tādas pogas kā **Arhivēt** vai **Uz augšu** varēja nosūtīt izmaiņu divreiz, un tad vietne teica, ka to nevar saglabāt, lai gan tā bija saglabāta, vai pārvietoja spēlētāju par divām vietām. Otrais spiediens tagad tiek izlaists, līdz pirmais ir pabeigts un saraksts nolasīts no jauna. Ja šķiet, ka poga neko nedara, brīdi pagaidiet un nospiediet to vēlreiz. Ja tā joprojām neko nedara, kā var gadīties, ja savienojums pārtrūcis pusceļā, ielādējiet lapu no jauna.
+
+- **Jautājums netiek uzdots, kamēr notiek kas cits.** **Noņemt** un **Izstādīt** sacensību cilnē **Spēlētāji** un **Arhivēt** tādā pašā turnīra cilnē sagaida, līdz pēdējā izmaiņa ir pabeigta, un tikai tad jautā, vai esat pārliecināts, lai atbilde attiektos uz spēlētāju, pie kura nospiedāt.
+
+### Sacensības
+
+- **Grupas kārtas izvēlas pēc nosaukuma.** **Kārtas** tagad ir izvēle starp **Viena apļa turnīrs**, **Divu apļu turnīrs** un **Trīs apļu turnīrs**, kur agrāk bija jāraksta skaitlis. Grupa, kurai jau ir vairāk nekā trīs kārtas, tās patur, ja vien neizvēlaties kādu no šīm.
+
+- **Spēlētājs, kuru nevar pievienot, paliek izvēlēts,** un zem viņa ir norādīts iemesls, lai redzētu, uz kuru tas attiecas. Nākamo spēlētāju var izvēlēties, kamēr iepriekšējais vēl tiek pievienots, un izvēle vairs nepazūd, kad saraksts atgriežas.
+
+### Rezultāti
+
+- **Vārtiņi un Mērķis ir pilnībā izlasāmi** Advantage sacensību dialogā **Pievienot rezultātu**, kur abi vārdi bija apgriezti. Šaurā tālrunī spēlētājam ir sava rinda virs tiem.
+
+- **Palīdzība stāsta, kā sacensības spēlē kā Advantage Golf Croquet,** lapā [Sacensības](../tournament-managers/standard-tournament/competitions.md), un [kā ievada to rezultātus](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Jūsu konts
+
+- **Lai pieprasītu ceļu atpakaļ savā kontā, jābūt ieslēgtiem skriptiem,** tāpat kā reģistrējoties, jo lapa tagad izmanto Google reCAPTCHA, lai atšķirtu cilvēku no programmas.
+
+### Lietotnes
+
+- **Lietotne var darīt vairāk no tā, ko jūs darāt šeit.** Ar jūsu atslēgu tā var lasīt, labot un dzēst pārvaldnieka piezīmes, uzskaitīt rezultātu ievadītājus, komandas un to spēlētājus, labot spēlētājus, komandas un testus, mainīt sacensības vai pārveidot tās citā veidā un noteikt, ko spēlētājs pārnes. Rezultātu ievadītāja atslēga joprojām drīkst tikai to, ko dara ar rezultātiem. Kā to darīt, stāsta [GET galapunkti](../api/get-endpoints.md#managers-only) un [POST galapunkti](../api/post-endpoints.md).
+
+- **Lietotne var uzskaitīt [turnīrus, par kuriem rūpējaties](../api/get-endpoints.md#my-tournaments),** lai jūs varētu izvēlēties vienu, nevis rakstīt tā adresi.
+
 ## Izlaists 2026-12-20
 
 ### Jūsu konts
