@@ -1,5 +1,27 @@
 # Novedades
 
+## Publicado el 2026-12-31
+
+- **Un botón pulsado dos veces hace la acción una sola vez.** Un doble clic en un formulario podía enviarlo dos veces, así que se creaban dos claves de API y solo se mostraba la segunda, o quien escribía no llegaba a la crónica que acababa de empezar. La segunda pulsación ahora se pasa por alto. Pulsar otra cosa, como otro tema, sigue funcionando al momento.
+
+- **Pedir un modo de volver a entrar en tu cuenta necesita los scripts activados.** La página usa ahora Google reCAPTCHA para distinguir a una persona de un programa, como ya hacía el registro, para que no pueda usarse para enviar correos a desconocidos. Si los scripts están desactivados, se te dice antes de que rellenes nada. Fijar la contraseña nueva, desde el enlace que recibes por correo, no los necesita. [Scripts y cookies](readers/scripting-and-cookies.md) dice más.
+
+- **La página de inicio se abre antes.** Encontrar los resultados recientes podía tardar más de un segundo, porque para ello se leían todas las partidas guardadas hasta la fecha. Ahora solo se leen las de la última semana.
+
+- **La ayuda dice cómo tener un torneo a mano con un marcador,** [en Chrome en Android](readers/home-screen.md#a-bookmark-on-android) y [en Safari en un iPhone o un iPad](readers/home-screen.md#a-bookmark-on-an-iphone), ya que el icono del sitio en tu pantalla de inicio siempre abre la página de inicio.
+
+### Para desarrolladores de aplicaciones
+
+- **Lo que leen los gestores de un torneo puede leerlo una aplicación:** [sus notas de gestor, sus anotadores, sus equipos y los jugadores de cada equipo](api/get-endpoints.md#managers-only). Se responde a la clave de un gestor, o a un gestor con la sesión iniciada, y a nadie más.
+
+- **Una aplicación puede pedir [los torneos del propio solicitante](api/get-endpoints.md#callers-own),** los que gestiona o anota en un año, y los años en los que tiene alguno. También puede pedir los nombres de los torneos y las competiciones del sitio, para sugerirlos mientras se escribe.
+
+- **Se pueden corregir más cosas.** [Los puntos finales POST](api/post-endpoints.md) ahora editan y borran una nota de gestor, corrigen un jugador, un equipo, un jugador de un equipo y un test, cambian una competición o la convierten en otro tipo, y dicen lo que arrastra un jugador.
+
+- **Un bloque dice a cuántas rondas se juega,** como `rounds`: cuántas veces se enfrentan cada dos de sus jugadores.
+
+- **Una aplicación puede preguntar [si se ofrece Advantage Golf Croquet](api/get-endpoints.md#advantage)** en el sitio al que pregunta, antes de enviar una competición que se rechazaría.
+
 ## Publicado el 2026-12-20
 
 - **Los torneos de este año están a un toque de cualquier página.** **Torneos**, entre los enlaces después de **Inicio**, lleva a los torneos de este año. En un teléfono también está en la barra fijada, entre el icono de casa y el botón del menú, así que un torneo que aún queda lejos o que terminó hace tiempo ya no está muy abajo en la página de inicio.

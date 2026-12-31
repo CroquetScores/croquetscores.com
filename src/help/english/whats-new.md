@@ -1,5 +1,27 @@
 # What's new
 
+## Released 2026-12-31
+
+- **A button pressed twice does the thing once.** A double click on a form could send it twice, so that two API keys were made and only the second was shown, or a writer was not taken to the commentary they had just started. The second press is now passed over. Pressing something else, such as another theme, still works at once.
+
+- **Asking for a way back into your account needs scripting switched on.** The page now uses Google's reCAPTCHA to tell a person from a program, as registering does, so that it cannot be used to send emails to strangers. If scripting is off you are told so before you fill anything in. Setting the new password, from the link you are emailed, does not need it. [Scripting and cookies](readers/scripting-and-cookies.md) says more.
+
+- **The home page opens sooner.** Finding the recent results could take more than a second, since every game ever kept was read for them. Now only the last week's are.
+
+- **The help says how to keep a tournament to hand with a bookmark,** [in Chrome on Android](readers/home-screen.md#a-bookmark-on-android) and [in Safari on an iPhone or an iPad](readers/home-screen.md#a-bookmark-on-an-iphone), since the site's icon on your home screen always opens at the home page.
+
+### For app developers
+
+- **What a tournament's managers read can be read by an app:** [its manager notes, its scorers, its teams and each team's players](api/get-endpoints.md#managers-only). They are answered to a manager's key, or to a manager signed in, and to nobody else.
+
+- **An app can ask for [the caller's own tournaments](api/get-endpoints.md#callers-own),** those they manage or score in a year, and the years they have one in. It can also ask for the names of the website's tournaments and competitions, to suggest as one is typed.
+
+- **More can be corrected.** [The POST endpoints](api/post-endpoints.md) now edit and delete a manager note, correct a player, a team, a team's player and a test, change a competition or make it another kind, and say what a player carries forward.
+
+- **A block says the `rounds` it is played in,** which is how many times each two of its players meet.
+
+- **An app can ask [whether Advantage Golf Croquet is offered](api/get-endpoints.md#advantage)** by the site it is asking, before it sends a competition that would be refused.
+
 ## Released 2026-12-20
 
 - **This year's tournaments are one press from every page.** **Tournaments**, among the links after **Home**, leads to this year's tournaments. On a phone it is also in the pinned bar, between the house and the menu button, so a tournament further off or long finished is no longer a scroll down the home page away.

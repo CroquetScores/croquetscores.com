@@ -1,5 +1,35 @@
 # Novidades para organizadores de torneios
 
+## Lançado em 2026-12-31
+
+### O torneio
+
+- **Um botão pressionado duas vezes faz a coisa uma vez só.** Um clique duplo em um botão como **Arquivar** ou **Subir** podia enviar a mudança duas vezes, e o site então dizia que ela não podia ser guardada quando já tinha sido, ou movia um jogador duas posições. Um segundo toque agora é ignorado até que o primeiro termine e a lista seja lida de novo. Se um botão parece não fazer nada, espere um momento e pressione de novo. Se ainda assim não fizer nada, como pode acontecer quando a sua conexão caiu no meio, carregue a página de novo.
+
+- **Nenhuma pergunta é feita enquanto outra coisa está sendo feita.** **Remover** e **Retirar**, na aba **Jogadores** de uma competição, e **Arquivar**, na do torneio, esperam a última mudança terminar antes de perguntar se você tem certeza, para que a resposta seja sobre o jogador em que você pressionou.
+
+### Competições
+
+- **As rodadas de um bloco são escolhidas pelo nome.** **Rodadas** agora é uma escolha entre **Round robin simples**, **Round robin duplo** e **Round robin triplo**, onde antes havia um número a digitar. Um bloco que já tem mais de três rodadas fica com elas, a menos que você escolha uma destas.
+
+- **Um jogador que não pode ser adicionado continua escolhido,** com o motivo embaixo, para você ver de quem se trata. O próximo jogador pode ser escolhido enquanto o anterior ainda está sendo adicionado, e não se perde mais quando a lista volta.
+
+### Resultados
+
+- **Arcos e Meta podem ser lidos por inteiro** no diálogo **Adicionar resultado** de uma competição Advantage, onde as duas palavras apareciam cortadas. Em um celular estreito, o jogador tem uma linha só dele acima.
+
+- **A ajuda diz como uma competição é jogada como Advantage Golf Croquet,** em [Competições](../tournament-managers/standard-tournament/competitions.md), e [como os resultados são inseridos](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Sua conta
+
+- **Pedir um jeito de voltar à sua conta exige scripts ativados,** como o cadastro, já que a página agora usa o Google reCAPTCHA para distinguir uma pessoa de um programa.
+
+### Aplicativos
+
+- **Um aplicativo pode fazer mais do que você faz aqui.** Com a sua chave, ele pode ler, editar e apagar notas de organizador, listar os anotadores, as equipes e seus jogadores, corrigir jogadores, equipes e testes, mudar uma competição ou fazer dela outro tipo, e dizer o que um jogador traz de antes. A chave de um anotador continua podendo só o que se faz com resultados. [Os endpoints GET](../api/get-endpoints.md#managers-only) e [os endpoints POST](../api/post-endpoints.md) dizem como.
+
+- **Um aplicativo pode listar [os torneios de que você cuida](../api/get-endpoints.md#my-tournaments),** para que você escolha um em vez de digitar o endereço.
+
 ## Lançado em 2026-12-20
 
 ### Sua conta

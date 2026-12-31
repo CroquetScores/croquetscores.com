@@ -1,5 +1,27 @@
 # Beth sy'n newydd
 
+## Rhyddhawyd 2026-12-31
+
+- **Mae botwm a gaiff ei bwyso ddwywaith yn gwneud y peth unwaith.** Gallai clic dwbl ar ffurflen ei hanfon ddwywaith, fel bod dwy allwedd API yn cael eu gwneud a dim ond yr ail yn cael ei dangos, neu fel nad oedd awdur yn cael ei gymryd i'r sylwebaeth yr oedd newydd ei dechrau. Anwybyddir yr ail bwysiad bellach. Mae pwyso rhywbeth arall, fel thema arall, yn dal i weithio ar unwaith.
+
+- **Mae angen sgriptio i ofyn am ffordd yn ôl i'ch cyfrif.** Mae'r dudalen bellach yn defnyddio Google reCAPTCHA i wahaniaethu person oddi wrth raglen, fel y mae cofrestru, fel na ellir ei defnyddio i anfon e-byst at ddieithriaid. Os yw sgriptio wedi'i ddiffodd, dywedir hynny wrthych cyn i chi lenwi dim. Nid oes ei angen i osod y cyfrinair newydd, o'r ddolen a anfonir atoch drwy e-bost. Mae [Sgriptio a chwcis](readers/scripting-and-cookies.md) yn dweud mwy.
+
+- **Mae'r hafan yn agor yn gynt.** Gallai dod o hyd i'r canlyniadau diweddar gymryd mwy nag eiliad, gan fod pob gêm a gadwyd erioed yn cael ei darllen ar eu cyfer. Bellach dim ond rhai'r wythnos ddiwethaf a ddarllenir.
+
+- **Mae'r cymorth yn dweud sut i gadw twrnamaint wrth law gyda nod tudalen,** [yn Chrome ar Android](readers/home-screen.md#a-bookmark-on-android) ac [yn Safari ar iPhone neu iPad](readers/home-screen.md#a-bookmark-on-an-iphone), gan fod eicon y wefan ar eich sgrin gartref bob amser yn agor yr hafan.
+
+### I ddatblygwyr apiau
+
+- **Gall ap ddarllen yr hyn y mae rheolwyr twrnamaint yn ei ddarllen:** [ei nodiadau rheolwr, ei sgorwyr, ei dimau a chwaraewyr pob tîm](api/get-endpoints.md#managers-only). Fe'u hatebir i allwedd rheolwr, neu i reolwr sydd wedi mewngofnodi, ac i neb arall.
+
+- **Gall ap ofyn am [dwrnameintiau'r un sy'n galw](api/get-endpoints.md#callers-own),** y rhai y mae'n eu rheoli neu'n eu sgorio mewn blwyddyn, a'r blynyddoedd y mae ganddo un ynddynt. Gall hefyd ofyn am enwau twrnameintiau a chystadlaethau'r wefan, i'w hawgrymu wrth i un gael ei deipio.
+
+- **Gellir cywiro mwy.** Mae'r [terfynbwyntiau POST](api/post-endpoints.md) bellach yn golygu ac yn dileu nodyn rheolwr, yn cywiro chwaraewr, tîm, chwaraewr tîm a phrawf, yn newid cystadleuaeth neu'n ei gwneud yn fath arall, ac yn dweud yr hyn y mae chwaraewr yn ei gario ymlaen.
+
+- **Mae bloc yn dweud sawl rownd y chwaraeir ef,** fel `rounds`: sawl gwaith y mae pob dau o'i chwaraewyr yn cwrdd.
+
+- **Gall ap ofyn [a yw Advantage Golf Croquet yn cael ei gynnig](api/get-endpoints.md#advantage)** gan y wefan y mae'n ei holi, cyn iddo anfon cystadleuaeth a fyddai'n cael ei gwrthod.
+
 ## Rhyddhawyd 2026-12-20
 
 - **Mae twrnameintiau eleni un pwys i ffwrdd o bob tudalen.** Mae **Twrnameintiau**, ymysg y dolenni ar ôl **Hafan**, yn arwain at dwrnameintiau eleni. Ar ffôn mae hefyd yn y bar sydd wedi'i binio, rhwng yr eicon hafan a'r botwm dewislen, felly nid yw twrnamaint sydd ymhell i ffwrdd neu a ddaeth i ben ers tro bellach ymhell i lawr yr hafan.

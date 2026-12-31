@@ -1,5 +1,35 @@
 # Wat is nuut vir toernooibestuurders
 
+## Vrygestel 2026-12-31
+
+### Die toernooi
+
+- **'n Knoppie wat twee keer gedruk word, doen die ding een keer.** 'n Dubbelklik op 'n knoppie soos **Argiveer** of **Op** kon die verandering twee keer stuur, en die webwerf het dan gesê dat dit nie bewaar kon word nie, al was dit reeds, of 'n speler twee plekke geskuif. 'n Tweede druk word nou verbygegaan totdat die eerste klaar is en die lys weer gelees is. As 'n knoppie lyk of dit niks doen nie, wag 'n oomblik en druk dit weer. As dit steeds niks doen nie, soos kan gebeur waar jou verbinding halfpad verbreek is, laai die bladsy weer.
+
+- **'n Vraag word nie gevra terwyl iets anders gedoen word nie.** **Verwyder** en **Trek terug** op 'n kompetisie se **Spelers**-oortjie, en **Argiveer** op dié van die toernooi, wag totdat die laaste verandering klaar is voordat hulle vra of jy seker is, sodat die antwoord oor die speler gaan wat jy gedruk het.
+
+### Kompetisies
+
+- **'n Blok se rondtes word op naam gekies.** **Rondtes** is nou 'n keuse tussen **Enkele rondte-robyn**, **Dubbele rondte-robyn** en **Driedubbele rondte-robyn**, waar dit 'n getal was om te tik. 'n Blok wat reeds meer as drie rondtes het, behou hulle tensy jy een van dié kies.
+
+- **'n Speler wat nie bygevoeg kan word nie, bly gekies,** met die rede daaronder, sodat jy kan sien oor wie dit gaan. Die volgende speler kan gekies word terwyl die vorige nog bygevoeg word, en gaan nie meer verlore wanneer die lys terugkom nie.
+
+### Uitslae
+
+- **Poorte en Teiken kan volledig gelees word** in die **Voeg uitslag by**-dialoog van 'n Advantage-kompetisie, waar albei woorde afgesny was. Op 'n smal foon het die speler 'n eie reël daarbo.
+
+- **Die hulp sê hoe 'n kompetisie as Advantage Golf Croquet gespeel word,** in [Kompetisies](../tournament-managers/standard-tournament/competitions.md), en [hoe die uitslae ingevoer word](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Jou rekening
+
+- **Om 'n pad terug in jou rekening te vra, het skrip nodig,** soos registrasie, omdat die bladsy nou Google reCAPTCHA gebruik om 'n mens van 'n program te onderskei.
+
+### Toepassings
+
+- **'n Toepassing kan meer doen van wat jy hier doen.** Met jou sleutel kan dit bestuurdernotas lees, wysig en skrap, die telers, die spanne en hul spelers lys, spelers, spanne en toetse korrigeer, 'n kompetisie verander of dit 'n ander soort maak, en sê wat 'n speler oordra. 'n Teler se sleutel mag steeds net doen wat met uitslae gedoen word. [Die GET-eindpunte](../api/get-endpoints.md#managers-only) en [die POST-eindpunte](../api/post-endpoints.md) sê hoe.
+
+- **'n Toepassing kan [die toernooie waarna jy omsien](../api/get-endpoints.md#my-tournaments) lys,** sodat jy een kan kies eerder as om sy adres te tik.
+
 ## Vrygestel 2026-12-20
 
 ### Jou rekening

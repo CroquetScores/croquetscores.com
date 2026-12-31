@@ -1,5 +1,27 @@
 # Co je nového
 
+## Vydáno 2026-12-31
+
+- **Tlačítko stisknuté dvakrát udělá věc jednou.** Dvojklik ve formuláři ho mohl odeslat dvakrát, takže vznikly dva klíče API a ukázal se jen druhý, nebo se autor nedostal ke komentáři, který právě založil. Druhé stisknutí se nyní přejde. Stisknutí něčeho jiného, třeba jiného motivu, funguje hned jako dosud.
+
+- **Žádost o cestu zpět do účtu potřebuje zapnuté skriptování.** Stránka nyní používá Google reCAPTCHA, aby poznala člověka od programu, stejně jako registrace, takže ji nelze zneužít k rozesílání e-mailů cizím lidem. Pokud je skriptování vypnuté, dozvíte se to dřív, než cokoli vyplníte. Nastavení nového hesla z odkazu, který vám přijde e-mailem, ho nepotřebuje. Více říká stránka [Skriptování a cookies](readers/scripting-and-cookies.md).
+
+- **Domovská stránka se otevírá rychleji.** Hledání nedávných výsledků mohlo trvat déle než sekundu, protože se kvůli nim četla každá hra, která kdy byla uložena. Nyní se čtou jen hry za poslední týden.
+
+- **Nápověda říká, jak mít turnaj po ruce díky záložce,** [v Chromu na Androidu](readers/home-screen.md#a-bookmark-on-android) a [v Safari na iPhonu nebo iPadu](readers/home-screen.md#a-bookmark-on-an-iphone), protože ikona webu na ploše se vždy otevře na domovské stránce.
+
+### Pro vývojáře aplikací
+
+- **Co čtou organizátoři turnaje, může číst i aplikace:** [poznámky organizátora, zapisovatele, týmy a hráče každého týmu](api/get-endpoints.md#managers-only). Odpovídá se klíči organizátora nebo přihlášenému organizátorovi a nikomu jinému.
+
+- **Aplikace se může zeptat na [vlastní turnaje volajícího](api/get-endpoints.md#callers-own),** tedy na ty, které v daném roce organizuje nebo zapisuje, a na roky, ve kterých nějaký má. Může se také zeptat na názvy turnajů a soutěží webu, aby je nabízela při psaní.
+
+- **Opravit lze více věcí.** [Koncové body pro POST](api/post-endpoints.md) nyní upraví a smažou poznámku organizátora, opraví hráče, tým, hráče týmu a test, změní soutěž nebo její druh a řeknou, co si hráč přenáší.
+
+- **Blok uvádí, na kolik kol se hraje,** jako `rounds`: kolikrát se utkají každí dva jeho hráči.
+
+- **Aplikace se může zeptat, [zda se nabízí Advantage Golf Croquet](api/get-endpoints.md#advantage)** na webu, kterého se ptá, ještě než pošle soutěž, která by byla odmítnuta.
+
 ## Vydáno 2026-12-20
 
 - **Letošní turnaje jsou z každé stránky na jedno klepnutí.** Odkaz **Turnaje** mezi odkazy za **Domů** vede na letošní turnaje. Na telefonu je také v připnuté liště, mezi domečkem a tlačítkem menu, takže turnaj, který je ještě daleko nebo dávno skončil, už není až dole na domovské stránce.

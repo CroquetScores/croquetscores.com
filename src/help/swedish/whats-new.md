@@ -1,5 +1,27 @@
 # Nytt
 
+## Släppt 2026-12-31
+
+- **En knapp som trycks två gånger gör saken en gång.** Ett dubbelklick i ett formulär kunde skicka det två gånger, så att två API-nycklar skapades och bara den andra visades, eller så att den som skrev inte kom till kommentaren som just hade påbörjats. Det andra trycket hoppas nu över. Trycker du på något annat, till exempel ett annat tema, fungerar det fortfarande direkt.
+
+- **Att be om en väg in till ditt konto kräver JavaScript.** Sidan använder nu Googles reCAPTCHA för att skilja en person från ett program, precis som registreringen, så att den inte kan användas för att skicka e-post till främlingar. Är JavaScript avstängt får du veta det innan du fyller i något. Att välja det nya lösenordet, från länken du får med e-post, kräver det inte. [JavaScript och kakor](readers/scripting-and-cookies.md) säger mer.
+
+- **Startsidan öppnas snabbare.** Att hitta de senaste resultaten kunde ta mer än en sekund, eftersom varje parti som någonsin sparats lästes för dem. Nu läses bara den senaste veckans.
+
+- **Hjälpen säger hur du har en turnering nära till hands med ett bokmärke,** [i Chrome på Android](readers/home-screen.md#a-bookmark-on-android) och [i Safari på en iPhone eller en iPad](readers/home-screen.md#a-bookmark-on-an-iphone), eftersom webbplatsens ikon på din hemskärm alltid öppnar startsidan.
+
+### För apputvecklare
+
+- **Det en turnerings arrangörer läser kan läsas av en app:** [arrangörsanteckningarna, resultatförarna, lagen och varje lags spelare](api/get-endpoints.md#managers-only). Det besvaras till en arrangörs nyckel, eller till en inloggad arrangör, och till ingen annan.
+
+- **En app kan be om [den frågandes egna turneringar](api/get-endpoints.md#callers-own),** de som hen arrangerar eller för resultat i under ett år, och de år hen har någon. Den kan också be om namnen på webbplatsens turneringar och tävlingar, för att föreslå dem medan man skriver.
+
+- **Mer kan rättas.** [POST-slutpunkterna](api/post-endpoints.md) redigerar och tar nu bort en arrangörsanteckning, rättar en spelare, ett lag, ett lags spelare och en landskamp, ändrar en tävling eller gör den till ett annat slag, och anger vad en spelare tar med sig.
+
+- **Ett block anger hur många ronder det spelas i,** som `rounds`: hur många gånger varje par av spelare möts.
+
+- **En app kan fråga [om Advantage Golf Croquet erbjuds](api/get-endpoints.md#advantage)** av webbplatsen den frågar, innan den skickar en tävling som skulle avvisas.
+
 ## Släppt 2026-12-20
 
 - **Årets turneringar är ett tryck bort från varje sida.** **Turneringar**, bland länkarna efter **Hem**, leder till årets turneringar. På en telefon finns den också i den fasta raden, mellan huset och menyknappen, så att en turnering som ligger långt fram eller är sedan länge avslutad inte längre ligger långt ner på startsidan.

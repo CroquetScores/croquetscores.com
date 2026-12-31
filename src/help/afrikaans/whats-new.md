@@ -1,5 +1,27 @@
 # Wat is nuut
 
+## Vrygestel 2026-12-31
+
+- **'n Knoppie wat twee keer gedruk word, doen die ding een keer.** 'n Dubbelklik op 'n vorm kon dit twee keer stuur, sodat twee API-sleutels gemaak is en net die tweede gewys is, of 'n skrywer nie na die kommentaar geneem is wat hulle pas begin het nie. Die tweede druk word nou verbygegaan. As jy iets anders druk, soos 'n ander tema, werk dit steeds dadelik.
+
+- **Om 'n pad terug in jou rekening te vra, het skrip nodig.** Die bladsy gebruik nou Google reCAPTCHA om 'n mens van 'n program te onderskei, soos registrasie doen, sodat dit nie gebruik kan word om e-posse aan vreemdelinge te stuur nie. As skrip af is, word jy dit gesê voordat jy enigiets invul. Om die nuwe wagwoord te stel, met die skakel wat aan jou ge-e-pos word, het dit nie nodig nie. [Skrip en koekies](readers/scripting-and-cookies.md) sê meer.
+
+- **Die tuisblad maak gouer oop.** Om die onlangse uitslae te vind, kon meer as 'n sekonde neem, omdat elke spel wat nog ooit bewaar is, daarvoor gelees is. Nou word net dié van die laaste week gelees.
+
+- **Die hulp sê hoe om 'n toernooi met 'n boekmerk byderhand te hou,** [in Chrome op Android](readers/home-screen.md#a-bookmark-on-android) en [in Safari op 'n iPhone of 'n iPad](readers/home-screen.md#a-bookmark-on-an-iphone), omdat die webwerf se ikoon op jou tuisskerm altyd by die tuisblad oopmaak.
+
+### Vir toepassingontwikkelaars
+
+- **Wat 'n toernooi se bestuurders lees, kan deur 'n toepassing gelees word:** [sy bestuurdernotas, sy telers, sy spanne en elke span se spelers](api/get-endpoints.md#managers-only). Dit word aan 'n bestuurder se sleutel beantwoord, of aan 'n bestuurder wat aangemeld is, en aan niemand anders nie.
+
+- **'n Toepassing kan vra vir [die vraer se eie toernooie](api/get-endpoints.md#callers-own),** dié wat hulle in 'n jaar bestuur of waarvoor hulle uitslae invoer, en die jare waarin hulle een het. Dit kan ook vra vir die name van die webwerf se toernooie en kompetisies, om voor te stel terwyl een getik word.
+
+- **Meer kan reggestel word.** [Die POST-eindpunte](api/post-endpoints.md) wysig en skrap nou 'n bestuurdernota, korrigeer 'n speler, 'n span, 'n span se speler en 'n toets, verander 'n kompetisie of maak dit 'n ander soort, en sê wat 'n speler oordra.
+
+- **'n Blok sê in hoeveel rondtes dit gespeel word,** as `rounds`: hoeveel keer elke twee van sy spelers mekaar ontmoet.
+
+- **'n Toepassing kan vra [of Advantage Golf Croquet aangebied word](api/get-endpoints.md#advantage)** deur die webwerf wat dit vra, voordat dit 'n kompetisie stuur wat geweier sou word.
+
 ## Vrygestel 2026-12-20
 
 - **Hierdie jaar se toernooie is een druk van elke bladsy af.** **Toernooie**, tussen die skakels ná **Tuis**, lei na hierdie jaar se toernooie. Op 'n foon is dit ook in die vasgepende balk, tussen die huisie en die kieslysknoppie, sodat 'n toernooi wat nog ver vorentoe is of lank verby is, nie meer 'n hele ent ondertoe op die tuisblad lê nie.

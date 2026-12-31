@@ -1,5 +1,35 @@
 # Nytt för arrangörer
 
+## Släppt 2026-12-31
+
+### Turneringen
+
+- **En knapp som trycks två gånger gör saken en gång.** Ett dubbelklick på en knapp som **Arkivera** eller **Upp** kunde skicka ändringen två gånger, och webbplatsen sa då att den inte kunde sparas fast den hade sparats, eller flyttade en spelare två platser. Ett andra tryck hoppas nu över tills det första är klart och listan har lästs på nytt. Om en knapp inte verkar göra något, vänta ett ögonblick och tryck igen. Om den ändå inte gör något, vilket kan hända om din anslutning bröts mitt i, läs in sidan på nytt.
+
+- **Ingen fråga ställs medan något annat görs.** **Ta bort** och **Dra tillbaka** på en tävlings flik **Spelare**, och **Arkivera** på turneringens, väntar tills den senaste ändringen är klar innan de frågar om du är säker, så att svaret gäller spelaren du tryckte på.
+
+### Tävlingar
+
+- **Ett blocks ronder väljs efter namn.** **Ronder** är nu ett val mellan **Enkel serie**, **Dubbel serie** och **Trippel serie**, där det tidigare var en siffra att skriva in. Ett block som redan har fler än tre ronder behåller dem om du inte väljer någon av de här.
+
+- **En spelare som inte kan läggas till förblir vald,** med skälet under, så att du ser vem det gäller. Nästa spelare kan väljas medan den förra fortfarande läggs till, och går inte längre förlorad när listan kommer tillbaka.
+
+### Resultat
+
+- **Bågar och Mål kan läsas i sin helhet** i dialogen **Lägg till resultat** i en Advantage-tävling, där båda orden var avkapade. På en smal telefon har spelaren en egen rad ovanför dem.
+
+- **Hjälpen säger hur en tävling spelas som Advantage Golf Croquet,** i [Tävlingar](../tournament-managers/standard-tournament/competitions.md), och [hur dess resultat skrivs in](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Ditt konto
+
+- **Att be om en väg in till ditt konto kräver JavaScript,** precis som registreringen, eftersom sidan nu använder Googles reCAPTCHA för att skilja en person från ett program.
+
+### Appar
+
+- **En app kan göra mer av det du gör här.** Med din nyckel kan den läsa, redigera och ta bort arrangörsanteckningar, lista resultatförarna, lagen och deras spelare, rätta spelare, lag och landskamper, ändra en tävling eller göra den till ett annat slag, och ange vad en spelare tar med sig. En resultatförares nyckel får fortfarande bara göra det som görs med resultat. [GET-slutpunkterna](../api/get-endpoints.md#managers-only) och [POST-slutpunkterna](../api/post-endpoints.md) säger hur.
+
+- **En app kan lista [turneringarna du sköter](../api/get-endpoints.md#my-tournaments),** så att du kan välja en i stället för att skriva in dess adress.
+
 ## Släppt 2026-12-20
 
 ### Ditt konto

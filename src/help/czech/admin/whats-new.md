@@ -1,5 +1,35 @@
 # Novinky pro organizátory turnajů
 
+## Vydáno 2026-12-31
+
+### Turnaj
+
+- **Tlačítko stisknuté dvakrát udělá věc jednou.** Dvojklik na tlačítko, jako je **Archivovat** nebo **Nahoru**, mohl změnu odeslat dvakrát. Web pak tvrdil, že ji nelze uložit, i když uložena byla, nebo hráče posunul o dvě místa. Druhé stisknutí se nyní přejde, dokud není první hotové a seznam znovu načtený. Pokud se zdá, že tlačítko nic nedělá, chvíli počkejte a stiskněte ho znovu. Pokud stále nic nedělá, což se může stát, když se uprostřed přerušilo připojení, načtěte stránku znovu.
+
+- **Dotaz se neobjeví, dokud se dělá něco jiného.** **Odebrat** a **Odstoupit** na záložce **Hráči** soutěže a **Archivovat** na téže záložce turnaje počkají, až je poslední změna hotová, a teprve pak se zeptají, zda jste si jisti, takže se odpověď týká hráče, u kterého jste tlačítko stiskli.
+
+### Soutěže
+
+- **Kola bloku se vybírají podle názvu.** **Kola** jsou nyní výběr z možností **Jednou každý s každým**, **Dvakrát každý s každým** a **Třikrát každý s každým**, kde se dříve psalo číslo. Blok, který už má více než tři kola, si je ponechá, pokud nevyberete jednu z těchto možností.
+
+- **Hráč, kterého nelze přidat, zůstane vybraný** a pod ním je uveden důvod, takže vidíte, koho se týká. Dalšího hráče lze vybrat, zatímco se předchozí ještě přidává, a výběr se už neztratí, když se seznam vrátí.
+
+### Skóre
+
+- **Branky a Cíl lze přečíst celé** v dialogu **Přidat skóre** soutěže Advantage, kde byla obě slova uříznutá. Na úzkém telefonu má hráč vlastní řádek nad nimi.
+
+- **Nápověda říká, jak se soutěž hraje jako Advantage Golf Croquet,** na stránce [Soutěže](../tournament-managers/standard-tournament/competitions.md), a [jak se zadává její skóre](../tournament-managers/standard-tournament/scores.md#entering-an-advantage-score).
+
+### Váš účet
+
+- **Žádost o cestu zpět do účtu potřebuje zapnuté skriptování,** stejně jako registrace, protože stránka nyní používá Google reCAPTCHA, aby poznala člověka od programu.
+
+### Aplikace
+
+- **Aplikace může dělat více z toho, co děláte zde.** S vaším klíčem může číst, upravovat a mazat poznámky organizátora, vypsat zapisovatele, týmy a jejich hráče, opravovat hráče, týmy a testy, změnit soutěž nebo její druh a říct, co si hráč přenáší. Klíč zapisovatele smí stále jen to, co se dělá se skóre. Jak na to, říkají [koncové body pro GET](../api/get-endpoints.md#managers-only) a [koncové body pro POST](../api/post-endpoints.md).
+
+- **Aplikace může vypsat [turnaje, o které se staráte](../api/get-endpoints.md#my-tournaments),** takže si jeden můžete vybrat, místo abyste psali jeho adresu.
+
 ## Vydáno 2026-12-20
 
 ### Váš účet
