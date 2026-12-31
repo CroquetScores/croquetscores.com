@@ -1,7 +1,10 @@
 //! A tournament's Competitions tab (`competitions_tab.feature`), and its Tests tab, which lists its
 //! tests as this lists competitions.
+use std::sync::Arc;
+use std::time::Duration;
+
 use cucumber::{given, then, when};
-use playwright_rs::protocol::FilterOptions;
+use playwright_rs::protocol::{FilterOptions, Route};
 use playwright_rs::{AriaRole, Locator};
 
 use crate::admin_year_sport_slug_competitions_competition_slug_view_tabs_players_competition_players_tab::has_the_focus;
@@ -14,7 +17,10 @@ use crate::support::locales::marks::unmarked_within;
 use crate::support::browsing::ordinals::ordinal;
 use crate::support::browsing::matching::{exact_role, exactly};
 use crate::support::browsing::page_reads::{attached_within, attribute_within, read, trimmed};
-use crate::support::on_pages::tournament_page::{Tab, eventually, open_tab, settled, tab_panel};
+use crate::support::on_pages::tournament_page::{
+    Tab, eventually, open_tab, retried, settled, tab_panel,
+};
+use crate::support::running::held_back::{Take, hold_back, is_held_back, take_next_request};
 use crate::support::world::WebWorld;
 
 // A tournament played by teams lists its tests as a Standard one lists its competitions, a test
@@ -107,11 +113,89 @@ async fn the_competitions_of_are_open(world: &mut WebWorld, name: String) {
 #[when(regex = r#"^"([^"]*)" is pressed on the (?:competition|test) "([^"]*)"$"#)]
 async fn is_pressed_on_the_competition(world: &mut WebWorld, option: String, name: String) {
     let world = &*world;
-    eventually(world, || offers_once(world, &name, &option)).await;
+    // The tab does not settle while the scenario holds an answer back, and what is asked then is
+    // what a press does before it has.
+    if !is_held_back(world) {
+        settled(world).await;
+    }
+    retried(|| offers_once(world, &name, &option)).await;
     option_of(world, &name, &option)
         .click(None)
         .await
         .unwrap_or_else(|failure| panic!("{option} on {name} could not be pressed: {failure}"));
+}
+
+// Both presses made before the page can draw anything between them, which is as quick as a hand
+// can be and quicker: presses made one after the other by the scenario might each find the one
+// before it answered, and pass whether or not the second is passed over.
+#[when(expr = "{string} is pressed twice at once on the competition {string}")]
+async fn is_pressed_twice_at_once(world: &mut WebWorld, option: String, name: String) {
+    let world = &*world;
+    eventually(world, || offers_once(world, &name, &option)).await;
+    option_of(world, &name, &option)
+        .evaluate::<bool>(
+            "(button) => { button.click(); button.click(); return true; }",
+            (),
+        )
+        .await
+        .unwrap_or_else(|failure| panic!("{option} on {name} could not be pressed: {failure}"));
+}
+
+// Where the tab sends what is done to a competition: archived, restored or moved.
+fn a_thing_done(path: &str) -> bool {
+    path.contains("/competitions/")
+        && ["/archive", "/restore", "/up", "/down", "/move"]
+            .iter()
+            .any(|action| path.ends_with(action))
+}
+
+#[given("the answer to the next thing done to a competition is held back")]
+async fn the_answer_to_the_next_thing_done_is_held_back(world: &mut WebWorld) {
+    hold_back(world, "POST", a_thing_done).await;
+}
+
+#[given("the next thing done to a competition never reaches the site")]
+async fn the_next_thing_done_never_reaches_the_site(world: &mut WebWorld) {
+    let take: Take = Arc::new(|route: Route| Box::pin(async move { route.abort(None).await }));
+    take_next_request(world, "POST", a_thing_done, take).await;
+}
+
+// Waits for the tab to settle and no more: the page's sections ask for the same list, so counting
+// what was asked for would not say that the tab had. Were it not to, what the scenario does next
+// would not be listed, and the scenario fails by that.
+#[given("the list of competitions has been asked for again")]
+async fn the_list_of_competitions_has_been_asked_for_again(world: &mut WebWorld) {
+    settled(world).await;
+}
+
+// The path of everything the page has asked for and been answered, from the browser's own record.
+async fn asked_for(world: &WebWorld) -> Result<Vec<String>, String> {
+    read(
+        world
+            .page()
+            .evaluate(
+                "performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname)",
+                (),
+            )
+            .await,
+        "What the page asked for could not be read",
+    )
+}
+
+// Long enough for a second request to have been answered, were there one, and for what came of it
+// to be drawn: nothing on the page says that another was not sent.
+async fn time_for_another_answer(world: &WebWorld) {
+    settled(world).await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+}
+
+#[then(regex = r"^the site was asked to do (\d+) things? to a competition$")]
+async fn the_site_was_asked_to_do(world: &mut WebWorld, times: usize) {
+    let world = &*world;
+    time_for_another_answer(world).await;
+    let asked = asked_for(world).await.expect("what the page asked for");
+    let done: Vec<&String> = asked.iter().filter(|path| a_thing_done(path)).collect();
+    assert_eq!(done.len(), times, "The site was asked for {done:?}.");
 }
 
 #[then(regex = r#"^the (?:competition|test) "([^"]*)" is listed$"#)]
@@ -172,6 +256,7 @@ async fn the_competition_is_not_listed(world: &mut WebWorld, name: String) {
     .await;
 }
 
+#[given(regex = r#"^the (?:competition|test) "([^"]*)" is listed among the archived$"#)]
 #[then(regex = r#"^the (?:competition|test) "([^"]*)" is listed among the archived$"#)]
 async fn the_competition_is_listed_among_the_archived(world: &mut WebWorld, name: String) {
     let world = &*world;
@@ -531,6 +616,21 @@ async fn the_competitions_tab_says_it_was_refused_with(world: &mut WebWorld, cod
             Ok(())
         } else {
             Err(format!("The tab was refused with {refused:?}."))
+        }
+    })
+    .await;
+}
+
+#[then("the competitions tab says nothing was refused")]
+async fn the_competitions_tab_says_nothing_was_refused(world: &mut WebWorld) {
+    let world = &*world;
+    time_for_another_answer(world).await;
+    eventually(world, || async {
+        let problems = count_of(&tab_panel(world).locator(".dialog-problems")).await?;
+        if problems == 0 {
+            Ok(())
+        } else {
+            Err("The tab says something was refused.".to_owned())
         }
     })
     .await;

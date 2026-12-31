@@ -2,11 +2,12 @@
 //! focus.
 
 use crate::support::locales::languages::unmarked;
+use crate::support::running::held_back::hold_back;
 use crate::support::world::WebWorld;
 use cucumber::{given, then};
 
 use super::the_commentary::way_to;
-use super::what_the_server_answers::hold_back;
+use super::what_the_server_answers::the_comments;
 use super::{comment_at, comments, exactly, text_of};
 
 #[given(
@@ -56,7 +57,7 @@ async fn the_way_to_the_comment_has_the_focus(world: &mut WebWorld, way: String,
 // the scenario lets it through.
 #[given("the answer to the next comment sent is held back")]
 async fn the_answer_to_the_next_comment_sent_is_held_back(world: &mut WebWorld) {
-    hold_back(world, "POST").await;
+    hold_back(world, "POST", the_comments).await;
 }
 
 // Pressed and not waited on, for a scenario that holds the answer back.

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { useAdvantageOffered } from "../../../../../../shared/lists/useAdvantageOffered.js";
 import { knows, say } from "../../../../../../shared/words.js";
@@ -77,8 +77,23 @@ export const CompetitionsTab = ({
   );
   const inUseList = useRef<HTMLUListElement>(null);
 
+  // Whether something pressed is still being done, until the list says what was
+  // done. A ref beside `acting`, since a second press can come before the first
+  // has been drawn, and would find `acting` as it was.
+  const underway = useRef(false);
+  const settled = !acting && answered === asking;
+  // As the tab is drawn settled and not after, so that it never looks ready
+  // for a press it would pass over.
+  useLayoutEffect(() => {
+    if (settled) underway.current = false;
+  }, [settled]);
+
   // `action` is the last segment of the address, with what it says after it.
   const act = async (competition: Listed, action: string): Promise<void> => {
+    // Nor while the list is asked for again for any other reason, as when the
+    // dialog has kept a competition.
+    if (underway.current || !settled) return;
+    underway.current = true;
     setActing(true);
     // Asked again whether or not it was done, since the list is to say what
     // the competitions are now.
@@ -115,6 +130,9 @@ export const CompetitionsTab = ({
   const putInPlace = (from: number, to: number): void => {
     const moving = inUse[from];
     if (moving === undefined || to < 0 || to >= inUse.length) return;
+    // Not redrawn in an order that is not going to be asked for, where
+    // something was pressed while it was being dragged.
+    if (underway.current || !settled) return;
     const others = inUse.filter((each) => each !== moving);
     redraw([...others.slice(0, to), moving, ...others.slice(to), ...archived]);
     void act(moving, `move?place=${String(to + 1)}`);
@@ -125,7 +143,7 @@ export const CompetitionsTab = ({
   const drag = useDragToPlace(
     inUseList,
     inUse.map(({ id }) => id).join(" "),
-    !acting && answered === asking,
+    settled,
     putInPlace,
   );
   const pageOf = (competition: Listed): string =>
@@ -193,10 +211,7 @@ export const CompetitionsTab = ({
   );
 
   return (
-    <section
-      className="stack competitions-tab"
-      aria-busy={acting || answered !== asking}
-    >
+    <section className="stack competitions-tab" aria-busy={!settled}>
       {/* Above the list rather than beneath it, where a long one would push
           it off a phone's screen. */}
       {part === "manager" ? (

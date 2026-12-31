@@ -5,6 +5,7 @@ pub mod control;
 pub mod database_access;
 pub mod failures;
 pub mod features;
+pub mod held_back;
 pub mod hooks;
 pub mod journal;
 pub mod kept;
