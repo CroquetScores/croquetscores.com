@@ -11,6 +11,7 @@ use crate::support::locales::languages::unmarked;
 use crate::support::locales::words::words_for;
 use crate::support::on_pages::pressed_twice::press_twice_at_once;
 use crate::support::running::control::session_for;
+use crate::support::running::held_back::hold_back;
 use crate::support::world::WebWorld;
 
 const PAGE: &str = "/admin/administrator/api-keys";
@@ -245,7 +246,18 @@ async fn the_requests_a_minute_of_the_key_have_been_changed_elsewhere(
     );
 }
 
+#[given("the next list of the keys is held back")]
+async fn the_next_list_of_the_keys_is_held_back(world: &mut WebWorld) {
+    // The page's own first list is let come, or it would be the one held back.
+    key_called(world, "Sam Someone: CroquetUniverse")
+        .wait_for(None)
+        .await
+        .unwrap_or_else(|failure| panic!("The keys are not on the page: {failure}"));
+    hold_back(world, "GET", |path| path == "/api/site/api-keys").await;
+}
+
 // The page asks as soon as a save is answered, and nothing on it says that it has.
+#[given("the page has asked for the keys again")]
 #[when("the page has asked for the keys again")]
 async fn the_page_has_asked_for_the_keys_again(_world: &mut WebWorld) {
     tokio::time::sleep(std::time::Duration::from_secs(1)).await;

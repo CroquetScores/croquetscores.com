@@ -14,17 +14,17 @@ use crate::support::world::WebWorld;
 const DIALOGS_BUTTON: &str = r#"[...document.querySelectorAll('.dialog-buttons button[type="submit"]')]
     .find((button) => button.getClientRects().length > 0)"#;
 
-/// Presses `button`, which is a script that finds it, and has the page do `then` a second later: long enough for the
+/// Has the page do `first`, a press of `button` or the like, `button` being a script that finds it, and has the page do `then` a second later: long enough for the
 /// first press to have left the browser, since a second before that would take its place and be
 /// the only one the site was sent.
-async fn press_and_then(world: &WebWorld, button: &str, then: &str) {
+async fn do_and_then(world: &WebWorld, button: &str, first: &str, then: &str) {
     world
         .page()
         .evaluate::<bool>(
             &format!(
                 r"(() => {{
                     const button = {button};
-                    setTimeout(() => button.click());
+                    setTimeout(() => {{ {first} }});
                     setTimeout(() => {{ {then} }}, 1000);
                     return true;
                 }})()"
@@ -39,9 +39,40 @@ async fn press_and_then(world: &WebWorld, button: &str, then: &str) {
     tokio::time::sleep(Duration::from_secs(2)).await;
 }
 
+async fn press_and_then(world: &WebWorld, button: &str, then: &str) {
+    do_and_then(world, button, "button.click();", then).await;
+}
+
 #[given("the dialog's button is pressed twice before the site has answered")]
 async fn the_dialogs_button_is_pressed_twice_before_the_site_has_answered(world: &mut WebWorld) {
     press_and_then(world, DIALOGS_BUTTON, "button.click();").await;
+}
+
+// What a browser tells every page as it finishes loading, told here when the scenario wants it,
+// since the pages the scenarios open load too quickly to be pressed before they have.
+#[given("the dialog's button is pressed as the page loads and again once it has")]
+async fn the_dialogs_button_is_pressed_as_the_page_loads_and_again_once_it_has(
+    world: &mut WebWorld,
+) {
+    press_and_then(
+        world,
+        DIALOGS_BUTTON,
+        r#"window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }));
+           button.click();"#,
+    )
+    .await;
+}
+
+// As Ctrl and Enter send a comment, which names no button.
+#[given("the dialog is sent from the keyboard and its button pressed before the site has answered")]
+async fn the_dialog_is_sent_from_the_keyboard_and_its_button_pressed(world: &mut WebWorld) {
+    do_and_then(
+        world,
+        DIALOGS_BUTTON,
+        "button.form.requestSubmit();",
+        "button.click();",
+    )
+    .await;
 }
 
 #[given("the dialog's button is pressed and the browser gives up on the answer")]

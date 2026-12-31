@@ -246,10 +246,10 @@ export const CompetitionPlayersTab = ({
           body: JSON.stringify({ player: idInAddress(chosen) }),
         },
       );
-      // Nobody, now that they have been answered for, unless another has been
-      // chosen since.
-      setChosen((now) => (now === chosen ? "" : now));
       if (response.ok) {
+        // Nobody, now that they have been entered, unless another has been
+        // chosen since.
+        setChosen((now) => (now === chosen ? "" : now));
         setRefused([]);
         // Back to the drop-down, so that the next can be chosen and added
         // from the keyboard without going back up to find it. It stays drawn
@@ -263,6 +263,9 @@ export const CompetitionPlayersTab = ({
         error?: string;
         broken?: { code: string }[];
       };
+      // Whoever was refused, though another has been chosen since, or why would
+      // be read as being about the other.
+      setChosen(chosen);
       setRefused(
         answer.broken?.map(({ code }) => refusal(code)) ?? [
           refusal(answer.code ?? answer.error ?? "Unknown"),

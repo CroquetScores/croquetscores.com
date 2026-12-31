@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { idInAddress } from "../../shared/api.js";
 import { Field, type Refusal } from "../../shared/forms/Field.js";
@@ -49,6 +49,12 @@ const refusalsOf = async (response: Response): Promise<readonly Refusal[]> => {
   }
 };
 
+/** The two limits as they are typed. */
+interface Limits {
+  readonly perMinute: string;
+  readonly perDay: string;
+}
+
 // One key's row. Its fields and Save belong to a form of the row's own, which
 // is tied to them by id, since a form cannot stand between a table's cells.
 const KeyRow = ({
@@ -68,8 +74,23 @@ const KeyRow = ({
   const { begin } = useOneAtATime(!saving);
   const form = `limits-${idInAddress(made.id)}`;
 
-  const save = async (): Promise<void> => {
-    if (!begin()) return;
+  // What is being saved, and what Save was pressed for while it was, where that
+  // is something else: it is saved once this has been answered, since the two
+  // sent together could be kept in either order, or one of them refused.
+  const sent = useRef<Limits | undefined>(undefined);
+  const next = useRef<Limits | undefined>(undefined);
+
+  const save = async (limits: Limits): Promise<void> => {
+    if (!begin()) {
+      next.current =
+        limits.perMinute === sent.current?.perMinute &&
+        limits.perDay === sent.current.perDay
+          ? undefined
+          : limits;
+      return;
+    }
+    const { perMinute, perDay } = limits;
+    sent.current = limits;
     setSaving(true);
     setRefused([]);
     try {
@@ -101,6 +122,13 @@ const KeyRow = ({
       setSaving(false);
     }
   };
+
+  useEffect(() => {
+    const waiting = next.current;
+    if (saving || waiting === undefined) return;
+    next.current = undefined;
+    void save(waiting);
+  });
 
   // A limit's refusal is said beneath its field. Any other, such as the
   // reader no longer being an administrator, is not about either.
@@ -134,7 +162,7 @@ const KeyRow = ({
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            void save();
+            void save({ perMinute, perDay });
           }}
         />
         {aboutNeither.length === 0 ? null : (
@@ -226,20 +254,28 @@ export const ApiKeys = (): React.JSX.Element => {
   const [asked, setAsked] = useState(0);
 
   useEffect(() => {
+    // An answer that comes after the keys have been asked for again is from
+    // before what was saved since, and is not shown.
+    let current = true;
     void (async () => {
       try {
         const response = await fetch("/api/site/api-keys", {
           headers: { accept: "application/json" },
         });
         if (response.ok) {
-          setKeys(((await response.json()) as { keys: Key[] }).keys);
+          const { keys: listed } = (await response.json()) as { keys: Key[] };
+          if (current) setKeys(listed);
         } else {
-          setProblem((await refusalsOf(response))[0]);
+          const [first] = await refusalsOf(response);
+          if (current) setProblem(first);
         }
       } catch {
-        setProblem(refusal("Unknown"));
+        if (current) setProblem(refusal("Unknown"));
       }
     })();
+    return () => {
+      current = false;
+    };
   }, [asked]);
 
   return (

@@ -38,6 +38,32 @@ Feature: A form of the public pages is sent once, however often its button is pr
       When the API keys page is opened
       Then the page lists 1 key
 
+    Scenario: A key is made once though the page finishes loading between two presses
+      Given a viewport 1200 pixels wide
+      And scripting is switched on
+      And "someone@example.com" has an account, confirmed, with the password "correct horse battery staple"
+      And the reader has signed in as "someone@example.com" with the password "correct horse battery staple"
+      And the Add Key page is open
+      And the label "CroquetUniverse" is typed
+      And the answer to the next change is held back
+      And the dialog's button is pressed as the page loads and again once it has
+      And the answer held back is let through
+      When the API keys page is opened
+      Then the page lists 1 key
+
+    Scenario: A key is made once though its form is sent from the keyboard and then the button
+      Given a viewport 1200 pixels wide
+      And scripting is switched on
+      And "someone@example.com" has an account, confirmed, with the password "correct horse battery staple"
+      And the reader has signed in as "someone@example.com" with the password "correct horse battery staple"
+      And the Add Key page is open
+      And the label "CroquetUniverse" is typed
+      And the answer to the next change is held back
+      And the dialog is sent from the keyboard and its button pressed before the site has answered
+      And the answer held back is let through
+      When the API keys page is opened
+      Then the page lists 1 key
+
     Scenario: A writer whose button is pressed twice is taken to the commentary
       Given a viewport 1200 pixels wide
       And scripting is switched on

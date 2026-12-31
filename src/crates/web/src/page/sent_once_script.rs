@@ -16,8 +16,12 @@
 //! browser does not say which button was pressed, and there a second theme chosen before the
 //! first is answered is passed over too, which the reader puts right by choosing it again.
 //!
+//! A button with no name sends nothing of its own, so a form sent from the keyboard, which names
+//! no button, is the same as one sent by it.
+//!
 //! A form is let go when the page is shown again, since a browser can keep a page as it was left
-//! and bring it back with its scripts where they had got to.
+//! and bring it back with its scripts where they had got to. A browser says a page is shown as it
+//! first finishes loading too, which can be after a form was sent, and lets nothing go.
 //!
 //! Written without arrow functions, const or template strings, like the other scripts on the
 //! page, for the older tablets the site is still read on.
@@ -37,7 +41,7 @@ pub const SENT_ONCE_SCRIPT: &str = r#"    <script>
             var choice = field.type === "checkbox" || field.type === "radio";
             said.push(field.name, choice && !field.checked ? null : field.value);
           }
-          if (button) said.push(button.name, button.value);
+          if (button && button.name) said.push(button.name, button.value);
           return JSON.stringify(said);
         };
         document.addEventListener("submit", function (event) {
@@ -50,7 +54,8 @@ pub const SENT_ONCE_SCRIPT: &str = r#"    <script>
           else if (sentWith[at] === wanted) event.preventDefault();
           sentWith[at] = wanted;
         });
-        window.addEventListener("pageshow", function () {
+        window.addEventListener("pageshow", function (event) {
+          if (!event.persisted) return;
           forms = [];
           sentWith = [];
         });

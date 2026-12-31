@@ -45,7 +45,9 @@ Feature: Players are entered in a competition from its players tab
   whose every place is filled is refused with `Competition.DrawFull`
   (`enter_player.feature`). What it says is tied to the drop-down, so that a
   screen reader reads it with it, and it goes once another player is chosen,
-  since it was about the one chosen before. A refusal with no words of its own
+  since it was about the one chosen before. So whoever was refused stays chosen,
+  and is chosen again where another was while the site was answering, or it
+  would be read as being about them. A refusal with no words of its own
   is still said, in the words for one the tab cannot name, rather than the tab
   going on as though nothing were wrong.
 
@@ -463,6 +465,22 @@ Feature: Players are entered in a competition from its players tab
       And "Add Player" is pressed
       When nobody is chosen to add
       Then nothing is said beneath the drop-down of players to add
+
+    Scenario: The player refused is chosen again where another was chosen meanwhile
+      Given "organiser@example.com" has added the player "Pat Fourth" to "Spring Open"
+      And "organiser@example.com" has added the player "Jo Fifth" to "Spring Open"
+      And "organiser@example.com" has added the knockout "Final Stage" to "Spring Open"
+      And "organiser@example.com" has entered the player "Sam Someone" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Alex Another" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Chris Third" in "Final Stage" of "Spring Open"
+      And "organiser@example.com" has entered the player "Pat Fourth" in "Final Stage" of "Spring Open"
+      And the players of "Final Stage" in "Spring Open" are open
+      And "Jo Fifth" is chosen to add
+      And the answer to the next change is held back
+      And "Add Player" is pressed twice at once
+      And "Bye" is chosen to add
+      When the answer held back is let through
+      Then "Jo Fifth" is still chosen to add
 
     Scenario: A player entered says nothing beneath the drop-down
       Given the players of "Block A" in "Spring Open" are open
