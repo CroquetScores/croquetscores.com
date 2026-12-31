@@ -111,6 +111,18 @@ Feature: The API keys page, where an administrator changes the limits of a key
       And the API keys administrator page is opened
       Then the requests a minute of the key "Sam Someone: Inter-Counties" are "60"
 
+    Scenario: A key saved once shows what it has been changed to elsewhere
+      Given "someone@example.com" has made a key labelled "CroquetUniverse"
+      And "someone@example.com" has made a key labelled "Inter-Counties"
+      And the API keys administrator page is open
+      And "120" is typed for the requests a minute of the key "Sam Someone: CroquetUniverse"
+      And Save is pressed for the key "Sam Someone: CroquetUniverse"
+      And the requests a minute of the key "Sam Someone: CroquetUniverse" have been changed to 50 elsewhere
+      And "90" is typed for the requests a minute of the key "Sam Someone: Inter-Counties"
+      And Save is pressed for the key "Sam Someone: Inter-Counties"
+      When the page has asked for the keys again
+      Then the requests a minute of the key "Sam Someone: CroquetUniverse" are "50"
+
   Rule: A limit that breaks a rule is said beneath its field and changes nothing
 
     Scenario: No requests a minute is refused beneath the field

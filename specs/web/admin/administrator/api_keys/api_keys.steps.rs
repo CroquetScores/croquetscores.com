@@ -217,6 +217,40 @@ async fn save_is_pressed_for_the_key(world: &mut WebWorld, heading: String) {
     answered.status().await;
 }
 
+// As another administrator would, whose page this one knows nothing of.
+#[given(expr = "the requests a minute of the key {string} have been changed to {int} elsewhere")]
+async fn the_requests_a_minute_of_the_key_have_been_changed_elsewhere(
+    world: &mut WebWorld,
+    heading: String,
+    value: u32,
+) {
+    let id = key_called(world, &heading)
+        .get_attribute("data-key")
+        .await
+        .unwrap_or_else(|failure| panic!("The key could not be read: {failure}"))
+        .expect("the key's id");
+    let session = session_for("admin@example.com").await;
+    let answer = client()
+        .post(format!("{}/api/site/api-keys/limits", world.base_url))
+        .header("cookie", format!("session={session}"))
+        .header("content-type", "application/json")
+        .body(serde_json::json!({ "keyId": id, "perMinute": value, "perDay": 10000 }).to_string())
+        .send()
+        .await
+        .unwrap_or_else(|failure| panic!("The limits were not answered: {failure}"));
+    let status = answer.status().as_u16();
+    assert!(
+        status < 300,
+        "The site would not change the limits: {status}."
+    );
+}
+
+// The page asks as soon as a save is answered, and nothing on it says that it has.
+#[when("the page has asked for the keys again")]
+async fn the_page_has_asked_for_the_keys_again(_world: &mut WebWorld) {
+    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+}
+
 #[given(expr = "Save is pressed twice at once for the key {string}")]
 #[when(expr = "Save is pressed twice at once for the key {string}")]
 async fn save_is_pressed_twice_at_once_for_the_key(world: &mut WebWorld, heading: String) {

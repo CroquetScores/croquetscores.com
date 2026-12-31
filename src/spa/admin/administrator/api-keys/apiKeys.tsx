@@ -56,7 +56,7 @@ const KeyRow = ({
   saved,
 }: {
   readonly made: Key;
-  readonly saved: () => void;
+  readonly saved: (perMinute: number, perDay: number) => void;
 }): React.JSX.Element => {
   // What has been typed, and until something is, what the site says.
   const [minuteTyped, setPerMinute] = useState<string | undefined>();
@@ -88,15 +88,12 @@ const KeyRow = ({
         }),
       });
       if (response.ok) {
-        // As the site holds them, and not as they were typed, unless something
-        // else has been typed since, which is still to be saved.
-        setPerMinute((now) =>
-          (now ?? perMinute) === perMinute ? String(Number(perMinute)) : now,
-        );
-        setPerDay((now) =>
-          (now ?? perDay) === perDay ? String(Number(perDay)) : now,
-        );
-        saved();
+        // What the site says is shown again, so that a change made elsewhere
+        // is seen when the keys are next asked for, unless something else has
+        // been typed since, which is still to be saved.
+        setPerMinute((now) => (now === perMinute ? undefined : now));
+        setPerDay((now) => (now === perDay ? undefined : now));
+        saved(Number(perMinute), Number(perDay));
       } else setRefused(await refusalsOf(response));
     } catch {
       setRefused([refusal("Unknown")]);
@@ -273,7 +270,18 @@ export const ApiKeys = (): React.JSX.Element => {
                   <KeyRow
                     key={made.id}
                     made={made}
-                    saved={() => setAsked(asked + 1)}
+                    saved={(perMinute, perDay) => {
+                      // Shown as saved while the keys are asked for again, or
+                      // the row would go back to its old limits until then.
+                      setKeys((now) =>
+                        now?.map((each) =>
+                          each.id === made.id
+                            ? { ...each, perMinute, perDay }
+                            : each,
+                        ),
+                      );
+                      setAsked((times) => times + 1);
+                    }}
                   />
                 ))}
               </tbody>
