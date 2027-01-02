@@ -12,6 +12,7 @@ pub mod competition_games;
 pub mod competition_standings;
 pub mod confirmed_accounts;
 pub mod manager_notes_by_tournament;
+mod people_by_website;
 pub mod rebuild;
 pub mod search_by_website;
 pub mod tournament_contents;

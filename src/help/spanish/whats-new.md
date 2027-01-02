@@ -1,5 +1,9 @@
 # Novedades
 
+## Publicado el 2027-01-02
+
+- **Buscar a un jugador es más rápido.** Una búsqueda de una sola letra podía tardar dos segundos, porque se leían todos los torneos de todos los que pudiera encontrar. Ahora los nombres se guardan ya listos para la búsqueda. La página de cada jugador, con los torneos en los que ha jugado, también se abre antes. Se encuentra lo mismo que antes.
+
 ## Publicado el 2026-12-31
 
 - **Un botón pulsado dos veces hace la acción una sola vez.** Un doble clic en un formulario podía enviarlo dos veces, así que se creaban dos claves de API y solo se mostraba la segunda, o quien escribía no llegaba a la crónica que acababa de empezar. La segunda pulsación ahora se pasa por alto. Pulsar otra cosa, como otro tema, sigue funcionando al momento.

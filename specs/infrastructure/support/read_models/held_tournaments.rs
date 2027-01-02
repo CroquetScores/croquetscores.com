@@ -46,7 +46,8 @@ mod kept_by_others;
 mod made_and_held;
 
 pub use kept_by_others::{
-    AddedEmailed, InTournaments, KeptGames, OfAccounts, OfPages, TeamMade, TeamPlayerMade,
+    AddedEmailed, Changing, InTournaments, KeptGames, KeptPeople, OfAccounts, OfPages, PersonKept,
+    TableRead, TeamMade, TeamPlayerMade,
 };
 use made_and_held::HeldCompetition;
 pub use made_and_held::{CompetitionMade, HeldMoments, HeldRow, ToBe};
@@ -77,7 +78,7 @@ use crate::database::ScenarioDatabase;
 pub struct Standing {
     pub database: ScenarioDatabase,
     pub unit_of_work: Arc<UnitOfWork>,
-    read_model: Arc<Tournaments>,
+    pub read_model: Arc<Tournaments>,
     by_website: Arc<TournamentsByWebsite>,
     pub contents: Arc<TournamentContents>,
     pub search: Arc<SearchByWebsite>,
@@ -164,6 +165,8 @@ pub struct HeldTournaments {
     pub in_it: InTournaments,
     #[allow(dead_code)]
     pub games: KeptGames,
+    #[allow(dead_code)]
+    pub people: KeptPeople,
     #[allow(dead_code)]
     pub of_pages: OfPages,
     #[allow(dead_code)]

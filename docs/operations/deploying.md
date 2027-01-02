@@ -94,6 +94,8 @@ withsettings src/target/release/croquetscores-rebuild-read-models --minutes 30
 
 It turns the site's database access off itself, for the minutes given, so that the site says it is down for maintenance rather than answer from read models that are about to change. It turns access on again when it is done, reports as each hundred streams is made how many streams and events are done and about how many minutes are left, and says how long it took. It makes them all in one transaction, so a failure leaves them as they were, turns access on, and says what failed. The site does not have to be stopped.
 
+**The same is so when a migration adds a read model and fills it,** as `0048-people-by-website.sql` does. The old process goes on serving until the restart (§2) and does not keep the new one, so a change made in those seconds is missing from it, and may be for good: a player anonymised then can still be found by the name they had. Make the read models again after the restart, as above, which needs the site neither stopped nor put up by hand, or put the release up with the site stopped, as below.
+
 **Give it more minutes than you expect,** since it is the number readers are told. A rebuild was timed at 3.8 minutes before it told Postgres what it had written every 500 streams in place of every 5,000, and it has not been timed on a copy of production since, so time it on one and write the new time here. How long it takes follows the number of events, since every one is replayed, so time it again when there are many more.
 
 **You may turn access off first with `db:access`,** when the site should be down for longer than the rebuild, as when a database is loaded before its read models are made. The rebuild then says `Database access is already off, so it is not turned off again.`, goes on, and leaves access off at the end, with the return and the words as you set them. Turn it on yourself afterwards with `withsettings src/target/release/croquetscores-database-access on` (operating.md §3). It is the same where somebody else turned it off, so make sure the site is meant to be down before you run it.
@@ -151,6 +153,8 @@ Look at the site (operating.md §1).
 Only one version back is kept, and `site.previous` is gone once it has been used. If it was never made, or is gone, the way back is slower: put the previous commit up by §2, with the programs a run of the Deploy workflow built for it, and start the site. Do not start it if a build fails.
 
 Do not run the migrations going back. It has nothing to undo, and it would apply nothing; the database stays as the newer build left it.
+
+**Make the read models again when the newer version is put back up** (§4), where it added a read model: the older build did not keep that one while it ran, and the migration that filled it is not run a second time.
 
 **The database: not by a migration.** There is no "down". Migrations are only ever applied forward, and once the site holds real data a migration is never rewritten or merged (docs/SETUP.md §6.2). What can follow a bad migration:
 

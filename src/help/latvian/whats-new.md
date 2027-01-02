@@ -1,5 +1,9 @@
 # Kas jauns
 
+## Izlaists 2027-01-02
+
+- **Spēlētāja meklēšana ir ātrāka.** Viena burta meklēšana varēja ilgt divas sekundes, jo tika nolasīts katrs turnīrs visiem, kurus tā varētu atrast. Tagad vārdi tiek glabāti gatavi meklēšanai. Ātrāk atveras arī spēlētāja paša lapa ar turnīriem, kuros viņš ir spēlējis. Tiek atrasts tas pats, kas iepriekš.
+
 ## Izlaists 2026-12-31
 
 - **Divreiz nospiesta poga izdara darbu vienreiz.** Dubultklikšķis veidlapā varēja to nosūtīt divreiz, tāpēc tika izveidotas divas API atslēgas un parādīta tikai otrā vai autors nenonāca pie tikko sāktās reportāžas. Otrais spiediens tagad tiek izlaists. Ja nospiežat ko citu, piemēram, citu motīvu, tas joprojām darbojas uzreiz.

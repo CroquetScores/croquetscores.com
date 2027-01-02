@@ -46,6 +46,8 @@ async fn holds_what_the_events_say(world: &mut Rebuild, read_model: String) {
             "tournament_id",
             tournament,
         ),
+        // The player every scenario of the outline adds to the tournament.
+        "people by website" => ("people_by_website", "person", "sam-someone".to_owned()),
         "tournament contents" => ("tournament_players", "tournament_id", tournament),
         "competition games" => (
             "competition_entries",

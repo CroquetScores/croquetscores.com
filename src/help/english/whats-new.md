@@ -1,5 +1,9 @@
 # What's new
 
+## Released 2027-01-02
+
+- **Searching for a player is quicker.** A search for a single letter could take two seconds, since every tournament of everybody it might find was read. The names are now kept ready to be searched. A player's own page, with the tournaments they have played in, opens sooner too. What is found is what was found before.
+
 ## Released 2026-12-31
 
 - **A button pressed twice does the thing once.** A double click on a form could send it twice, so that two API keys were made and only the second was shown, or a writer was not taken to the commentary they had just started. The second press is now passed over. Pressing something else, such as another theme, still works at once.
