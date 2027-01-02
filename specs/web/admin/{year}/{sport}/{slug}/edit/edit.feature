@@ -40,6 +40,7 @@ Feature: A tournament is changed in the admin
   Background:
     Given a viewport 375 pixels wide
     And a browser that runs scripts
+    And the reader's clock says "2026-09-26"
     And a site served as "croquetscores.com"
     And "organiser@example.com" has an account, confirmed, with the password "correct horse battery staple"
     And the reader has signed in as "organiser@example.com" with the password "correct horse battery staple"
