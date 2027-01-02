@@ -18,7 +18,8 @@ use crate::operations::tournaments::public_pages::tournament_for_readers::{
     CompetitionOfTournament, TournamentCommentaries,
 };
 use crate::operations::tournaments::public_pages::tournament_of_page::{
-    TournamentHeading, format_of_page, heading_of, player_page_of, tournament_of_page,
+    TournamentHeading, format_of_page, games_of_page, heading_of, player_page_of,
+    tournament_of_page,
 };
 use crate::operations::tournaments::public_pages::tournament_pages::{
     PeopleOfTournament, TournamentPages,
@@ -125,6 +126,11 @@ impl GamesOfTournamentHandler {
 impl QueryHandler for GamesOfTournamentHandler {
     type Query = GamesOfTournament;
 
+    /// Answers the query.
+    ///
+    /// # Panics
+    ///
+    /// Never in practice: only where `games_of_page` does, and it says why it does not.
     async fn handle(&self, query: &GamesOfTournament) -> Result<TournamentGamesToRead, Failure> {
         let tournament = tournament_of_page(
             self.addresses.as_ref(),
@@ -142,15 +148,10 @@ impl QueryHandler for GamesOfTournamentHandler {
             ..PlayerInGame::default()
         };
         let mut games: Vec<GameOfTournament> = Vec::new();
-        for shape in self.pages.competitions_in_use(&tournament.id).await? {
-            let Some(competition) = tournament
-                .competitions
-                .iter()
-                .find(|each| each.id == shape.id)
-            else {
-                continue;
-            };
-            let kept = self.games.games_kept(&shape.id).await?;
+        let in_use = self.pages.competitions_in_use(&tournament.id).await?;
+        for (shape, competition, kept) in
+            games_of_page(&tournament, &in_use, self.games.as_ref()).await?
+        {
             // A test's games name its players by their own ids; any other competition's name its
             // entries, each standing for a player of the tournament.
             let entered: HashMap<&str, &str> = kept

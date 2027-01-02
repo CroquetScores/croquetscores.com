@@ -246,6 +246,18 @@ Feature: How the teams of a group of a tournament's tests stand, for anybody to 
       When the group "block-a" of the tournament at "2026/ac/spring-tests" is asked for
       Then the tournament answered is found at "2026/gc/spring-tests"
 
+  Rule: A tournament of many tests asks the database no more than one of few
+
+    The teams of a group are stood from its tests alone, but the games of all
+    the tournament's tests are read to do it, and a league may have over 150.
+    They are asked for together (`read_models/competition_games.feature`).
+
+    Scenario: Ten more tests ask nothing more
+      Given the questions asked of the database for the group "block-a" of the tournament at "2026/ac/spring-tests" are counted
+      And 10 more tests are added to the group "Block A" of "Spring Tests"
+      When the group "block-a" of the tournament at "2026/ac/spring-tests" is asked for
+      Then the database is asked as many questions as were counted
+
   Rule: A group there is not, of a tournament there is not, is refused
 
     Scenario: A slug no group makes is refused

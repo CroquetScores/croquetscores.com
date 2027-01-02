@@ -9,13 +9,16 @@ use croquetscores_domain::tournaments::value_objects::tournament_format::Tournam
 use croquetscores_domain::tournaments::value_objects::website::Website;
 
 use crate::mediator::failure::{Failure, as_refusal};
+use crate::operations::tournaments::its_competitions::competition_games::{
+    CompetitionGames, GamesKept,
+};
 use crate::operations::tournaments::its_notes::manager_note_operations::TournamentManagerNotes;
 use crate::operations::tournaments::itself::tournament_operations::TournamentAddresses;
 use crate::operations::tournaments::public_pages::tournament_for_readers::{
     CommentaryChanged, CompetitionOfTournament, ManagerNoteChanged, TournamentCommentaries,
 };
 use crate::operations::tournaments::public_pages::tournament_pages::{
-    CompetitionOfPage, TournamentOfPage, TournamentPages,
+    CompetitionInUse, CompetitionOfPage, TournamentOfPage, TournamentPages,
 };
 
 /// The tournament of `website` found at `address`, now or before, as a reader may follow it, or
@@ -95,6 +98,45 @@ pub async fn competition_of_page(
         )));
     }
     Ok(found)
+}
+
+/// Each of `in_use` that `tournament` shows its readers, in order, with how it is shown and what is
+/// kept of its games, all asked for at once.
+///
+/// # Errors
+///
+/// The read models' own failure.
+///
+/// # Panics
+///
+/// Never in practice: only where the games of a competition asked for are not answered, and
+/// `CompetitionGames::games_kept_of_each` answers every one.
+pub async fn games_of_page<'a>(
+    tournament: &'a TournamentOfPage,
+    in_use: &'a [CompetitionInUse],
+    games: &dyn CompetitionGames,
+) -> Result<Vec<(&'a CompetitionInUse, &'a CompetitionOfTournament, GamesKept)>, Failure> {
+    let shown: Vec<_> = in_use
+        .iter()
+        .filter_map(|shape| {
+            let competition = tournament
+                .competitions
+                .iter()
+                .find(|each| each.id == shape.id)?;
+            Some((shape, competition))
+        })
+        .collect();
+    let ids: Vec<&str> = shown.iter().map(|(shape, _)| shape.id.as_str()).collect();
+    let mut kept = games.games_kept_of_each(&ids).await?;
+    Ok(shown
+        .into_iter()
+        .map(|(shape, competition)| {
+            let kept = kept
+                .remove(&shape.id)
+                .expect("every competition asked for is answered");
+            (shape, competition, kept)
+        })
+        .collect())
 }
 
 /// The format of `tournament`. A tournament whose format was not kept, as one is before the read

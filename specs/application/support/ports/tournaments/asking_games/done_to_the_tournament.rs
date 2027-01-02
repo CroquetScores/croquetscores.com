@@ -152,7 +152,7 @@ async fn player_renamed(world: &mut Accounts, name: String, renamed: String) {
 /// not be changed, as `Accounts::change_the_tournament` says. Otherwise never in practice: only
 /// where `CompetitionName::new` or `Tournament::add_block` does, and each says why it does not.
 #[given(expr = "the tournament has the block {string}")]
-async fn has_the_block(world: &mut Accounts, name: String) {
+pub(super) async fn has_the_block(world: &mut Accounts, name: String) {
     let id = CompetitionId::mint();
     world
         .change_the_tournament(|tournament, by, at| {

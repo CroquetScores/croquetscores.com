@@ -6,10 +6,11 @@
 //! group of a tournament's tests has its own steps in
 //! `application/support/tournaments/public_pages/reading_public_group.rs`, its teams are read by
 //! the team summary's steps in `reading_public_team_summary.rs`, and what every public page says of
-//! its tournament is in `reading_tournament_pages.rs`. Beside them are adding tests' in
-//! `adding_tests.rs`, with what every competition added shares in `adding_competitions.rs`, which
-//! `adding_blocks.rs` stands beside; updating tests' in `updating_tests.rs`, with what every update
-//! shares in `updating_competitions.rs`; adding teams' in `adding_teams.rs` and archiving them in
+//! its tournament is in `reading_tournament_pages.rs`, and counting the questions a page asks of
+//! the database in `counting_questions.rs`. Beside them are adding tests' in `adding_tests.rs`,
+//! with what every competition added shares in `adding_competitions.rs`, which `adding_blocks.rs`
+//! stands beside; updating tests' in `updating_tests.rs`, with what every update shares in
+//! `updating_competitions.rs`; adding teams' in `adding_teams.rs` and archiving them in
 //! `archiving_teams.rs`, with `updating_teams.rs` beside them; adding a team's players' in
 //! `adding_team_players.rs`, with `archiving_team_players.rs` and `adding_players.rs` beside them;
 //! archiving competitions' in `archiving_competitions.rs`; archiving tournaments' in

@@ -77,7 +77,7 @@ async fn bye_entered(world: &mut Accounts) {
 /// could not be changed, as `Accounts::change_the_competition` says. Otherwise never in practice:
 /// only where `Competition::add_game` does, and it says why it does not.
 #[given(expr = "{string} has beaten {string} in the competition")]
-async fn has_beaten(world: &mut Accounts, winner: String, loser: String) {
+pub(super) async fn has_beaten(world: &mut Accounts, winner: String, loser: String) {
     let by = world.first_manager().await;
     let id = GameId::mint();
     let game = id.clone();

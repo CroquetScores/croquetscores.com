@@ -217,6 +217,9 @@ mod postgres_event_stores;
 #[path = "support/cli/programs.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod programs;
+#[path = "support/database/questions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod questions;
 #[path = "../application/support/tournaments/public_pages/reading_public_block.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod reading_public_block;

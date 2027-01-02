@@ -164,6 +164,8 @@ mod confirming;
 mod correcting_games;
 #[path = "support/ports/accounts/counting_askings.rs"]
 mod counting_askings;
+#[path = "support/tournaments/public_pages/counting_questions.rs"]
+mod counting_questions;
 #[path = "support/ports/accounts/counting_sign_ins.rs"]
 mod counting_sign_ins;
 #[path = "support/tournaments/itself/creating_tournaments.rs"]
@@ -346,6 +348,9 @@ mod postgres_sessions;
 mod postgres_things;
 #[path = "support/projecting.rs"]
 mod projecting;
+#[path = "../infrastructure/support/database/questions.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod questions;
 #[path = "support/tournaments/anonymising/reading_anonymisings.rs"]
 mod reading_anonymisings;
 #[path = "support/tournaments/public_pages/reading_public_block.rs"]

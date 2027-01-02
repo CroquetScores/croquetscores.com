@@ -321,6 +321,121 @@ Feature: The games of a competition, kept for the API
       And the players of "Finals" of "Spring Open" are read back
       Then the players withdrawn kept are "Sam Someone" and then "Chris Third"
 
+  Rule: The games of several competitions are read back together
+
+    A page that lists or counts the games of a whole tournament needs what is
+    kept of each of its competitions. Asked for one at a time, five questions
+    each, the page of a league of 162 competitions asked the database over 800,
+    and nearly all the time the page took was spent asking. So they are asked
+    for together, in as many questions as one competition takes.
+
+    What is kept of each is what it would be if it were asked for alone. One
+    with nothing played in it is there, with no games, since a page has to tell
+    that from one it did not ask for.
+
+    Background:
+      Given a block named "Block B" is made in "Spring Open"
+      And the player "Chris Third" is entered in "Block B" of "Spring Open"
+      And the player "Alex Another" is entered in "Block B" of "Spring Open"
+      And a knockout named "Finals" is made in "Spring Open"
+      And the player "Alex Another" is entered in "Finals" of "Spring Open"
+      And the player "Sam Someone" is entered in "Finals" of "Spring Open"
+
+    Scenario: Each competition has its own games
+      Given "Sam Someone" beat "Alex Another" 26 to 17 in "Block A" of "Spring Open" as "the first"
+      And "Chris Third" beat "Alex Another" 26 to 3 in "Block B" of "Spring Open" as "the second"
+      When the games of every competition of "Spring Open" are read back together
+      Then 1 game is kept of "Block A"
+      And the first game kept of "Block A" is "the first"
+      And 1 game is kept of "Block B"
+      And the first game kept of "Block B" is "the second"
+
+    Scenario: The games of each are in the order they are shown, whichever was added first
+      Given "Sam Someone" beat "Alex Another" 26 to 17 in "Block A" of "Spring Open" as "the first"
+      And "Chris Third" beat "Alex Another" 26 to 3 in "Block B" of "Spring Open" as "the second"
+      And "Alex Another" beat "Chris Third" 26 to 9 in "Block A" of "Spring Open" as "the third"
+      When the games of every competition of "Spring Open" are read back together
+      Then the first game kept of "Block A" is "the first"
+      And the second game kept of "Block A" is "the third"
+
+    Scenario: Each competition has its own players, in its own order
+      Given the player "Alex Another" in "Block B" of "Spring Open" is moved down
+      When the games of every competition of "Spring Open" are read back together
+      Then 2 players are kept of "Block B"
+      And the first player kept of "Block B" is "Chris Third"
+      And the second player kept of "Block B" is "Alex Another"
+      And 2 players are kept of "Finals"
+      And the first player kept of "Finals" is "Sam Someone"
+      And the second player kept of "Finals" is "Alex Another"
+
+    Scenario: Each competition has its own players withdrawn, in the order they withdrew
+      Given the player "Sam Someone" in "Finals" of "Spring Open" is withdrawn
+      And the player "Chris Third" in "Block B" of "Spring Open" is withdrawn
+      And the player "Alex Another" in "Finals" of "Spring Open" is withdrawn
+      When the games of every competition of "Spring Open" are read back together
+      Then 2 players withdrawn are kept of "Finals"
+      And the first player withdrawn kept of "Finals" is "Sam Someone"
+      And the second player withdrawn kept of "Finals" is "Alex Another"
+      And 1 player withdrawn is kept of "Block B"
+      And the first player withdrawn kept of "Block B" is "Chris Third"
+
+    Scenario: A bye is kept of its own knockout
+      Given a knockout named "Plate" is made in "Spring Open"
+      And a bye is entered in "Plate" of "Spring Open"
+      When the games of every competition of "Spring Open" are read back together
+      Then 1 bye is kept of "Plate"
+      And no byes are kept of "Finals"
+
+    Scenario: A knockout's draw is kept of it
+      Given the tournament contents read model
+      And a knockout named "Plate" is made in "Spring Open"
+      When the games of every competition of "Spring Open" are read back together
+      Then a draw is kept of "Plate"
+      And no draw is kept of "Block A"
+
+    Scenario: A competition with nobody in it is kept with no games
+      Given a block named "Block C" is made in "Spring Open"
+      And "Sam Someone" beat "Alex Another" 26 to 17 in "Block A" of "Spring Open" as "the first"
+      When the games of every competition of "Spring Open" are read back together
+      Then no games are kept of "Block C"
+
+    Scenario: A competition not asked for is not answered
+      Given the games of "Block A" of "Spring Open" are to be read back
+      And the games of "Block B" of "Spring Open" are to be read back
+      When those games are read back together
+      Then nothing is answered of "Finals"
+
+    Scenario: Asking for no competitions answers nothing
+      When the games of no competitions are read back together
+      Then no competitions are answered
+
+    Scenario: Several competitions take as many questions as one
+      Given the questions asked of the database for the games of "Block A" of "Spring Open" are counted
+      When the games of every competition of "Spring Open" are read back together
+      Then the database is asked as many questions as were counted
+
+  Rule: Reading several competitions together reads no other competition's games
+
+    Postgres plans a question afresh the first few times a connection asks it
+    and may then settle on one plan for every asking, which can be a worse one.
+    The site keeps its connections, so this is held to the same after many
+    askings. What is held is how much is read and not how long it takes, which
+    would say more about the computer the scenario ran on.
+
+    Background:
+      Given a block named "Block B" is made in "Spring Open"
+      And "Sam Someone" beat "Alex Another" 26 to 17 in "Block A" of "Spring Open" as "the first"
+      And 5000 games of other competitions are kept
+
+    Scenario: The first asking reads few games
+      When the games of every competition of "Spring Open" are read back together
+      Then no more than 10 games are read to answer it
+
+    Scenario: It still reads few games once it has been asked for many times
+      Given the games of every competition of "Spring Open" have been read back together 10 times on one connection
+      When the games of every competition of "Spring Open" are read back together on that connection
+      Then no more than 10 games are read to answer it
+
   Rule: Projecting the same events again changes nothing
 
     Scenario: A game projected twice is one game

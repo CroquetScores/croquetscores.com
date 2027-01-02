@@ -156,6 +156,11 @@ pub struct PlayerSaid {
 pub struct Tournaments {
     /// What keeps them.
     pub keeping: Option<Opaque<Arc<dyn KeepsTournaments>>>,
+    // Counting the questions a page asks of the database, in
+    // support/tournaments/public_pages/counting_questions.rs: how many the page last asked for
+    // asked, and how many were counted before, to hold it to.
+    pub questions_asked: Option<usize>,
+    pub questions_counted: Option<usize>,
     // Every tournament the scenario has created, in order, and the first by each name, since a
     // scenario names a tournament by what it is called.
     pub created: Vec<TournamentId>,

@@ -6,6 +6,7 @@ use crate::accounts::{
     KeepsAccounts, KeepsCommentaries, KeepsManagerNotes, KeepsTournaments, SeenEmail,
 };
 use crate::imported_passwords::old_hash_of;
+use crate::questions;
 use async_trait::async_trait;
 use croquetscores_application::mediator::failure::Failure;
 use croquetscores_application::operations::tournaments::its_notes::manager_note_operations::{
@@ -25,6 +26,7 @@ use croquetscores_domain::tournaments::manager_note::{ManagerNote, ManagerNoteId
 use croquetscores_domain::tournaments::tournament::{Tournament, TournamentId};
 use croquetscores_infrastructure::passwords::imported_hasher::IMPORTED;
 use serde_json::Value;
+use std::pin::Pin;
 use std::sync::Arc;
 
 use super::{PostgresAccounts, stand_in_journal};
@@ -298,6 +300,19 @@ impl KeepsTournaments for PostgresAccounts {
             .request(|| async { projecting.append_events(stream, expected, events).await })
             .await
             .expect("appended");
+    }
+
+    /// Carries out `asking`, and says how many questions it asked of the database.
+    ///
+    /// # Panics
+    ///
+    /// Where `asking` does.
+    async fn questions_asked_by<'a>(
+        &self,
+        asking: Pin<Box<dyn Future<Output = ()> + Send + 'a>>,
+    ) -> usize {
+        let ((), asked) = questions::counted(asking).await;
+        asked
     }
 }
 
