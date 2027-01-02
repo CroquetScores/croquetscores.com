@@ -1,5 +1,9 @@
 # Was ist neu
 
+## Veröffentlicht am 02.01.2027
+
+- **Die Suche nach einem Spieler ist schneller.** Die Suche nach einem einzelnen Buchstaben konnte zwei Sekunden dauern, weil jedes Turnier von allen gelesen wurde, die sie finden könnte. Die Namen werden jetzt fertig für die Suche bereitgehalten. Auch die eigene Seite eines Spielers mit den Turnieren, in denen er gespielt hat, öffnet sich schneller. Gefunden wird dasselbe wie zuvor.
+
 ## Veröffentlicht am 31.12.2026
 
 - **Eine Schaltfläche, die zweimal gedrückt wird, tut es einmal.** Ein Doppelklick in einem Formular konnte es zweimal senden, sodass zwei API-Schlüssel angelegt und nur der zweite gezeigt wurde oder jemand nicht zu dem Kommentar gelangte, den er gerade begonnen hatte. Der zweite Druck wird jetzt übergangen. Etwas anderes zu drücken, etwa eine andere Darstellung, wirkt weiterhin sofort.

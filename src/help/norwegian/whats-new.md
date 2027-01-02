@@ -1,5 +1,9 @@
 # Hva som er nytt
 
+## Utgitt 2027-01-02
+
+- **Det går raskere å søke etter en spiller.** Et søk etter en enkelt bokstav kunne ta to sekunder, siden hver turnering til alle det kunne finne, ble lest. Nå holdes navnene klare til å søkes i. En spillers egen side, med turneringene de har spilt i, åpnes også raskere. Det som blir funnet, er det samme som før.
+
 ## Utgitt 2026-12-31
 
 - **En knapp som trykkes to ganger, gjør det én gang.** Et dobbeltklikk i et skjema kunne sende det to ganger, slik at to API-nøkler ble laget og bare den andre ble vist, eller den som skrev, ikke kom til kommentaren de nettopp hadde startet. Det andre trykket blir nå forbigått. Trykker du på noe annet, for eksempel et annet tema, virker det fortsatt med en gang.

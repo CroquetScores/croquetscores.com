@@ -1,5 +1,9 @@
 # Wat is nuut
 
+## Vrygestel 2027-01-02
+
+- **Dit is vinniger om 'n speler te soek.** 'n Soektog na 'n enkele letter kon twee sekondes neem, omdat elke toernooi van almal wat dit dalk kon vind, gelees is. Die name word nou gereed gehou om deursoek te word. 'n Speler se eie bladsy, met die toernooie waarin hulle gespeel het, maak ook gouer oop. Wat gevind word, is dieselfde as voorheen.
+
 ## Vrygestel 2026-12-31
 
 - **'n Knoppie wat twee keer gedruk word, doen die ding een keer.** 'n Dubbelklik op 'n vorm kon dit twee keer stuur, sodat twee API-sleutels gemaak is en net die tweede gewys is, of 'n skrywer nie na die kommentaar geneem is wat hulle pas begin het nie. Die tweede druk word nou verbygegaan. As jy iets anders druk, soos 'n ander tema, werk dit steeds dadelik.

@@ -1,5 +1,9 @@
 # Beth sy'n newydd
 
+## Rhyddhawyd 2027-01-02
+
+- **Mae chwilio am chwaraewr yn gynt.** Gallai chwilio am un llythyren gymryd dwy eiliad, gan fod pob twrnamaint gan bawb y gallai ddod o hyd iddynt yn cael ei ddarllen. Bellach cedwir yr enwau'n barod i'w chwilio. Mae tudalen chwaraewr ei hun, gyda'r twrnameintiau y mae wedi chwarae ynddynt, yn agor yn gynt hefyd. Yr un yw'r canlyniadau ag o'r blaen.
+
 ## Rhyddhawyd 2026-12-31
 
 - **Mae botwm a gaiff ei bwyso ddwywaith yn gwneud y peth unwaith.** Gallai clic dwbl ar ffurflen ei hanfon ddwywaith, fel bod dwy allwedd API yn cael eu gwneud a dim ond yr ail yn cael ei dangos, neu fel nad oedd awdur yn cael ei gymryd i'r sylwebaeth yr oedd newydd ei dechrau. Anwybyddir yr ail bwysiad bellach. Mae pwyso rhywbeth arall, fel thema arall, yn dal i weithio ar unwaith.

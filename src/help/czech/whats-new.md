@@ -1,5 +1,9 @@
 # Co je nového
 
+## Vydáno 2027-01-02
+
+- **Hledání hráče je rychlejší.** Hledání jediného písmene mohlo trvat dvě sekundy, protože se četl každý turnaj všech, koho mohlo najít. Jména jsou nyní uložena připravená k hledání. Rychleji se otevírá i vlastní stránka hráče s turnaji, ve kterých hrál. Najde se totéž co dosud.
+
 ## Vydáno 2026-12-31
 
 - **Tlačítko stisknuté dvakrát udělá věc jednou.** Dvojklik ve formuláři ho mohl odeslat dvakrát, takže vznikly dva klíče API a ukázal se jen druhý, nebo se autor nedostal ke komentáři, který právě založil. Druhé stisknutí se nyní přejde. Stisknutí něčeho jiného, třeba jiného motivu, funguje hned jako dosud.

@@ -1,5 +1,9 @@
 # Nytt
 
+## Släppt 2027-01-02
+
+- **Det går snabbare att söka efter en spelare.** En sökning på en enda bokstav kunde ta två sekunder, eftersom varje turnering för alla den kunde hitta lästes. Nu hålls namnen redo att sökas i. En spelares egen sida, med turneringarna de har spelat i, öppnas också snabbare. Det som hittas är detsamma som förut.
+
 ## Släppt 2026-12-31
 
 - **En knapp som trycks två gånger gör saken en gång.** Ett dubbelklick i ett formulär kunde skicka det två gånger, så att två API-nycklar skapades och bara den andra visades, eller så att den som skrev inte kom till kommentaren som just hade påbörjats. Det andra trycket hoppas nu över. Trycker du på något annat, till exempel ett annat tema, fungerar det fortfarande direkt.

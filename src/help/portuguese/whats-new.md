@@ -1,5 +1,9 @@
 # Novidades
 
+## Lançado em 2027-01-02
+
+- **Pesquisar um jogador está mais rápido.** Uma pesquisa por uma única letra podia levar dois segundos, porque eram lidos todos os torneios de todos os que ela pudesse encontrar. Agora os nomes ficam guardados já prontos para a pesquisa. A página de cada jogador, com os torneios em que jogou, também abre mais rápido. O que se encontra é o mesmo de antes.
+
 ## Lançado em 2026-12-31
 
 - **Um botão pressionado duas vezes faz a coisa uma vez só.** Um clique duplo em um formulário podia enviá-lo duas vezes, de modo que duas chaves de API eram criadas e só a segunda era mostrada, ou quem escrevia não era levado ao comentário que tinha acabado de começar. O segundo toque agora é ignorado. Pressionar outra coisa, como outro tema, continua funcionando na hora.
