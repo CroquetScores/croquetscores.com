@@ -27,6 +27,7 @@ use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
 use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::read_models::competition_games::CompetitionGames;
 use croquetscores_infrastructure::read_models::search_by_website::SearchByWebsite;
 use serde_json::Value;
 use tokio::sync::oneshot;
@@ -146,6 +147,19 @@ pub struct KeptGames {
     pub games: Vec<(String, GameId)>,
     /// What the last reading back of a competition's games answered.
     pub kept: Option<GamesKept>,
+    /// The ids of the competitions whose games are to be read back together, where a scenario names
+    /// them.
+    pub to_read_back: Vec<String>,
+    /// What the last reading back of several competitions' games answered, by what the scenario
+    /// calls each, or its id where the scenario calls it nothing.
+    pub kept_of_each: Option<HashMap<String, GamesKept>>,
+    /// How many questions the last reading back of several competitions' games asked of the
+    /// database.
+    pub questions_asked: Option<usize>,
+    /// How many questions were counted before, to hold that to.
+    pub questions_counted: Option<usize>,
+    /// The games over the one connection they were read back on many times.
+    pub on_one_connection: Option<(Arc<UnitOfWork>, Arc<CompetitionGames>)>,
     /// What the last reading back of a competition's standings answered.
     pub standings: Option<StandingsKept>,
     /// Who the games read back are said to be played by, where a scenario says so in place of the

@@ -3,6 +3,7 @@
 //! manager notes, as the scenarios ask it, and what the steps of the commentaries and the notes
 //! keep.
 
+use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
@@ -188,6 +189,17 @@ pub trait KeepsTournaments: Send + Sync {
     /// Implementations may panic where appending fails, as it does where `stream` is not at
     /// `expected`.
     async fn append(&self, stream: &str, expected: u64, events: &[Event]);
+
+    /// Carries out `asking`, and says how many questions it asked of whatever keeps the
+    /// tournaments.
+    ///
+    /// # Panics
+    ///
+    /// Implementations may panic where `asking` does.
+    async fn questions_asked_by<'a>(
+        &self,
+        asking: Pin<Box<dyn Future<Output = ()> + Send + 'a>>,
+    ) -> usize;
 }
 
 /// What keeps the commentaries, and what finds them, as the scenarios ask it: each asking is a

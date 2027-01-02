@@ -418,6 +418,19 @@ Feature: The games of a tournament, for anybody to read
       When the games of the tournament at "2026/ac/spring-tests" are asked for
       Then the competition "AUS v ENG" is answered as found at "2026/ac/spring-tests/tests/aus-v-eng"
 
+  Rule: A tournament of many competitions asks the database no more than one of few
+
+    The page is the one a reader follows a tournament on, and the largest
+    leagues have over 150 competitions. Their games are asked for together
+    (`read_models/competition_games.feature`), so that what the page asks does
+    not grow with them.
+
+    Scenario: Ten more competitions ask nothing more
+      Given the questions asked of the database for the games of the tournament at "2026/ac/spring-open" are counted
+      And a game is played in each of 10 more blocks of "Spring Open"
+      When the games of the tournament at "2026/ac/spring-open" are asked for
+      Then the database is asked as many questions as were counted
+
   Rule: The games are read of the read models, and ask the events nothing
 
     The kept events are what the read models are made of, and a page that

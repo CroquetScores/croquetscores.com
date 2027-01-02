@@ -1,8 +1,10 @@
 //! The steps of `competition_games.feature`, carried out against the read model over Postgres, with
 //! the world of the tournaments read models, in
 //! `infrastructure/support/read_models/held_tournaments.rs`, and steps of their own in
-//! `infrastructure/support/read_models/kept_games.rs`. Not a harness of cargo's: cucumber reads the
-//! feature and calls them, and there are no tests besides (AI.md section 1).
+//! `infrastructure/support/read_models/kept_games.rs`, which count what is read as the steps of the
+//! people of each website do, in `kept_people.rs`, and the questions asked of the database as
+//! `infrastructure/support/database/questions.rs` does. Not a harness of cargo's: cucumber reads
+//! the feature and calls them, and there are no tests besides (AI.md section 1).
 use crate::held_tournaments;
 
 use cucumber::World;

@@ -703,6 +703,18 @@ Feature: A tournament's results, as the world rankings are sent them
       When the rankings of the tournament at "2026/rc/ricochet-open" are asked for
       Then the reason the rankings answered are not available is "the sport"
 
+  Rule: A tournament of many competitions asks the database no more than one of few
+
+    The results are of every competition in use that counts towards the world
+    rankings, whose games are asked for together
+    (`read_models/competition_games.feature`).
+
+    Scenario: Ten more competitions ask nothing more
+      Given the questions asked of the database for the rankings of the tournament at "2026/ac/spring-open" are counted
+      And a game is played in each of 10 more blocks of "Spring Open"
+      When the rankings of the tournament at "2026/ac/spring-open" are asked for
+      Then the database is asked as many questions as were counted
+
   Rule: Only a tournament of the website a reader is sent to is answered
 
     Scenario: An address no tournament has been found at is refused

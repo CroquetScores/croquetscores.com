@@ -124,6 +124,11 @@ pub struct Standings {
 ///
 /// The read models' own failure, and a failure naming a test kept with no teams or rules, which
 /// is one the read models were made before they were kept.
+///
+/// # Panics
+///
+/// Never in practice: only where the games of a competition asked for are not answered, and
+/// `CompetitionGames::games_kept_of_each` answers every one.
 pub async fn teams_to_stand(
     pages: &dyn TournamentPages,
     games: &dyn CompetitionGames,
@@ -139,11 +144,12 @@ pub async fn teams_to_stand(
                 .map(|player| (player.player_id.clone(), team.id.clone()))
         })
         .collect();
+    let mut shapes = pages.competitions_in_use(&tournament.id).await?;
+    shapes.retain(|shape| shape.kind == "test");
+    let ids: Vec<&str> = shapes.iter().map(|shape| shape.id.as_str()).collect();
+    let mut games_of = games.games_kept_of_each(&ids).await?;
     let mut tests = Vec::new();
-    for shape in pages.competitions_in_use(&tournament.id).await? {
-        if shape.kind != "test" {
-            continue;
-        }
+    for shape in shapes {
         let (Some(first_team), Some(second_team), Some(best_of), Some(expected_matches)) = (
             shape.first_team,
             shape.second_team,
@@ -156,7 +162,9 @@ pub async fn teams_to_stand(
             )
             .into());
         };
-        let kept = games.games_kept(&shape.id).await?;
+        let kept = games_of
+            .remove(&shape.id)
+            .expect("every competition asked for is answered");
         tests.push(TestToStand {
             // Its group as the tournament's section bar says it, so that a group's page and the
             // bar that leads to it cannot come to find a test in different groups.

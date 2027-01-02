@@ -8,7 +8,7 @@ use croquetscores_application::operations::tournaments::its_competitions::games_
     GameOfTournament, GamesOfTournament, TournamentGamesToRead,
 };
 use croquetscores_application::operations::tournaments::public_pages::public_swiss_of_tournament::PlayerInGame;
-use cucumber::{then, when};
+use cucumber::{given, then, when};
 
 use crate::accounts::{Accounts, moment};
 use crate::reading_tournament_pages::place;
@@ -23,8 +23,7 @@ impl Accounts {
     /// the mediator, as `Mediator::query` says.
     async fn read_the_games(&mut self, website: &str, address: &str) {
         let outcome = self
-            .mediator()
-            .query(GamesOfTournament {
+            .page_asked_for(GamesOfTournament {
                 website: website.to_owned(),
                 address: address.to_owned(),
             })
@@ -71,6 +70,20 @@ impl Accounts {
 }
 
 // Asking ------------------------------------------------------------------------------------------
+
+/// Asks for the games page of the tournament at `address`, and counts what it asks of the database.
+///
+/// # Panics
+///
+/// Where the page is refused, no part of the application has been stood up, or the asking panics on
+/// its way through the mediator, as `Mediator::query` says.
+#[given(
+    expr = "the questions asked of the database for the games of the tournament at {string} are counted"
+)]
+async fn questions_counted(world: &mut Accounts, address: String) {
+    world.read_the_games("croquetscores.com", &address).await;
+    world.questions_are_counted();
+}
 
 /// Asks for the games page of the tournament at `address`.
 ///

@@ -195,7 +195,8 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
     /// Where the domain's tables of countries are not ones that make countries, which is a fault in
     /// them (`Countries::there_are`). Otherwise never in practice: only where
     /// `CompetitionPlayerId::bye`, `TournamentPlayerId::bye` or `matches_of_kept` does, and each
-    /// says why it does not.
+    /// says why it does not, or where the games of a competition asked for are not answered, and
+    /// `CompetitionGames::games_kept_of_each` answers every one.
     async fn handle(&self, query: &PublicRankingsOfTournament) -> Result<RankingsToRead, Failure> {
         let page = tournament_of_page(
             self.addresses.as_ref(),
@@ -249,9 +250,14 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
         let day_of =
             |game: &GameKept| day_in_time_zone(game.added_at.unwrap_or(game.changed_at), time_zone);
 
+        let ids: Vec<&str> = counted
+            .iter()
+            .map(|competition| competition.id.as_str())
+            .collect();
+        let games_of = self.games.games_kept_of_each(&ids).await?;
         let mut competitions = Vec::new();
         for competition in &counted {
-            let kept = self.games.games_kept(&competition.id).await?;
+            let kept = &games_of[&competition.id];
             // A competition's player by their name, through the tournament player they were
             // entered as; a test names its players by their ids in their teams, which are known
             // as they are.
@@ -265,15 +271,15 @@ impl QueryHandler for PublicRankingsOfTournamentHandler {
                 tournament.names.get(player).cloned().unwrap_or_default()
             };
             let results = if competition.kind == "knockout" {
-                results_of_knockout(&kept, &name_of, &day_of)?
+                results_of_knockout(kept, &name_of, &day_of)?
             } else {
-                results_of_games(&kept, &name_of, &day_of)
+                results_of_games(kept, &name_of, &day_of)
             };
             if results.is_empty() {
                 continue;
             }
             let winner = if competition.kind == "block" {
-                winner_of_block(competition, &kept, &entered, &tournament.names, &name_of)?
+                winner_of_block(competition, kept, &entered, &tournament.names, &name_of)?
             } else {
                 WinnerOfRanking::NotPlaced
             };

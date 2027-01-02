@@ -15,6 +15,8 @@ mod games;
 mod players;
 #[path = "kept_games/read_back.rs"]
 mod read_back;
+#[path = "kept_games/several.rs"]
+mod several;
 #[path = "kept_games/tests.rs"]
 mod tests;
 

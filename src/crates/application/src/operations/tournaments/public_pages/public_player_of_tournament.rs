@@ -20,7 +20,8 @@ use crate::operations::tournaments::public_pages::tournament_for_readers::{
     CompetitionOfTournament, TournamentCommentaries,
 };
 use crate::operations::tournaments::public_pages::tournament_of_page::{
-    TournamentHeading, format_of_page, heading_of, player_page_of, tournament_of_page,
+    TournamentHeading, format_of_page, games_of_page, heading_of, player_page_of,
+    tournament_of_page,
 };
 use crate::operations::tournaments::public_pages::tournament_pages::{
     CompetitionInUse, PeopleOfTournament, PlayerOfTournamentPage, TeamOfTournamentPage,
@@ -155,8 +156,9 @@ impl QueryHandler for PublicPlayerOfTournamentHandler {
     ///
     /// # Panics
     ///
-    /// Where the team the player was found in does not have them, which it always does, since that
-    /// is how it was found.
+    /// Never in practice: only where the team the player was found in does not have them, which it
+    /// always does, since that is how it was found; or where `games_of_page` does, and it says
+    /// why it does not.
     async fn handle(&self, query: &PublicPlayerOfTournament) -> Result<PlayerToRead, Failure> {
         let tournament = tournament_of_page(
             self.addresses.as_ref(),
@@ -191,19 +193,12 @@ impl QueryHandler for PublicPlayerOfTournamentHandler {
         };
         let mut games: Vec<GameOfPlayer> = Vec::new();
         let mut entered: Vec<CompetitionOfTournament> = Vec::new();
-        for shape in self.pages.competitions_in_use(&tournament.id).await? {
+        let mut in_use = self.pages.competitions_in_use(&tournament.id).await?;
+        in_use.retain(|shape| plays_in(shape, own.is_some(), team));
+        for (shape, competition, kept) in
+            games_of_page(&tournament, &in_use, self.games.as_ref()).await?
+        {
             let test = shape.kind == "test";
-            if !plays_in(&shape, own.is_some(), team) {
-                continue;
-            }
-            let Some(competition) = tournament
-                .competitions
-                .iter()
-                .find(|each| each.id == shape.id)
-            else {
-                continue;
-            };
-            let kept = self.games.games_kept(&shape.id).await?;
             // Each player in the competition by the id its games name them by.
             let named: HashMap<&str, &str> = if test {
                 HashMap::new()

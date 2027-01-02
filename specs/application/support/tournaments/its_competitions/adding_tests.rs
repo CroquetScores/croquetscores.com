@@ -193,6 +193,53 @@ async fn has_added(world: &mut Accounts, address: String) {
     assert_eq!(world.failure, None, "Adding the test was refused.");
 }
 
+/// Adds `count` tests to the tournament called `tournament`, in the group `group` where it says one,
+/// as its first manager.
+///
+/// # Panics
+///
+/// Where no tournament called `tournament` was created, it has no manager, an adding could not be
+/// sent, as `Accounts::add_the_test` says, or one was refused.
+async fn more_tests(world: &mut Accounts, count: usize, group: Option<&str>, tournament: &str) {
+    world.tournaments.looking = Some(world.tournament_named(tournament));
+    let tournament = world.the_tournament().await;
+    let manager = tournament
+        .managers()
+        .first()
+        .cloned()
+        .expect("The tournament has no manager.");
+    for _ in 0..count {
+        world.tournaments.test_said.group = group.map(str::to_owned);
+        world.add_the_test(manager.value()).await;
+        assert_eq!(world.failure, None, "Adding a test was refused.");
+    }
+}
+
+/// Adds `count` tests to the tournament called `tournament`, in no group.
+///
+/// # Panics
+///
+/// As `more_tests` does.
+#[given(expr = "{int} more tests are added to {string}")]
+async fn more_tests_added(world: &mut Accounts, count: usize, tournament: String) {
+    more_tests(world, count, None, &tournament).await;
+}
+
+/// Adds `count` tests to the group `group` of the tournament called `tournament`.
+///
+/// # Panics
+///
+/// As `more_tests` does.
+#[given(expr = "{int} more tests are added to the group {string} of {string}")]
+async fn more_tests_added_to_the_group(
+    world: &mut Accounts,
+    count: usize,
+    group: String,
+    tournament: String,
+) {
+    more_tests(world, count, Some(&group), &tournament).await;
+}
+
 // Adding -----------------------------------------------------------------------------------------
 
 /// Adds the test as the account registered at `address`.

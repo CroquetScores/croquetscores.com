@@ -2,6 +2,8 @@
 //! so that they ask the events nothing. The application names what it asks; the infrastructure
 //! keeps the answer.
 
+use std::collections::HashMap;
+
 use async_trait::async_trait;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 
@@ -167,5 +169,22 @@ pub trait CompetitionGames: Send + Sync + 'static {
     /// # Errors
     ///
     /// The read model's own failure.
-    async fn games_kept(&self, competition: &str) -> Result<GamesKept, Failure>;
+    async fn games_kept(&self, competition: &str) -> Result<GamesKept, Failure> {
+        let mut kept = self.games_kept_of_each(&[competition]).await?;
+        Ok(kept.remove(competition).unwrap_or_default())
+    }
+
+    /// What is kept of the games of each of `competitions`, by its id as it is written. Every one
+    /// asked for is answered, one with nothing kept of it as having no games.
+    ///
+    /// A page about more than one competition asks this once and not `games_kept` for each, since
+    /// this asks the database no more for many than for one.
+    ///
+    /// # Errors
+    ///
+    /// The read model's own failure.
+    async fn games_kept_of_each(
+        &self,
+        competitions: &[&str],
+    ) -> Result<HashMap<String, GamesKept>, Failure>;
 }

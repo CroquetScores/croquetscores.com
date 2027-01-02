@@ -582,9 +582,10 @@ impl Projection<Event> for CompetitionGames {
     }
 }
 
-// An entry, then what it carries forward: match wins and losses, game wins and losses, hoops for
-// and against, and net SF%, each null where it was never carried.
+// The competition it is in, an entry, then what it carries forward: match wins and losses, game wins
+// and losses, hoops for and against, and net SF%, each null where it was never carried.
 type EntryRow = (
+    String,
     String,
     String,
     i32,
@@ -598,7 +599,9 @@ type EntryRow = (
     Option<i32>,
 );
 
+// The competition it is in, then the game.
 type GameRow = (
+    String,
     String,
     String,
     String,
@@ -611,10 +614,14 @@ type GameRow = (
     Option<i64>,
 );
 
+// A knockout, its places, what each round is the best of, and whether it is placed by order.
+type DrawRow = (String, i32, Vec<i32>, Option<bool>);
+
 // A moment kept in milliseconds that is no moment fails the reading, rather than being told as
 // another.
 fn game_kept(
     (
+        competition,
         id,
         winner,
         winner_score,
@@ -626,11 +633,11 @@ fn game_kept(
         changed_at,
         added_at,
     ): GameRow,
-) -> Result<GameKept, Failure> {
+) -> Result<(String, GameKept), Failure> {
     let moment = |millis: i64| -> Result<ReadOnlyDate, Failure> {
         Ok(ReadOnlyDate::from_millis(millis).map_err(as_refusal)?)
     };
-    Ok(GameKept {
+    let game = GameKept {
         id,
         winner,
         winner_score,
@@ -641,13 +648,15 @@ fn game_kept(
         withdrawn,
         changed_at: moment(changed_at)?,
         added_at: added_at.map(moment).transpose()?,
-    })
+    };
+    Ok((competition, game))
 }
 
 // The counts carried forward are kept as small numbers and told as the domain counts them, a
 // count never carried as nothing rather than 0, which the domain keeps apart.
 fn entry_kept(
     (
+        competition,
         id,
         tournament_player_id,
         order,
@@ -660,8 +669,8 @@ fn entry_kept(
         hoops_against,
         net_sf,
     ): EntryRow,
-) -> EntryKept {
-    EntryKept {
+) -> (String, EntryKept) {
+    let entry = EntryKept {
         id,
         tournament_player_id,
         order: i64::from(order),
@@ -675,76 +684,98 @@ fn entry_kept(
             hoops_against: hoops_against.map(i64::from),
             net_sf: net_sf.map(i64::from),
         },
-    }
+    };
+    (competition, entry)
 }
 
 #[async_trait]
 impl Asked for CompetitionGames {
-    /// What is kept of the games of the competition `competition`, as its id is written.
-    async fn games_kept(&self, competition: &str) -> Result<GamesKept, Failure> {
+    // Each question is asked once of all the competitions, and what it answers is given to the
+    // competition each row is of, which keeps the order the rows came in.
+    /// What is kept of the games of each of `competitions`, by its id as it is written.
+    async fn games_kept_of_each(
+        &self,
+        competitions: &[&str],
+    ) -> Result<HashMap<String, GamesKept>, Failure> {
+        let mut kept: HashMap<String, GamesKept> = competitions
+            .iter()
+            .map(|id| ((*id).to_owned(), GamesKept::default()))
+            .collect();
+        if kept.is_empty() {
+            return Ok(kept);
+        }
         let mut connection = self.unit_of_work.connection()?;
         let games: Vec<GameRow> = sqlx::query_as(
-            "select game_id, winner_id, winner_score, loser_id, loser_score, drawn, archived,
-                    withdrawn, round(extract(epoch from changed_at) * 1000)::bigint,
+            "select competition_id, game_id, winner_id, winner_score, loser_id, loser_score, drawn,
+                    archived, withdrawn, round(extract(epoch from changed_at) * 1000)::bigint,
                     round(extract(epoch from added_at) * 1000)::bigint
                from competition_games
-              where competition_id = $1
-              order by position",
+              where competition_id = any($1)
+              order by competition_id, position",
         )
-        .bind(competition)
+        .bind(competitions)
         .fetch_all(connection.get())
         .await?;
+        for row in games {
+            let (competition, game) = game_kept(row)?;
+            kept.entry(competition).or_default().games.push(game);
+        }
         let entries: Vec<EntryRow> = sqlx::query_as(
-            "select entry_id, tournament_player_id, position, withdrawn,
+            "select competition_id, entry_id, tournament_player_id, position, withdrawn,
                     carry_match_wins, carry_match_losses, carry_game_wins, carry_game_losses,
                     carry_hoops_for, carry_hoops_against, carry_net_sf
-               from competition_entries where competition_id = $1
-              order by position",
+               from competition_entries where competition_id = any($1)
+              order by competition_id, position",
         )
-        .bind(competition)
+        .bind(competitions)
         .fetch_all(connection.get())
         .await?;
-        let withdrawals: Vec<(String,)> = sqlx::query_as(
-            "select entry_id from competition_entries
-              where competition_id = $1 and withdrawn
-              order by withdrawal",
+        for row in entries {
+            let (competition, entry) = entry_kept(row);
+            kept.entry(competition).or_default().entries.push(entry);
+        }
+        let withdrawals: Vec<(String, String)> = sqlx::query_as(
+            "select competition_id, entry_id from competition_entries
+              where competition_id = any($1) and withdrawn
+              order by competition_id, withdrawal",
         )
-        .bind(competition)
+        .bind(competitions)
         .fetch_all(connection.get())
         .await?;
-        let byes: Vec<(i32,)> = sqlx::query_as(
-            "select position from competition_byes where competition_id = $1 order by position",
+        for (competition, id) in withdrawals {
+            kept.entry(competition).or_default().withdrawals.push(id);
+        }
+        let byes: Vec<(String, i32)> = sqlx::query_as(
+            "select competition_id, position from competition_byes
+              where competition_id = any($1)
+              order by competition_id, position",
         )
-        .bind(competition)
+        .bind(competitions)
         .fetch_all(connection.get())
         .await?;
-        let shape: Option<(Option<i32>, Option<Vec<i32>>, Option<bool>)> = sqlx::query_as(
-            "select draw_places, draw_rounds, placed_by_order
-               from competitions where competition_id = $1",
+        for (competition, order) in byes {
+            let of = kept.entry(competition).or_default();
+            of.byes.push(i64::from(order));
+        }
+        let draws: Vec<DrawRow> = sqlx::query_as(
+            "select competition_id, draw_places, draw_rounds, placed_by_order
+               from competitions
+              where competition_id = any($1)
+                and draw_places is not null and draw_rounds is not null",
         )
-        .bind(competition)
-        .fetch_optional(connection.get())
+        .bind(competitions)
+        .fetch_all(connection.get())
         .await?;
         // A count kept is a whole number no smaller than nothing, which the draw is made of.
         let whole =
             |count: i32| u32::try_from(count).map_err(|failure| -> Failure { failure.into() });
-        let draw = match shape {
-            Some((Some(places), Some(rounds), placed_by_order)) => Some(DrawKept {
+        for (competition, places, rounds, placed_by_order) in draws {
+            kept.entry(competition).or_default().draw = Some(DrawKept {
                 places: whole(places)?,
                 rounds: rounds.into_iter().map(whole).collect::<Result<_, _>>()?,
                 placed_by_order: placed_by_order == Some(true),
-            }),
-            _ => None,
-        };
-        Ok(GamesKept {
-            games: games
-                .into_iter()
-                .map(game_kept)
-                .collect::<Result<_, Failure>>()?,
-            entries: entries.into_iter().map(entry_kept).collect(),
-            withdrawals: withdrawals.into_iter().map(|(id,)| id).collect(),
-            byes: byes.into_iter().map(|(order,)| i64::from(order)).collect(),
-            draw,
-        })
+            });
+        }
+        Ok(kept)
     }
 }

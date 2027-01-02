@@ -12,6 +12,8 @@ mod asked;
 mod done_to_the_competition;
 #[path = "asking_games/done_to_the_tournament.rs"]
 mod done_to_the_tournament;
+#[path = "asking_games/many_competitions.rs"]
+mod many_competitions;
 #[path = "asking_games/said.rs"]
 mod said;
 

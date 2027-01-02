@@ -387,6 +387,17 @@ Feature: A player of a tournament, for anybody to read
       When the player "nat-newman" of the tournament at "2026/ac/spring-tests" is asked for
       Then it is refused with "PublicPlayerOfTournament.NoSuchPlayer"
 
+  Rule: A player of many competitions asks the database no more than a player of few
+
+    Every competition the player may be in is looked in for their games, and
+    those are asked for together (`read_models/competition_games.feature`).
+
+    Scenario: Ten more competitions ask nothing more
+      Given the questions asked of the database for the player "sam-someone" of the tournament at "2026/ac/spring-open" are counted
+      And "Sam Someone" plays a game in each of 10 more blocks of "Spring Open"
+      When the player "sam-someone" of the tournament at "2026/ac/spring-open" is asked for
+      Then the database is asked as many questions as were counted
+
   Rule: The page is read of the read models, and asks the events nothing
 
     The kept events are what the read models are made of, and a page that

@@ -5,7 +5,8 @@
 //! infrastructure may name; this puts the two together and defines no steps of its own. Reading a
 //! tournament's rankings has its own steps in
 //! `application/support/tournaments/public_pages/reading_public_rankings.rs`, kept as every public
-//! page is in `reading_tournament_pages.rs`. Beside them are adding a tournament's players' in
+//! page is in `reading_tournament_pages.rs`, and counting the questions a page asks of the database
+//! in `counting_questions.rs`. Beside them are adding a tournament's players' in
 //! `adding_players.rs`; changing a player's world ranking name in
 //! `changing_world_ranking_names.rs`, and a team player's in
 //! `changing_team_player_world_ranking_names.rs`; archiving competitions' in

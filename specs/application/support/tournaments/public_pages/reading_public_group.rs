@@ -8,7 +8,7 @@
 use croquetscores_application::operations::tournaments::public_pages::public_group_of_tournament::{
     GroupToRead, PublicGroupOfTournament,
 };
-use cucumber::{then, when};
+use cucumber::{given, then, when};
 
 use crate::accounts::Accounts;
 use crate::reading_tournament_pages::place;
@@ -24,6 +24,21 @@ impl Accounts {
     }
 }
 
+/// Asks for the group `group` of the tournament at `address`, and counts what it asks of the
+/// database.
+///
+/// # Panics
+///
+/// Where the page is refused, no part of the application has been stood up, or the asking panics on
+/// its way through the mediator, as `Mediator::query` says.
+#[given(
+    expr = "the questions asked of the database for the group {string} of the tournament at {string} are counted"
+)]
+async fn questions_counted(world: &mut Accounts, group: String, address: String) {
+    asked_for(world, group, address).await;
+    world.questions_are_counted();
+}
+
 /// Asks for the group `group` of the tournament at `address`, keeping what it answered.
 ///
 /// # Panics
@@ -33,8 +48,7 @@ impl Accounts {
 #[when(expr = "the group {string} of the tournament at {string} is asked for")]
 async fn asked_for(world: &mut Accounts, group: String, address: String) {
     let outcome = world
-        .mediator()
-        .query(PublicGroupOfTournament {
+        .page_asked_for(PublicGroupOfTournament {
             website: "croquetscores.com".to_owned(),
             address,
             group,

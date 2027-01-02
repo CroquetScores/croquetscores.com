@@ -752,6 +752,17 @@ Feature: How the teams of a tournament played by teams stand, for anybody to rea
       Then the second team of the summary ranked is "New South Wales"
       And the third team of the summary ranked is "South Australia"
 
+  Rule: A tournament of many tests asks the database no more than one of few
+
+    The teams are stood from the games of every test in use, which are asked
+    for together (`read_models/competition_games.feature`).
+
+    Scenario: Ten more tests ask nothing more
+      Given the questions asked of the database for the summary of the teams of the tournament at "2026/ac/spring-tests" are counted
+      And 10 more tests are added to "Spring Tests"
+      When the summary of the teams of the tournament at "2026/ac/spring-tests" is asked for
+      Then the database is asked as many questions as were counted
+
   Rule: Only a tournament played by teams that a reader is sent to is answered
 
     Scenario: A Standard tournament is refused

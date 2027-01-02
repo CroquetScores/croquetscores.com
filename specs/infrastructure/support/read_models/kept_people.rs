@@ -432,7 +432,7 @@ async fn is_finished(world: &mut HeldTournaments, tournament: String) {
 /// # Panics
 ///
 /// Where no transaction is underway, or Postgres cannot be asked.
-async fn read_so_far(unit_of_work: &UnitOfWork) -> Vec<TableRead> {
+pub async fn read_so_far(unit_of_work: &UnitOfWork) -> Vec<TableRead> {
     let rows: Vec<(String, i64, i64)> = sqlx::query_as(
         "select relname::text,
                 coalesce(seq_scan, 0) + coalesce(idx_scan, 0),
@@ -452,7 +452,7 @@ async fn read_so_far(unit_of_work: &UnitOfWork) -> Vec<TableRead> {
 /// # Panics
 ///
 /// As `read_so_far` does.
-async fn read_since(unit_of_work: &UnitOfWork, before: &[TableRead]) -> Vec<TableRead> {
+pub async fn read_since(unit_of_work: &UnitOfWork, before: &[TableRead]) -> Vec<TableRead> {
     read_so_far(unit_of_work)
         .await
         .into_iter()
@@ -472,7 +472,7 @@ async fn read_since(unit_of_work: &UnitOfWork, before: &[TableRead]) -> Vec<Tabl
 /// # Panics
 ///
 /// Where no transaction is underway, or Postgres refuses.
-async fn with_no_workers(unit_of_work: &UnitOfWork) {
+pub async fn with_no_workers(unit_of_work: &UnitOfWork) {
     sqlx::query("set local max_parallel_workers_per_gather = 0")
         .execute(unit_of_work.connection().expect("a connection").get())
         .await
@@ -552,7 +552,7 @@ impl HeldTournaments {
     ///
     /// Where nothing was asked that counts what it read, or there is no such table, which would
     /// otherwise read as nothing having been read of it.
-    fn table_read(&self, table: &str) -> &TableRead {
+    pub fn table_read(&self, table: &str) -> &TableRead {
         self.people
             .read
             .iter()
@@ -561,7 +561,7 @@ impl HeldTournaments {
     }
 
     /// Each table the last thing asked looked in at all.
-    fn tables_read(&self) -> Vec<&TableRead> {
+    pub fn tables_read(&self) -> Vec<&TableRead> {
         self.people
             .read
             .iter()
