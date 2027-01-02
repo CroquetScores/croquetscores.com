@@ -22,12 +22,13 @@ fn the_answer_is(world: &mut Transacting, answer: String) {
     assert_eq!(world.answer.as_deref(), Some(answer.as_str()));
 }
 
-/// Checks sending failed with the handler's own failure.
+/// Checks sending failed with the failure planted in the handler, or in what it left to the end.
 ///
 /// # Panics
 ///
 /// Where it did not fail, or failed with something else.
 #[then(expr = "sending it fails with the handler's own failure")]
+#[then(expr = "sending it fails with the failure of what was left to the end")]
 fn fails_with_the_handlers_failure(world: &mut Transacting) {
     let failure = world.failure.as_ref().expect("It did not fail.");
     assert!(
@@ -135,7 +136,7 @@ async fn no_notes(world: &mut Transacting) {
     assert_eq!(world.notes().await, Vec::<String>::new());
 }
 
-/// Checks the handler looked for the note on another connection and did not find it.
+/// Checks the handler looked for the note and did not find it.
 ///
 /// # Panics
 ///

@@ -119,6 +119,36 @@ fn looks_on_another_connection(world: &mut Transacting) {
     world.actions().push(Action::LookOnAnotherConnection);
 }
 
+/// Has the example command's handler look for the note on the connection it runs on.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
+#[given(expr = "the handler looks for the note on its own connection before it answers")]
+fn looks_on_its_own_connection(world: &mut Transacting) {
+    world.actions().push(Action::LookOnItsOwnConnection);
+}
+
+/// Has the example command's handler leave `note` to be written at the end.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
+#[given(expr = "the handler leaves the note {string} to be written at the end")]
+fn leaves_a_note_to_the_end(world: &mut Transacting, note: String) {
+    world.actions().push(Action::LeaveToTheEnd(note));
+}
+
+/// Has the example command's handler leave work to the end that fails.
+///
+/// # Panics
+///
+/// Where no handler is registered for the example command, as `Transacting::actions` says.
+#[given(expr = "the handler leaves work to the end that fails")]
+fn leaves_what_fails_to_the_end(world: &mut Transacting) {
+    world.actions().push(Action::LeaveWhatFailsToTheEnd);
+}
+
 /// Has the example command's handler append an event, which a projection writing `note` is given.
 ///
 /// # Panics

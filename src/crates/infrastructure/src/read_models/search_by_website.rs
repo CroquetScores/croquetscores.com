@@ -8,6 +8,10 @@
 //! is held once for every read model (`tournaments.rs`), and so is which tournament a competition
 //! is in and whether it is archived. A test is not searched for, so none is kept.
 //!
+//! The people a search for players finds are worked out of these, and of the tournaments, whenever
+//! either changes (`people_by_website.rs`), so it is given each event after the read models of the
+//! tournaments and of what is in them.
+//!
 //! It answers a search of a website (`search.feature`) from these joined to what the tournaments
 //! hold, and what players represent, as the player dialog offers it
 //! (`representing_matching.feature`).
@@ -40,10 +44,12 @@ use croquetscores_domain::tournaments::value_objects::website::Website;
 use crate::database::unit_of_work::UnitOfWork;
 use crate::events::player_event_anonymising::WRITING_REWRITTEN;
 use crate::postgres::world_ranking_players::literally;
+use crate::read_models::people_by_website::{PeopleByWebsite, player_in_use};
 
 /// The read model.
 pub struct SearchByWebsite {
     unit_of_work: Arc<UnitOfWork>,
+    people: PeopleByWebsite,
 }
 
 impl std::fmt::Debug for SearchByWebsite {
@@ -147,7 +153,10 @@ impl SearchByWebsite {
     /// The read model over `unit_of_work`.
     #[must_use]
     pub fn new(unit_of_work: Arc<UnitOfWork>) -> Self {
-        Self { unit_of_work }
+        Self {
+            people: PeopleByWebsite::new(Arc::clone(&unit_of_work)),
+            unit_of_work,
+        }
     }
 
     /// Empties its tables, so that every stream can be handed to it again.
@@ -159,7 +168,7 @@ impl SearchByWebsite {
         self.unit_of_work
             .write(
                 "truncate search_by_website_tournament_names, search_by_website_competitions,
-                      search_by_website_players",
+                      search_by_website_players, people_by_website",
                 &[],
             )
             .await?;
@@ -174,6 +183,16 @@ impl SearchByWebsite {
     /// As projecting them does.
     pub async fn rebuild_from_stream(&self, stream: &str, events: &[Event]) -> Result<(), Failure> {
         self.project_events(stream, events).await
+    }
+
+    /// Does what is left once every stream has been handed over, to this and to the read models of
+    /// the tournaments and of what is in them: works out the people of every website.
+    ///
+    /// # Errors
+    ///
+    /// The database's own failure.
+    pub async fn finish_rebuild(&self) -> Result<(), Failure> {
+        self.people.work_out_everybody().await
     }
 
     #[expect(
@@ -481,7 +500,9 @@ impl Projection<Event> for SearchByWebsite {
         _first_event: u64,
         events: &[Event],
     ) -> Result<(), Failure> {
-        self.project_events(stream, events).await
+        let touched = self.people.touched_by(events).await?;
+        self.project_events(stream, events).await?;
+        self.people.work_out(stream, touched).await
     }
 }
 
@@ -551,8 +572,8 @@ impl Asked for SearchByWebsite {
         Ok(limited(found, most))
     }
 
-    // Each person is the spelling of the tournament that started most recently, chosen before the
-    // words are looked for in it, so that the name shown is the same whatever was typed.
+    // Each person is kept as the spelling of the tournament that started most recently, whatever is
+    // typed, so the words are looked for in the name shown.
     /// The players of `website` found by their world ranking names, each person once.
     async fn players(
         &self,
@@ -561,24 +582,9 @@ impl Asked for SearchByWebsite {
         most: usize,
     ) -> Result<Limited<PlayerFound>, Failure> {
         let rows: Vec<(String, String)> = sqlx::query_as(
-            "with shown as (
-               select distinct on (p.person)
-                      p.person, e.world_ranking_name as name, p.folded_name
-                 from search_by_website_players p
-                 join every_player e on e.player_id = p.player_id
-                 join tournaments t on t.tournament_id = e.tournament_id
-                 left join tournament_teams team on team.team_id = e.team_id
-                where t.website = $1 and not t.archived and not e.archived
-                  and not coalesce(team.archived, false)
-                  -- Only the people with some spelling that has the words, which is no more
-                  -- than the people the latest spelling can have them for, so that the one
-                  -- pass is over them and not over everybody.
-                  and p.person in (select person from search_by_website_players
-                                    where folded_name like all($2))
-                order by p.person, t.starts desc, t.tournament_id desc, p.player_id desc)
-             select name, person
-               from shown
-              where folded_name like all($2)
+            "select name, person
+               from people_by_website
+              where website = $1 and folded_name like all($2)
               order by starts_with(folded_name, $4) desc, folded_name, name, person
               limit $3",
         )
@@ -695,19 +701,19 @@ impl Asked for SearchByWebsite {
         website: Website,
         slug: &str,
     ) -> Result<Option<PlayerOfWebsiteFound>, Failure> {
-        let rows: Vec<TournamentOfPlayerRow> = sqlx::query_as(
+        let rows: Vec<TournamentOfPlayerRow> = sqlx::query_as(concat!(
             "select distinct on (t.starts, t.tournament_id)
                     e.world_ranking_name, t.name, to_char(t.starts, 'YYYY-MM-DD'),
                     to_char(t.finishes, 'YYYY-MM-DD'), t.address, e.slug, t.national,
                     t.international
                from search_by_website_players p
-               join every_player e on e.player_id = p.player_id
+              cross join lateral ",
+            player_in_use!(),
+            " e
                join tournaments t on t.tournament_id = e.tournament_id
-               left join tournament_teams team on team.team_id = e.team_id
-              where t.website = $1 and p.person = $2 and not t.archived and not e.archived
-                and not coalesce(team.archived, false)
-              order by t.starts desc, t.tournament_id desc, p.player_id desc",
-        )
+              where t.website = $1 and p.person = $2 and not t.archived
+              order by t.starts desc, t.tournament_id desc, p.player_id desc"
+        ))
         .bind(website.host())
         .bind(slug)
         .fetch_all(self.unit_of_work.connection()?.get())

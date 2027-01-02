@@ -125,14 +125,14 @@ rebuildable!(
     Tournaments,
     TournamentsByAddress,
     TournamentsByAccount,
-    SearchByWebsite,
     ManagerNotesByTournament,
     CommentariesByTournament,
 );
 
-// The two read models with something left to do once every stream is handed over: the standings
-// each noted were to be made, made once from the whole (`competition_standings.rs`). Whichever is
-// finished first makes them all, and the other finds nothing left noted.
+// The read models with something left to do once every stream is handed over. The contents and the
+// games each noted standings that were to be made, made once from the whole
+// (`competition_standings.rs`): whichever is finished first makes them all, and the other finds
+// nothing left noted. The search works out the people of every website (`people_by_website.rs`).
 macro_rules! rebuildable_and_finished {
     ($($read_model:ty),+ $(,)?) => {
         $(
@@ -166,7 +166,7 @@ macro_rules! rebuildable_and_finished {
     };
 }
 
-rebuildable_and_finished!(TournamentContents, CompetitionGames);
+rebuildable_and_finished!(TournamentContents, CompetitionGames, SearchByWebsite);
 
 // A few streams are read at a time and each handed to every read model in turn, so that the whole of
 // the event store is never held at once. How far it has got is said once each read is done with and

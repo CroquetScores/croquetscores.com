@@ -26,6 +26,7 @@
 //! rather than left to be recognised by whatever a page happens to catch: refused with
 //! `Database.Unreachable`, or with `Database.Busy` where it is there but every connection is in use.
 
+use std::collections::BTreeSet;
 use std::future::Future;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
@@ -49,11 +50,24 @@ use crate::database::unreachable::is_unreachable;
 
 type Underway = Transaction<'static, Postgres>;
 
-// What a request being served holds: its transaction, and the writes it has kept back, while it is
-// batching.
+/// Work a request leaves until everything else it does is done, and has done once however many times
+/// it is left: what is worked out of several changes, or holds a lock that others may wait for.
+#[async_trait]
+pub trait AtTheEnd: Send + Sync {
+    /// Does what was left, in the request's own transaction, for everything it was `left` for.
+    ///
+    /// # Errors
+    ///
+    /// Whatever it fails with, which fails the request.
+    async fn carry_out(&self, left: BTreeSet<String>) -> Result<(), Failure>;
+}
+
+// What a request being served holds: its transaction, the writes it has kept back, while it is
+// batching, and the work it has left to its end, in the order it was first left.
 struct Served {
     transaction: Underway,
     batching: Option<BatchingConnection>,
+    at_the_end: Vec<(Arc<dyn AtTheEnd>, BTreeSet<String>)>,
 }
 
 type Slot = Arc<Mutex<Served>>;
@@ -136,6 +150,7 @@ impl Served {
         let Self {
             transaction,
             batching: Some(batching),
+            ..
         } = self
         else {
             return Ok(());
@@ -369,6 +384,49 @@ impl UnitOfWork {
         })
     }
 
+    /// Leaves `work` until the request being served has done everything else, to be done then for
+    /// each of `left` and before the transaction is committed. Left again, it is still done once,
+    /// for everything it was left for. It is not done where the request fails.
+    ///
+    /// # Errors
+    ///
+    /// As `connection` refuses, but for writes kept back, which are sent before the end.
+    pub fn leave_to_the_end(
+        &self,
+        work: &Arc<dyn AtTheEnd>,
+        left: impl IntoIterator<Item = String>,
+    ) -> Result<(), Failure> {
+        let mut held = self.held()?;
+        let already = held
+            .at_the_end
+            .iter()
+            .position(|(already, _)| Arc::ptr_eq(already, work));
+        if let Some(at) = already {
+            held.at_the_end[at].1.extend(left);
+        } else {
+            held.at_the_end
+                .push((Arc::clone(work), left.into_iter().collect()));
+        }
+        Ok(())
+    }
+
+    // Does what the request being served left to its end, one after another, and what that work
+    // itself leaves after it.
+    async fn what_was_left(&self) -> Result<(), Failure> {
+        loop {
+            // A connection left held is refused by what serves the request, once its scope is over.
+            let Ok(mut held) = self.held() else {
+                return Ok(());
+            };
+            if held.at_the_end.is_empty() {
+                return Ok(());
+            }
+            let (work, left) = held.at_the_end.remove(0);
+            drop(held);
+            work.carry_out(left).await?;
+        }
+    }
+
     /// Runs `work` with its writes kept back and sent together, as one message where there are
     /// many. Anything that is not a write sends what was kept back first, and so does the end of
     /// the work: what the work wrote is in the transaction before it is
@@ -401,6 +459,7 @@ impl UnitOfWork {
         let Served {
             transaction,
             batching,
+            ..
         } = &mut *held;
         // Not letting go of what was prepared is not the work failing: everything it wrote has
         // been sent, and failing it would roll all of it back over what is left on a connection.
@@ -428,6 +487,7 @@ impl UnitOfWork {
         let Served {
             transaction,
             batching,
+            ..
         } = &mut *held;
         match batching {
             Some(batching) if is_kept_back(sql) => {
@@ -463,6 +523,7 @@ impl UnitOfWork {
         let Served {
             transaction,
             batching,
+            ..
         } = &mut *held;
         if let Some(batching) = batching {
             return batching
@@ -568,11 +629,16 @@ impl UnitOfWork {
         let slot: Slot = Arc::new(Mutex::new(Served {
             transaction,
             batching: None,
+            at_the_end: Vec::new(),
         }));
         // Called inside the scope, so that anything `serve` does before it first waits is done as
         // part of the request too.
         let outcome = SERVING
-            .scope((self.id, Arc::clone(&slot)), async move { serve().await })
+            .scope((self.id, Arc::clone(&slot)), async move {
+                let answer = serve().await?;
+                self.what_was_left().await?;
+                Ok(answer)
+            })
             .await;
 
         // A connection held past the end of the request would keep the transaction from ever being

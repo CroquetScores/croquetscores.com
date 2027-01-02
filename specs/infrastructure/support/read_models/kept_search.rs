@@ -43,6 +43,8 @@ impl HeldTournaments {
     }
 }
 
+// What is in each tournament is kept too, as the site keeps it, since the people a search finds and
+// a person's page are worked out of both.
 /// Has the search's read model kept, and the read models stood up in the scenario's database.
 ///
 /// # Panics
@@ -50,13 +52,15 @@ impl HeldTournaments {
 /// Where the scenario's database cannot be made, as `HeldTournaments::standing` says.
 #[given(expr = "the search read model")]
 async fn the_read_model(world: &mut HeldTournaments) {
+    world.keeping_contents = true;
     world.keeping_search = true;
     world.standing().await;
 }
 
 // Players of a team -------------------------------------------------------------------------------
 
-// Of a team of their own, since which team is nothing a search keeps.
+// Of a team of their own, since which team is nothing a search keeps, and added first, since a
+// player is read by their team.
 /// Adds the team player `called` to `tournament`, in a team of their own.
 ///
 /// # Panics
@@ -65,8 +69,21 @@ async fn the_read_model(world: &mut HeldTournaments) {
 /// `HeldTournaments::append_to` says.
 #[given(expr = "the team player {string} is added to {string}")]
 async fn team_player_added(world: &mut HeldTournaments, called: String, tournament: String) {
+    let team = format!("team/{}", uuid::Uuid::new_v4());
+    let added = json!({
+        "createdBy": MANAGER,
+        "occurredAt": AT,
+        "teamId": team,
+        "name": format!("Team of {called}"),
+        "shortName": "TEAM",
+        "slug": format!("team-of-{}", Slug::from_name(&called).expect("a slug").as_str()),
+        "order": 1,
+    });
+    world
+        .append_to(&tournament, "tournament-team-added", &added)
+        .await;
     let player = json!({
-        "teamId": format!("team/{}", uuid::Uuid::new_v4()),
+        "teamId": team,
         "playerId": TeamPlayerId::mint().value(),
         "name": called,
     });

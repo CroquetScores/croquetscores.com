@@ -90,6 +90,7 @@ Feature: Every read model is made again from every event kept
         | tournaments by address      |
         | tournaments by account      |
         | search by website           |
+        | people by website           |
         | tournament contents         |
         | competition games           |
         | manager notes by tournament |

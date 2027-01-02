@@ -178,6 +178,9 @@ mod kept_contents;
 #[path = "support/read_models/kept_games.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod kept_games;
+#[path = "support/read_models/kept_people.rs"]
+#[allow(dead_code, reason = "each steps file that included it used only part")]
+mod kept_people;
 #[path = "support/read_models/kept_search.rs"]
 #[allow(dead_code, reason = "each steps file that included it used only part")]
 mod kept_search;
@@ -337,6 +340,8 @@ mod journal_server_log;
 mod manager_notes_by_tournament;
 #[path = "database/migrate.steps.rs"]
 mod migrate;
+#[path = "read_models/people_by_website.steps.rs"]
+mod people_by_website;
 #[path = "database/pg_dump.steps.rs"]
 mod pg_dump;
 #[path = "database/pg_restore.steps.rs"]
@@ -459,6 +464,7 @@ every! {
     "logs/journal_server_log.steps.rs" => journal_server_log,
     "read_models/manager_notes_by_tournament.steps.rs" => manager_notes_by_tournament,
     "database/migrate.steps.rs" => migrate,
+    "read_models/people_by_website.steps.rs" => people_by_website,
     "database/pg_dump.steps.rs" => pg_dump,
     "database/pg_restore.steps.rs" => pg_restore,
     "events/player_event_anonymising.steps.rs" => player_event_anonymising,

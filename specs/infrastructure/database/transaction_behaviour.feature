@@ -93,6 +93,49 @@ Feature: Running a command inside one transaction
       When the example command is sent
       Then no notes are there
 
+  Rule: What is left to the end of a command is done once, before it is committed
+
+    Some work is worth doing only when everything else is done: what is worked
+    out of several changes is worked out once from all of them, and a lock that
+    others may be waiting for is held for the least time. It is the command's
+    work all the same, so it stands or falls with the command.
+
+    Scenario: What was left to the end is kept with the command
+      Given a place to keep notes
+      And a handler registered for the example command that writes the note "opened"
+      And the handler leaves the note "closed" to be written at the end
+      When the example command is sent
+      Then the note "closed" is there
+
+    Scenario: What was left to the end is not done while the handler runs
+      Given a place to keep notes
+      And a handler registered for the example command
+      And the handler leaves the note "closed" to be written at the end
+      And the handler looks for the note on its own connection before it answers
+      When the example command is sent
+      Then the handler did not find the note
+
+    Scenario: What was left to the end twice is done once, for both
+      Given a place to keep notes
+      And a handler registered for the example command
+      And the handler leaves the note "closed" to be written at the end
+      And the handler leaves the note "counted" to be written at the end
+      When the example command is sent
+      Then the note "closed and counted" is there
+
+    Scenario: The failure of what was left to the end reaches the sender
+      Given a handler registered for the example command
+      And the handler leaves work to the end that fails
+      When the example command is sent
+      Then sending it fails with the failure of what was left to the end
+
+    Scenario: What the command wrote is not there when what was left to the end fails
+      Given a place to keep notes
+      And a handler registered for the example command that writes the note "opened"
+      And the handler leaves work to the end that fails
+      When the example command is sent
+      Then no notes are there
+
   Rule: A command whose commit fails did not happen
 
     A commit can fail on its own account, after the handler has answered — a

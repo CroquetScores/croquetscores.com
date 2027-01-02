@@ -15,10 +15,11 @@ use croquetscores_application::ports::events::projection::Projection;
 use croquetscores_application::projecting_event_store::ProjectingEventStore;
 use croquetscores_domain::read_only_date::ReadOnlyDate;
 use croquetscores_domain::refused::Refused;
-use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::database::unit_of_work::{AtTheEnd, UnitOfWork};
 use croquetscores_infrastructure::events::event_registry::{EventRegistry, KeptEvent};
 use croquetscores_infrastructure::postgres::event_store::PostgresEventStore;
 use serde_json::json;
+use std::collections::BTreeSet;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use tokio::sync::Barrier;
@@ -108,6 +109,9 @@ pub(super) type Shared = Arc<Mutex<Seen>>;
 pub(super) enum Action {
     WriteNote(String),
     LookOnAnotherConnection,
+    LookOnItsOwnConnection,
+    LeaveToTheEnd(String),
+    LeaveWhatFailsToTheEnd,
     Append,
     SendTheOther,
     AskTheQuery,
@@ -206,6 +210,32 @@ impl Projection<String> for WritesItsNote {
     }
 }
 
+/// Writes the notes left to the end of a command as one note, so that a scenario can tell them done
+/// together from done one after another.
+struct WritesWhatWasLeft {
+    unit_of_work: Arc<UnitOfWork>,
+}
+
+#[async_trait]
+impl AtTheEnd for WritesWhatWasLeft {
+    /// Writes `left` as one note.
+    async fn carry_out(&self, left: BTreeSet<String>) -> Result<(), Failure> {
+        let notes: Vec<String> = left.into_iter().collect();
+        write_note(&self.unit_of_work, &notes.join(" and ")).await
+    }
+}
+
+/// Fails at the end of a command.
+struct FailsAtTheEnd;
+
+#[async_trait]
+impl AtTheEnd for FailsAtTheEnd {
+    /// Fails, whatever was left.
+    async fn carry_out(&self, _left: BTreeSet<String>) -> Result<(), Failure> {
+        Err(Box::new(PlantedFailure))
+    }
+}
+
 pub(super) type Store = ProjectingEventStore<PostgresEventStore<Examples>>;
 
 pub(super) struct ExampleCommandHandler {
@@ -241,6 +271,10 @@ impl CommandHandler for ExampleCommandHandler {
                 .command_connections
                 .push(backend);
         }
+        // One for the whole command, as what leaves work to the end is one thing however often it does.
+        let at_the_end: Arc<dyn AtTheEnd> = Arc::new(WritesWhatWasLeft {
+            unit_of_work: Arc::clone(&self.unit_of_work),
+        });
         for action in &self.actions {
             match action {
                 Action::WriteNote(note) => write_note(&self.unit_of_work, note).await?,
@@ -254,6 +288,21 @@ impl CommandHandler for ExampleCommandHandler {
                         .lock()
                         .expect("what was seen")
                         .handler_found_the_note = Some(!notes.is_empty());
+                }
+                Action::LookOnItsOwnConnection => {
+                    let notes = read_notes(&self.unit_of_work).await?;
+                    self.seen
+                        .lock()
+                        .expect("what was seen")
+                        .handler_found_the_note = Some(!notes.is_empty());
+                }
+                Action::LeaveToTheEnd(note) => {
+                    self.unit_of_work
+                        .leave_to_the_end(&at_the_end, [note.clone()])?;
+                }
+                Action::LeaveWhatFailsToTheEnd => {
+                    let fails: Arc<dyn AtTheEnd> = Arc::new(FailsAtTheEnd);
+                    self.unit_of_work.leave_to_the_end(&fails, [])?;
                 }
                 Action::Append => {
                     let store = self.store.as_ref().expect("a projection");

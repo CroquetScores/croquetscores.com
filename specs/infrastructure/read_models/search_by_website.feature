@@ -338,3 +338,43 @@ Feature: The names a search finds, kept for it
       When the read model is rebuilt from the events
       And the names a search finds are read back
       Then 0 competitions are held to be found
+
+  Rule: A person's page reads that person's players and nobody else's
+
+    The page of a person (`player_of_website.feature`) read every player of
+    every tournament to find the few that were theirs, so it took as long for
+    somebody who had played once as for somebody who had played in hundreds.
+    What is held here is how much is read, and not how long it takes, which
+    would say more about the computer the scenario ran on.
+
+    Postgres plans a question afresh the first few times a connection asks it
+    and may then settle on one plan for every asking, which can be a worse one.
+    The site keeps its connections, so a page is held to the same after it has
+    been asked for many times as it is the first time.
+
+    Background:
+      Given the player "Sam Someone" is added to "Spring Open"
+      And the team player "Pat Player" is added to "Spring Open"
+      And 5000 other players are kept in "Spring Open"
+      And 5000 other team players are kept in "Spring Open"
+
+    Scenario: The page of a player reads few players
+      When the page of the person "sam-someone" is asked for
+      Then no more than 10 players are read to answer it
+
+    Scenario: The page of a player of a team reads few players
+      When the page of the person "pat-player" is asked for
+      Then no more than 10 players are read to answer it
+
+    Scenario: The page still reads few players once it has been asked for many times
+      Given the page of the person "sam-someone" has been asked for 10 times on one connection
+      When the page of the person "sam-someone" is asked for on that connection
+      Then no more than 10 players are read to answer it
+
+    Scenario: The page has the tournament of a player
+      When the page of the person "sam-someone" is asked for
+      Then the page has the tournament "Spring Open"
+
+    Scenario: The page has the tournament of a player of a team
+      When the page of the person "pat-player" is asked for
+      Then the page has the tournament "Spring Open"

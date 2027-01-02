@@ -396,6 +396,9 @@ async fn rebuilt(world: &mut HeldTournaments) {
                 if keeping_games {
                     games.finish_rebuild().await?;
                 }
+                if keeping_search {
+                    search.finish_rebuild().await?;
+                }
                 if keeping_parts {
                     by_account.clear().await?;
                     for (stream, events) in &made {

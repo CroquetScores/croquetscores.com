@@ -3,6 +3,7 @@
 //! pages and the morning emails they made and were told.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use croquetscores_application::operations::tournaments::its_competitions::competition_games::GamesKept;
 use croquetscores_application::operations::tournaments::its_competitions::competition_standings::StandingsKept;
@@ -25,9 +26,65 @@ use croquetscores_domain::tournaments::team_player::TeamPlayerId;
 use croquetscores_domain::tournaments::tournament_player::TournamentPlayerId;
 use croquetscores_infrastructure::cli::Exit;
 use croquetscores_infrastructure::cli::backup::EmailToSend;
+use croquetscores_infrastructure::database::unit_of_work::UnitOfWork;
+use croquetscores_infrastructure::read_models::search_by_website::SearchByWebsite;
 use serde_json::Value;
+use tokio::sync::oneshot;
+use tokio::task::JoinHandle;
 
 use super::Lookup;
+
+/// A person of a website, as they are kept.
+#[derive(Debug, Clone)]
+#[allow(dead_code)]
+pub struct PersonKept {
+    pub website: String,
+    pub person: String,
+    /// The name they are shown by.
+    pub name: String,
+    /// That name as a search looks in it.
+    pub found_by: String,
+}
+
+/// How much was read of a table to answer something.
+#[derive(Debug, Clone)]
+#[allow(dead_code)]
+pub struct TableRead {
+    pub table: String,
+    /// How many times it was looked in, whether or not anything was there.
+    pub times: i64,
+    /// How many rows were taken from it.
+    pub rows: i64,
+}
+
+/// A change to a tournament whose transaction is open until it is told to finish.
+#[derive(Debug)]
+#[allow(dead_code)]
+pub struct Changing {
+    pub tournament: String,
+    /// Whether it came to wait for another before it was made.
+    pub waited: bool,
+    pub finish: oneshot::Sender<()>,
+    pub change: JoinHandle<Result<(), String>>,
+}
+
+/// What the steps of the people of each website made and were told, in
+/// `support/read_models/kept_people.rs`: the people as they were last read back, the changes that
+/// are open, and what a search or a person's page last answered and read.
+#[derive(Debug, Default)]
+#[allow(dead_code)]
+pub struct KeptPeople {
+    pub kept: Vec<PersonKept>,
+    pub changing: Vec<Changing>,
+    /// The names the last search found.
+    pub found: Vec<String>,
+    /// The tournaments of the page last asked for.
+    pub page: Vec<String>,
+    /// What was read of each table by whichever was asked last.
+    pub read: Vec<TableRead>,
+    /// The search over the one connection a page was asked for on many times.
+    pub on_one_connection: Option<(Arc<UnitOfWork>, Arc<SearchByWebsite>)>,
+}
 
 /// A team the scenario added, with what it was last said to be, since an update says everything it
 /// is again.

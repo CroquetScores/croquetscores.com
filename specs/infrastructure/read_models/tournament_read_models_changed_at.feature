@@ -2,8 +2,9 @@
 Feature: The tournaments' read models keep when each row last changed
 
   Every read model keeps when each of its rows last changed, for possible
-  future use (`accounts_changed_at.feature` is the accounts'). Nothing reads it
-  yet. The moment is the `occurredAt` of the last event that changed the row,
+  future use (`accounts_changed_at.feature` is the accounts'), but for the
+  people of each website, which are worked out of rows that do
+  (`people_by_website.feature`). Nothing reads it yet. The moment is the `occurredAt` of the last event that changed the row,
   and never the moment the row was written, so that making the read models again
   from the events gives the moment the live projection did, whichever stream is
   read first.
